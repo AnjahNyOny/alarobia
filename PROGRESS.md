@@ -2,9 +2,9 @@
 
 Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à jour à la fin de chaque tâche : case cochée, ce qui a été vérifié, décisions prises.
 
-**État au 25/11/2026** : phases 0 à 6 faites, phase 7A faite, tâches 7.6 à 7.9 faites et **en ligne** sur `https://alarobia-shop.netlify.app` (aperçus sur `https://preview--alarobia-shop.netlify.app`). Un seul produit publié (la tasse) ; les autres restent en brouillon (décision du 24/11/2026).
+**État au 25/11/2026** : phases 0 à 6 faites, phase 7A faite, tâches 7.6 à 7.15 (7B, e-mails) faites et **en ligne** sur `https://alarobia-shop.netlify.app` (aperçus sur `https://preview--alarobia-shop.netlify.app`). Un seul produit publié (la tasse) ; les autres restent en brouillon (décision du 24/11/2026).
 
-**Prochaine action** : essai réel de la 7B sur l'aperçu avec le propriétaire (PLAN.md, « Mise en ligne de la 7B », étape 2), puis fusion dans `main`. 7.10 à 7.15 vérifiées, committées et envoyées sur `preview`. Reste de la 7A : région des fonctions Netlify à relever.
+**Prochaine action** : le propriétaire met `contactEmail` à `alarobia.shop@gmail.com` dans les réglages de la production. Reste de la 7A : région des fonctions Netlify à relever. 7C et 7D à détailler quand il les demande. Reste de la 7A : région des fonctions Netlify à relever.
 
 ## Décisions en attente
 
@@ -734,3 +734,4 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Essai réel de la 7B sur l'aperçu** (propriétaire, 25/11/2026 au soir) : essai de lettre reçu ; commande à la livraison AL-MWWL1IMK6 (compte client `trafalgard…`) : avis au vendeur reçu, récapitulatif au client **arrivé dans les indésirables** (adresse Gmail neuve, liens vers `netlify.app`), marqué « non-spam » par le propriétaire, puis e-mails « expédiée » et « annulée » reçus dans la boîte de réception ; inscription à la lettre, e-mail reçu, confirmation faite ; liens WhatsApp et SMS ouvrent les applications sur son téléphone. Reste : désinscription.
   - Proposé au propriétaire, en attente de son accord : ligne « Livraison » dans l'avis au vendeur et le récapitulatif (27 000 Ar affichés pour une tasse à 12 000 Ar sans le détail) ; phrase « regardez dans vos indésirables » après une commande et une inscription. À terme : nom de domaine pour la délivrabilité.
 - **Correctifs après l'essai** (architecte, accord du propriétaire) : l'avis « Nouvelle commande » détaille réduction, livraison et total après les articles (`totalLines`, partagé avec le récapitulatif du client ; test vu rouge d'abord) ; `order.notify` (« Nous vous écrivons à l'adresse {email} à chaque étape de la commande. Pas d'e-mail ? Regardez dans vos indésirables. ») et `notices.newsletterDone` mentionnent les indésirables, fr, en, mg (mg à relire : « jereo ao amin'ny spam »). Désinscription essayée par le propriétaire sur l'aperçu : elle marche. `verificateur` : lint, types, 711 tests unitaires, **155 parcours navigateur sur 155**.
+- **7B en ligne** (25/11/2026, à la demande du propriétaire) : `main` avancé sur `aa6d28c` (7.10 à 7.15 et correctifs), publié en 60 s environ, migrations `1_email` à `3_newsletter_issues` appliquées par la compilation. Vérifié : `GET /api/newsletter/unsubscribe` 405, nouveau pied de page, **contrôle en ligne de la production 22 sur 22** (51 s). 15 crédits.
