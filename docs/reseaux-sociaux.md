@@ -11,7 +11,9 @@ Fait :
 - [x] Dossier Drive partagé en éditeur avec `alarobia.shop@gmail.com`, le compte de Muse.
 
 À faire :
-- [x] **Propriétaire** : Page Facebook et Instagram créés (annoncé le 28/11/2026). Reste à confirmer, par Muse, que l'Instagram est professionnel et lié à la Page.
+- [x] **Propriétaire** : Page Facebook et Instagram créés (annoncé le 28/11/2026). La Page s'appelle « Alarobia Shop ». Muse a confirmé le 28/11 : droits de gestion sur la Page, Instagram professionnel de type Entreprise, tâche quotidienne de 8 h créée, Sheet et images lus. Il ne voit pas si l'Instagram est lié à la Page : c'est au propriétaire de le confirmer.
+- [ ] **Propriétaire** : la bio Instagram parle de Mobile Money, contraire aux Règles. À remplacer par la bio de la fiche, avec « en espèces » (130 caractères).
+- [ ] **Propriétaire** : faire créer par Muse la session hebdomadaire de programmation (proposé : dimanche 10 h, Madagascar).
 - [ ] **Propriétaire** : TikTok et WhatsApp Business, avec la fiche ci-dessous.
 - [ ] **Propriétaire** : relire P-001 à P-006 et passer chaque ligne en « Validé », « À corriger » ou « Refusé ». La première semaine commence le lundi 30/11 : si les comptes ne sont pas prêts, Claude décale les dates.
 - [x] **Claude** : connecteur Google Sheets branché dans Claude Code (vérifié le 28/11/2026). Claude modifie maintenant le Sheet en place.
@@ -111,7 +113,7 @@ Valeurs communes à tous les réseaux :
 
 Bios :
 - **Facebook** (101 caractères) : « Objets du quotidien livrés partout à Madagascar. Tasse personnalisée à votre prénom. »
-- **Instagram** (150 caractères) : « Objets du quotidien livrés partout à Madagascar. / Tasse à votre prénom, personnalisée en ligne. / Paiement à la livraison. »
+- **Instagram** (130 caractères) : « Objets du quotidien livrés partout à Madagascar. / Tasse à votre prénom, personnalisée en ligne. / Paiement en espèces à la livraison. »
 - **TikTok** (80 caractères) : « Objets du quotidien livrés partout à Madagascar. Tasse à votre prénom. »
 - **WhatsApp Business** : « Objets du quotidien livrés partout à Madagascar, du lundi au samedi. Commandez sur alarobia-shop.netlify.app, payez en espèces à la livraison. Le livreur vous appelle avant de passer. »
 - **À propos de la Page Facebook** : le premier paragraphe de la page « Qui sommes-nous » du site (Alarobia veut dire mercredi…).
