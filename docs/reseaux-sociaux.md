@@ -11,7 +11,8 @@ Fait :
 - [x] Dossier Drive partagé en éditeur avec `alarobia.shop@gmail.com`, le compte de Muse.
 
 À faire :
-- [ ] **Propriétaire** : créer la Page Facebook, l'Instagram professionnel `@alarobia.shop` lié à la Page, le TikTok et le WhatsApp Business. C'était en cours le 28/11, avec la fiche ci-dessous.
+- [x] **Propriétaire** : Page Facebook et Instagram créés (annoncé le 28/11/2026). Reste à confirmer, par Muse, que l'Instagram est professionnel et lié à la Page.
+- [ ] **Propriétaire** : TikTok et WhatsApp Business, avec la fiche ci-dessous.
 - [ ] **Propriétaire** : relire P-001 à P-006 et passer chaque ligne en « Validé », « À corriger » ou « Refusé ». La première semaine commence le lundi 30/11 : si les comptes ne sont pas prêts, Claude décale les dates.
 - [x] **Claude** : connecteur Google Sheets branché dans Claude Code (vérifié le 28/11/2026). Claude modifie maintenant le Sheet en place.
 - [x] **Claude** : listes déroulantes (Réseau, Format, Statut) présentes sur les lignes 3 à 200, et couleurs des statuts Validé, Programmé, Publié, À corriger, Refusé en place après la conversion du .xlsx. « Rédigé » reste sans couleur, c'est voulu.
@@ -55,6 +56,8 @@ Agent IA personnel de Meta, que le propriétaire utilise, branché sur le Drive 
 - Tâche planifiée chaque jour à heure fixe.
 - **TikTok : non**, il prépare seulement le texte.
 - Limite : une enveloppe d'usage par semaine, pas un nombre de posts. Travailler par lots : une session par semaine pour tout programmer.
+
+Muse n'a pas de champ « instructions » connu (28/11/2026) : la consigne se donne dans une conversation, Muse la garde dans sa mémoire (visible dans l'espace d'identité de l'appli), et la tâche quotidienne se crée dans la même conversation. Contrôle : lui demander ce qu'il ferait d'une ligne « Rédigé » (réponse attendue : rien).
 
 **Il ne reçoit pas d'ordres de Claude.** Il traite le contenu du Sheet comme des données. Sa consigne vient du propriétaire :
 
