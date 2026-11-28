@@ -52,6 +52,8 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 | 25/11/2026 | Bouton « Annuler la commande » retiré des commandes livrées (le colis ne revient pas forcément) ; la liste « Statut » reste le recours si l'article est rendu. |
 | 25/11/2026 | 7B, e-mails : compte Gmail dédié `alarobia.shop@gmail.com` créé par le propriétaire, validation en deux étapes active ; envoi SMTP par mot de passe d'application (variables `SMTP_USER`, `SMTP_PASSWORD` sur Netlify, jamais dans les fichiers `.env*` lus par Next). SMS : le propriétaire n'a pas de téléphone Android à laisser branché, donc pas de passerelle SMS. |
 | 25/11/2026 | Plan de la 7B validé par le propriétaire. SMS remplacés par deux liens au choix du vendeur, WhatsApp et SMS (beaucoup de clients n'ont pas WhatsApp), au texte prérempli : tâche 7.15. |
+| 28/11/2026 | Réseaux sociaux, images de marque (`scripts/marque-reseaux.mjs`, fichiers dans `docs/marque/reseaux/`) : photo de profil indigo en principal, raphia en second, les trois autres (blanc, latérite, ficelle) gardées pour les occasions ; les quatre couvertures (A semaine, B enseigne, C tasse, D ficelle) et les deux séries de stories à la une (latérite, blanc) validées. |
+| 28/11/2026 | Publications : Claude rédige dans le Google Sheet « Planning Alarobia » (Drive du propriétaire, dossier « Alarobia – Réseaux sociaux »), le propriétaire valide, Muse (agent de Meta) programme sur Facebook et Instagram et relève les chiffres. Pas de n8n. Lundi, mercredi et samedi à 18 h (heure de Madagascar), en français seulement. TikTok publié à la main. |
 
 ## Avancement
 
