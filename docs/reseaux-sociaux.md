@@ -23,6 +23,21 @@ Fait :
 - [ ] **Question ouverte** : visuels de post dédiés au format portrait 1080 × 1350, dans le style des couvertures. Les posts de lundi et de samedi réutilisent pour l'instant les couvertures Facebook, au format paysage, qu'Instagram coupera un peu.
 - [ ] Mentions légales encore « à compléter » sur le site : Meta peut demander une adresse et une raison sociale s'il vérifie l'entreprise.
 
+## Présentation (décidée le 28/11/2026)
+
+Une présentation par réseau, en plus de P-001 à P-006 laissés tels quels. Elle montre la personnalisation **2D** (choix du propriétaire : la 3D l'a déçu), sans jamais écrire « 3D ». Les tasses sont de vraies captures de la 2D locale ; le texte ne promet rien que la version en ligne (encore en 3D le 28/11) ne fasse.
+
+- Fichiers : `docs/marque/presentation/carrousel-1.png` à `-5.png` (1080 × 1350) et `video-presentation.mp4` (1080 × 1920, 18,5 s, sans son). Refaits par `node scripts/presentation-reseaux.mjs` et `BASE=http://localhost:3001 node scripts/video-presentation.mjs` (serveur avec la 2D lancé).
+- Sheet : P-007 (Facebook, carrousel), P-008 (Instagram, carrousel), P-009 (Instagram, Reel), P-010 (TikTok), le 29/11 à 18:00, « Rédigé ». Colonne Image à remplir quand les fichiers sont dans le dossier Drive.
+- À épingler : P-007 sur la Page ; P-008 et P-009 sur le profil Instagram.
+- WhatsApp Business (réglé à la main par le propriétaire) :
+  - Catalogue : « Tasse en grès Vato, à votre prénom », 12 000 Ar, image `carrousel-2.png`, description « Impression du prénom ou de votre image : 3 000 Ar. Personnalisez-la sur alarobia-shop.netlify.app », lien de la fiche.
+  - Message d'accueil : « Bonjour, ici Alarobia. Pour commander, passez par alarobia-shop.netlify.app : vous payez en espèces à la livraison. Posez-nous ici vos questions, nous répondons du lundi au samedi. »
+  - Réponse rapide `/livraison` : les quatre tarifs et « Offerte dès 150 000 Ar d'achat. Pas de livraison le dimanche. »
+  - Réponse rapide `/commander` : « Ouvrez la page de la tasse, écrivez le prénom, choisissez l'écriture et la couleur, puis ajoutez au panier. Le livreur vous appelle avant de passer et vous payez en espèces. »
+  - Statut : `carrousel-1.png`, puis `carrousel-2.png`.
+- Publicité payante : plus tard (une à deux semaines de posts d'abord, lien Instagram–Page confirmé). Le Reel en pub « Envoyer un message WhatsApp », Antananarivo, budget fixé par le propriétaire.
+
 ## Le circuit
 
 | Étape | Qui | Quoi |
