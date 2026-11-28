@@ -2,26 +2,41 @@
 
 Suivi de la promotion de la boutique sur les réseaux, commencée le 28/11/2026. À lire avant de reprendre ce chantier. Les décisions datées sont aussi dans `PROGRESS.md`.
 
-## État au 28/11/2026
+## État au 28/11/2026 (fin de session)
 
 Fait :
-- [x] Images de marque fabriquées et validées par le propriétaire (voir « Images de marque »).
-- [x] Google Sheet « Planning Alarobia » créé, avec ses onglets Publications et Règles.
-- [x] Première semaine rédigée : P-001 à P-006, statut « Rédigé ».
-- [x] Dossier Drive partagé en éditeur avec `alarobia.shop@gmail.com`, le compte de Muse.
+- [x] Images de marque fabriquées et validées (voir « Images de marque »).
+- [x] Sheet « Planning Alarobia » (onglets Publications et Règles) ; listes déroulantes et couleurs des statuts vérifiées ; connecteur Google Sheets branché dans Claude Code.
+- [x] Page Facebook « Alarobia Shop » et Instagram professionnel `@alarobia.shop`. Muse a reçu sa consigne permanente et a créé sa tâche quotidienne de 8 h.
+- [x] **Publiés en direct le 28/11** par Muse, à la demande du propriétaire : P-001 et P-002 (ouverture), P-007 et P-008 (carrousel de présentation), P-009 (Reel). Liens dans le Sheet. La programmation de P-001 au 30/11 a été annulée.
+- [x] Gabarits de posts en code, voix off Piper et sous-titres (« Fabriquer un post »). **Voix retenue : `siwis`** (décision du 28/11).
 
-À faire :
-- [x] **Propriétaire** : Page Facebook et Instagram créés (annoncé le 28/11/2026). La Page s'appelle « Alarobia Shop ». Muse a confirmé le 28/11 : droits de gestion sur la Page, Instagram professionnel de type Entreprise, tâche quotidienne de 8 h créée, Sheet et images lus. Il ne voit pas si l'Instagram est lié à la Page : c'est au propriétaire de le confirmer.
-- [ ] **Propriétaire** : la bio Instagram parle de Mobile Money, contraire aux Règles. À remplacer par la bio de la fiche, avec « en espèces » (130 caractères).
-- [ ] **Propriétaire** : faire créer par Muse la session hebdomadaire de programmation (proposé : dimanche 10 h, Madagascar).
-- [ ] **Propriétaire** : TikTok et WhatsApp Business, avec la fiche ci-dessous.
-- [ ] **Propriétaire** : relire P-001 à P-006 et passer chaque ligne en « Validé », « À corriger » ou « Refusé ». La première semaine commence le lundi 30/11 : si les comptes ne sont pas prêts, Claude décale les dates.
-- [x] **Claude** : connecteur Google Sheets branché dans Claude Code (vérifié le 28/11/2026). Claude modifie maintenant le Sheet en place.
-- [x] **Claude** : listes déroulantes (Réseau, Format, Statut) présentes sur les lignes 3 à 200, et couleurs des statuts Validé, Programmé, Publié, À corriger, Refusé en place après la conversion du .xlsx. « Rédigé » reste sans couleur, c'est voulu.
-- [ ] **Avant le 02/12** : P-003 et P-004 disent « Vous voyez la tasse en 3D ». Un chantier non committé remplace la 3D par des maquettes 2D (et ajoute t-shirt et short). S'il part en ligne avant le mercredi, corriger ces deux textes.
-- [ ] **Propriétaire** : donner à Muse sa consigne permanente (plus bas), avec le lien du Sheet.
-- [ ] **Question ouverte** : visuels de post dédiés au format portrait 1080 × 1350, dans le style des couvertures. Les posts de lundi et de samedi réutilisent pour l'instant les couvertures Facebook, au format paysage, qu'Instagram coupera un peu.
-- [ ] Mentions légales encore « à compléter » sur le site : Meta peut demander une adresse et une raison sociale s'il vérifie l'entreprise.
+Constaté :
+- Meta **refuse la programmation sur Instagram** pour ce compte (403). Muse publie Instagram en direct, avec l'approbation du propriétaire sur sa carte, à l'heure voulue. Facebook se programme normalement.
+- Muse ne sait ni épingler un post ni ajouter une musique : c'est au propriétaire, dans les applis.
+
+## À faire à la prochaine session
+
+Propriétaire :
+- [ ] Publier **P-010** sur TikTok, à la main (`video-presentation.mp4`, texte de la ligne, musique choisie dans TikTok). Ou attendre la version avec voix (`docs/reseaux/sorties/presentation/video.mp4`, 25 s).
+- [ ] Épingler P-007 en haut de la Page Facebook, P-008 et P-009 en haut du profil Instagram.
+- [ ] Relire **P-003 à P-006** (mercredi 02/12 et samedi 05/12) : « Validé », « À corriger » ou « Refusé ». P-003 et P-004 disent « Vous voyez la tasse en 3D » : vrai tant que le site en ligne est en 3D, faux dès que la 2D y part (voir plus bas). Le plus sûr : les passer en « À corriger » pour que Claude retire « en 3D ».
+- [ ] Confirmer le lien Instagram ↔ Page dans Meta Business Suite (cause possible du refus 403).
+- [ ] Vérifier que la bio Instagram ne parle plus de Mobile Money (Muse proposait de la corriger).
+- [ ] Faire créer par Muse la session hebdomadaire (proposé : dimanche 10 h, Madagascar). Pour Instagram, elle ne peut que publier en direct : prévoir de lui dire « publie maintenant » à 18 h les jours de post, ou programmer depuis l'appli Instagram.
+- [ ] Régler WhatsApp Business (textes dans « Présentation » ci-dessous) et créer le TikTok s'il ne l'est pas.
+- [ ] Facultatif : installer « Google Drive pour ordinateur » pour que le script copie les fichiers dans le Drive tout seul.
+
+Claude :
+- [ ] Lire l'état du Sheet (statuts, notes de Muse, chiffres des posts publiés).
+- [ ] Reprendre les lignes « À corriger » (P-003, P-004 si demandé).
+- [ ] **Préparer la semaine du 07/12** (lundi 07, mercredi 09, samedi 12) avec les gabarits : un fichier `docs/reseaux/posts/<id>.json` par post, au moins une vidéo avec voix `siwis`, planche relue, lignes au Sheet en « Rédigé ». Relever les prix sur le site en ligne le jour même ; ne montrer que les produits publiés (la tasse seule au 28/11).
+- [ ] Après dépôt des fichiers dans le Drive par le propriétaire, mettre les liens dans la colonne Image (connecteur Drive : recherche dans le dossier).
+
+En attente d'une décision du propriétaire :
+- [ ] **Mettre la 2D en ligne** : le chantier du 25/11 (2D, t-shirt, short) n'est ni vérifié ni committé, et le site en ligne montre encore la 3D alors que les posts montrent la 2D. Tâche de développement à part entière (vérification complète, puis `main` à sa demande : 15 crédits Netlify).
+- [ ] Publicité payante : après une à deux semaines de posts et le lien Instagram ↔ Page confirmé.
+- [ ] Mentions légales du site encore « à compléter » (Meta peut les demander).
 
 ## Présentation (décidée le 28/11/2026)
 

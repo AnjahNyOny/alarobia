@@ -56,6 +56,7 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 | 25/11/2026 | Plan de la 7B validé par le propriétaire. SMS remplacés par deux liens au choix du vendeur, WhatsApp et SMS (beaucoup de clients n'ont pas WhatsApp), au texte prérempli : tâche 7.15. |
 | 28/11/2026 | Réseaux sociaux, images de marque (`scripts/marque-reseaux.mjs`, fichiers dans `docs/marque/reseaux/`) : photo de profil indigo en principal, raphia en second, les trois autres (blanc, latérite, ficelle) gardées pour les occasions ; les quatre couvertures (A semaine, B enseigne, C tasse, D ficelle) et les deux séries de stories à la une (latérite, blanc) validées. |
 | 28/11/2026 | Publications : Claude rédige dans le Google Sheet « Planning Alarobia » (Drive du propriétaire, dossier « Alarobia – Réseaux sociaux »), le propriétaire valide, Muse (agent de Meta) programme sur Facebook et Instagram et relève les chiffres. Pas de n8n. Lundi, mercredi et samedi à 18 h (heure de Madagascar), en français seulement. TikTok publié à la main. |
+| 28/11/2026 | Réseaux sociaux : personnalisation montrée en **2D** sur les réseaux (la 3D a déçu le propriétaire). Visuels fabriqués par des gabarits en code (`scripts/reseaux/fabriquer.mjs`, un fichier JSON par post), voix off Piper en français, voix `siwis`, sous-titres incrustés. L'artefact Design de Claude ne sert qu'à explorer une nouvelle direction. Présentation publiée le 28/11 sur Facebook et Instagram. |
 
 ## Avancement
 
