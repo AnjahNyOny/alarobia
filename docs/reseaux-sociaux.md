@@ -13,8 +13,9 @@ Fait :
 À faire :
 - [ ] **Propriétaire** : créer la Page Facebook, l'Instagram professionnel `@alarobia.shop` lié à la Page, le TikTok et le WhatsApp Business. C'était en cours le 28/11, avec la fiche ci-dessous.
 - [ ] **Propriétaire** : relire P-001 à P-006 et passer chaque ligne en « Validé », « À corriger » ou « Refusé ». La première semaine commence le lundi 30/11 : si les comptes ne sont pas prêts, Claude décale les dates.
-- [ ] **Claude** : le connecteur Google Sheets a été ajouté sur claude.ai le 28/11, mais il n'apparaissait pas dans la session. Si `/mcp` ne le recharge pas, relancer Claude Code. Il doit être branché sur le même compte Google que le connecteur Drive (compte personnel du propriétaire, propriétaire du Sheet).
-- [ ] **Claude**, dès que le connecteur Sheets est là : vérifier que les listes déroulantes (Réseau, Format, Statut) et les couleurs des statuts ont survécu à la conversion du .xlsx, et corriger dans le même fichier.
+- [x] **Claude** : connecteur Google Sheets branché dans Claude Code (vérifié le 28/11/2026). Claude modifie maintenant le Sheet en place.
+- [x] **Claude** : listes déroulantes (Réseau, Format, Statut) présentes sur les lignes 3 à 200, et couleurs des statuts Validé, Programmé, Publié, À corriger, Refusé en place après la conversion du .xlsx. « Rédigé » reste sans couleur, c'est voulu.
+- [ ] **Avant le 02/12** : P-003 et P-004 disent « Vous voyez la tasse en 3D ». Un chantier non committé remplace la 3D par des maquettes 2D (et ajoute t-shirt et short). S'il part en ligne avant le mercredi, corriger ces deux textes.
 - [ ] **Propriétaire** : donner à Muse sa consigne permanente (plus bas), avec le lien du Sheet.
 - [ ] **Question ouverte** : visuels de post dédiés au format portrait 1080 × 1350, dans le style des couvertures. Les posts de lundi et de samedi réutilisent pour l'instant les couvertures Facebook, au format paysage, qu'Instagram coupera un peu.
 - [ ] Mentions légales encore « à compléter » sur le site : Meta peut demander une adresse et une raison sociale s'il vérifie l'entreprise.
