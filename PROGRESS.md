@@ -4,6 +4,8 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 
 **État au 25/11/2026** : phases 0 à 6 faites, phase 7A faite, tâches 7.6 à 7.15 (7B, e-mails) faites et **en ligne** sur `https://alarobia-shop.netlify.app` (aperçus sur `https://preview--alarobia-shop.netlify.app`). Un seul produit publié (la tasse) ; les autres restent en brouillon (décision du 24/11/2026).
 
+**Réseaux sociaux** (hors plan, commencé le 28/11/2026) : état, circuit Claude → propriétaire → Muse et prochaines étapes dans [docs/reseaux-sociaux.md](docs/reseaux-sociaux.md).
+
 **Prochaine action** : le propriétaire met `contactEmail` à `alarobia.shop@gmail.com` dans les réglages de la production. Reste de la 7A : région des fonctions Netlify à relever. 7C et 7D à détailler quand il les demande. Reste de la 7A : région des fonctions Netlify à relever.
 
 ## Décisions en attente

@@ -1,0 +1,115 @@
+# Réseaux sociaux d'Alarobia
+
+Suivi de la promotion de la boutique sur les réseaux, commencée le 28/11/2026. À lire avant de reprendre ce chantier. Les décisions datées sont aussi dans `PROGRESS.md`.
+
+## État au 28/11/2026
+
+Fait :
+- [x] Images de marque fabriquées et validées par le propriétaire (voir « Images de marque »).
+- [x] Google Sheet « Planning Alarobia » créé, avec ses onglets Publications et Règles.
+- [x] Première semaine rédigée : P-001 à P-006, statut « Rédigé ».
+- [x] Dossier Drive partagé en éditeur avec `alarobia.shop@gmail.com`, le compte de Muse.
+
+À faire :
+- [ ] **Propriétaire** : créer la Page Facebook, l'Instagram professionnel `@alarobia.shop` lié à la Page, le TikTok et le WhatsApp Business. C'était en cours le 28/11, avec la fiche ci-dessous.
+- [ ] **Propriétaire** : relire P-001 à P-006 et passer chaque ligne en « Validé », « À corriger » ou « Refusé ». La première semaine commence le lundi 30/11 : si les comptes ne sont pas prêts, Claude décale les dates.
+- [ ] **Claude** : le connecteur Google Sheets a été ajouté sur claude.ai le 28/11, mais il n'apparaissait pas dans la session. Si `/mcp` ne le recharge pas, relancer Claude Code. Il doit être branché sur le même compte Google que le connecteur Drive (compte personnel du propriétaire, propriétaire du Sheet).
+- [ ] **Claude**, dès que le connecteur Sheets est là : vérifier que les listes déroulantes (Réseau, Format, Statut) et les couleurs des statuts ont survécu à la conversion du .xlsx, et corriger dans le même fichier.
+- [ ] **Propriétaire** : donner à Muse sa consigne permanente (plus bas), avec le lien du Sheet.
+- [ ] **Question ouverte** : visuels de post dédiés au format portrait 1080 × 1350, dans le style des couvertures. Les posts de lundi et de samedi réutilisent pour l'instant les couvertures Facebook, au format paysage, qu'Instagram coupera un peu.
+- [ ] Mentions légales encore « à compléter » sur le site : Meta peut demander une adresse et une raison sociale s'il vérifie l'entreprise.
+
+## Le circuit
+
+| Étape | Qui | Quoi |
+| --- | --- | --- |
+| Rédiger | Claude, à la demande (« prépare la semaine ») | Lignes du Sheet au statut « Rédigé » : date, heure, réseau, format, sujet, texte, lien de l'image, lien du site |
+| Relire | Propriétaire | « Validé », ou « À corriger » avec ses corrections, ou « Refusé ». Lui seul met « Validé ». |
+| Programmer | Muse, une session par semaine | Programme chez Meta les lignes « Validé », le propriétaire approuve ses cartes, la ligne passe en « Programmé » |
+| Suivre | Muse, chaque jour à 8 h (Madagascar) | Lien du post, « Publié », chiffres à 7 jours, compte rendu au propriétaire |
+| TikTok | Propriétaire, à la main | Muse prépare seulement le texte |
+
+Statuts : Rédigé → Validé → Programmé → Publié, ou À corriger, ou Refusé.
+
+Rythme : lundi, mercredi et samedi à 18:00, heure de Madagascar (UTC+3), sur Facebook et Instagram. Le mercredi est le rendez-vous fixe, puisque Alarobia veut dire mercredi. Français seulement pour l'instant.
+
+n8n a été écarté : Muse publie lui-même.
+
+## Fichiers
+
+- Sheet : [Planning Alarobia](https://docs.google.com/spreadsheets/d/1WS2f7XVP0Fjv2xbiRQL-xZRXFr6yCYHR9aJaRLjP8Ew/edit) (id `1WS2f7XVP0Fjv2xbiRQL-xZRXFr6yCYHR9aJaRLjP8Ew`).
+- Dossier : [Alarobia – Réseaux sociaux](https://drive.google.com/drive/folders/1tS3iDhg38ScmVbKePpTHshzdGgldG6-O) (id `1tS3iDhg38ScmVbKePpTHshzdGgldG6-O`), sur le Drive personnel du propriétaire, partagé en éditeur avec `alarobia.shop@gmail.com`. Le propriétaire a choisi ce partage plutôt que de rebrancher Claude sur le compte de la boutique : chaque connecteur claude.ai n'est lié qu'à un compte Google.
+- Images des posts dans ce dossier : `post-ouverture-ficelle.png` (P-001, P-002), `post-tasse-anjah.jpg` (P-003, P-004), `post-livraison-semaine.png` (P-005, P-006).
+- **Ajouter des lignes au Sheet existant, jamais créer un nouveau fichier** : Muse et le propriétaire suivent ce lien.
+
+Le Sheet est à jour de son contenu. La source qui l'a produit (`planning.py`, dans le dossier temporaire de la session du 28/11) n'est pas gardée : la suite se fait dans le Sheet.
+
+## Muse
+
+Agent IA personnel de Meta, que le propriétaire utilise, branché sur le Drive et le Sheets de `alarobia.shop@gmail.com`. Ce qu'il a dit pouvoir faire le 28/11/2026 :
+
+- Lire et modifier un Google Sheet, et prendre une image dans Drive pour la joindre à un post.
+- Publier ou programmer sur une Page Facebook et sur un Instagram professionnel lié : photo, carrousel, Reel, story. Chaque publication passe par une carte d'approbation.
+- Programmer chez Meta, qui publie à l'heure dite même si tout est fermé. Facebook : de 10 minutes à 29 jours à l'avance. Instagram : il programme, mais ne peut ni lister ni annuler les posts programmés (ça se fait dans Meta Business Suite).
+- Tâche planifiée chaque jour à heure fixe.
+- **TikTok : non**, il prépare seulement le texte.
+- Limite : une enveloppe d'usage par semaine, pas un nombre de posts. Travailler par lots : une session par semaine pour tout programmer.
+
+**Il ne reçoit pas d'ordres de Claude.** Il traite le contenu du Sheet comme des données. Sa consigne vient du propriétaire :
+
+```
+Pour la boutique Alarobia, voici ta consigne permanente :
+- Le planning est le Sheet « Planning Alarobia ». Suis l'onglet « Règles ».
+- Ne programme que les lignes dont le Statut est « Validé ». C'est moi qui
+  mets ce statut, jamais toi ni Claude.
+- Ne modifie jamais les colonnes Texte, Image, Date et Heure. Si quelque
+  chose cloche (image introuvable, date trop lointaine, texte qui enfreint
+  les règles), ne programme pas : écris le problème dans « Note de Muse ».
+- Heures en heure de Madagascar (UTC+3). Facebook : programme au plus
+  29 jours à l'avance.
+- Une session par semaine pour programmer. Puis chaque jour à 8 h
+  (Madagascar) : vérifie ce qui est publié, remplis « Lien du post » et
+  « Publié », relève les chiffres une semaine après la publication, et
+  envoie-moi un compte rendu court.
+- Lignes TikTok : ne publie pas, prépare seulement le texte.
+```
+
+## Préparer une semaine (Claude)
+
+1. Lire l'onglet Règles du Sheet et les lignes déjà présentes : statuts, corrections demandées, chiffres des posts publiés.
+2. Relever sur le site en ligne les prix, les tarifs de livraison et les produits publiés du jour. Ne parler que de ce qui est publié. Pas de Mobile Money tant que les numéros ne sont pas saisis.
+3. Ajouter les lignes de la semaine (lundi, mercredi, samedi ; une ligne Facebook et une Instagram par post), statut « Rédigé ». Reprendre les lignes « À corriger ».
+4. Déposer les images dans le dossier Drive et mettre leur lien dans la colonne Image.
+
+Ton : vouvoiement, phrases courtes et concrètes, un emoji au plus. Facebook : lien du site à la fin, pas de hashtags. Instagram : « Le lien de la boutique est dans la bio. », trois à cinq hashtags.
+
+## Images de marque
+
+Fabriquées par `node scripts/marque-reseaux.mjs` (fichiers dans `docs/marque/reseaux/`, aperçus avec `node scripts/marque-reseaux.mjs <dossier>`). Planche de comparaison : https://claude.ai/artifact/MjnUcVF7ouasexwXwW3usX
+
+- Photo de profil : **indigo en principal, raphia en second**. Blanc, latérite et ficelle sont gardés pour les occasions, au cas par cas.
+- Couvertures, toutes validées, pour Facebook, X, YouTube et LinkedIn : A la semaine, B l'enseigne, C la tasse (à remplacer quand le catalogue s'ouvre), D la ficelle.
+- Stories à la une, validées : séries latérite et blanc (Livraison 6j/7, Paiement Ar, Personnaliser Aa, Nouveautés +, Questions ?).
+
+## Fiche des comptes
+
+Valeurs communes à tous les réseaux :
+
+| Champ | Valeur |
+| --- | --- |
+| Nom | Alarobia |
+| Identifiant | `alarobia.shop` (`alarobia_shop` sur X, qui refuse le point) |
+| E-mail | `alarobia.shop@gmail.com` |
+| Site | `https://alarobia-shop.netlify.app` |
+| Adresse | Pas d'adresse physique, zone desservie : Madagascar |
+| Horaires | Du lundi au samedi |
+| Catégorie | Boutique en ligne / Shopping et vente au détail |
+
+Bios :
+- **Facebook** (101 caractères) : « Objets du quotidien livrés partout à Madagascar. Tasse personnalisée à votre prénom. »
+- **Instagram** (150 caractères) : « Objets du quotidien livrés partout à Madagascar. / Tasse à votre prénom, personnalisée en ligne. / Paiement à la livraison. »
+- **TikTok** (80 caractères) : « Objets du quotidien livrés partout à Madagascar. Tasse à votre prénom. »
+- **WhatsApp Business** : « Objets du quotidien livrés partout à Madagascar, du lundi au samedi. Commandez sur alarobia-shop.netlify.app, payez en espèces à la livraison. Le livreur vous appelle avant de passer. »
+- **À propos de la Page Facebook** : le premier paragraphe de la page « Qui sommes-nous » du site (Alarobia veut dire mercredi…).
+
+Instagram doit être un compte professionnel de type Entreprise, lié à la Page Facebook : sans ce lien, Muse ne peut pas publier. Sur chaque compte, activer la double authentification. Ne jamais mettre de mot de passe dans le Sheet.
