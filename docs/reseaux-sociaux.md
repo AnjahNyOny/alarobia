@@ -28,7 +28,7 @@ Fait :
 Une présentation par réseau, en plus de P-001 à P-006 laissés tels quels. Elle montre la personnalisation **2D** (choix du propriétaire : la 3D l'a déçu), sans jamais écrire « 3D ». Les tasses sont de vraies captures de la 2D locale ; le texte ne promet rien que la version en ligne (encore en 3D le 28/11) ne fasse.
 
 - Fichiers : `docs/marque/presentation/carrousel-1.png` à `-5.png` (1080 × 1350) et `video-presentation.mp4` (1080 × 1920, 18,5 s, sans son). Refaits par `node scripts/presentation-reseaux.mjs` et `BASE=http://localhost:3001 node scripts/video-presentation.mjs` (serveur avec la 2D lancé).
-- Sheet : P-007 (Facebook, carrousel), P-008 (Instagram, carrousel), P-009 (Instagram, Reel), P-010 (TikTok), le 29/11 à 18:00, « Rédigé ». Colonne Image à remplir quand les fichiers sont dans le dossier Drive.
+- Sheet : P-007 (Facebook, carrousel), P-008 (Instagram, carrousel), P-009 (Instagram, Reel), P-010 (TikTok), le 29/11 à 18:00, « Rédigé ». Fichiers déposés à la racine du dossier Drive et liens mis dans la colonne Image le 28/11 (dans l'ordre du carrousel, un lien par ligne).
 - À épingler : P-007 sur la Page ; P-008 et P-009 sur le profil Instagram.
 - WhatsApp Business (réglé à la main par le propriétaire) :
   - Catalogue : « Tasse en grès Vato, à votre prénom », 12 000 Ar, image `carrousel-2.png`, description « Impression du prénom ou de votre image : 3 000 Ar. Personnalisez-la sur alarobia-shop.netlify.app », lien de la fiche.
