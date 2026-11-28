@@ -1,0 +1,235 @@
+{
+  "id": "presentation",
+  "produit": "tasse-en-gres-vato",
+  "captures": {
+    "anjah": {
+      "texte": "Anjah",
+      "police": "enseigne",
+      "encre": "indigo"
+    },
+    "miora": {
+      "texte": "Miora",
+      "police": "ronde",
+      "encre": "laterite"
+    },
+    "hery": {
+      "texte": "Hery",
+      "police": "classique",
+      "encre": "lagon"
+    },
+    "fara": {
+      "texte": "Fara",
+      "police": "manuscrite",
+      "encre": "foret"
+    },
+    "anjah-ronde": {
+      "texte": "Anjah",
+      "police": "ronde",
+      "encre": "indigo"
+    },
+    "anjah-classique": {
+      "texte": "Anjah",
+      "police": "classique",
+      "encre": "indigo"
+    },
+    "anjah-manuscrite": {
+      "texte": "Anjah",
+      "police": "manuscrite",
+      "encre": "indigo"
+    },
+    "anjah-laterite": {
+      "texte": "Anjah",
+      "police": "enseigne",
+      "encre": "laterite"
+    },
+    "anjah-lagon": {
+      "texte": "Anjah",
+      "police": "enseigne",
+      "encre": "lagon"
+    },
+    "anjah-foret": {
+      "texte": "Anjah",
+      "police": "enseigne",
+      "encre": "foret"
+    }
+  },
+  "prononciation": {
+    "alarobia-shop.netlify.app": "alarobia shop, point netlify, point app"
+  },
+  "carrousel": [
+    {
+      "modele": "titre",
+      "fond": "indigo",
+      "titre": "Alarobia\nveut dire\nmercredi.",
+      "texte": "Le jour du marché, celui où l’on revient chaque semaine chercher ce dont la maison a besoin. Notre boutique fait pareil, en ligne, du lundi au samedi.",
+      "pied": "Objets du quotidien, livrés partout à Madagascar."
+    },
+    {
+      "modele": "produit",
+      "image": "anjah",
+      "titre": "La tasse Vato,\nà votre prénom.",
+      "etiquette": {
+        "texte": "12 000 Ar",
+        "x": 700,
+        "chute": 150,
+        "angle": 9
+      },
+      "texte": "Grès émaillé blanc mat, 30 cl.\nImpression du prénom ou de votre image : 3 000 Ar."
+    },
+    {
+      "modele": "grille",
+      "fond": "blanc",
+      "titre": "Vous la voyez\navant de la\ncommander.",
+      "etiquette": {
+        "texte": "Aa",
+        "couleur": "blanc",
+        "taille": 96,
+        "x": 860,
+        "chute": 60,
+        "angle": -8
+      },
+      "images": [
+        "anjah",
+        "miora",
+        "hery",
+        "fara"
+      ],
+      "etapes": [
+        "Écrivez le prénom sur la page de la tasse.",
+        "Choisissez l’écriture et la couleur du texte.",
+        "Ajoutez une image si vous voulez."
+      ]
+    },
+    {
+      "modele": "tableau",
+      "fond": "laterite",
+      "titre": "Livré partout\nà Madagascar.",
+      "etiquette": {
+        "texte": "6 jours sur 7",
+        "couleur": "blanc",
+        "taille": 96,
+        "x": 190,
+        "chute": 62,
+        "angle": -6
+      },
+      "lignes": [
+        [
+          "Antananarivo ville",
+          "1 à 2 jours ouvrés",
+          "3 000 Ar"
+        ],
+        [
+          "Environs d’Antananarivo",
+          "2 à 3 jours ouvrés",
+          "5 000 Ar"
+        ],
+        [
+          "Grandes villes de province",
+          "3 à 5 jours ouvrés",
+          "10 000 Ar"
+        ],
+        [
+          "Autres localités",
+          "5 à 8 jours ouvrés",
+          "15 000 Ar"
+        ]
+      ],
+      "pied": "Offerte dès 150 000 Ar d’achat.\nPas de livraison le dimanche."
+    },
+    {
+      "modele": "fin",
+      "fond": "raphia",
+      "titre": "Vous payez\nà la livraison.",
+      "texte": "En espèces, quand le livreur vous remet le colis. Il vous appelle avant de passer.",
+      "etiquette": {
+        "texte": "Espèces",
+        "couleur": "indigo",
+        "taille": 104,
+        "x": 640,
+        "chute": 70,
+        "angle": 10
+      }
+    }
+  ],
+  "video": {
+    "voix": "siwis",
+    "scenes": [
+      {
+        "modele": "titre",
+        "fond": "indigo",
+        "titre": "Votre prénom\nsur une tasse.",
+        "texte": "Alarobia, objets du quotidien livrés partout à Madagascar.",
+        "voix": "Votre prénom, sur une tasse.",
+        "duree": 2.2
+      },
+      {
+        "modele": "objet",
+        "legende": "Écrivez le prénom.",
+        "frappe": {
+          "texte": "Anjah",
+          "police": "enseigne",
+          "encre": "indigo"
+        },
+        "voix": "Écrivez le prénom sur le site.",
+        "duree": 2.6
+      },
+      {
+        "modele": "objet",
+        "legende": "Choisissez l’écriture.",
+        "suite": [
+          "anjah-ronde",
+          "anjah-classique",
+          "anjah-manuscrite",
+          "anjah"
+        ],
+        "voix": "Choisissez l’écriture.",
+        "duree": 2.8
+      },
+      {
+        "modele": "objet",
+        "legende": "Et la couleur du texte.",
+        "suite": [
+          "anjah-laterite",
+          "anjah-lagon",
+          "anjah-foret",
+          "anjah"
+        ],
+        "voix": "Et la couleur du texte.",
+        "duree": 2.4
+      },
+      {
+        "modele": "produit",
+        "image": "anjah",
+        "etiquette": {
+          "texte": "12 000 Ar",
+          "x": 560,
+          "chute": 120,
+          "angle": 8
+        },
+        "texte": "+ 3 000 Ar pour l’impression.",
+        "voix": "La tasse coûte 12 000 Ar, plus 3 000 Ar pour l’impression."
+      },
+      {
+        "modele": "titre",
+        "fond": "laterite",
+        "titre": "Livré partout\nà Madagascar.",
+        "texte": "Vous payez en espèces, à la livraison. Le livreur vous appelle avant de passer.",
+        "etiquette": {
+          "texte": "6 jours sur 7",
+          "couleur": "blanc",
+          "x": 260,
+          "chute": 80,
+          "angle": -6
+        },
+        "voix": "Livrée partout à Madagascar. Vous payez en espèces, à la livraison."
+      },
+      {
+        "modele": "fin",
+        "fond": "raphia",
+        "texte": "Écrivez votre prénom sur le site, la tasse arrive chez vous.",
+        "voix": "Commandez sur alarobia-shop.netlify.app",
+        "titre": "Commandez\nsur le site."
+      }
+    ]
+  }
+}

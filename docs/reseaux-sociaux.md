@@ -27,7 +27,7 @@ Fait :
 
 Une présentation par réseau, en plus de P-001 à P-006 laissés tels quels. Elle montre la personnalisation **2D** (choix du propriétaire : la 3D l'a déçu), sans jamais écrire « 3D ». Les tasses sont de vraies captures de la 2D locale ; le texte ne promet rien que la version en ligne (encore en 3D le 28/11) ne fasse.
 
-- Fichiers : `docs/marque/presentation/carrousel-1.png` à `-5.png` (1080 × 1350) et `video-presentation.mp4` (1080 × 1920, 18,5 s, sans son). Refaits par `node scripts/presentation-reseaux.mjs` et `BASE=http://localhost:3001 node scripts/video-presentation.mjs` (serveur avec la 2D lancé).
+- Fichiers de la première version (ceux du Drive) : `docs/marque/presentation/carrousel-1.png` à `-5.png` et `video-presentation.mp4` (18,5 s, sans voix). Leur description est maintenant `docs/reseaux/posts/presentation.json` (voir « Fabriquer un post ») ; la version refaite a une voix off et dure 25 s.
 - Sheet : P-007 (Facebook, carrousel), P-008 (Instagram, carrousel), P-009 (Instagram, Reel), P-010 (TikTok), le 29/11 à 18:00, « Rédigé ». Fichiers déposés à la racine du dossier Drive et liens mis dans la colonne Image le 28/11 (dans l'ordre du carrousel, un lien par ligne).
 - À épingler : P-007 sur la Page ; P-008 et P-009 sur le profil Instagram.
 - WhatsApp Business (réglé à la main par le propriétaire) :
@@ -37,6 +37,15 @@ Une présentation par réseau, en plus de P-001 à P-006 laissés tels quels. El
   - Réponse rapide `/commander` : « Ouvrez la page de la tasse, écrivez le prénom, choisissez l'écriture et la couleur, puis ajoutez au panier. Le livreur vous appelle avant de passer et vous payez en espèces. »
   - Statut : `carrousel-1.png`, puis `carrousel-2.png`.
 - Publicité payante : plus tard (une à deux semaines de posts d'abord, lien Instagram–Page confirmé). Le Reel en pub « Envoyer un message WhatsApp », Antananarivo, budget fixé par le propriétaire.
+
+## Fabriquer un post (décidé le 28/11/2026)
+
+Les visuels sortent de gabarits en code, pas d'un outil de dessin : un post se décrit dans `docs/reseaux/posts/<id>.json` (format dans `docs/reseaux/posts/LISEZMOI.md`), puis `node scripts/reseaux/fabriquer.mjs docs/reseaux/posts/<id>.json` fait les captures de la 2D, le carrousel, la vidéo avec voix off et sous-titres, et une planche de contrôle. L'artefact Design de Claude sert à chercher une nouvelle direction visuelle ; une fois choisie, elle devient un modèle de `scripts/reseaux/navigateur.js`.
+
+- Voix : Piper (`uv tool install piper-tts`), en français, voix dans `~/.local/share/piper-voices` (fichiers `.onnx` et `.onnx.json` sur huggingface.co/rhasspy/piper-voices). Utilisables pour une boutique : `siwis` (femme, CC-BY 4.0, base SIWIS de l'université d'Édimbourg), `jessica` et `pierre` (UPMC, CC-BY-SA 4.0). Écartée : `tom` (AGPL). Échantillons dans `docs/reseaux/sorties/voix/`.
+- Musique : pas dans la vidéo ; elle s'ajoute dans l'appli Instagram ou TikTok, sous la voix.
+- Drive : le script copie les fichiers dans « Alarobia – Réseaux sociaux/<id> » si l'appli Google Drive pour ordinateur tourne (absente du Mac le 28/11). Sinon, glisser le dossier à la main. Claude met ensuite les liens dans la colonne Image avec le connecteur Drive.
+- Instagram : Muse a fini par publier P-008 et P-009, après un premier refus de programmation (403).
 
 ## Le circuit
 
