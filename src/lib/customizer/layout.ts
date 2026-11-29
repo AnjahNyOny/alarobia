@@ -8,12 +8,11 @@ import { cleanText, COLORS, type Design, type FontKey, type Template } from "../
  * le client voit est donc ce que le vendeur imprime.
  */
 
-/** Zone imprimable de chaque gabarit, en millimètres. Les modèles 3D et l'aperçu à plat s'y conforment. */
+/** Zone imprimable de chaque gabarit, en millimètres. Les mockups et le fichier d'impression s'y conforment. */
 export const PRINT_ZONES: Record<Template, { width: number; height: number }> = {
   mug: { width: 90, height: 75 },
-  gourde: { width: 60, height: 110 },
-  carnet: { width: 110, height: 150 },
-  tote: { width: 260, height: 280 },
+  tshirt: { width: 280, height: 320 },
+  short: { width: 140, height: 160 },
 };
 
 /** Marge intérieure, en part du petit côté : rien ne s'imprime au ras du bord. */
@@ -95,13 +94,15 @@ export function layoutDesign(template: Template, design: Design, measure: Measur
     const requested = (TEXT_MIN + (TEXT_MAX - TEXT_MIN) * (design.textSize / 100)) * Math.min(innerWidth, innerHeight);
     const { size, lines } = fitText(content.split(" "), design.font, requested, innerWidth, innerHeight, measure);
     const lineHeight = size * LINE_HEIGHT;
+    const widest = Math.max(...lines.map((l) => l.width));
+    const x = margin + widest / 2 + (innerWidth - widest) * (design.textX / 100);
     const top = margin + (innerHeight - lines.length * lineHeight) * (design.textY / 100);
     text = {
       font: design.font,
       color: COLORS[design.ink],
       size,
       lineHeight,
-      lines: lines.map((line, i) => ({ ...line, x: width / 2, y: top + (i + 0.5) * lineHeight })),
+      lines: lines.map((line, i) => ({ ...line, x, y: top + (i + 0.5) * lineHeight })),
     };
   }
 

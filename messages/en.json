@@ -162,9 +162,9 @@
     },
     "demo": {
       "label": "Write your first name",
-      "hint": "It appears on the mug. Colour, lettering and image come next.",
+      "hint": "It appears on the mug. Side, lettering and image come next.",
       "cta": "Personalise this mug",
-      "alt": "Laterite red mug bearing the name {name}"
+      "alt": "White mug bearing the name {name}"
     }
   },
   "card": {
@@ -487,20 +487,19 @@
       "photos": "Photos",
       "custom": "Personalise"
     },
-    "alt": "Preview of your {name}, colour {color}",
-    "dragHint": "Drag to turn the object.",
-    "flatOnly": "Flat preview: 3D is not available on this device.",
-    "flatChosen": "Flat preview.",
-    "see3d": "View in 3D",
-    "seeFlat": "View flat",
-    "turnLeft": "Turn left",
-    "turnRight": "Turn right",
+    "alt": "Preview of your {name}, {side}",
+    "dragHint": "Drag your text or image to position it.",
+    "emptyHint": "Write some text or add an image to personalise this item.",
     "invite": {
       "title": "Put your name on it",
-      "text": "Colour, text, image: personalise this item and see the result live. {surcharge} for printing.",
-      "textFree": "Colour, text, image: personalise this item and see the result live."
+      "text": "Side, text, image: personalise this item and see the result live. {surcharge} for printing.",
+      "textFree": "Side, text, image: personalise this item and see the result live."
     },
-    "color": "Colour",
+    "side": "Side to print",
+    "sides": {
+      "front": "Front",
+      "back": "Back"
+    },
     "text": "Your text",
     "textPlaceholder": "A name, a word…",
     "counter": "{count} / {max}",
@@ -514,6 +513,7 @@
     },
     "ink": "Text colour",
     "textSize": "Text size",
+    "textX": "Left, right",
     "textY": "Text height",
     "image": "Your image",
     "imageAdd": "Add an image",
@@ -542,6 +542,7 @@
       "color": "This colour is not offered for this item.",
       "textTooLong": "The text is too long for this item.",
       "image": "The image could not be found. Send it again.",
+      "empty": "Add some text or an image before adding to the cart.",
       "files": "The preview could not be saved. Try again."
     }
   },
@@ -596,24 +597,21 @@
     },
     "customization": {
       "title": "Personalisation",
-      "description": "The customer picks a colour, adds text or an image, and sees the item in 3D on the product page.",
+      "description": "The customer picks the side to print, adds text or an image, and places their design live on the item.",
       "template": "Template",
-      "templateHint": "The item's 3D shape. Without a template, the product sells as is.",
+      "templateHint": "The shape of the item to personalise. Without a template, the product sells as is.",
       "templates": {
         "none": "None: not personalisable",
         "mug": "Mug",
-        "gourde": "Water bottle",
-        "carnet": "Notebook",
-        "tote": "Tote bag"
+        "tshirt": "T-shirt",
+        "short": "Shorts"
       },
-      "colors": "Colours offered",
-      "colorsHint": "The customer chooses among these colours. At least one.",
       "textMax": "Maximum text length",
       "textMaxHint": "In characters, from 0 to {max}. 0: no text on this item.",
       "image": "Customers can add an image",
       "imageHint": "A photo or logo, uploaded from the product page.",
       "surcharge": "Printing surcharge ({currency})",
-      "surchargeHint": "Added to the price only when the customer has text or an image printed. A colour choice alone stays at the base price. Empty: no surcharge."
+      "surchargeHint": "Added to the price when the customer has text or an image printed. Empty: no surcharge."
     },
     "category": {
       "name": "Name",
@@ -645,9 +643,9 @@
       "categoryInUse": "Not possible: {count, plural, one {# product still uses} other {# products still use}} this category.",
       "custom": {
         "template": "Choose a template from the list.",
-        "colorsMissing": "Tick at least one colour.",
         "colorUnknown": "This colour is not in the palette.",
         "textMax": "Enter a whole number between 0 and {max}.",
+        "nothingAllowed": "Allow at least text or an image.",
         "surcharge": "Invalid surcharge.",
         "surchargeTooHigh": "The price and surcharge together exceed the {max} limit."
       },
@@ -741,9 +739,9 @@
       "zone": "Delivery zone",
       "promised": "Promised by {date} at the latest",
       "custom": {
-        "preview": "Preview of the personalised item: {template}, {color}",
+        "preview": "Preview of the personalised item: {template}, {side}",
         "template": "Item",
-        "color": "Item colour",
+        "side": "Side to print",
         "text": "Text to print",
         "font": "Lettering",
         "ink": "Text colour",

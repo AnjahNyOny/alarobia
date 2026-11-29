@@ -35,6 +35,7 @@ export async function addCustomized(input: { productId: string; quantity: number
   const parsed = parseDesign(input.design, options);
   if (!parsed.ok) return { error: t(parsed.error) };
   const { design } = parsed;
+  if (!isPrinted(design)) return { error: t("empty") };
   if (design.image && !(await uploaded(design.image))) return { error: t("image") };
 
   // Le même dessin déjà dans le panier : on augmente la quantité de sa ligne au lieu d'en créer une seconde.

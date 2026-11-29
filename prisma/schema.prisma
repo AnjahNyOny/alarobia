@@ -94,7 +94,7 @@ model Product {
   translations         ProductTranslation[]
   // Personnalisation (phase 4). Un gabarit vide : le produit n'est pas personnalisable.
   // Valeurs autorisées et lecture de ces champs : src/lib/customization.ts.
-  customTemplate       String               @default("") // "" | mug | gourde | carnet | tote
+  customTemplate       String               @default("") // "" | mug | tshirt | short
   customColors         String               @default("") // clés de couleur séparées par des virgules : blanc,laterite,indigo
   customTextMax        Int                  @default(0) // longueur maximale du texte ; 0 : pas de texte
   customImage          Boolean              @default(false) // le client peut envoyer une image
@@ -115,11 +115,13 @@ model Customization {
   id        String    @id @default(cuid())
   productId String
   product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  side      String    @default("front") // front | back
   color     String // clé de couleur de l'objet
   text      String    @default("")
   font      String    @default("enseigne")
   ink       String    @default("indigo") // couleur du texte
   textSize  Int       @default(50) // tailles et positions : de 0 à 100
+  textX     Int       @default(50)
   textY     Int       @default(50)
   image     String? // image envoyée par le client
   imageSize Int       @default(60)

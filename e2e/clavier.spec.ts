@@ -237,14 +237,15 @@ test("personnalisation de la tasse au clavier", async ({ page }) => {
   await focused(custom);
   await expect(custom).toHaveAttribute("aria-selected", "true");
   await expectFocusShown(page, "onglet Personnaliser");
-  await expect(page.locator('[data-view="3d"] canvas')).toBeVisible();
+  await expect(page.locator('[data-view="mockup"]')).toBeVisible();
 
-  // Couleur : groupe radio, flèches.
-  const white = page.getByRole("radio", { name: "Blanc" });
-  await tabTo(page, white, { step: "couleur" });
+  // Face à imprimer : groupe radio, flèches.
+  const front = page.getByRole("radio", { name: "Devant" });
+  await tabTo(page, front, { step: "face à imprimer" });
   await page.keyboard.press("ArrowRight");
-  await expect(white).not.toBeChecked();
-  await expectFocusShown(page, "couleur choisie aux flèches");
+  await expect(front).not.toBeChecked();
+  await expect(page.getByRole("radio", { name: "Arrière" })).toBeChecked();
+  await expectFocusShown(page, "face choisie aux flèches");
 
   await tabTo(page, page.getByLabel("Votre texte"), { step: "texte" });
   await page.keyboard.type("Fara");
@@ -262,33 +263,22 @@ test("personnalisation de la tasse au clavier", async ({ page }) => {
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
   expect(Number(await size.inputValue())).toBe(before + 2);
-  const height = page.getByLabel("Hauteur du texte");
+  const horiz = page.getByLabel("Gauche, droite");
+  await tabTo(page, horiz, { step: "position horizontale du texte" });
+  const leftVal = Number(await horiz.inputValue());
+  await page.keyboard.press("ArrowRight");
+  expect(Number(await horiz.inputValue())).toBe(leftVal + 1);
+  const height = page.getByLabel("Haut, bas");
   await tabTo(page, height, { step: "hauteur du texte" });
   const top = Number(await height.inputValue());
   await page.keyboard.press("ArrowLeft");
   expect(Number(await height.inputValue())).toBe(top - 1);
 
-  // Rotation de la scène : boutons ordinaires (Maj+Tab : ils sont avant les réglages).
-  const left = page.getByRole("button", { name: "Tourner vers la gauche" });
-  await tabTo(page, left, { back: true, step: "rotation" });
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Tab");
-  await focused(page.getByRole("button", { name: "Tourner vers la droite" }));
-  await page.keyboard.press("Space");
-
-  // Bascule 3D / à plat.
-  const toFlat = page.getByRole("button", { name: "Voir à plat" });
-  await tabTo(page, toFlat, { step: "vue à plat" });
-  await page.keyboard.press("Enter");
-  await expect(page.locator('[data-view="flat"]')).toBeVisible();
-  // Le bouton change de libellé sans perdre le focus.
-  await focused(page.getByRole("button", { name: "Voir en 3D" }));
-
   const add = page.getByRole("button", { name: "Ajouter au panier" });
   await tabTo(page, add, { step: "ajout" });
   await page.keyboard.press("Enter");
   const drawer = page.getByRole("dialog");
-  await expect(drawer.getByText(/Personnalisé : .*« Fara »/)).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await expect(drawer.getByText(/Personnalisé : Arrière, « Fara »/)).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   // Même enchaînement que sur une fiche ordinaire : le tiroir s'ouvre sur la tasse ajoutée, le focus y entre, Échap le rend au bouton.
   expect(await dialogOnOpen(page), "le tiroir s'ouvre sur le panier à jour, pas sur le panier vide").toContain("« Fara »");
   await expectFocusInside(drawer, "le focus entre dans le tiroir");
@@ -381,37 +371,13 @@ test("connexion refusée : le message est annoncé et le focus n'est pas perdu",
 test.describe("moins d'animations", () => {
   test.use({ reducedMotion: "reduce" });
 
-  test("la tasse ne se balance pas et le tiroir s'ouvre sans transition", async ({ page }) => {
+  test("le tiroir s'ouvre sans transition", async ({ page }) => {
     await page.goto("/fr/products/tasse-en-gres-vato");
-    await tabTo(page, page.getByRole("tab", { name: "Photos" }));
-    await page.keyboard.press("ArrowRight");
-    const frame = page.locator('[data-view="3d"]');
-    await expect(frame.locator("canvas")).toBeVisible();
-    const frames = (n: number) => page.evaluate((count) => new Promise<void>((done) => { let i = 0; const next = () => (++i >= count ? done() : requestAnimationFrame(next)); requestAnimationFrame(next); }), n);
-    await frames(10);
-    const first = await frame.screenshot();
-    await frames(40);
-    expect((await frame.screenshot()).equals(first), "la scène bouge alors que l'utilisateur demande moins d'animations").toBe(true);
-
-    await tabTo(page, page.getByRole("button", { name: /^Panier/ }), { back: true });
+    await tabTo(page, page.getByRole("button", { name: /^Panier/ }));
     await page.keyboard.press("Enter");
     const drawer = page.getByRole("dialog");
     await expect(drawer).toBeVisible();
     const longest = await drawer.evaluate((el) => Math.max(...getComputedStyle(el).transitionDuration.split(",").map((d) => parseFloat(d) * (d.trim().endsWith("ms") ? 1 : 1000))));
     expect(longest, "durée de transition du tiroir (ms)").toBeLessThanOrEqual(10);
-  });
-
-  test("témoin : sans préférence, la tasse se balance", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/fr/products/tasse-en-gres-vato");
-    await tabTo(page, page.getByRole("tab", { name: "Photos" }));
-    await page.keyboard.press("ArrowRight");
-    const frame = page.locator('[data-view="3d"]');
-    await expect(frame.locator("canvas")).toBeVisible();
-    const frames = (n: number) => page.evaluate((count) => new Promise<void>((done) => { let i = 0; const next = () => (++i >= count ? done() : requestAnimationFrame(next)); requestAnimationFrame(next); }), n);
-    await frames(10);
-    const first = await frame.screenshot();
-    await frames(40);
-    expect((await frame.screenshot()).equals(first)).toBe(false);
   });
 });

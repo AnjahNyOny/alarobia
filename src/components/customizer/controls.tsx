@@ -9,17 +9,18 @@ import { AddToCart } from "@/components/store/add-to-cart";
 import { useCartUI } from "@/components/store/cart-context";
 import { Stepper } from "@/components/store/quantity";
 import { Button } from "@/components/ui/button";
-import { cleanText, COLOR_KEYS, COLORS, FONTS, inkFor, inkReadable, isPrinted, textLength, type ColorKey, type Design } from "@/lib/customization";
+import { cleanText, COLOR_KEYS, COLORS, FONTS, inkReadable, isPrinted, SIDES, textLength, type ColorKey, type Design } from "@/lib/customization";
+import { MOCKUPS } from "@/lib/customizer/mockup";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload";
 import { cn } from "@/lib/utils";
 import { useCustomizer } from "./customizer-context";
 import { fontStyle } from "./fonts";
 import { canvasBlob, sendBlob, sendImage, type SendError } from "./send-image";
-import { ensureFont, loadImage, paintFlat, paintZone } from "./texture";
+import { ensureFont, loadImage, paintMockup, paintZone } from "./texture";
 
 /**
  * Colonne de droite de la fiche d'un produit personnalisable. Onglet « Photos » : l'achat habituel et une
- * invitation à personnaliser. Onglet « Personnaliser » : les réglages, tous de vrais champs de formulaire.
+ * invitation à personnaliser. Onglet « Personnaliser » : choix de la face, texte, image et placement.
  */
 const STONE = "#f3f2ee"; // fond des vignettes, comme les photos du catalogue
 
@@ -107,29 +108,32 @@ export function BuyBox({ productId, stock, surcharge, total, children }: { produ
 
   const add = () =>
     start(async () => {
+      if (!printed) return;
       const final: Design = { ...design, text };
       try {
-        const image = final.image ? await loadImage(`/uploads/${final.image}`) : null;
-        await ensureFont(final.font, final.text);
+        const [mockupPhoto, image] = await Promise.all([
+          loadImage(MOCKUPS[options.template][final.side].src),
+          final.image ? loadImage(`/uploads/${final.image}`) : Promise.resolve(null),
+          ensureFont(final.font, final.text),
+        ]);
         const canvas = document.createElement("canvas");
-        paintFlat(canvas, options.template, final, image, 640, STONE);
+        paintMockup(canvas, options.template, final, mockupPhoto, image, 640, { background: STONE });
         const preview = await sendBlob(await canvasBlob(canvas, "image/jpeg", 0.86));
         if (!preview.ok) return void toast.error(t(`upload.${preview.error}`));
 
         let print: string | null = null;
-        if (printed) {
-          // Le fichier d'impression est un PNG à fond transparent ; une photo très détaillée peut dépasser la limite d'envoi, on réduit alors.
-          for (const side of [undefined, 1200, 900]) {
-            paintZone(canvas, options.template, final, image, side);
-            const blob = await canvasBlob(canvas, "image/png");
-            if (blob.size > MAX_UPLOAD_BYTES) continue;
-            const sent = await sendBlob(blob);
-            if (!sent.ok) return void toast.error(t(`upload.${sent.error}`));
-            print = sent.image.name;
-            break;
-          }
-          if (!print) return void toast.error(t("upload.tooLarge"));
+        // Le fichier d'impression est un PNG à fond transparent ; une photo très détaillée peut dépasser la limite d'envoi, on réduit alors.
+        for (const side of [undefined, 1200, 900]) {
+          paintZone(canvas, options.template, final, image, side);
+          const blob = await canvasBlob(canvas, "image/png");
+          if (blob.size > MAX_UPLOAD_BYTES) continue;
+          const sent = await sendBlob(blob);
+          if (!sent.ok) return void toast.error(t(`upload.${sent.error}`));
+          print = sent.image.name;
+          break;
         }
+        if (!print) return void toast.error(t("upload.tooLarge"));
+
         const res = await addCustomized({
           productId,
           quantity,
@@ -147,7 +151,19 @@ export function BuyBox({ productId, stock, surcharge, total, children }: { produ
 
   return (
     <div className="grid gap-7">
-      <Swatches legend={t("color")} name="couleur" colors={options.colors} value={design.color} onChange={(color) => change({ color, ink: inkFor(color, design.ink) })} />
+      <fieldset className="min-w-0">
+        <legend className="display-sm text-lg">{t("side")}</legend>
+        <div className="mt-2.5 grid grid-cols-2 gap-2">
+          {SIDES.map((side) => (
+            <label key={side} className="relative min-w-0">
+              <input type="radio" name="face" value={side} checked={design.side === side} onChange={() => change({ side })} className="peer absolute inset-0 size-full cursor-pointer opacity-0" />
+              <span className="flex h-12 items-center justify-center rounded-md border border-input px-3 text-base font-medium peer-checked:border-2 peer-checked:border-foreground peer-checked:bg-stone peer-focus-visible:ring-4 peer-focus-visible:ring-ring/40">
+                {t(`sides.${side}`)}
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       {options.textMax > 0 && (
         <div className="grid gap-4">
@@ -193,6 +209,7 @@ export function BuyBox({ productId, stock, surcharge, total, children }: { produ
               <Swatches legend={t("ink")} name="encre" colors={inks} value={design.ink} onChange={(ink) => change({ ink })} small />
               <div>
                 <Slider label={t("textSize")} value={design.textSize} onChange={(textSize) => change({ textSize })} />
+                <Slider label={t("textX")} value={design.textX} onChange={(textX) => change({ textX })} />
                 <Slider label={t("textY")} value={design.textY} onChange={(textY) => change({ textY })} />
               </div>
             </>
@@ -238,6 +255,7 @@ export function BuyBox({ productId, stock, surcharge, total, children }: { produ
       )}
 
       <div className="border-t-2 border-foreground pt-5">
+        {!printed && <p className="mb-3 text-sm text-muted-foreground">{t("emptyHint")}</p>}
         {printed && options.surchargeCents > 0 && (
           <p className="mb-3 flex items-baseline justify-between gap-4">
             <span>{t("surcharge", { surcharge })}</span>
@@ -252,7 +270,7 @@ export function BuyBox({ productId, stock, surcharge, total, children }: { produ
           <div className="flex flex-wrap gap-3">
             <Stepper value={quantity} max={Math.min(stock, 10)} onChange={setQuantity} disabled={pending} label={tp("quantity")} />
             {/* focusableWhenDisabled : comme le bouton d'ajout de la fiche, il garde le focus pendant l'envoi. */}
-            <Button size="xl" className="flex-1" disabled={pending || sending} focusableWhenDisabled onClick={add}>
+            <Button size="xl" className="flex-1" disabled={pending || sending || !printed} focusableWhenDisabled onClick={add}>
               {pending && <Loader2 className="animate-spin" aria-hidden />}
               {tp("add")}
             </Button>

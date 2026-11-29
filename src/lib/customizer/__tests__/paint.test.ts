@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { defaultDesign, TEMPLATES, type CustomizerOptions, type Design } from "../../customization";
-import { FLAT, FLAT_SIZE, flatScale } from "../flat";
+import { defaultDesign, SIDES, TEMPLATES, type CustomizerOptions, type Design } from "../../customization";
 import { layoutDesign, PRINT_ZONES, printPixels, type Measure } from "../layout";
+import { cylinderSlice, displaceFabric, MOCKUP_FRAME, MOCKUPS, mockupScale, pickLayer, pointerToZone, smoothLuminance } from "../mockup";
 import { paintLayout } from "../paint";
 
 const measure: Measure = (text, _font, size) => text.length * size * 0.5;
@@ -59,7 +59,7 @@ describe("paintLayout : le même dessin à toutes les échelles", () => {
     expect(calls.map((c) => c.op)).toEqual(["image", ...layout.text!.lines.map(() => "text")]);
   });
 
-  it("décale tout le dessin quand la zone n'est pas au coin du canevas (aperçu à plat)", () => {
+  it("décale tout le dessin quand la zone n'est pas au coin du canevas", () => {
     const { ctx, calls } = recorder();
     paintLayout(ctx, layout, { scale: 2, x: 30, y: 50, image: photo, fontCss });
     const box = layout.image!;
@@ -82,10 +82,9 @@ describe("paintLayout : le même dessin à toutes les échelles", () => {
   });
 
   it("donne au fichier d'impression exactement ce que montre l'aperçu, agrandi", () => {
-    // L'aperçu peint à l'échelle de l'objet à plat, le fichier d'impression à celle de `printPixels` : mêmes tracés, à un facteur près.
     const small = recorder();
     const large = recorder();
-    const preview = flatScale("mug") * 6;
+    const preview = mockupScale("mug", "front") * 6;
     const print = printPixels("mug").width / PRINT_ZONES.mug.width;
     paintLayout(small.ctx, layout, { scale: preview, image: photo, fontCss: () => "" });
     paintLayout(large.ctx, layout, { scale: print, image: photo, fontCss: () => "" });
@@ -102,27 +101,90 @@ describe("paintLayout : le même dessin à toutes les échelles", () => {
   });
 });
 
-describe("FLAT : l'objet vu à plat", () => {
-  it("donne à chaque gabarit une zone aux proportions exactes de sa zone imprimable", () => {
+describe("MOCKUPS : gabarits photo 2D", () => {
+  it("donne à chaque gabarit et chaque face une zone aux proportions exactes de sa zone imprimable", () => {
     for (const template of TEMPLATES) {
-      const { zone } = FLAT[template];
-      expect(zone.width / zone.height, template).toBeCloseTo(PRINT_ZONES[template].width / PRINT_ZONES[template].height, 3);
+      for (const side of SIDES) {
+        const { zone } = MOCKUPS[template][side];
+        expect(zone.width / zone.height, `${template} ${side}`).toBeCloseTo(PRINT_ZONES[template].width / PRINT_ZONES[template].height, 3);
+      }
     }
   });
-  it("garde la zone dans le corps de l'objet, lui-même dans le cadre", () => {
+
+  it("garde la zone dans le corps de l'objet, lui-même dans le cadre 0..100", () => {
     for (const template of TEMPLATES) {
-      const { zone, body } = FLAT[template];
-      expect(zone.x, template).toBeGreaterThanOrEqual(body.x);
-      expect(zone.y, template).toBeGreaterThanOrEqual(body.y);
-      expect(zone.x + zone.width, template).toBeLessThanOrEqual(body.x + body.width);
-      expect(zone.y + zone.height, template).toBeLessThanOrEqual(body.y + body.height);
-      expect(body.x, template).toBeGreaterThanOrEqual(0);
-      expect(body.y, template).toBeGreaterThanOrEqual(0);
-      expect(body.x + body.width, template).toBeLessThanOrEqual(FLAT_SIZE);
-      expect(body.y + body.height, template).toBeLessThanOrEqual(FLAT_SIZE);
+      for (const side of SIDES) {
+        const { zone, body } = MOCKUPS[template][side];
+        expect(zone.x, `${template} ${side}`).toBeGreaterThanOrEqual(body.x);
+        expect(zone.y, `${template} ${side}`).toBeGreaterThanOrEqual(body.y);
+        expect(zone.x + zone.width, `${template} ${side}`).toBeLessThanOrEqual(body.x + body.width);
+        expect(zone.y + zone.height, `${template} ${side}`).toBeLessThanOrEqual(body.y + body.height);
+        expect(body.x, `${template} ${side}`).toBeGreaterThanOrEqual(0);
+        expect(body.y, `${template} ${side}`).toBeGreaterThanOrEqual(0);
+        expect(body.x + body.width, `${template} ${side}`).toBeLessThanOrEqual(MOCKUP_FRAME);
+        expect(body.y + body.height, `${template} ${side}`).toBeLessThanOrEqual(MOCKUP_FRAME);
+      }
     }
   });
+
   it("donne l'échelle de la zone, en unités du cadre par millimètre", () => {
-    expect(flatScale("carnet") * PRINT_ZONES.carnet.width).toBeCloseTo(FLAT.carnet.zone.width);
+    expect(mockupScale("tshirt", "front") * PRINT_ZONES.tshirt.width).toBeCloseTo(MOCKUPS.tshirt.front.zone.width);
+    expect(mockupScale("short", "back") * PRINT_ZONES.short.width).toBeCloseTo(MOCKUPS.short.back.zone.width);
+  });
+});
+
+describe("projection cylindrique et tissu", () => {
+  it("comprime les bords d'une tasse et galbe le centre vers le bas", () => {
+    const count = 16;
+    const edge = cylinderSlice(0, count, 1.2, 10);
+    const center = cylinderSlice(count / 2, count, 1.2, 10);
+    expect(edge.dx).toBeCloseTo(0);
+    expect(center.dw).toBeGreaterThan(edge.dw);
+    expect(center.dy).toBeGreaterThan(edge.dy);
+  });
+
+  it("déplace les pixels du calque sur un pli sans modifier une surface unie", () => {
+    const w = 16;
+    const h = 16;
+    const flatBg = new Uint8ClampedArray(w * h * 4).fill(240);
+    const flatLum = smoothLuminance(flatBg, w, h, 2);
+    const src = new Uint8ClampedArray(w * h * 4);
+    const p = (8 * w + 8) * 4;
+    src[p] = 20;
+    src[p + 1] = 30;
+    src[p + 2] = 40;
+    src[p + 3] = 255;
+
+    const flatDst = new Uint8ClampedArray(src.length);
+    displaceFabric(src, flatDst, flatLum, w, h, 2);
+    expect(flatDst[p + 3]).toBe(255);
+
+    // Pli vertical marqué : la luminance baisse brusquement à droite.
+    const foldLum = new Float32Array(w * h).fill(0.95);
+    for (let y = 0; y < h; y++) for (let x = 8; x < w; x++) foldLum[y * w + x] = 0.55;
+    const foldDst = new Uint8ClampedArray(src.length);
+    displaceFabric(src, foldDst, foldLum, w, h, 2);
+    expect(foldDst[p + 3]).toBe(0);
+  });
+});
+
+describe("pointerToZone et pickLayer", () => {
+  it("convertit une coordonnée du cadre en pourcentage borné de la zone", () => {
+    const zone = MOCKUPS.tshirt.front.zone;
+    expect(pointerToZone(zone.x + zone.width / 2, zone.y + zone.height / 2, zone)).toEqual({ x: 50, y: 50 });
+    expect(pointerToZone(0, 0, zone)).toEqual({ x: 0, y: 0 });
+    expect(pointerToZone(100, 100, zone)).toEqual({ x: 100, y: 100 });
+  });
+
+  it("tient compte de l'angle d'inclinaison de la zone (short)", () => {
+    const zone = MOCKUPS.short.front.zone;
+    expect(pointerToZone(zone.x + zone.width / 2, zone.y + zone.height / 2, zone, -5)).toEqual({ x: 50, y: 50 });
+  });
+
+  it("donne la priorité au texte quand texte et image se superposent", () => {
+    const layout = layoutDesign("mug", design({ text: "Anjah", image: "perso-x.jpg", imageSize: 90, imageX: 50, imageY: 50 }), measure, 1);
+    expect(pickLayer({ x: PRINT_ZONES.mug.width / 2, y: PRINT_ZONES.mug.height / 2 }, layout)).toBe("text");
+    expect(pickLayer({ x: layout.image!.x + 1, y: layout.image!.y + 1 }, layout)).toBe("image");
+    expect(pickLayer({ x: 10, y: 10 }, layoutDesign("mug", design(), measure))).toBeNull();
   });
 });

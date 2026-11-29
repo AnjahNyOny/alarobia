@@ -29,7 +29,7 @@ test("boutique sur téléphone : écrans principaux et menu ouvert", async ({ pa
   await page.goto("/fr/products/tasse-en-gres-vato");
   await check(page, "fiche personnalisable");
   await page.getByRole("tab", { name: "Personnaliser" }).click();
-  await expect(page.locator('[data-view="3d"] canvas')).toBeVisible();
+  await expect(page.locator('[data-view="mockup"]')).toBeVisible();
   await check(page, "fiche personnalisable, onglet Personnaliser");
 
   await page.goto("/fr/products/sac-a-dos-transit");

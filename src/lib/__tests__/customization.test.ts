@@ -70,10 +70,15 @@ describe("textLength", () => {
 });
 
 describe("parseDesign", () => {
-  const input = { color: "laterite", text: "Anjah", font: "ronde", ink: "blanc", textSize: 60, textY: 40, image: null, imageSize: 50, imageX: 50, imageY: 50 };
+  const input = { side: "front" as const, color: "laterite" as const, text: "Anjah", font: "ronde" as const, ink: "blanc" as const, textSize: 60, textX: 50, textY: 40, image: null, imageSize: 50, imageX: 50, imageY: 50 };
 
   it("accepte un dessin complet et le rend tel quel", () => {
     expect(parseDesign(input, mug)).toEqual({ ok: true, design: input });
+    expect(parseDesign({ ...input, side: "back" }, mug)).toEqual({ ok: true, design: { ...input, side: "back" } });
+  });
+  it("ramène une face inconnue ou absente sur « front »", () => {
+    expect(parseDesign({ ...input, side: "dessus" }, mug)).toMatchObject({ ok: true, design: { side: "front" } });
+    expect(parseDesign({ ...input, side: undefined }, mug)).toMatchObject({ ok: true, design: { side: "front" } });
   });
   it("refuse une couleur que le produit ne propose pas", () => {
     expect(parseDesign({ ...input, color: "foret" }, mug)).toEqual({ ok: false, error: "color" });
@@ -108,8 +113,8 @@ describe("parseDesign", () => {
     expect(parseDesign({ ...input, image }, { ...mug, allowImage: false })).toEqual({ ok: false, error: "image" });
   });
   it("ramène les réglages hors bornes entre 0 et 100, et les valeurs illisibles à 50", () => {
-    const result = parseDesign({ ...input, textSize: 250, textY: -4, imageSize: "abc", imageX: 33.6, imageY: null }, mug);
-    expect(result.ok && result.design).toMatchObject({ textSize: 100, textY: 0, imageSize: 50, imageX: 34, imageY: 50 });
+    const result = parseDesign({ ...input, textSize: 250, textX: -12, textY: -4, imageSize: "abc", imageX: 33.6, imageY: null }, mug);
+    expect(result.ok && result.design).toMatchObject({ textSize: 100, textX: 0, textY: 0, imageSize: 50, imageX: 34, imageY: 50 });
   });
   it("remplace une police inconnue par la police par défaut", () => {
     const result = parseDesign({ ...input, font: "comic" }, mug);
@@ -126,9 +131,9 @@ describe("parseDesign", () => {
 });
 
 describe("defaultDesign", () => {
-  it("part de la première couleur proposée, sans texte ni image, avec une encre lisible", () => {
+  it("part de la face avant et de la première couleur proposée, sans texte ni image, avec une encre lisible", () => {
     const design = defaultDesign(mug);
-    expect(design).toMatchObject({ color: "blanc", text: "", image: null, font: "enseigne" });
+    expect(design).toMatchObject({ side: "front", color: "blanc", text: "", image: null, font: "enseigne", textX: 50, textY: 50 });
     expect(contrast(COLORS[design.ink], COLORS[design.color])).toBeGreaterThan(4.5);
     expect(parseDesign(design, mug)).toEqual({ ok: true, design });
   });
@@ -147,7 +152,7 @@ describe("inkFor", () => {
 
 describe("prix d'un article personnalisé", () => {
   const design = defaultDesign(mug);
-  it("n'ajoute aucun supplément pour un simple choix de couleur", () => {
+  it("n'ajoute aucun supplément sans texte ni image", () => {
     expect(isPrinted(design)).toBe(false);
     expect(customizedUnitPrice(1_200_000, mug, { ...design, color: "laterite" })).toBe(1_200_000);
   });
@@ -162,23 +167,25 @@ describe("sameDesign", () => {
   it("reconnaît deux dessins identiques", () => {
     expect(sameDesign(design, { ...design })).toBe(true);
   });
-  it("distingue un texte, une couleur ou un réglage différent", () => {
+  it("distingue une face, un texte, une couleur ou un réglage différent", () => {
+    expect(sameDesign(design, { ...design, side: "back" })).toBe(false);
     expect(sameDesign(design, { ...design, text: "Hery" })).toBe(false);
     expect(sameDesign(design, { ...design, color: "indigo" })).toBe(false);
     expect(sameDesign(design, { ...design, textSize: design.textSize + 1 })).toBe(false);
+    expect(sameDesign(design, { ...design, textX: design.textX + 1 })).toBe(false);
   });
   it("ignore les réglages d'un élément absent", () => {
     expect(sameDesign({ ...design, imageSize: 10 }, { ...design, imageSize: 90 })).toBe(true);
-    expect(sameDesign({ ...design, text: "", font: "ronde", textY: 5 }, { ...design, text: "", font: "classique", textY: 80 })).toBe(true);
+    expect(sameDesign({ ...design, text: "", font: "ronde", textX: 10, textY: 5 }, { ...design, text: "", font: "classique", textX: 90, textY: 80 })).toBe(true);
   });
 });
 
 describe("describeDesign", () => {
   it("résume ce qui a été choisi, pour le panier et la commande", () => {
-    expect(describeDesign({ ...defaultDesign(mug), color: "laterite", text: "Anjah", image })).toEqual({ color: "laterite", text: "Anjah", hasImage: true });
+    expect(describeDesign({ ...defaultDesign(mug), side: "back", color: "laterite", text: "Anjah", image })).toEqual({ side: "back", color: "laterite", text: "Anjah", hasImage: true });
   });
-  it("lit aussi la copie figée d'une ligne de commande, et rend null si elle est illisible", () => {
-    expect(describeDesign(JSON.stringify({ color: "indigo", text: "", image: null }))).toEqual({ color: "indigo", text: "", hasImage: false });
+  it("lit aussi la copie figée d'une ligne de commande (y compris ancienne sans face), et rend null si elle est illisible", () => {
+    expect(describeDesign(JSON.stringify({ color: "indigo", text: "", image: null }))).toEqual({ side: "front", color: "indigo", text: "", hasImage: false });
     expect(describeDesign("{pas du json")).toBeNull();
     expect(describeDesign(null)).toBeNull();
   });
@@ -186,12 +193,19 @@ describe("describeDesign", () => {
 
 describe("readOrderDesign", () => {
   // Copie figée telle que l'écrit la commande (`src/actions/checkout.ts`) : gabarit du produit, puis le dessin complet.
-  const frozen = { template: "mug", color: "laterite", text: "Anjah", font: "manuscrite", ink: "blanc", textSize: 70, textY: 30, image, imageSize: 40, imageX: 20, imageY: 80 };
+  const frozen = { template: "mug", side: "back", color: "laterite", text: "Anjah", font: "manuscrite", ink: "blanc", textSize: 70, textX: 25, textY: 30, image, imageSize: 40, imageX: 20, imageY: 80 };
 
   it("rend le gabarit et le dessin complet d'une copie valide", () => {
     expect(readOrderDesign(JSON.stringify(frozen))).toEqual({
       template: "mug",
-      design: { color: "laterite", text: "Anjah", font: "manuscrite", ink: "blanc", textSize: 70, textY: 30, image, imageSize: 40, imageX: 20, imageY: 80 },
+      design: { side: "back", color: "laterite", text: "Anjah", font: "manuscrite", ink: "blanc", textSize: 70, textX: 25, textY: 30, image, imageSize: 40, imageX: 20, imageY: 80 },
+    });
+  });
+  it("complète side et textX par défaut sur une ancienne commande figée", () => {
+    const legacy = { template: "tshirt", color: "blanc", text: "Aina", font: "enseigne", ink: "indigo", textSize: 50, textY: 50, image: null, imageSize: 60, imageX: 50, imageY: 50 };
+    expect(readOrderDesign(JSON.stringify(legacy))).toEqual({
+      template: "tshirt",
+      design: { side: "front", color: "blanc", text: "Aina", font: "enseigne", ink: "indigo", textSize: 50, textX: 50, textY: 50, image: null, imageSize: 60, imageX: 50, imageY: 50 },
     });
   });
   it("rend null pour une copie absente, vide ou au JSON cassé", () => {
@@ -211,10 +225,10 @@ describe("readOrderDesign", () => {
   it("rend null pour un nom d'image qui n'est pas un fichier généré par le serveur", () => {
     expect(readOrderDesign(JSON.stringify({ ...frozen, image: "../../.env" }))).toBeNull();
   });
-  it("lit un simple choix de couleur : ni texte ni image, rien à imprimer", () => {
-    const read = readOrderDesign(JSON.stringify({ template: "gourde", color: "foret", text: "", image: null }));
-    expect(read).toMatchObject({ template: "gourde", design: { color: "foret", text: "", image: null } });
-    expect(read && isPrinted(read.design)).toBe(false);
+  it("lit un t-shirt ou un short enregistré", () => {
+    const read = readOrderDesign(JSON.stringify({ template: "short", side: "front", color: "blanc", text: "Tsara", image: null }));
+    expect(read).toMatchObject({ template: "short", design: { side: "front", color: "blanc", text: "Tsara", image: null } });
+    expect(read && isPrinted(read.design)).toBe(true);
   });
   it("garde un texte plus long que la limite actuelle du produit : la commande a été acceptée ainsi", () => {
     const long = "Joyeux anniversaire à toute la famille Rakoto, de Fianarantsoa";
@@ -223,13 +237,19 @@ describe("readOrderDesign", () => {
 });
 
 describe("parseCustomSettings", () => {
-  const input ={ template: "carnet", colors: ["indigo", "blanc"], textMax: "20", image: true, surcharge: "2 500" };
+  const input = { template: "tshirt", colors: ["indigo", "blanc"], textMax: "20", image: true, surcharge: "2 500" };
   const price = 1_000_000;
 
   it("rend les colonnes prêtes à enregistrer, couleurs dans l'ordre de la palette", () => {
     expect(parseCustomSettings(input, price)).toEqual({
       ok: true,
-      data: { customTemplate: "carnet", customColors: "blanc,indigo", customTextMax: 20, customImage: true, customSurchargeCents: 250_000 },
+      data: { customTemplate: "tshirt", customColors: "blanc,indigo", customTextMax: 20, customImage: true, customSurchargeCents: 250_000 },
+    });
+  });
+  it("enregistre le blanc par défaut quand aucune couleur n'est cochée", () => {
+    expect(parseCustomSettings({ ...input, colors: [] }, price)).toEqual({
+      ok: true,
+      data: { customTemplate: "tshirt", customColors: "blanc", customTextMax: 20, customImage: true, customSurchargeCents: 250_000 },
     });
   });
   it("sans gabarit, n'écrit que le gabarit vide et ignore le reste, même invalide", () => {
@@ -237,9 +257,6 @@ describe("parseCustomSettings", () => {
   });
   it("refuse un gabarit inconnu", () => {
     expect(parseCustomSettings({ ...input, template: "voiture" }, price)).toEqual({ ok: false, errors: { customTemplate: "template" } });
-  });
-  it("exige au moins une couleur", () => {
-    expect(parseCustomSettings({ ...input, colors: [] }, price)).toEqual({ ok: false, errors: { customColors: "colorsMissing" } });
   });
   it("refuse une couleur inconnue", () => {
     expect(parseCustomSettings({ ...input, colors: ["blanc", "fuchsia"] }, price)).toEqual({ ok: false, errors: { customColors: "colorUnknown" } });
@@ -253,6 +270,12 @@ describe("parseCustomSettings", () => {
       const result = parseCustomSettings({ ...input, textMax }, price);
       expect(result.ok && "customTextMax" in result.data && result.data.customTextMax, textMax).toBe(expected);
     }
+  });
+  it("refuse un produit personnalisable sans texte ni image autorisés", () => {
+    expect(parseCustomSettings({ template: "mug", colors: [], textMax: "0", image: false, surcharge: "" }, price)).toEqual({
+      ok: false,
+      errors: { customTextMax: "nothingAllowed" },
+    });
   });
   it("refuse une longueur hors bornes, décimale ou vide", () => {
     for (const textMax of ["-1", "41", "12.5", "", "douze"])
@@ -270,16 +293,10 @@ describe("parseCustomSettings", () => {
     expect(parseCustomSettings({ ...input, surcharge: "19 990 000" }, price)).toEqual({ ok: true, data: expect.objectContaining({ customSurchargeCents: 1_999_000_000 }) });
     expect(parseCustomSettings({ ...input, surcharge: "19 990 001" }, price)).toEqual({ ok: false, errors: { customSurcharge: "surchargeTooHigh" } });
   });
-  it("accepte un produit qui ne propose qu'un choix de couleur", () => {
-    expect(parseCustomSettings({ template: "mug", colors: ["laterite"], textMax: "0", image: false, surcharge: "" }, price)).toEqual({
-      ok: true,
-      data: { customTemplate: "mug", customColors: "laterite", customTextMax: 0, customImage: false, customSurchargeCents: 0 },
-    });
-  });
   it("rend toutes les erreurs à la fois", () => {
-    expect(parseCustomSettings({ template: "tote", colors: [], textMax: "99", image: false, surcharge: "-1" }, price)).toEqual({
+    expect(parseCustomSettings({ template: "short", colors: [], textMax: "99", image: false, surcharge: "-1" }, price)).toEqual({
       ok: false,
-      errors: { customColors: "colorsMissing", customTextMax: "textMax", customSurcharge: "surcharge" },
+      errors: { customTextMax: "textMax", customSurcharge: "surcharge" },
     });
   });
 });

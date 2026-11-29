@@ -162,9 +162,9 @@
     },
     "demo": {
       "label": "Soraty ny anaranao",
-      "hint": "Miseho eo amin'ny kaopy izany. Avy eo vao misafidy loko, endri-tsoratra ary sary.",
+      "hint": "Miseho eo amin'ny kaopy izany. Avy eo vao misafidy lafiny, endri-tsoratra ary sary.",
       "cta": "Amboary manokana ity kaopy ity",
-      "alt": "Kaopy mena tany mitondra ny anarana {name}"
+      "alt": "Kaopy fotsy mitondra ny anarana {name}"
     }
   },
   "card": {
@@ -487,20 +487,19 @@
       "photos": "Sary",
       "custom": "Amboary manokana"
     },
-    "alt": "Topi-maso ny {name}-nao, loko {color}",
-    "dragHint": "Tariho mba hihodina ilay entana.",
-    "flatOnly": "Topi-maso fisaka: tsy mandeha amin'ity fitaovana ity ny 3D.",
-    "flatChosen": "Topi-maso fisaka.",
-    "see3d": "Hijery amin'ny 3D",
-    "seeFlat": "Hijery fisaka",
-    "turnLeft": "Ahodino miankavia",
-    "turnRight": "Ahodino miankavanana",
+    "alt": "Topi-maso ny {name}-nao, {side}",
+    "dragHint": "Tariho ny soratra na ny sary hametrahana azy.",
+    "emptyHint": "Manorata teny na ampidiro sary hanamboarana manokana ity entana ity.",
     "invite": {
       "title": "Asio ny anaranao",
-      "text": "Loko, soratra, sary: amboary manokana ity entana ity ary jereo avy hatrany ny vokany. {surcharge} ho an'ny fanontana.",
-      "textFree": "Loko, soratra, sary: amboary manokana ity entana ity ary jereo avy hatrany ny vokany."
+      "text": "Lafiny, soratra, sary: amboary manokana ity entana ity ary jereo avy hatrany ny vokany. {surcharge} ho an'ny fanontana.",
+      "textFree": "Lafiny, soratra, sary: amboary manokana ity entana ity ary jereo avy hatrany ny vokany."
     },
-    "color": "Loko",
+    "side": "Lafiny hatonta",
+    "sides": {
+      "front": "Anoloana",
+      "back": "Ivoho"
+    },
     "text": "Ny soratrao",
     "textPlaceholder": "Anarana, teny iray…",
     "counter": "{count} / {max}",
@@ -514,6 +513,7 @@
     },
     "ink": "Lokon'ny soratra",
     "textSize": "Haben'ny soratra",
+    "textX": "Havia, havanana",
     "textY": "Haavon'ny soratra",
     "image": "Ny sarinao",
     "imageAdd": "Hampiditra sary",
@@ -542,6 +542,7 @@
       "color": "Tsy misy io loko io ho an'ity entana ity.",
       "textTooLong": "Lava loatra ny soratra ho an'ity entana ity.",
       "image": "Tsy hita ny sary. Alefaso indray.",
+      "empty": "Ampio soratra na sary alohan'ny hampidirana ao anaty harona.",
       "files": "Tsy voatahiry ny topi-maso. Andramo indray."
     }
   },
@@ -596,24 +597,21 @@
     },
     "customization": {
       "title": "Fanamboarana manokana",
-      "description": "Misafidy loko ny mpanjifa, manampy soratra na sary, ary mahita ilay zavatra amin'ny 3D eo amin'ny pejin'ny entana.",
+      "description": "Misafidy ny lafiny hatonta ny mpanjifa, manampy soratra na sary, ary mametraka izany mivantana eo amin'ilay zavatra.",
       "template": "Endrika",
-      "templateHint": "Ny endriky ny zavatra amin'ny 3D. Raha tsy misy endrika dia amidy tsotra ilay entana.",
+      "templateHint": "Ny endriky ny zavatra azo amboarina manokana. Raha tsy misy endrika dia amidy tsotra ilay entana.",
       "templates": {
         "none": "Tsy misy: tsy azo amboarina manokana",
         "mug": "Kaopy",
-        "gourde": "Tavoahangy",
-        "carnet": "Kahie",
-        "tote": "Kitapo lamba"
+        "tshirt": "T-shirt",
+        "short": "Short"
       },
-      "colors": "Loko atolotra",
-      "colorsHint": "Amin'ireo loko ireo no isafidianan'ny mpanjifa. Iray farafahakeliny.",
       "textMax": "Halavan'ny soratra farafahabetsany",
       "textMaxHint": "Isan'ny litera, 0 hatramin'ny {max}. 0: tsy misy soratra amin'ity zavatra ity.",
       "image": "Afaka manampy sary ny mpanjifa",
       "imageHint": "Sary na logo, alefa avy eo amin'ny pejin'ny entana.",
       "surcharge": "Saran'ny fanontana ({currency})",
-      "surchargeHint": "Ampiana amin'ny vidiny ihany raha misy soratra na sary hatonta. Tsy miova ny vidiny raha loko fotsiny no safidiana. Foana: tsy misy fanampiny."
+      "surchargeHint": "Ampiana amin'ny vidiny rehefa misy soratra na sary hatonta. Foana: tsy misy fanampiny."
     },
     "category": {
       "name": "Anarana",
@@ -645,9 +643,9 @@
       "categoryInUse": "Tsy azo atao: mbola misy entana {count} ao amin'ity sokajy ity.",
       "custom": {
         "template": "Mifidiana endrika ao amin'ny lisitra.",
-        "colorsMissing": "Mifidiana loko iray farafahakeliny.",
         "colorUnknown": "Tsy ao amin'ireo loko azo isafidianana io loko io.",
         "textMax": "Isa feno eo anelanelan'ny 0 sy {max} no ampidiro.",
+        "nothingAllowed": "Avelao farafahakeliny ny soratra na ny sary.",
         "surcharge": "Diso ny saran'ny fanontana.",
         "surchargeTooHigh": "Mihoatra ny fetra {max} ny vidiny sy ny saran'ny fanontana miaraka."
       },
@@ -741,9 +739,9 @@
       "zone": "Faritra fanaterana",
       "promised": "Ho tonga farafahatarany {date}",
       "custom": {
-        "preview": "Endriky ny zavatra namboarina manokana: {template}, {color}",
+        "preview": "Endriky ny zavatra namboarina manokana: {template}, {side}",
         "template": "Zavatra",
-        "color": "Loko ny zavatra",
+        "side": "Lafiny hatonta",
         "text": "Soratra hatonta",
         "font": "Endri-tsoratra",
         "ink": "Loko ny soratra",

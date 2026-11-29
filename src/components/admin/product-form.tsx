@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId, useState } from "react";
+import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -8,7 +8,7 @@ import { saveProduct } from "@/actions/admin/products";
 import { Field, Form, FormAlert, SubmitButton } from "@/components/form";
 import { buttonVariants } from "@/components/ui/button";
 import { PRODUCT_STATUSES } from "@/lib/constants";
-import { COLOR_KEYS, COLORS, MAX_TEXT, TEMPLATES } from "@/lib/customization";
+import { MAX_TEXT, TEMPLATES } from "@/lib/customization";
 import { centsToInput, currencyLabel } from "@/lib/format";
 import { PRODUCT_FIELDS, untranslatedFields } from "@/lib/localize";
 import { ImageUploader } from "./image-uploader";
@@ -38,8 +38,6 @@ export function ProductForm({ product, categories, currency }: { product?: Produ
   const tc = useTranslations("admin.customization");
   const tl = useTranslations("admin.languages");
   const ta = useTranslations("admin");
-  const colorsId = useId();
-  const colorName = useTranslations("customizer.colors");
   const e = state.fieldErrors ?? {};
 
   // Textes tenus en mémoire : ils alimentent le compteur « à traduire » et le texte de référence pendant la saisie.
@@ -85,8 +83,6 @@ export function ProductForm({ product, categories, currency }: { product?: Produ
     );
   };
 
-  const savedColors = new Set(product?.customColors.split(",").map((c) => c.trim()));
-
   return (
     <Form action={action} className="grid gap-4 lg:grid-cols-[1fr_320px]">
       <div className="grid min-w-0 content-start gap-4">
@@ -130,23 +126,6 @@ export function ProductForm({ product, categories, currency }: { product?: Produ
             </Field>
             {/* Sans gabarit, les réglages restent dans la page (désactivés, donc ni envoyés ni validés) : rien n'est perdu si l'on revient en arrière. */}
             <fieldset disabled={!template} hidden={!template} className="grid min-w-0 gap-4">
-              <fieldset className="min-w-0" aria-describedby={`${colorsId}-${e.customColors ? "error" : "hint"}`}>
-                <legend className="text-sm font-medium">{tc("colors")}</legend>
-                <div className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 min-[360px]:grid-cols-2 sm:grid-cols-4">
-                  {COLOR_KEYS.map((key) => (
-                    <label key={key} className="flex min-h-9 items-center gap-2.5 text-sm">
-                      <input type="checkbox" name="customColors" value={key} defaultChecked={savedColors.has(key)} className="size-4 shrink-0 accent-[var(--brand)]" />
-                      <span aria-hidden className="size-5 shrink-0 rounded-full border border-foreground/25" style={{ background: COLORS[key] }} />
-                      {colorName(key)}
-                    </label>
-                  ))}
-                </div>
-                {e.customColors ? (
-                  <p id={`${colorsId}-error`} className="mt-1.5 text-sm text-destructive">{e.customColors}</p>
-                ) : (
-                  <p id={`${colorsId}-hint`} className="mt-1.5 text-[0.8125rem] text-muted-foreground">{tc("colorsHint")}</p>
-                )}
-              </fieldset>
               <div className="grid gap-4 *:min-w-0 sm:grid-cols-2">
                 <Field label={tc("textMax")} name="customTextMax" type="number" min={0} max={MAX_TEXT} step={1} defaultValue={product?.customTextMax ?? 0} error={e.customTextMax} hint={tc("textMaxHint", { max: MAX_TEXT })} />
                 <Field label={tc("surcharge", { currency: currencyLabel(currency) })} name="customSurcharge" inputMode="decimal" defaultValue={product?.customSurchargeCents ? centsToInput(product.customSurchargeCents) : ""} error={e.customSurcharge} optional={ta("optional")} hint={tc("surchargeHint")} />

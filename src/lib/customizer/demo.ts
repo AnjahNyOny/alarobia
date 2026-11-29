@@ -5,6 +5,6 @@ import type { ColorKey } from "../customization";
  * le prénom aussi : si l'un change, refaire la photo. Module sans « use client » : la page (serveur) et le
  * composant (navigateur) lisent les mêmes valeurs.
  */
-export const DEMO_COLOR: ColorKey = "laterite";
+export const DEMO_COLOR: ColorKey = "blanc";
 export const DEMO_NAME = "Anjah";
 export const DEMO_STILL = "/home/tasse-anjah.jpg";

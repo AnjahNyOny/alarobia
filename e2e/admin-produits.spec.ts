@@ -83,7 +83,7 @@ test("une erreur dans un onglet fermé ouvre cet onglet", async ({ page }) => {
   check();
 });
 
-test("rendre un produit personnalisable : validation, puis couleurs proposées sur la fiche", async ({ page }) => {
+test("rendre un produit personnalisable : validation, puis options proposées sur la fiche", async ({ page }) => {
   const check = watchErrors(page);
   await page.goto("/products/portefeuille-marius");
   await expect(page.getByRole("tab", { name: "Personnaliser" })).toHaveCount(0);
@@ -91,29 +91,26 @@ test("rendre un produit personnalisable : validation, puis couleurs proposées s
   await page.goto("/admin/products?q=Portefeuille Marius");
   await page.getByRole("link", { name: "Portefeuille Marius", exact: true }).click();
   await expect(page.getByLabel("Longueur maximale du texte")).toBeHidden();
-  await page.getByLabel("Gabarit").selectOption({ label: "Carnet" });
-  await page.getByLabel("Longueur maximale du texte").fill("20");
+  await page.getByLabel("Gabarit").selectOption({ label: "T-shirt" });
+  await page.getByLabel("Longueur maximale du texte").fill("0");
   await page.getByLabel(/Supplément d'impression/).fill("2 000");
-  await page.getByLabel("Le client peut ajouter une image").check();
 
-  // Aucune couleur cochée : refus du serveur, la saisie reste.
+  // Ni texte ni image autorisés : refus du serveur, la saisie reste.
   await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByText("Cochez au moins une couleur.")).toBeVisible();
-  await expect(page.getByLabel("Gabarit")).toHaveValue("carnet");
-  await expect(page.getByLabel("Longueur maximale du texte")).toHaveValue("20");
+  await expect(page.getByText("Autorisez au moins un texte ou une image.")).toBeVisible();
+  await expect(page.getByLabel("Gabarit")).toHaveValue("tshirt");
+  await expect(page.getByLabel("Longueur maximale du texte")).toHaveValue("0");
   await expect(page.getByLabel(/Supplément d'impression/)).toHaveValue("2 000");
 
-  const colors = page.getByRole("group", { name: "Couleurs proposées" });
-  await colors.getByLabel("Indigo").check();
-  await colors.getByLabel("Latérite").check();
+  await page.getByLabel("Longueur maximale du texte").fill("20");
+  await page.getByLabel("Le client peut ajouter une image").check();
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await page.waitForURL(/\/admin\/products(\?|$)/);
 
   await page.goto("/products/portefeuille-marius");
   await page.getByRole("tab", { name: "Personnaliser" }).click();
-  const swatches = page.locator("input[name=couleur]");
-  await expect(swatches).toHaveCount(2);
-  expect(await swatches.evaluateAll((inputs) => inputs.map((i) => (i as HTMLInputElement).value))).toEqual(["laterite", "indigo"]);
+  await expect(page.locator("input[name=face]")).toHaveCount(2);
+  await expect(page.locator("input[name=couleur]")).toHaveCount(0);
   // Texte autorisé (20 caractères) : le champ est proposé.
   await expect(page.getByLabel("Votre texte")).toBeVisible();
   await expect(page.getByText("0 / 20")).toBeVisible();

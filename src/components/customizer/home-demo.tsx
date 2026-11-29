@@ -26,7 +26,7 @@ export function HomeDemo({ options, slug, name }: { options: CustomizerOptions; 
   const [live, setLive] = useState(false);
 
   const shown = cleanText(text) || sample;
-  const design = useMemo(() => ({ ...defaultDesign(options), color: DEMO_COLOR, ink: inkFor(DEMO_COLOR), text: shown, textSize: 60 }), [options, shown]);
+  const design = useMemo(() => ({ ...defaultDesign(options), side: "front" as const, color: DEMO_COLOR, ink: inkFor(DEMO_COLOR), text: shown, textSize: 60 }), [options, shown]);
   const ready = useCallback(() => setLive(true), []);
 
   return (
@@ -34,7 +34,7 @@ export function HomeDemo({ options, slug, name }: { options: CustomizerOptions; 
       <div className="relative aspect-square overflow-hidden rounded-sm bg-stone">
         {!live && <Image src={DEMO_STILL} alt={t("alt", { name: sample })} fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />}
         {touched && (
-          <LiveObject template={options.template} design={design} label={`${tc("alt", { name, color: tc(`colors.${DEMO_COLOR}`) })}, ${tc("summary.text", { text: shown })}`} className="absolute inset-0" caption={false} waiting={false} onReady={ready} />
+          <LiveObject template={options.template} design={design} label={`${tc("alt", { name, side: tc("sides.front") })}, ${tc("summary.text", { text: shown })}`} className="absolute inset-0" caption={false} onReady={ready} />
         )}
       </div>
       <label htmlFor={id} className="display mt-5 block text-3xl sm:text-4xl">

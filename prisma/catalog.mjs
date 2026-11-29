@@ -75,7 +75,7 @@ export const products = [
   {
     category: "cuisine", name: "Tasse en grès Vato", tagline: "Émail blanc mat, 30 cl",
     priceAr: 12_000, stock: 85, featured: true, images: ["mug"],
-    custom: { template: "mug", colors: ["blanc", "vanille", "raphia", "laterite", "lagon", "indigo", "charbon"], textMax: 20, image: true, surchargeAr: 3_000 },
+    custom: { template: "mug", colors: ["blanc"], textMax: 20, image: true, surchargeAr: 3_000 },
     description: "Une tasse en grès tourné, émaillée blanc mat. Sa forme arrondie tient bien en main et garde le café chaud.",
     details: "Grès émaillé, 30 cl\nPasse au micro-ondes\nSe lave à la main ou en machine",
     en: {
@@ -91,7 +91,6 @@ export const products = [
   {
     category: "cuisine", name: "Gourde isotherme Forêt", tagline: "Inox double paroi, 50 cl",
     priceAr: 45_000, stock: 48, featured: true, images: ["gourde"],
-    custom: { template: "gourde", colors: ["foret", "indigo", "laterite", "charbon", "blanc"], textMax: 16, image: true, surchargeAr: 5_000 },
     description: "Douze heures au chaud, vingt-quatre au frais. Une gourde en inox à double paroi, finition mate qui ne glisse pas.",
     details: "Inox 18/8 double paroi\n50 cl, bouchon étanche\nSans BPA",
     en: {
@@ -230,7 +229,8 @@ export const products = [
   },
   {
     category: "vannerie-textile", name: "T-shirt Essentiel blanc", tagline: "Coton épais, coupe droite",
-    priceAr: 25_000, stock: 120, featured: true, images: ["tshirt-2"],
+    priceAr: 25_000, stock: 120, featured: true, images: ["tshirt-blanc"],
+    custom: { template: "tshirt", colors: ["blanc"], textMax: 24, image: true, surchargeAr: 5_000 },
     description: "La coupe droite que l'on cherche toujours : un coton dense, un col rond qui ne se détend pas et des coutures renforcées.",
     details: "100 % coton, 190 g/m²\nCoupe droite\nLavage à 30 °C",
     en: {
@@ -241,6 +241,22 @@ export const products = [
     mg: {
       name: "T-shirt fotsy Essentiel", tagline: "Landihazo matevina, mahitsy",
       description: "T-shirt mahitsy vita amin'ny landihazo matevina. Tsy mihalalaka ny vozony ary mafy ny zaitra.",
+    },
+  },
+  {
+    category: "vannerie-textile", name: "Short en coton Tsara", tagline: "Molleton léger, taille élastiquée",
+    priceAr: 32_000, stock: 60, featured: true, images: ["short-coton"],
+    custom: { template: "short", colors: ["blanc"], textMax: 16, image: true, surchargeAr: 4_000 },
+    description: "Un short souple en coton épais écru, taille élastiquée avec cordon de serrage et poches latérales.",
+    details: "100 % coton, 260 g/m²\nTaille élastiquée, cordon\nLavage à 30 °C",
+    en: {
+      name: "Tsara cotton shorts", tagline: "Soft fleece, elasticated waist",
+      description: "Relaxed shorts in heavyweight ecru cotton, with an elasticated drawstring waist and side pockets.",
+      details: "100% cotton, 260 g/m²\nElasticated drawstring waist\nWash at 30 °C",
+    },
+    mg: {
+      name: "Short landihazo Tsara", tagline: "Landihazo malefaka, misy tady eo amin'ny andilany",
+      description: "Short malalaka vita amin'ny landihazo matevina miloko fotsy matroka, misy tady sy paosy eo amin'ny sisiny.",
     },
   },
   {

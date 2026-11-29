@@ -52,63 +52,75 @@ test.describe("envoi d'image par un visiteur (point de vigilance 2)", () => {
 });
 
 test.describe("personnalisation sur la fiche produit", () => {
-  test("une tasse à son nom : aperçu en direct, supplément, aperçu jusque dans le panier", async ({ page }) => {
+  test("une tasse à son nom : aperçu en direct, choix de la face, supplément, aperçu jusque dans le panier", async ({ page }) => {
     const check = watchErrors(page);
     await page.goto("/products/tasse-en-gres-vato");
     await page.getByRole("tab", { name: "Personnaliser" }).click();
-    await expect(page.locator('[data-view="3d"]')).toBeVisible();
+    const canvas = page.locator('[data-view="mockup"]');
+    await expect(canvas).toBeVisible();
+    await expect(canvas).toHaveAttribute("data-side", "front");
+    // Tant qu'il n'y a ni texte ni image, le bouton d'ajout reste désactivé.
+    await expect(page.getByRole("button", { name: "Ajouter au panier" })).toBeDisabled();
+
     await page.getByLabel("Votre texte").fill("Anjah");
-    await page.locator('label:has(input[name="couleur"][value="laterite"])').click();
-    await expect(page.getByRole("img", { name: /Latérite, « Anjah »/ })).toBeVisible();
+    await expect(page.getByRole("img", { name: /Devant, « Anjah »/ })).toBeVisible();
+    await page.getByRole("radio", { name: "Arrière" }).check();
+    await expect(canvas).toHaveAttribute("data-side", "back");
+    await expect(page.getByRole("img", { name: /Arrière, « Anjah »/ })).toBeVisible();
     await expect(page.getByText("Avec l'impression (+ 3 000 Ar)")).toBeVisible();
     await expect(page.getByText("n'est ni repris ni échangé")).toBeVisible();
 
     await page.getByRole("button", { name: "Ajouter au panier" }).click();
     const drawer = page.getByRole("dialog");
-    await expect(drawer.getByText("Personnalisé : Latérite, « Anjah »")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+    await expect(drawer.getByText("Personnalisé : Arrière, « Anjah »")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
     await expect(drawer.getByText("15 000 Ar").first()).toBeVisible();
     // L'aperçu remplace la photo du produit, et c'est bien un fichier de personnalisation.
     await expect(drawer.locator('img[src*="perso-"]')).toHaveCount(1);
     check();
   });
 
-  test("on peut passer à la vue à plat puis revenir à la 3D", async ({ page }) => {
-    await page.goto("/products/tasse-en-gres-vato");
+  test("t-shirt et short : bascule Devant / Arrière et déplacement au pointeur sur le canevas", async ({ page }) => {
+    const check = watchErrors(page);
+    await page.goto("/products/t-shirt-essentiel-blanc");
     await page.getByRole("tab", { name: "Personnaliser" }).click();
-    // Attendre le canevas lui-même : le cadre « 3d » existe avant que la scène ne soit téléchargée.
-    await expect(page.locator('[data-view="3d"] canvas')).toBeVisible();
-    await page.getByRole("button", { name: "Voir à plat" }).click();
-    await expect(page.locator('[data-view="flat"]')).toBeVisible();
-    // La scène 3D libère son contexte graphique une demi-seconde après sa fermeture : cela ne doit pas passer pour une panne.
-    await page.waitForTimeout(1500);
-    await page.getByRole("button", { name: "Voir en 3D" }).click();
-    await expect(page.locator('[data-view="3d"] canvas')).toBeVisible();
-  });
+    const canvas = page.locator('[data-view="mockup"]');
+    await expect(canvas).toBeVisible();
+    await page.getByLabel("Votre texte").fill("Alarobia");
+    await expect(page.getByRole("img", { name: /Devant, « Alarobia »/ })).toBeVisible();
 
-  test("réseau lent : l'objet s'affiche à plat pendant le téléchargement de la 3D, qui le remplace ensuite", async ({ page }) => {
-    await page.goto("/products/tasse-en-gres-vato");
-    await page.waitForLoadState("networkidle");
-    // Tout script demandé à partir d'ici (la scène 3D) met deux secondes à arriver.
-    await page.route("**/_next/static/chunks/**", async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 2000));
-      await route.continue();
-    });
+    // Déplacer le texte au pointeur sur le t-shirt met à jour ses curseurs de position.
+    const box = await canvas.boundingBox();
+    expect(box).not.toBeNull();
+    const cx = box!.x + box!.width / 2;
+    const cy = box!.y + box!.height / 2;
+    await page.mouse.move(cx, cy);
+    await page.mouse.down();
+    await page.mouse.move(cx + 35, cy - 30, { steps: 5 });
+    await page.mouse.up();
+    expect(Number(await page.getByLabel("Gauche, droite").inputValue())).toBeGreaterThan(50);
+    expect(Number(await page.getByLabel("Haut, bas").inputValue())).toBeLessThan(50);
+
+    // Bascule vers le dos puis vérification sur le short.
+    await page.getByRole("radio", { name: "Arrière" }).check();
+    await expect(canvas).toHaveAttribute("data-side", "back");
+
+    await page.goto("/products/short-en-coton-tsara");
     await page.getByRole("tab", { name: "Personnaliser" }).click();
-    const waiting = page.locator("#scene-produit canvas[aria-hidden]");
-    await expect(waiting).toBeVisible();
-    await expect(page.locator('[data-view="3d"] canvas')).toHaveCount(0);
-    await expect(page.locator('[data-view="3d"] canvas')).toBeVisible({ timeout: 15_000 });
-    await expect(waiting).toHaveCount(0);
+    await page.getByLabel("Votre texte").fill("Tsara");
+    await expect(page.getByRole("img", { name: /Devant, « Tsara »/ })).toBeVisible();
+    await page.getByRole("radio", { name: "Arrière" }).check();
+    await expect(page.getByRole("img", { name: /Arrière, « Tsara »/ })).toBeVisible();
+    check();
   });
 
   test("un prénom écrit sur l'accueil suit jusqu'à la fiche, ouverte sur la personnalisation", async ({ page }) => {
     const check = watchErrors(page);
     await page.goto("/");
     // Au repos, la page ne montre qu'une photo : rien de la personnalisation n'est chargé.
-    await expect(page.getByRole("img", { name: "Tasse rouge latérite portant le prénom Anjah" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Tasse blanche portant le prénom Anjah" })).toBeVisible();
     await expect(page.locator("[data-view]")).toHaveCount(0);
     await page.getByLabel("Écrivez votre prénom").fill("Tsiky");
-    await expect(page.getByRole("img", { name: /Latérite, « Tsiky »/ })).toBeVisible();
+    await expect(page.getByRole("img", { name: /Devant, « Tsiky »/ })).toBeVisible();
     await page.getByRole("link", { name: "Personnaliser cette tasse" }).click();
     await page.waitForURL("**/products/tasse-en-gres-vato?perso=Tsiky");
     await expect(page.getByRole("tab", { name: "Personnaliser" })).toHaveAttribute("aria-selected", "true");
@@ -116,17 +128,22 @@ test.describe("personnalisation sur la fiche produit", () => {
     check();
   });
 
-  test("le même dessin ajouté deux fois augmente la quantité au lieu de créer une ligne", async ({ page }) => {
-    await page.goto("/products/gourde-isotherme-foret");
+  test("le même dessin ajouté deux fois augmente la quantité, mais Devant et Arrière restent deux lignes", async ({ page }) => {
+    await page.goto("/products/t-shirt-essentiel-blanc");
     await page.getByRole("tab", { name: "Personnaliser" }).click();
     await page.getByLabel("Votre texte").fill("Aina");
     for (let i = 0; i < 2; i++) {
       await page.getByRole("button", { name: "Ajouter au panier" }).click();
-      await expect(page.getByRole("dialog").getByText("Personnalisé : Forêt, « Aina »")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+      await expect(page.getByRole("dialog").getByText("Personnalisé : Devant, « Aina »")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
       await page.keyboard.press("Escape");
     }
+    await page.getByRole("radio", { name: "Arrière" }).check();
+    await page.getByRole("button", { name: "Ajouter au panier" }).click();
+    await expect(page.getByRole("dialog").getByText("Personnalisé : Arrière, « Aina »")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+
     await page.goto("/cart");
-    await expect(page.getByText("Personnalisé : Forêt, « Aina »")).toHaveCount(1);
+    await expect(page.getByText("Personnalisé : Devant, « Aina »")).toHaveCount(1);
+    await expect(page.getByText("Personnalisé : Arrière, « Aina »")).toHaveCount(1);
   });
 
   test("une image refusée est expliquée sous le bouton, sans rien casser", async ({ page }) => {
@@ -176,27 +193,5 @@ test.describe("personnalisation sur la fiche produit", () => {
     await expect(page.getByRole("img", { name: "Votre image" })).toHaveAttribute("src", /\/uploads\/perso-.*\.png$/);
     await expect(page.getByLabel("Taille de l'image")).toBeVisible();
     await expect(page.getByRole("button", { name: "Changer d'image" })).toBeVisible();
-  });
-});
-
-test.describe("téléphone sans WebGL (point de vigilance 1)", () => {
-  test("l'aperçu passe à plat avec les mêmes réglages, et la commande reste possible", async ({ page }) => {
-    // Le navigateur refuse tout contexte WebGL, comme un téléphone ancien ou un pilote graphique en liste noire.
-    await page.addInitScript(() => {
-      const getContext = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
-        return /webgl/i.test(type) ? null : getContext.call(this, type, ...(rest as []));
-      } as typeof getContext;
-    });
-    const check = watchErrors(page);
-    await page.goto("/products/tasse-en-gres-vato");
-    await page.getByRole("tab", { name: "Personnaliser" }).click();
-    await expect(page.locator('[data-view="flat"]')).toBeVisible();
-    await expect(page.getByText("la 3D n'est pas disponible sur cet appareil")).toBeVisible();
-    await page.getByLabel("Votre texte").fill("Haja");
-    await expect(page.getByRole("img", { name: /« Haja »/ })).toBeVisible();
-    await page.getByRole("button", { name: "Ajouter au panier" }).click();
-    await expect(page.getByRole("dialog").getByText("Personnalisé : Blanc, « Haja »")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
-    check();
   });
 });

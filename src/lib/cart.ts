@@ -59,7 +59,7 @@ export async function addResultState(result: AddResult): Promise<FormState> {
 
 /** Champs d'une personnalisation qui forment le dessin (le reste : fichiers et dates). */
 export function designOf(c: Customization): Design {
-  return { color: c.color, text: c.text, font: c.font, ink: c.ink, textSize: c.textSize, textY: c.textY, image: c.image, imageSize: c.imageSize, imageX: c.imageX, imageY: c.imageY } as Design;
+  return { side: c.side, color: c.color, text: c.text, font: c.font, ink: c.ink, textSize: c.textSize, textX: c.textX, textY: c.textY, image: c.image, imageSize: c.imageSize, imageX: c.imageX, imageY: c.imageY } as Design;
 }
 
 /** Panier résolu contre la base : prix et stocks viennent toujours du serveur, jamais du cookie. */

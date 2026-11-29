@@ -71,13 +71,13 @@ describe("catalogue de démonstration", () => {
 
 describe("produits personnalisables de démonstration", () => {
   const custom = products.flatMap((p) => (p.custom ? [{ name: p.name, priceAr: p.priceAr, custom: p.custom }] : []));
-  it("comprend au moins la tasse et la gourde (décision D5)", () => {
-    expect(custom.map((p) => p.custom.template)).toEqual(expect.arrayContaining(["mug", "gourde"]));
+  it("comprend au moins la tasse, le t-shirt et le short", () => {
+    expect(custom.map((p) => p.custom.template)).toEqual(expect.arrayContaining(["mug", "tshirt", "short"]));
   });
   it("donne à chacun un gabarit connu, des couleurs connues et un texte de longueur raisonnable", () => {
     for (const p of custom) {
       expect(TEMPLATES, p.name).toContain(p.custom.template);
-      expect(p.custom.colors.length, p.name).toBeGreaterThan(1);
+      expect(p.custom.colors.length, p.name).toBeGreaterThanOrEqual(1);
       for (const color of p.custom.colors) expect(Object.keys(COLORS), `${p.name} : ${color}`).toContain(color);
       expect(p.custom.textMax, p.name).toBeGreaterThan(0);
       expect(p.custom.textMax, p.name).toBeLessThanOrEqual(MAX_TEXT);

@@ -13,11 +13,11 @@ import LiveObject from "./live-object";
  * tant que le second onglet n'est pas ouvert.
  */
 export function Stage({ images, name }: { images: string[]; name: string }) {
-  const { options, mode, setMode, design } = useCustomizer()!;
+  const { options, mode, setMode, design, change } = useCustomizer()!;
   const t = useTranslations("customizer");
 
   const text = cleanText(design.text);
-  const label = [t("alt", { name, color: t(`colors.${design.color}`) }), text && t("summary.text", { text }), design.image && t("summary.image")].filter(Boolean).join(", ");
+  const label = [t("alt", { name, side: t(`sides.${design.side}`) }), text && t("summary.text", { text }), design.image && t("summary.image")].filter(Boolean).join(", ");
 
   const tab = (key: "photos" | "custom") => (
     <button
@@ -54,7 +54,7 @@ export function Stage({ images, name }: { images: string[]; name: string }) {
         {tab("custom")}
       </div>
       <div id="scene-produit" role="tabpanel" aria-labelledby={`onglet-${mode}`}>
-        {mode === "photos" ? <Gallery images={images} name={name} /> : <LiveObject template={options.template} design={design} label={label} className="h-[34svh] min-h-56 rounded-sm bg-stone lg:aspect-square lg:h-auto" />}
+        {mode === "photos" ? <Gallery images={images} name={name} /> : <LiveObject template={options.template} design={design} label={label} onMove={change} className="h-[34svh] min-h-56 rounded-sm bg-stone lg:aspect-square lg:h-auto" />}
       </div>
     </div>
   );

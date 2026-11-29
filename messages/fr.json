@@ -162,9 +162,9 @@
     },
     "demo": {
       "label": "Écrivez votre prénom",
-      "hint": "Il s'affiche sur la tasse. Couleur, écriture et image se choisissent ensuite.",
+      "hint": "Il s'affiche sur la tasse. Face, écriture et image se choisissent ensuite.",
       "cta": "Personnaliser cette tasse",
-      "alt": "Tasse rouge latérite portant le prénom {name}"
+      "alt": "Tasse blanche portant le prénom {name}"
     }
   },
   "card": {
@@ -487,20 +487,19 @@
       "photos": "Photos",
       "custom": "Personnaliser"
     },
-    "alt": "Aperçu de votre {name}, couleur {color}",
-    "dragHint": "Faites glisser pour tourner l'objet.",
-    "flatOnly": "Aperçu à plat : la 3D n'est pas disponible sur cet appareil.",
-    "flatChosen": "Aperçu à plat.",
-    "see3d": "Voir en 3D",
-    "seeFlat": "Voir à plat",
-    "turnLeft": "Tourner vers la gauche",
-    "turnRight": "Tourner vers la droite",
+    "alt": "Aperçu de votre {name}, {side}",
+    "dragHint": "Faites glisser votre texte ou image pour les placer.",
+    "emptyHint": "Écrivez un texte ou ajoutez une image pour personnaliser cet article.",
     "invite": {
       "title": "Mettez-y votre nom",
-      "text": "Couleur, texte, image : personnalisez cet article et voyez le résultat en direct. {surcharge} pour l'impression.",
-      "textFree": "Couleur, texte, image : personnalisez cet article et voyez le résultat en direct."
+      "text": "Face, texte, image : personnalisez cet article et voyez le résultat en direct. {surcharge} pour l'impression.",
+      "textFree": "Face, texte, image : personnalisez cet article et voyez le résultat en direct."
     },
-    "color": "Couleur",
+    "side": "Face à imprimer",
+    "sides": {
+      "front": "Devant",
+      "back": "Arrière"
+    },
     "text": "Votre texte",
     "textPlaceholder": "Un prénom, un mot…",
     "counter": "{count} / {max}",
@@ -514,7 +513,8 @@
     },
     "ink": "Couleur du texte",
     "textSize": "Taille du texte",
-    "textY": "Hauteur du texte",
+    "textX": "Gauche, droite",
+    "textY": "Haut, bas",
     "image": "Votre image",
     "imageAdd": "Ajouter une image",
     "imageReplace": "Changer d'image",
@@ -542,6 +542,7 @@
       "color": "Cette couleur n'est pas proposée pour cet article.",
       "textTooLong": "Le texte est trop long pour cet article.",
       "image": "L'image n'a pas été retrouvée. Envoyez-la de nouveau.",
+      "empty": "Ajoutez un texte ou une image avant de mettre au panier.",
       "files": "L'aperçu n'a pas pu être enregistré. Réessayez."
     }
   },
@@ -596,24 +597,21 @@
     },
     "customization": {
       "title": "Personnalisation",
-      "description": "Le client choisit une couleur, ajoute un texte ou une image, et voit l'objet en 3D sur la fiche.",
+      "description": "Le client choisit la face à imprimer, ajoute un texte ou une image, et place son dessin en direct sur l'objet.",
       "template": "Gabarit",
-      "templateHint": "La forme de l'objet en 3D. Sans gabarit, le produit se vend tel quel.",
+      "templateHint": "La forme de l'objet à personnaliser. Sans gabarit, le produit se vend tel quel.",
       "templates": {
         "none": "Aucun : pas de personnalisation",
         "mug": "Tasse",
-        "gourde": "Gourde",
-        "carnet": "Carnet",
-        "tote": "Sac en toile"
+        "tshirt": "T-shirt",
+        "short": "Short"
       },
-      "colors": "Couleurs proposées",
-      "colorsHint": "Le client choisit parmi ces couleurs. Au moins une.",
       "textMax": "Longueur maximale du texte",
       "textMaxHint": "En caractères, de 0 à {max}. 0 : pas de texte sur cet objet.",
       "image": "Le client peut ajouter une image",
       "imageHint": "Photo ou logo, envoyé depuis la fiche produit.",
       "surcharge": "Supplément d'impression ({currency})",
-      "surchargeHint": "Ajouté au prix seulement si le client fait imprimer un texte ou une image. Un simple choix de couleur reste au prix de base. Vide : pas de supplément."
+      "surchargeHint": "Ajouté au prix dès que le client fait imprimer un texte ou une image. Vide : pas de supplément."
     },
     "category": {
       "name": "Nom",
@@ -645,9 +643,9 @@
       "categoryInUse": "Impossible : {count} produit(s) utilisent encore cette catégorie.",
       "custom": {
         "template": "Choisissez un gabarit de la liste.",
-        "colorsMissing": "Cochez au moins une couleur.",
         "colorUnknown": "Cette couleur ne fait pas partie de la palette.",
         "textMax": "Saisissez un nombre entier entre 0 et {max}.",
+        "nothingAllowed": "Autorisez au moins un texte ou une image.",
         "surcharge": "Supplément invalide.",
         "surchargeTooHigh": "Le prix et le supplément dépassent ensemble le plafond de {max}."
       },
@@ -741,9 +739,9 @@
       "zone": "Zone de livraison",
       "promised": "Promise au plus tard {date}",
       "custom": {
-        "preview": "Aperçu de l'objet personnalisé : {template}, {color}",
+        "preview": "Aperçu de l'objet personnalisé : {template}, {side}",
         "template": "Objet",
-        "color": "Couleur de l'objet",
+        "side": "Face à imprimer",
         "text": "Texte à imprimer",
         "font": "Écriture",
         "ink": "Couleur du texte",

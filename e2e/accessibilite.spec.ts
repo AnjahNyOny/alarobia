@@ -85,19 +85,17 @@ test("panier, commande refusée puis acceptée, confirmation Mobile Money", asyn
   await expectAccessible(page, "confirmation de commande");
 });
 
-test("personnalisation de la tasse : 3D puis à plat", async ({ page }) => {
+test("personnalisation de la tasse : devant et arrière", async ({ page }) => {
   await page.goto(TASSE);
   await page.getByRole("tab", { name: "Personnaliser" }).click();
-  // Le cadre « 3d » existe avant la scène : on attend le canevas lui-même (CLAUDE.md, « Pièges connus »).
-  // Aucune exclusion : axe ne voit du canevas que son élément, et le cadre doit porter un nom.
-  await expect(page.locator('[data-view="3d"]')).toHaveAccessibleName(/.+/);
-  // Le contenu d'un canevas WebGL échappe à axe ; son cadre porte un nom (role="img") et la vue à plat sert d'alternative.
-  await expect(page.locator('[data-view="3d"] canvas')).toBeVisible();
+  const canvas = page.locator('[data-view="mockup"]');
+  await expect(canvas).toHaveAccessibleName(/.+/);
+  await expect(canvas).toBeVisible();
   await page.getByLabel("Votre texte").fill("Anjah");
-  await expectAccessible(page, "personnalisation en 3D");
-  await page.getByRole("button", { name: "Voir à plat" }).click();
-  await expect(page.locator('[data-view="flat"]')).toBeVisible();
-  await expectAccessible(page, "personnalisation à plat");
+  await expectAccessible(page, "personnalisation devant");
+  await page.getByRole("radio", { name: "Arrière" }).check();
+  await expect(canvas).toHaveAttribute("data-side", "back");
+  await expectAccessible(page, "personnalisation arrière");
 });
 
 test("espace client", async ({ page }) => {

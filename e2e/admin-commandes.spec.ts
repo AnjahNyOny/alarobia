@@ -31,14 +31,14 @@ test("un client commande une tasse à son nom, avec une image, et une tasse ordi
   // La tasse Vato : 85 en stock, aucun autre parcours ne vérifie son stock ni ne compte les commandes.
   await page.goto("/products/tasse-en-gres-vato");
   await page.getByRole("tab", { name: "Personnaliser" }).click();
+  await page.getByRole("radio", { name: "Arrière" }).check();
   await page.getByLabel("Votre texte").fill("Anjah");
-  await page.locator('label:has(input[name="couleur"][value="laterite"])').click();
   await page.getByLabel("Ajouter une image").setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: PNG });
   await expect(page.getByRole("img", { name: "Votre image" })).toHaveAttribute("src", /\/uploads\/perso-.*\.png$/);
   sentImage = (await page.getByRole("img", { name: "Votre image" }).getAttribute("src")) ?? "";
-  await expect(page.getByRole("img", { name: /Latérite, « Anjah »/ })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Arrière, « Anjah »/ })).toBeVisible();
   await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("dialog").getByText(/Personnalisé : Latérite, « Anjah »/)).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await expect(page.getByRole("dialog").getByText(/Personnalisé : Arrière, « Anjah »/)).toBeVisible({ timeout: CART_ADD_TIMEOUT });
 
   await page.goto("/products/tasse-en-gres-vato");
   await page.getByRole("button", { name: "Ajouter au panier" }).click();
@@ -73,11 +73,11 @@ test("le vendeur repère la commande à imprimer, puis y lit tout ce qu'il faut 
 
   const custom = page.locator("li[data-customized]");
   await expect(custom).toHaveCount(1);
-  await expect(custom.getByRole("img", { name: /Aperçu de l'objet personnalisé : Tasse, Latérite/ })).toBeVisible();
-  // Le texte exact, l'écriture, les couleurs, la zone imprimable et la taille du fichier.
+  await expect(custom.getByRole("img", { name: /Aperçu de l'objet personnalisé : Tasse, Arrière/ })).toBeVisible();
+  // Le texte exact, l'écriture, la face, la zone imprimable et la taille du fichier.
   await expect(custom.locator("[data-print-text]")).toHaveText("Anjah");
   await expect(custom.getByText("Tasse", { exact: true })).toBeVisible();
-  await expect(custom.getByText("Latérite", { exact: true })).toBeVisible();
+  await expect(custom.getByText("Arrière", { exact: true })).toBeVisible();
   await expect(custom.getByText("Enseigne", { exact: true })).toBeVisible();
   await expect(custom.getByText("Envoyée par le client")).toBeVisible();
   await expect(custom.getByText("90 × 75 mm")).toBeVisible();

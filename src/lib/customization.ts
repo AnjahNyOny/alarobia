@@ -7,8 +7,11 @@
 import { MAX_ORDER_CENTS } from "./constants";
 import { parseAmountToCents } from "./format";
 
-export const TEMPLATES = ["mug", "gourde", "carnet", "tote"] as const;
+export const TEMPLATES = ["mug", "tshirt", "short"] as const;
 export type Template = (typeof TEMPLATES)[number];
+
+export const SIDES = ["front", "back"] as const;
+export type Side = (typeof SIDES)[number];
 
 /**
  * Couleurs d'objet et d'encre. La clé est enregistrée en base ; le nom affiché vient des messages
@@ -65,7 +68,7 @@ export function customizerOptions(product: ProductCustomFields): CustomizerOptio
 }
 
 export type CustomSettingsField = "customTemplate" | "customColors" | "customTextMax" | "customSurcharge";
-export type CustomSettingsError = "template" | "colorsMissing" | "colorUnknown" | "textMax" | "surcharge" | "surchargeTooHigh";
+export type CustomSettingsError = "template" | "colorUnknown" | "textMax" | "nothingAllowed" | "surcharge" | "surchargeTooHigh";
 export type CustomSettings = { customTemplate: "" } | ({ customTemplate: Template } & Omit<ProductCustomFields, "customTemplate">);
 
 /**
@@ -84,12 +87,12 @@ export function parseCustomSettings(
   const template = TEMPLATES.find((t) => t === input.template);
   if (!template) errors.customTemplate = "template";
 
-  if (input.colors.length === 0) errors.customColors = "colorsMissing";
-  else if (!input.colors.every(isColor)) errors.customColors = "colorUnknown";
+  if (input.colors.length > 0 && !input.colors.every(isColor)) errors.customColors = "colorUnknown";
 
   const textRaw = input.textMax.trim();
   const textMax = /^\d+$/.test(textRaw) ? Number(textRaw) : NaN;
   if (!(textMax >= 0 && textMax <= MAX_TEXT)) errors.customTextMax = "textMax";
+  else if (textMax === 0 && !input.image) errors.customTextMax = "nothingAllowed";
 
   const surcharge = input.surcharge.trim() === "" ? 0 : parseAmountToCents(input.surcharge);
   if (!Number.isInteger(surcharge) || surcharge < 0) errors.customSurcharge = "surcharge";
@@ -100,7 +103,7 @@ export function parseCustomSettings(
     ok: true,
     data: {
       customTemplate: template,
-      customColors: COLOR_KEYS.filter((c) => input.colors.includes(c)).join(","),
+      customColors: input.colors.length ? COLOR_KEYS.filter((c) => input.colors.includes(c)).join(",") : "blanc",
       customTextMax: textMax,
       customImage: input.image,
       customSurchargeCents: surcharge,
@@ -154,12 +157,15 @@ export function inkFor(body: ColorKey, wanted?: ColorKey): ColorKey {
 
 /** Ce que le client a choisi. Tailles et positions vont de 0 à 100 ; leur traduction en millimètres est dans `customizer/layout.ts`. */
 export type Design = {
+  side: Side;
   color: ColorKey;
   text: string;
   font: FontKey;
   /** Couleur du texte. */
   ink: ColorKey;
   textSize: number;
+  /** Position horizontale du texte : 0 à gauche de la zone imprimable, 100 à droite. */
+  textX: number;
   /** Position verticale du texte : 0 en haut de la zone imprimable, 100 en bas. */
   textY: number;
   /** Fichier envoyé par le client, ou null. */
@@ -171,16 +177,16 @@ export type Design = {
 
 export function defaultDesign(options: CustomizerOptions): Design {
   const color = options.colors[0];
-  return { color, text: "", font: "enseigne", ink: inkFor(color), textSize: 50, textY: 50, image: null, imageSize: 60, imageX: 50, imageY: 50 };
+  return { side: "front", color, text: "", font: "enseigne", ink: inkFor(color), textSize: 50, textX: 50, textY: 50, image: null, imageSize: 60, imageX: 50, imageY: 50 };
 }
 
-export type DesignError = "color" | "textTooLong" | "image";
+export type DesignError = "color" | "textTooLong" | "image" | "empty";
 
 const setting = (value: unknown) => (typeof value === "number" && Number.isFinite(value) ? Math.min(Math.max(Math.round(value), 0), 100) : 50);
 
 /**
  * Valide un dessin reçu du navigateur contre les réglages du produit. Les réglages de confort
- * (police, encre, curseurs) sont corrigés en silence ; ce qui engage le vendeur (couleur, longueur
+ * (face, police, encre, curseurs) sont corrigés en silence ; ce qui engage le vendeur (couleur, longueur
  * du texte, fichier) est refusé avec un motif, traduit là où la langue est connue.
  */
 export function parseDesign(input: unknown, options: CustomizerOptions): { ok: true; design: Design } | { ok: false; error: DesignError } {
@@ -202,11 +208,13 @@ export function parseDesign(input: unknown, options: CustomizerOptions): { ok: t
   return {
     ok: true,
     design: {
+      side: SIDES.find((s) => s === raw.side) ?? "front",
       color,
       text,
       font: FONTS.find((f) => f === raw.font) ?? "enseigne",
       ink: inkFor(color, isColor(raw.ink) ? raw.ink : undefined),
       textSize: setting(raw.textSize),
+      textX: setting(raw.textX),
       textY: setting(raw.textY),
       image,
       imageSize: setting(raw.imageSize),
@@ -228,8 +236,8 @@ export function customizedUnitPrice<D extends Pick<Design, "text" | "image">>(pr
 
 /** Deux dessins donnent-ils le même objet ? Les réglages d'un texte ou d'une image absents ne comptent pas. */
 export function sameDesign(a: Design, b: Design) {
-  if (a.color !== b.color || a.text !== b.text || a.image !== b.image) return false;
-  if (a.text && (a.font !== b.font || a.ink !== b.ink || a.textSize !== b.textSize || a.textY !== b.textY)) return false;
+  if (a.side !== b.side || a.color !== b.color || a.text !== b.text || a.image !== b.image) return false;
+  if (a.text && (a.font !== b.font || a.ink !== b.ink || a.textSize !== b.textSize || a.textX !== b.textX || a.textY !== b.textY)) return false;
   if (a.image && (a.imageSize !== b.imageSize || a.imageX !== b.imageX || a.imageY !== b.imageY)) return false;
   return true;
 }
@@ -257,13 +265,13 @@ export function readOrderDesign(raw: string | null | undefined): { template: Tem
   return parsed.ok ? { template, design: parsed.design } : null;
 }
 
-export type DesignSummary = { color: ColorKey; text: string; hasImage: boolean };
+export type DesignSummary = { side: Side; color: ColorKey; text: string; hasImage: boolean };
 
 /**
- * Résumé affichable d'un dessin (« Latérite, « Anjah », avec image »). Accepte aussi la copie figée
+ * Résumé affichable d'un dessin (« Devant, « Anjah », avec image »). Accepte aussi la copie figée
  * d'une ligne de commande (JSON) ; rend null si elle est absente ou illisible.
  */
-export function describeDesign(input: { color: string; text: string; image: string | null } | string | null | undefined): DesignSummary | null {
+export function describeDesign(input: { side?: string; color: string; text: string; image: string | null } | string | null | undefined): DesignSummary | null {
   let value: unknown = input;
   if (typeof input === "string") {
     try {
@@ -273,7 +281,12 @@ export function describeDesign(input: { color: string; text: string; image: stri
     }
   }
   if (typeof value !== "object" || value === null) return null;
-  const { color, text, image } = value as Record<string, unknown>;
+  const { side, color, text, image } = value as Record<string, unknown>;
   if (!isColor(color)) return null;
-  return { color, text: typeof text === "string" ? text : "", hasImage: typeof image === "string" && image !== "" };
+  return {
+    side: SIDES.find((s) => s === side) ?? "front",
+    color,
+    text: typeof text === "string" ? text : "",
+    hasImage: typeof image === "string" && image !== "",
+  };
 }

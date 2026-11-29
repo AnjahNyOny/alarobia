@@ -43,7 +43,7 @@ function Swatch({ color, name }: { color: ColorKey; name: string }) {
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
-  const [order, { currency }, locale, t, tc, tp, colorName, fontName, tn] = await Promise.all([
+  const [order, { currency }, locale, t, tc, tp, colorName, fontName, sideName, tn] = await Promise.all([
     // Articles triés par identifiant : la route de téléchargement numérote les fichiers dans le même ordre.
     db.order.findUnique({ where: { id }, include: { items: { orderBy: { id: "asc" } }, user: { select: { id: true, name: true } } } }),
     getSettings(),
@@ -53,6 +53,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
     getTranslations("payment"),
     getTranslations("customizer.colors"),
     getTranslations("customizer.fonts"),
+    getTranslations("customizer.sides"),
     getTranslations("admin.notify"),
   ]);
   if (!order) notFound();
@@ -110,7 +111,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 return (
                   <li key={item.id} data-item={item.id} data-customized className="grid gap-4 px-5 py-4 sm:grid-cols-[13rem_minmax(0,1fr)]">
                     <div className="relative aspect-square w-full max-w-64 overflow-hidden rounded-md border bg-muted">
-                      {item.imageUrl && <Image src={item.imageUrl} alt={t("custom.preview", { template: tc(`templates.${template}`), color: colorName(design.color) })} fill sizes="(min-width: 640px) 208px, 256px" className="object-contain" />}
+                      {item.imageUrl && <Image src={item.imageUrl} alt={t("custom.preview", { template: tc(`templates.${template}`), side: sideName(design.side) })} fill sizes="(min-width: 640px) 208px, 256px" className="object-contain" />}
                     </div>
                     <div className="grid min-w-0 content-start gap-3">
                       <div className="flex items-start justify-between gap-4">
@@ -123,8 +124,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                       <dl className="grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[auto_minmax(0,1fr)] *:min-w-0 [&_dd]:mb-1 sm:[&_dd]:mb-0 [&_dt]:text-muted-foreground">
                         <dt>{t("custom.template")}</dt>
                         <dd>{tc(`templates.${template}`)}</dd>
-                        <dt>{t("custom.color")}</dt>
-                        <dd><Swatch color={design.color} name={colorName(design.color)} /></dd>
+                        <dt>{t("custom.side")}</dt>
+                        <dd>{sideName(design.side)}</dd>
                         {design.text && (
                           <>
                             <dt>{t("custom.text")}</dt>

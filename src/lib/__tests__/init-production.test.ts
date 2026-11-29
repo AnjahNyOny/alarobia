@@ -153,12 +153,12 @@ describe("init-production.mjs : première exécution sur une base vide", () => {
       ...EMPTY,
       users: 1,
       admins: 1,
-      products: 27,
+      products: 28,
       categories: 6,
       zones: shippingZones.length,
       settings: 1,
     });
-    expect(products).toHaveLength(27);
+    expect(products).toHaveLength(28);
     expect(categories).toHaveLength(6);
   });
 
@@ -175,11 +175,11 @@ describe("init-production.mjs : première exécution sur une base vide", () => {
     expect(settings).toMatchObject({ announcement: catalogSettings.announcement, freeShippingThresholdCents: catalogSettings.freeShippingThresholdCents, mobileMoneyName: catalogSettings.mobileMoneyName });
   });
 
-  it("met en ligne la seule tasse personnalisable, avec ses réglages, et laisse les 26 autres produits en brouillon", async () => {
+  it("met en ligne la seule tasse personnalisable, avec ses réglages, et laisse les 27 autres produits en brouillon", async () => {
     const online = await db!.product.findMany({ where: { status: "ACTIVE" } });
     expect(online.map((p) => p.slug)).toEqual(["tasse-en-gres-vato"]);
     expect(online[0]).toMatchObject({ customTemplate: "mug", customImage: true, customTextMax: 20, customSurchargeCents: 300_000 });
-    expect(await db!.product.count({ where: { status: "DRAFT" } })).toBe(26);
+    expect(await db!.product.count({ where: { status: "DRAFT" } })).toBe(27);
   });
 
   it("écrit le catalogue complet : traductions, photos et réglages de personnalisation", async () => {

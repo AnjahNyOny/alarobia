@@ -266,11 +266,11 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
   const client: Session = { page, locale, device, who: "client", errors: errorLog(page) };
   const coffee = product("Café en grains des Hautes Terres", locale);
   const mug = product("Tasse en grès Vato", locale);
-  const mugColor = mug.custom!.colors[0];
   const firstName = FIRST_NAME[locale];
   const mugUnitAr = mug.priceAr + mug.custom!.surchargeAr;
   const subtotalAr = coffee.priceAr + mugUnitAr;
-  const design = `${t(`customizer.colors.${mugColor}`)}, ${t("customizer.summary.text", { text: firstName })}`;
+  const side = t("customizer.sides.front");
+  const design = `${side}, ${t("customizer.summary.text", { text: firstName })}`;
   let number = "";
   let totalAr = 0;
   let merchantNumber = "";
@@ -321,7 +321,7 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
     await page.getByRole("tab", { name: t("customizer.tabs.custom"), exact: true }).click();
     await expect(page.locator("[data-view]")).toBeVisible();
     await page.getByLabel(t("customizer.text"), { exact: true }).fill(firstName);
-    await expect(page.getByRole("img", { name: `${t("customizer.alt", { name: mug.name, color: t(`customizer.colors.${mugColor}`) })}, ${t("customizer.summary.text", { text: firstName })}`, exact: true })).toBeVisible();
+    await expect(page.getByRole("img", { name: `${t("customizer.alt", { name: mug.name, side })}, ${t("customizer.summary.text", { text: firstName })}`, exact: true })).toBeVisible();
     // Le supplément d'impression et le prix final de la tasse, sur la même ligne.
     const surcharge = page.getByText(t("customizer.surcharge", { surcharge: `+ ${price(mug.custom!.surchargeAr, locale)}` }), { exact: true });
     await expect(surcharge).toBeVisible();
@@ -421,8 +421,7 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
       const custom = vendorPage.locator("li[data-customized]");
       await expect(custom).toHaveCount(1);
       const template = t("admin.customization.templates.mug");
-      const color = t(`customizer.colors.${mugColor}`);
-      await expect(custom.getByRole("img", { name: t("admin.order.custom.preview", { template, color }), exact: true })).toBeVisible();
+      await expect(custom.getByRole("img", { name: t("admin.order.custom.preview", { template, side }), exact: true })).toBeVisible();
       await expect(custom.locator("[data-print-text]")).toHaveText(firstName);
       await expect(custom.getByText(template, { exact: true })).toBeVisible();
       await expect(custom.getByText(t("customizer.fonts.enseigne"), { exact: true })).toBeVisible();

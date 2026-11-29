@@ -172,12 +172,8 @@ async function measure(browser, key, url, cookies, verbose) {
       const before = { ...bytes };
       const start = await page.evaluate(() => performance.now());
       await page.getByRole("tab").nth(1).click();
-      // Peinte : le canevas 3D est là et l'image d'attente (canevas à plat caché) a été retirée.
       await page.waitForFunction(
-        () => {
-          const frame = document.querySelector('[data-view="3d"]');
-          return frame?.querySelector("canvas") && !frame.parentElement.querySelector(":scope > canvas[aria-hidden]");
-        },
+        () => Boolean(document.querySelector('[data-view="mockup"]')),
         null,
         { timeout: 180_000, polling: 50 }
       );

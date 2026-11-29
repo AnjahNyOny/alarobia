@@ -35,7 +35,7 @@ function expectInsideZone(layout: Layout, label = "") {
 describe("layoutDesign : zone", () => {
   it("rend la zone imprimable du gabarit, en millimètres", () => {
     expect(layoutDesign("mug", design(), measure)).toEqual({ width: zone.width, height: zone.height, text: null, image: null });
-    expect(layoutDesign("tote", design(), measure)).toMatchObject(PRINT_ZONES.tote);
+    expect(layoutDesign("tshirt", design(), measure)).toMatchObject(PRINT_ZONES.tshirt);
   });
 });
 
@@ -57,6 +57,14 @@ describe("layoutDesign : texte", () => {
     const bottom = layoutDesign("mug", design({ text: "Anjah", textY: 100 }), measure).text!;
     expect(top.lines[0].y - top.lineHeight / 2).toBeCloseTo(margin);
     expect(bottom.lines[0].y + bottom.lineHeight / 2).toBeCloseTo(zone.height - margin);
+  });
+  it("cale le texte à gauche à 0, au centre à 50 et à droite à 100, sans sortir des marges", () => {
+    const left = layoutDesign("mug", design({ text: "Anjah", textX: 0 }), measure).text!;
+    const center = layoutDesign("mug", design({ text: "Anjah", textX: 50 }), measure).text!;
+    const right = layoutDesign("mug", design({ text: "Anjah", textX: 100 }), measure).text!;
+    expect(left.lines[0].x - left.lines[0].width / 2).toBeCloseTo(margin);
+    expect(center.lines[0].x).toBeCloseTo(zone.width / 2);
+    expect(right.lines[0].x + right.lines[0].width / 2).toBeCloseTo(zone.width - margin);
   });
   it("porte la police et la teinte de l'encre choisies", () => {
     const { text } = layoutDesign("mug", design({ text: "Anjah", font: "manuscrite", color: "laterite", ink: "blanc" }), measure);
@@ -134,7 +142,7 @@ describe("layoutDesign : tous les gabarits", () => {
         for (const ratio of [0.4, 1, 2.5])
           for (const size of steps)
             for (const position of steps) {
-              const layout = layoutDesign(template, design({ text, textSize: size, textY: position, image, imageSize: size, imageX: position, imageY: 100 - position }), measure, ratio);
+              const layout = layoutDesign(template, design({ text, textSize: size, textX: position, textY: position, image, imageSize: size, imageX: position, imageY: 100 - position }), measure, ratio);
               expectInsideZone(layout, `${template} « ${text} » taille ${size} position ${position} :`);
             }
   });
@@ -143,9 +151,12 @@ describe("layoutDesign : tous les gabarits", () => {
 describe("printPixels", () => {
   it("donne au fichier d'impression 1600 pixels de grand côté, aux proportions de la zone", () => {
     expect(printPixels("mug")).toEqual({ width: 1600, height: Math.round((1600 * 75) / 90) });
-    const tote = printPixels("tote");
-    expect(tote.height).toBe(1600);
-    expect(tote.width / tote.height).toBeCloseTo(260 / 280, 2);
+    const tshirt = printPixels("tshirt");
+    expect(tshirt.height).toBe(1600);
+    expect(tshirt.width / tshirt.height).toBeCloseTo(280 / 320, 2);
+    const short = printPixels("short");
+    expect(short.height).toBe(1600);
+    expect(short.width / short.height).toBeCloseTo(140 / 160, 2);
   });
   it("imprime la tasse à 300 points par pouce au moins", () => {
     expect(printPixels("mug").width / (PRINT_ZONES.mug.width / 25.4)).toBeGreaterThanOrEqual(300);
