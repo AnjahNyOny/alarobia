@@ -47,7 +47,8 @@
     "zoneRequired": "Safidio ny faritra fanaterana.",
     "referenceInvalid": "Tsy mety ny référence : adikao araka ny hita ao amin'ny SMS (litera na tarehimarika 4 ka hatramin'ny 40, tsy misy elanelana).",
     "paymentUnavailable": "Tsy azo ampiasaina io fomba fandoavam-bola io. Misafidiana hafa.",
-    "paymentClosed": "Tsy miandry fandoavam-bola intsony ity komandy ity."
+    "paymentClosed": "Tsy miandry fandoavam-bola intsony ity komandy ity.",
+    "variantRequired": "Mifidiana habe."
   },
   "notices": {
     "addedToCart": "Tafiditra ao anaty harona ny {name}.",
@@ -220,6 +221,9 @@
     "stockOut": "Lany tahiry vonjimaika",
     "stockLow": "{count} sisa no tavela",
     "stockIn": "Misy tahiry",
+    "size": "Habe",
+    "sizeOut": "{size} (lany)",
+    "sizeRequired": "Mifidiana habe.",
     "add": "Ampidiro ao anaty harona",
     "soldOut": "Lany",
     "quantity": "Isa",
@@ -299,7 +303,8 @@
     "taxes": "Tafiditra ny hetra",
     "promoLabel": "Kaody",
     "promoApply": "Ampiharo",
-    "promoRemove": "Esory ny kaody {code}"
+    "promoRemove": "Esory ny kaody {code}",
+    "size": "Habe: {size}"
   },
   "checkout": {
     "title": "Hamita ny komandy",
@@ -329,7 +334,8 @@
     "amount": "Vola",
     "heading": "Komandy {number}",
     "placed": "Natao ny {date}",
-    "back": "Ny komandiko rehetra"
+    "back": "Ny komandiko rehetra",
+    "size": "Habe: {size}"
   },
   "status": {
     "PENDING": "Miandry",
@@ -576,6 +582,17 @@
       "compareAtHint": "Ny vidiny teo aloha, aseho voatsipika rehefa misy fihenam-bidy.",
       "sku": "Kaody famantarana (SKU)",
       "stock": "Isa ao amin'ny tahiry",
+      "stockTotal": "Fitambaran'ny tahiry (isan'ny habe rehetra)",
+      "variantsTitle": "Habe na karazany",
+      "variantsHint": "Manana ny tahiriny manokana ny habe tsirairay. Raha tsy misy andalana eto dia amidy tsy misy safidy habe ilay entana.",
+      "variantAdd": "Hanampy habe",
+      "variantsPreset": "Fenoy S, M, L, XL",
+      "variantLabel": "Habe",
+      "variantLabelPlaceholder": "S, M, 42…",
+      "variantStock": "Tahiry",
+      "variantLabelN": "Habe andalana {n}",
+      "variantStockFor": "Tahiry ho an'ny {label}",
+      "variantRemove": "Esory ny habe {label}",
       "publication": "Famoahana",
       "status": "Sata",
       "statusHint": "Ny entana « An-tserasera » ihany no hita ao amin'ny fivarotana.",
@@ -648,6 +665,14 @@
         "nothingAllowed": "Avelao farafahakeliny ny soratra na ny sary.",
         "surcharge": "Diso ny saran'ny fanontana.",
         "surchargeTooHigh": "Mihoatra ny fetra {max} ny vidiny sy ny saran'ny fanontana miaraka."
+      },
+      "variants": {
+        "labelRequired": "Ampidiro ny anaran'ny habe tsirairay (na esory ny andalana foana).",
+        "labelTooLong": "Voafetra ho litera {max} ny anaran'ny habe.",
+        "duplicate": "Misy andalana roa mitovy habe.",
+        "stockInvalid": "Isa feno no ampidiro ho an'ny tahirin'ny habe tsirairay.",
+        "stockNegative": "Tsy azo latsaky ny aotra ny tahirin'ny habe.",
+        "tooMany": "Habe {max} farafahabetsany isaky ny entana."
       },
       "orderInvalid": "Diso ny angona.",
       "orderNotFound": "Tsy hita ny komandy.",
@@ -738,9 +763,11 @@
       "address": "Fanaterana",
       "zone": "Faritra fanaterana",
       "promised": "Ho tonga farafahatarany {date}",
+      "size": "Habe: {size}",
       "custom": {
         "preview": "Endriky ny zavatra namboarina manokana: {template}, {side}",
         "template": "Zavatra",
+        "size": "Habe",
         "side": "Lafiny hatonta",
         "text": "Soratra hatonta",
         "font": "Endri-tsoratra",

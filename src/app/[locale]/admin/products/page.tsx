@@ -38,7 +38,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const [{ currency }, categories, products, total, counts, t, tp, tc, locale] = await Promise.all([
     getSettings(),
     db.category.findMany({ orderBy: { position: "asc" } }),
-    db.product.findMany({ where, orderBy: { updatedAt: "desc" }, skip: (page - 1) * PER_PAGE, take: PER_PAGE, include: { category: true, images: { orderBy: { position: "asc" }, take: 1 }, translations: true } }),
+    db.product.findMany({ where, orderBy: { updatedAt: "desc" }, skip: (page - 1) * PER_PAGE, take: PER_PAGE, include: { category: true, images: { orderBy: { position: "asc" }, take: 1 }, variants: { orderBy: { position: "asc" }, select: { label: true, stock: true } }, translations: true } }),
     db.product.count({ where }),
     db.product.groupBy({ by: ["status"], where: base, _count: true }),
     getTranslations("admin.products"),
@@ -107,7 +107,23 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                       </td>
                       <td className={td}><StatusBadge label={tp(`statuses.${p.status as (typeof PRODUCT_STATUSES)[number]}`)} className={tone[p.status]} /></td>
                       <td className={cn(td, "text-muted-foreground")}>{p.category.name}</td>
-                      <td className={cn(td, "text-right tabular-nums", p.stock === 0 ? "font-medium text-destructive" : p.stock <= LOW_STOCK_THRESHOLD ? "font-medium text-warning" : "")}>{p.stock === 0 ? t("outOfStock") : p.stock}</td>
+                      <td className={cn(td, "text-right tabular-nums")}>
+                        <span className={p.stock === 0 ? "font-medium text-destructive" : p.stock <= LOW_STOCK_THRESHOLD ? "font-medium text-warning" : ""}>
+                          {p.stock === 0 ? t("outOfStock") : p.stock}
+                        </span>
+                        {p.variants.length > 0 && (
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            {p.variants.map((v, i) => (
+                              <span key={v.label}>
+                                {i > 0 && ", "}
+                                <span className={v.stock === 0 ? "font-medium text-destructive" : v.stock <= LOW_STOCK_THRESHOLD ? "font-medium text-warning" : ""}>
+                                  {v.label} : {v.stock}
+                                </span>
+                              </span>
+                            ))}
+                          </p>
+                        )}
+                      </td>
                       <td className={cn(td, "text-right tabular-nums")}>
                         {formatPrice(p.priceCents, currency, locale)}
                         {p.compareAtCents && <s className="ml-1.5 text-xs text-muted-foreground">{formatPrice(p.compareAtCents, currency, locale)}</s>}

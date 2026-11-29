@@ -17,7 +17,8 @@ import { invalid, type FormState } from "@/lib/form";
 import { getLocale, getTranslations } from "next-intl/server";
 import { makeSchemas } from "@/lib/schemas";
 import { consumePromo } from "@/lib/promo";
-import { reserveStock } from "@/lib/stock";
+import { reserveStock, stockKey } from "@/lib/stock";
+import { itemDisplayName } from "@/lib/variants";
 import { clientIp, createRateLimiter, withRateLimit } from "@/lib/rate-limit";
 import { defaultLocale, isLocale } from "@/i18n/routing";
 import { notifyOrderPlaced } from "@/lib/mail/notify";
@@ -64,7 +65,7 @@ async function createOrder(formData: FormData): Promise<FormState | string> {
   const [user, cart, settings, locale] = await Promise.all([getUser(), getCart(), getSettings(), getLocale()]);
   if (cart.lines.length === 0) return { error: t("cartEmpty") };
   const short = cart.lines.find((l) => l.insufficientStock);
-  if (short) return { error: t("stockInsufficient", { name: short.product.name }) };
+  if (short) return { error: t("stockInsufficient", { name: itemDisplayName(short.product.name, short.variantLabel) }) };
 
   // Le tarif vient de la zone en base, jamais du formulaire. Une zone fermée entre-temps n'est plus acceptée.
   const zone = await db.shippingZone.findFirst({ where: { id: shippingZoneId, active: true } });
@@ -79,8 +80,11 @@ async function createOrder(formData: FormData): Promise<FormState | string> {
   try {
     orderId = await db.$transaction(async (tx) => {
       // Décrément conditionnel : deux commandes simultanées ne peuvent pas vendre le même dernier exemplaire.
-      const short = await reserveStock(tx, cart.lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })));
-      if (short) throw new StockError(cart.lines.find((l) => l.product.id === short)?.product.name ?? "");
+      const short = await reserveStock(tx, cart.lines.map((l) => ({ productId: l.product.id, variantId: l.variant?.id ?? null, quantity: l.quantity })));
+      if (short) {
+        const line = cart.lines.find((l) => stockKey({ productId: l.product.id, variantId: l.variant?.id }) === short);
+        throw new StockError(line ? itemDisplayName(line.product.name, line.variantLabel) : "");
+      }
       // Même principe pour le code promo : épuisé, expiré ou coupé depuis la validation du panier, il annule tout (stock compris).
       if (cart.promo && !(await consumePromo(tx, cart.promo.code))) throw new PromoError(cart.promo.code);
       if (user) {
@@ -108,6 +112,8 @@ async function createOrder(formData: FormData): Promise<FormState | string> {
           items: {
             create: cart.lines.map((l) => ({
               productId: l.product.id,
+              variantId: l.variant?.id ?? null,
+              variantLabel: l.variantLabel,
               name: l.product.name,
               imageUrl: l.image,
               priceCents: l.unitCents,

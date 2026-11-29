@@ -12,6 +12,7 @@ import { formatPrice, parseAmountToCents, slugify } from "@/lib/format";
 import { toFieldErrors, type FormState } from "@/lib/form";
 import { MAX_ORDER_CENTS } from "@/lib/pricing";
 import { getSettings } from "@/lib/settings";
+import { MAX_VARIANT_LABEL, MAX_VARIANTS, parseVariants } from "@/lib/variants";
 
 type T = Awaited<ReturnType<typeof getTranslations<"admin.errors">>>;
 
@@ -41,7 +42,7 @@ function productSchema(t: T) {
       .refine((n) => Number.isInteger(n) && n > 0 && n <= MAX_ORDER_CENTS, t("priceInvalid")),
     compareAt: z.string().trim().optional(),
     sku: z.string(t("skuRequired")).trim().min(1, t("skuRequired")).max(40, t("tooLong", { max: 40 })),
-    stock: z.coerce.number(t("stockInvalid")).int(t("stockInvalid")).min(0, t("stockNegative")),
+    stock: z.coerce.number(t("stockInvalid")).int(t("stockInvalid")).min(0, t("stockNegative")).default(0),
     status: z.enum(PRODUCT_STATUSES, t("statusInvalid")),
     categoryId: z.string(t("categoryRequired")).min(1, t("categoryRequired")),
     featured: z.string().optional(),
@@ -65,11 +66,22 @@ export async function saveProduct(id: string | null, _: FormState, formData: For
     },
     parsed.success ? parsed.data.price : parseAmountToCents(String(formData.get("price") ?? "")),
   );
-  if (!parsed.success || !custom.ok) {
+  const variantLabels = formData.getAll("variantLabel").map(String);
+  const variantStocks = formData.getAll("variantStock").map(String);
+  const variantRows = Array.from({ length: Math.max(variantLabels.length, variantStocks.length) }, (_, i) => ({
+    label: variantLabels[i] ?? "",
+    stock: variantStocks[i] ?? "",
+  }));
+  const variantsParsed = parseVariants(variantRows);
+  if (!parsed.success || !custom.ok || !variantsParsed.ok) {
     const fieldErrors = parsed.success ? {} : toFieldErrors(parsed.error);
     if (!custom.ok)
       for (const [field, code] of Object.entries(custom.errors))
         fieldErrors[field] = t(`custom.${code}`, { max: code === "textMax" ? MAX_TEXT : formatPrice(MAX_ORDER_CENTS, currency, locale) });
+    if (!variantsParsed.ok)
+      fieldErrors.variants = t(`variants.${variantsParsed.error}`, {
+        max: variantsParsed.error === "labelTooLong" ? MAX_VARIANT_LABEL : MAX_VARIANTS,
+      });
     return { error: t("formInvalid"), fieldErrors };
   }
   const d = parsed.data;
@@ -93,9 +105,10 @@ export async function saveProduct(id: string | null, _: FormState, formData: For
   });
   if (clash) return { error: t("formInvalid"), fieldErrors: clash.slug === slug ? { slug: t("slugTaken") } : { sku: t("skuTaken") } };
 
+  const effectiveStock = variantsParsed.variants.length > 0 ? variantsParsed.totalStock : d.stock;
   const data = {
     name: d.name, slug, tagline: d.tagline, description: d.description, details: d.details,
-    priceCents: d.price, compareAtCents, sku: d.sku, stock: d.stock, status: d.status,
+    priceCents: d.price, compareAtCents, sku: d.sku, stock: effectiveStock, status: d.status,
     categoryId: d.categoryId, featured: d.featured === "on",
     // Sans gabarit, seul `customTemplate` est écrit : les autres réglages sont gardés pour une réactivation.
     ...custom.data,
@@ -108,18 +121,46 @@ export async function saveProduct(id: string | null, _: FormState, formData: For
   })).map(({ locale, row }) => ({ locale, row, empty: Object.values(row).every((v) => v === "") }));
 
   if (id) {
-    await db.$transaction([
-      db.productImage.deleteMany({ where: { productId: id } }),
-      db.product.update({ where: { id }, data: { ...data, images: { create: imageRows } } }),
-      ...translations.map(({ locale, row, empty }) =>
-        empty
-          ? db.productTranslation.deleteMany({ where: { productId: id, locale } })
-          : db.productTranslation.upsert({ where: { productId_locale: { productId: id, locale } }, create: { productId: id, locale, ...row }, update: row }),
-      ),
-    ]);
+    await db.$transaction(async (tx) => {
+      await tx.productImage.deleteMany({ where: { productId: id } });
+      await tx.product.update({ where: { id }, data: { ...data, images: { create: imageRows } } });
+      for (const { locale, row, empty } of translations) {
+        if (empty) await tx.productTranslation.deleteMany({ where: { productId: id, locale } });
+        else await tx.productTranslation.upsert({ where: { productId_locale: { productId: id, locale } }, create: { productId: id, locale, ...row }, update: row });
+      }
+      // Variantes mises à jour sur place par nom (insensible à la casse) pour préserver les `id` dans les paniers et commandes.
+      const existing = await tx.productVariant.findMany({ where: { productId: id }, orderBy: { id: "asc" } });
+      const byKey = new Map(existing.map((v) => [v.label.toLocaleLowerCase("fr"), v]));
+      const keptIds = new Set<string>();
+      const toUpdate: { id: string; label: string; stock: number; position: number }[] = [];
+      const toCreate: { label: string; stock: number; position: number }[] = [];
+      for (const v of variantsParsed.variants) {
+        const match = byKey.get(v.label.toLocaleLowerCase("fr"));
+        if (match) {
+          keptIds.add(match.id);
+          toUpdate.push({ id: match.id, label: v.label, stock: v.stock, position: v.position });
+        } else {
+          toCreate.push(v);
+        }
+      }
+      const removedIds = existing.filter((v) => !keptIds.has(v.id)).map((v) => v.id);
+      if (removedIds.length) await tx.productVariant.deleteMany({ where: { id: { in: removedIds } } });
+      toUpdate.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+      for (const u of toUpdate) {
+        await tx.productVariant.update({ where: { id: u.id }, data: { label: u.label, stock: u.stock, position: u.position } });
+      }
+      if (toCreate.length) {
+        await tx.productVariant.createMany({ data: toCreate.map((v) => ({ productId: id, ...v })) });
+      }
+    });
   } else {
     await db.product.create({
-      data: { ...data, images: { create: imageRows }, translations: { create: translations.filter((tr) => !tr.empty).map(({ locale, row }) => ({ locale, ...row })) } },
+      data: {
+        ...data,
+        images: { create: imageRows },
+        ...(variantsParsed.variants.length > 0 && { variants: { create: variantsParsed.variants } }),
+        translations: { create: translations.filter((tr) => !tr.empty).map(({ locale, row }) => ({ locale, ...row })) },
+      },
     });
   }
   revalidatePath("/", "layout");

@@ -14,8 +14,8 @@ import { clientIp, createRateLimiter, withRateLimit } from "@/lib/rate-limit";
 // Vingt codes inconnus par adresse et par dizaine de minutes : assez pour les fautes de frappe, pas pour essayer des codes au hasard.
 const unknownPromosByIp = createRateLimiter({ limit: 20, windowMs: 10 * 60_000 });
 
-export async function addToCart(productId: string, quantity = 1): Promise<FormState> {
-  return addResultState(await addCartLine({ id: productId }, quantity));
+export async function addToCart(productId: string, quantity = 1, variantId?: string): Promise<FormState> {
+  return addResultState(await addCartLine({ id: productId, ...(variantId && { v: variantId }) }, quantity));
 }
 
 /** `key` est la clé de la ligne (`lineKey`) : un produit peut occuper plusieurs lignes s'il est personnalisé. */

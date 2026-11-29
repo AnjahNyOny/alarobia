@@ -18,7 +18,7 @@ import { WishlistButton } from "@/components/store/wishlist-button";
 import { Link } from "@/i18n/navigation";
 import { getUser } from "@/lib/auth";
 import { cardInclude, discountPercent, ratingOf, wishedIds } from "@/lib/catalog";
-import { LOW_STOCK_THRESHOLD, REVENUE_STATUSES } from "@/lib/constants";
+import { REVENUE_STATUSES } from "@/lib/constants";
 import { cleanText, customizerOptions, graphemes, type CustomizerOptions } from "@/lib/customization";
 import { db } from "@/lib/db";
 import { formatDate, formatMoment, formatPrice } from "@/lib/format";
@@ -36,6 +36,7 @@ const getProduct = cache((slug: string) =>
       category: { include: { translations: true } },
       translations: true,
       images: { orderBy: { position: "asc" } },
+      variants: { orderBy: { position: "asc" }, select: { id: true, label: true, stock: true } },
       reviews: { where: { status: "PUBLISHED" }, orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } },
     },
   })
@@ -187,18 +188,13 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
               </a>
             )}
 
-            <p className="mt-6 flex items-center gap-2 text-sm font-medium">
-              <span className={`size-2 rounded-full ${product.stock === 0 ? "bg-muted-foreground/50" : product.stock <= LOW_STOCK_THRESHOLD ? "bg-warning" : "bg-success"}`} aria-hidden />
-              {product.stock === 0 ? t("stockOut") : product.stock <= LOW_STOCK_THRESHOLD ? t("stockLow", { count: product.stock }) : t("stockIn")}
-            </p>
-
-            <div className="mt-4">
+            <div className="mt-6">
               {custom ? (
-                <BuyBox productId={product.id} stock={product.stock} surcharge={`+ ${price(custom.surchargeCents)}`} total={price(product.priceCents + custom.surchargeCents)}>
+                <BuyBox productId={product.id} stock={product.stock} variants={product.variants} surcharge={`+ ${price(custom.surchargeCents)}`} total={price(product.priceCents + custom.surchargeCents)}>
                   {wishlist}
                 </BuyBox>
               ) : (
-                <AddToCart productId={product.id} stock={product.stock}>
+                <AddToCart productId={product.id} stock={product.stock} variants={product.variants}>
                   {wishlist}
                 </AddToCart>
               )}

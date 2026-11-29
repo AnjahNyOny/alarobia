@@ -59,11 +59,11 @@ function pattern(t: Translate, key: string, groups: Record<string, string>) {
 const ariary = (text: string) => Number(text.replace(/\D/g, "") || "0");
 const price = (ar: number, locale: Locale) => formatPrice(ar * 100, "MGA", locale);
 
-type CatalogEntry = { name: string; priceAr: number; custom?: { colors: string[]; surchargeAr: number }; en?: { name?: string }; mg?: { name?: string } };
+type CatalogEntry = { name: string; priceAr: number; variants?: { label: string; stock: number }[]; custom?: { colors: string[]; surchargeAr: number }; en?: { name?: string }; mg?: { name?: string } };
 function product(frenchName: string, locale: Locale) {
   const p = (products as unknown as CatalogEntry[]).find((candidate) => candidate.name === frenchName);
   if (!p) throw new Error(`produit absent du catalogue : ${frenchName}`);
-  return { name: (locale !== "fr" && p[locale]?.name) || p.name, slug: slugify(p.name), priceAr: p.priceAr, custom: p.custom };
+  return { name: (locale !== "fr" && p[locale]?.name) || p.name, slug: slugify(p.name), priceAr: p.priceAr, variants: p.variants, custom: p.custom };
 }
 function aisle(slug: string, locale: Locale) {
   const c = categories.find((candidate) => candidate.slug === slug)!;
@@ -527,6 +527,7 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
     await page.waitForURL(new RegExp(`/${locale}/products/${favorite.slug}$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(favorite.name);
     await checkScreen(client, "fiche du favori");
+    if (favorite.variants?.length) await page.getByRole("radio", { name: favorite.variants[0].label, exact: true }).check();
     await page.getByRole("button", { name: t("product.add"), exact: true }).click();
     const drawer = page.getByRole("dialog", { name: t("cart.title") });
     await expect(drawer.getByRole("link", { name: favorite.name, exact: true })).toBeVisible({ timeout: CART_ADD_TIMEOUT });

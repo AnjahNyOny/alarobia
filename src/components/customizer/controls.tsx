@@ -5,7 +5,7 @@ import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { addCustomized } from "@/actions/customizer";
-import { AddToCart } from "@/components/store/add-to-cart";
+import { AddToCart, StockStatus, VariantPicker } from "@/components/store/add-to-cart";
 import { useCartUI } from "@/components/store/cart-context";
 import { Stepper } from "@/components/store/quantity";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { cleanText, COLOR_KEYS, COLORS, FONTS, inkReadable, isPrinted, SIDES, te
 import { MOCKUPS } from "@/lib/customizer/mockup";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload";
 import { cn } from "@/lib/utils";
+import type { VariantOption } from "@/lib/variants";
 import { useCustomizer } from "./customizer-context";
 import { fontStyle } from "./fonts";
 import { canvasBlob, sendBlob, sendImage, type SendError } from "./send-image";
@@ -62,22 +63,48 @@ function Slider({ label, value, onChange }: { label: string; value: number; onCh
   );
 }
 
-export function BuyBox({ productId, stock, surcharge, total, children }: { productId: string; stock: number; surcharge: string; total: string; children?: React.ReactNode }) {
+export function BuyBox({
+  productId,
+  stock,
+  variants = [],
+  surcharge,
+  total,
+  children,
+}: {
+  productId: string;
+  stock: number;
+  variants?: VariantOption[];
+  surcharge: string;
+  total: string;
+  children?: React.ReactNode;
+}) {
   const { options, mode, setMode, design, change } = useCustomizer()!;
   const t = useTranslations("customizer");
   const tp = useTranslations("product");
   const { setOpen } = useCartUI();
+  const [variantId, setVariantId] = useState("");
+  const [sizeError, setSizeError] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [pending, start] = useTransition();
   const [sending, setSending] = useState(false);
   const [imageError, setImageError] = useState<SendError | null>(null);
   const file = useRef<HTMLInputElement>(null);
+  const firstRadioRef = useRef<HTMLInputElement>(null);
   const textId = useId();
+
+  const selectedVariant = variants.find((v) => v.id === variantId) ?? null;
+  const activeStock = variants.length > 0 ? (selectedVariant ? selectedVariant.stock : stock) : stock;
+  const selectVariant = (id: string) => {
+    setVariantId(id);
+    setSizeError(false);
+    const v = variants.find((x) => x.id === id);
+    if (v) setQuantity((q) => Math.max(1, Math.min(q, v.stock, 10)));
+  };
 
   if (mode === "photos")
     return (
       <div className="grid gap-4">
-        <AddToCart productId={productId} stock={stock}>
+        <AddToCart productId={productId} stock={stock} variants={variants} variantId={variantId} onVariantChange={selectVariant}>
           {children}
         </AddToCart>
         {stock > 0 && (
@@ -106,7 +133,13 @@ export function BuyBox({ productId, stock, surcharge, total, children }: { produ
     else setImageError(sent.error);
   };
 
-  const add = () =>
+  const add = () => {
+    if (variants.length > 0 && !variantId) {
+      setSizeError(true);
+      firstRadioRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+      firstRadioRef.current?.focus();
+      return;
+    }
     start(async () => {
       if (!printed) return;
       const final: Design = { ...design, text };
@@ -136,6 +169,7 @@ export function BuyBox({ productId, stock, surcharge, total, children }: { produ
 
         const res = await addCustomized({
           productId,
+          ...(variantId && { variantId }),
           quantity,
           design: final,
           preview: preview.image.name,
@@ -148,6 +182,7 @@ export function BuyBox({ productId, stock, surcharge, total, children }: { produ
         toast.error(t("upload.network"));
       }
     });
+  };
 
   return (
     <div className="grid gap-7">
@@ -254,21 +289,23 @@ export function BuyBox({ productId, stock, surcharge, total, children }: { produ
         </div>
       )}
 
-      <div className="border-t-2 border-foreground pt-5">
-        {!printed && <p className="mb-3 text-sm text-muted-foreground">{t("emptyHint")}</p>}
+      <div className="grid gap-4 border-t-2 border-foreground pt-5">
+        {variants.length > 0 && <VariantPicker variants={variants} value={variantId} onChange={selectVariant} error={sizeError} firstRadioRef={firstRadioRef} />}
+        <StockStatus stock={activeStock} />
+        {!printed && <p className="text-sm text-muted-foreground">{t("emptyHint")}</p>}
         {printed && options.surchargeCents > 0 && (
-          <p className="mb-3 flex items-baseline justify-between gap-4">
+          <p className="flex items-baseline justify-between gap-4">
             <span>{t("surcharge", { surcharge })}</span>
             <span className="display-sm text-2xl tabular-nums">{total}</span>
           </p>
         )}
-        {stock === 0 ? (
+        {activeStock === 0 ? (
           <Button size="xl" disabled className="w-full">
             {tp("soldOut")}
           </Button>
         ) : (
           <div className="flex flex-wrap gap-3">
-            <Stepper value={quantity} max={Math.min(stock, 10)} onChange={setQuantity} disabled={pending} label={tp("quantity")} />
+            <Stepper value={quantity} max={Math.min(activeStock, 10)} onChange={setQuantity} disabled={pending} label={tp("quantity")} />
             {/* focusableWhenDisabled : comme le bouton d'ajout de la fiche, il garde le focus pendant l'envoi. */}
             <Button size="xl" className="flex-1" disabled={pending || sending || !printed} focusableWhenDisabled onClick={add}>
               {pending && <Loader2 className="animate-spin" aria-hidden />}
@@ -276,8 +313,8 @@ export function BuyBox({ productId, stock, surcharge, total, children }: { produ
             </Button>
           </div>
         )}
-        {printed && <p className="mt-3 text-sm text-muted-foreground">{t("noReturn")}</p>}
-        <button type="button" onClick={() => setMode("photos")} className="mt-3 text-sm font-medium underline underline-offset-4">
+        {printed && <p className="text-sm text-muted-foreground">{t("noReturn")}</p>}
+        <button type="button" onClick={() => setMode("photos")} className="justify-self-start text-sm font-medium underline underline-offset-4">
           {t("backToPhotos")}
         </button>
       </div>

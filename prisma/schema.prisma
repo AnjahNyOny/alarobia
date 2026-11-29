@@ -92,6 +92,7 @@ model Product {
   wishlistedBy         WishlistItem[]
   orderItems           OrderItem[]
   translations         ProductTranslation[]
+  variants             ProductVariant[]
   // Personnalisation (phase 4). Un gabarit vide : le produit n'est pas personnalisable.
   // Valeurs autorisées et lecture de ces champs : src/lib/customization.ts.
   customTemplate       String               @default("") // "" | mug | tshirt | short
@@ -156,6 +157,19 @@ model ProductImage {
   url       String
   position  Int     @default(0)
 
+  @@index([productId])
+}
+
+model ProductVariant {
+  id         String      @id @default(cuid())
+  productId  String
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label      String
+  stock      Int         @default(0)
+  position   Int         @default(0)
+  orderItems OrderItem[]
+
+  @@unique([productId, label])
   @@index([productId])
 }
 
@@ -225,11 +239,14 @@ model Order {
 }
 
 model OrderItem {
-  id            String   @id @default(cuid())
+  id            String          @id @default(cuid())
   orderId       String
-  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order         Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
   productId     String?
-  product       Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  product       Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variantId     String?
+  variant       ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  variantLabel  String?
   name          String
   imageUrl      String? // photo du produit, ou aperçu de l'objet personnalisé
   priceCents    Int // prix unitaire payé, supplément de personnalisation compris

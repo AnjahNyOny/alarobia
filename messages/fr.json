@@ -47,7 +47,8 @@
     "zoneRequired": "Choisissez une zone de livraison.",
     "referenceInvalid": "Référence invalide : recopiez-la telle qu'elle apparaît dans le SMS (4 à 40 lettres ou chiffres, sans espace).",
     "paymentUnavailable": "Ce moyen de paiement n'est pas disponible. Choisissez-en un autre.",
-    "paymentClosed": "Cette commande n'attend plus de paiement."
+    "paymentClosed": "Cette commande n'attend plus de paiement.",
+    "variantRequired": "Choisissez une taille."
   },
   "notices": {
     "addedToCart": "{name} ajouté au panier.",
@@ -220,6 +221,9 @@
     "stockOut": "Momentanément épuisé",
     "stockLow": "Plus que {count} en stock",
     "stockIn": "En stock",
+    "size": "Taille",
+    "sizeOut": "{size} (épuisé)",
+    "sizeRequired": "Choisissez une taille.",
     "add": "Ajouter au panier",
     "soldOut": "Épuisé",
     "quantity": "Quantité",
@@ -299,7 +303,8 @@
     "taxes": "Taxes incluses",
     "promoLabel": "Code promo",
     "promoApply": "Appliquer",
-    "promoRemove": "Retirer le code {code}"
+    "promoRemove": "Retirer le code {code}",
+    "size": "Taille : {size}"
   },
   "checkout": {
     "title": "Finaliser la commande",
@@ -329,7 +334,8 @@
     "amount": "Montant",
     "heading": "Commande {number}",
     "placed": "Passée le {date}",
-    "back": "Toutes mes commandes"
+    "back": "Toutes mes commandes",
+    "size": "Taille : {size}"
   },
   "status": {
     "PENDING": "En attente",
@@ -576,6 +582,17 @@
       "compareAtHint": "Ancien prix, affiché barré en cas de promotion.",
       "sku": "Référence (SKU)",
       "stock": "Quantité en stock",
+      "stockTotal": "Stock total (somme des tailles)",
+      "variantsTitle": "Tailles ou variantes",
+      "variantsHint": "Chaque taille suit son propre stock. Sans ligne ici, le produit se vend sans choix de taille.",
+      "variantAdd": "Ajouter une taille",
+      "variantsPreset": "Préremplir S, M, L, XL",
+      "variantLabel": "Taille",
+      "variantLabelPlaceholder": "S, M, 42…",
+      "variantStock": "Stock",
+      "variantLabelN": "Taille de la ligne {n}",
+      "variantStockFor": "Stock pour {label}",
+      "variantRemove": "Retirer la taille {label}",
       "publication": "Publication",
       "status": "Statut",
       "statusHint": "Seuls les produits « En ligne » sont visibles en boutique.",
@@ -648,6 +665,14 @@
         "nothingAllowed": "Autorisez au moins un texte ou une image.",
         "surcharge": "Supplément invalide.",
         "surchargeTooHigh": "Le prix et le supplément dépassent ensemble le plafond de {max}."
+      },
+      "variants": {
+        "labelRequired": "Indiquez le nom de chaque taille (ou retirez la ligne vide).",
+        "labelTooLong": "Le nom d'une taille est limité à {max} caractères.",
+        "duplicate": "Deux lignes portent la même taille.",
+        "stockInvalid": "Indiquez un nombre entier pour le stock de chaque taille.",
+        "stockNegative": "Le stock d'une taille ne peut pas être négatif.",
+        "tooMany": "{max} tailles au maximum par produit."
       },
       "orderInvalid": "Données invalides.",
       "orderNotFound": "Commande introuvable.",
@@ -738,9 +763,11 @@
       "address": "Livraison",
       "zone": "Zone de livraison",
       "promised": "Promise au plus tard {date}",
+      "size": "Taille : {size}",
       "custom": {
         "preview": "Aperçu de l'objet personnalisé : {template}, {side}",
         "template": "Objet",
+        "size": "Taille",
         "side": "Face à imprimer",
         "text": "Texte à imprimer",
         "font": "Écriture",

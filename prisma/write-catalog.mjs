@@ -68,9 +68,10 @@ export async function writeCatalog(db, { status } = {}) {
             customSurchargeCents: p.custom.surchargeAr * 100,
           }),
           images: { create: p.images.map((n, position) => ({ url: img(n), position })) },
+          ...(p.variants?.length && { variants: { create: p.variants.map((v, position) => ({ label: v.label, stock: v.stock, position })) } }),
           translations: translations(p, ["name", "tagline", "description", "details"]),
         },
-        include: { images: true },
+        include: { images: true, variants: { orderBy: { position: "asc" } } },
       })
     );
   }

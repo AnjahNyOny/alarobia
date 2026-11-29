@@ -230,6 +230,7 @@ export const products = [
   {
     category: "vannerie-textile", name: "T-shirt Essentiel blanc", tagline: "Coton épais, coupe droite",
     priceAr: 25_000, stock: 120, featured: true, images: ["tshirt-blanc"],
+    variants: [{ label: "S", stock: 25 }, { label: "M", stock: 40 }, { label: "L", stock: 35 }, { label: "XL", stock: 20 }],
     custom: { template: "tshirt", colors: ["blanc"], textMax: 24, image: true, surchargeAr: 5_000 },
     description: "La coupe droite que l'on cherche toujours : un coton dense, un col rond qui ne se détend pas et des coutures renforcées.",
     details: "100 % coton, 190 g/m²\nCoupe droite\nLavage à 30 °C",

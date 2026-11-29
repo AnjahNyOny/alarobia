@@ -3,6 +3,8 @@ import { addEntry, lineKey, MAX_LINES, MAX_QTY, parseCartEntries, quantityOf, se
 
 const P1 = "cmproduit000000000000001";
 const P2 = "cmproduit000000000000002";
+const V1 = "cmvariante00000000000001";
+const V2 = "cmvariante00000000000002";
 const C1 = "cmperso00000000000000001";
 const C2 = "cmperso00000000000000002";
 
@@ -12,11 +14,16 @@ describe("parseCartEntries", () => {
     expect(parseCartEntries("{pas du json")).toEqual([]);
     expect(parseCartEntries('{"id":"x","q":1}')).toEqual([]);
   });
-  it("lit les lignes simples et les lignes personnalisées", () => {
-    expect(parseCartEntries(JSON.stringify([{ id: P1, q: 2 }, { id: P1, q: 1, c: C1 }]))).toEqual([{ id: P1, q: 2 }, { id: P1, q: 1, c: C1 }]);
+  it("lit les lignes simples, avec variante et les lignes personnalisées", () => {
+    expect(parseCartEntries(JSON.stringify([{ id: P1, q: 2 }, { id: P1, q: 1, v: V1 }, { id: P1, q: 1, v: V1, c: C1 }, { id: P1, q: 1, c: C1 }]))).toEqual([
+      { id: P1, q: 2 },
+      { id: P1, q: 1, v: V1 },
+      { id: P1, q: 1, v: V1, c: C1 },
+      { id: P1, q: 1, c: C1 },
+    ]);
   });
   it("écarte les lignes mal formées", () => {
-    const raw = JSON.stringify([null, { id: 3, q: 1 }, { id: P1, q: 0 }, { id: P1, q: 1.5 }, { id: P2, q: 1, c: "../x" }, { id: P2, q: 1 }]);
+    const raw = JSON.stringify([null, { id: 3, q: 1 }, { id: P1, q: 0 }, { id: P1, q: 1.5 }, { id: P2, q: 1, c: "../x" }, { id: P2, q: 1, v: "../v" }, { id: P2, q: 1, v: "" }, { id: P2, q: 1 }]);
     expect(parseCartEntries(raw)).toEqual([{ id: P2, q: 1 }]);
   });
   it("plafonne la quantité d'une ligne et le nombre de lignes", () => {
@@ -30,14 +37,28 @@ describe("lineKey", () => {
   it("vaut l'identifiant du produit pour une ligne simple", () => {
     expect(lineKey({ id: P1, q: 1 })).toBe(P1);
   });
-  it("ajoute la personnalisation pour une ligne personnalisée", () => {
+  it("ajoute la personnalisation et la variante sans ambiguïté", () => {
     expect(lineKey({ id: P1, q: 1, c: C1 })).toBe(`${P1}:${C1}`);
+    expect(lineKey({ id: P1, q: 1, v: V1 })).toBe(`${P1}@${V1}`);
+    expect(lineKey({ id: P1, q: 1, v: V1, c: C1 })).toBe(`${P1}@${V1}:${C1}`);
   });
 });
 
 describe("addEntry", () => {
   it("crée une ligne", () => {
     expect(addEntry([], { id: P1 }, 2, 10)).toEqual({ entries: [{ id: P1, q: 2 }], added: 2 });
+  });
+  it("sépare deux tailles différentes portant le même dessin, chacune contre son propre stock", () => {
+    const first = addEntry([], { id: P1, v: V1, c: C1 }, 2, 2);
+    const second = addEntry(first.entries, { id: P1, v: V2, c: C1 }, 3, 5);
+    expect(second).toEqual({
+      entries: [
+        { id: P1, q: 2, v: V1, c: C1 },
+        { id: P1, q: 3, v: V2, c: C1 },
+      ],
+      added: 3,
+    });
+    expect(addEntry(second.entries, { id: P1, v: V1, c: C1 }, 1, 2).added).toBe(0);
   });
   it("augmente la ligne existante du même produit sans personnalisation", () => {
     expect(addEntry([{ id: P1, q: 2 }], { id: P1 }, 1, 10).entries).toEqual([{ id: P1, q: 3 }]);
@@ -93,7 +114,17 @@ describe("setEntryQuantity", () => {
 });
 
 describe("quantityOf", () => {
-  it("additionne toutes les lignes d'un produit", () => {
-    expect(quantityOf([{ id: P1, q: 1 }, { id: P1, q: 2, c: C1 }, { id: P2, q: 5 }], P1)).toBe(3);
+  it("additionne toutes les lignes d'un produit ou d'une variante", () => {
+    const entries = [
+      { id: P1, q: 1 },
+      { id: P1, q: 2, c: C1 },
+      { id: P1, q: 3, v: V1 },
+      { id: P1, q: 4, v: V1, c: C1 },
+      { id: P1, q: 1, v: V2 },
+      { id: P2, q: 5 },
+    ];
+    expect(quantityOf(entries, P1)).toBe(3);
+    expect(quantityOf(entries, P1, V1)).toBe(7);
+    expect(quantityOf(entries, P1, V2)).toBe(1);
   });
 });

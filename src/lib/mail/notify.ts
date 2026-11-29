@@ -21,7 +21,7 @@ import { translateMail } from "./translate";
  */
 
 async function load(db: Db, orderId: string): Promise<{ order: MailOrder; settings: MailSettings } | null> {
-  const order = await db.order.findUnique({ where: { id: orderId }, include: { items: { select: { name: true, quantity: true, priceCents: true } } } });
+  const order = await db.order.findUnique({ where: { id: orderId }, include: { items: { select: { name: true, variantLabel: true, quantity: true, priceCents: true } } } });
   if (!order) return null;
   // Même lecture que getSettings() (src/lib/settings.ts), sur le client reçu : la ligne est créée si elle manque.
   const settings = await db.storeSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });

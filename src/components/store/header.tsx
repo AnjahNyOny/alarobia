@@ -113,6 +113,7 @@ export function Header({ settings, user, cart, categories, locale, announcement 
         lines={cart.lines.map((l) => ({
           key: l.key,
           name: l.displayName,
+          variantLabel: l.variantLabel,
           slug: l.product.slug,
           image: l.image,
           priceCents: l.unitCents,

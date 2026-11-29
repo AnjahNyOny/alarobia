@@ -88,6 +88,7 @@ export default async function CheckoutPage() {
               <div className="relative size-14 shrink-0 overflow-hidden rounded-sm bg-stone">{l.image && <Image src={l.image} alt="" fill sizes="56px" className="object-cover" />}</div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm leading-snug font-medium">{l.displayName}</p>
+                {l.variantLabel && <p className="text-[0.8125rem] text-muted-foreground">{tk("size", { size: l.variantLabel })}</p>}
                 {l.custom && <CustomSummary custom={l.custom} className="text-[0.8125rem]" />}
                 <p className="text-[0.8125rem] text-muted-foreground">{tc("quantity", { count: l.quantity })}</p>
               </div>

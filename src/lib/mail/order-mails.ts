@@ -3,6 +3,7 @@ import { addressLines, type AddressParts } from "../address";
 import { calendarDayKey, formatDate, formatPrice } from "../format";
 import { isMobileMoney, merchantNumber, OPERATOR_NAME, paymentState, type MerchantNumbers } from "../payment";
 import { madagascarTime } from "../shipping";
+import { itemDisplayName } from "../variants";
 import { renderMail, type MailContent } from "./layout";
 import type { MailMessage } from "./transport";
 import type { MailT } from "./translate";
@@ -36,7 +37,7 @@ export type MailOrder = AddressParts & {
   totalCents: number;
   trackingNumber: string | null;
   note: string | null;
-  items: { name: string; quantity: number; priceCents: number }[];
+  items: { name: string; variantLabel?: string | null; quantity: number; priceCents: number }[];
 };
 
 export type MailSettings = MerchantNumbers & { currency: string; mobileMoneyName: string; contactEmail: string };
@@ -91,9 +92,9 @@ function message(to: string, subject: string, locale: Locale, content: MailConte
   return { to, subject, ...renderMail(locale, content), ...(replyTo && { replyTo }) };
 }
 
-/** Articles, une ligne chacun : « 2 × Tasse en grès Vato : 24 000 Ar ». */
+/** Articles, une ligne chacun : « 2 × Tasse en grès Vato : 24 000 Ar » ou « 2 × T-shirt Essentiel blanc (M) : 50 000 Ar ». */
 function itemLines(order: MailOrder, t: MailT, price: (cents: number) => string) {
-  return order.items.map((item) => t("mail.item", { quantity: item.quantity, name: item.name, amount: price(item.priceCents * item.quantity) })).join("\n");
+  return order.items.map((item) => t("mail.item", { quantity: item.quantity, name: itemDisplayName(item.name, item.variantLabel), amount: price(item.priceCents * item.quantity) })).join("\n");
 }
 
 /** Date promise, si elle n'est pas déjà passée à Madagascar. */

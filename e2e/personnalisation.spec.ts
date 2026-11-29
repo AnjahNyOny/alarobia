@@ -132,6 +132,7 @@ test.describe("personnalisation sur la fiche produit", () => {
     await page.goto("/products/t-shirt-essentiel-blanc");
     await page.getByRole("tab", { name: "Personnaliser" }).click();
     await page.getByLabel("Votre texte").fill("Aina");
+    await page.getByRole("radio", { name: "M", exact: true }).check();
     for (let i = 0; i < 2; i++) {
       await page.getByRole("button", { name: "Ajouter au panier" }).click();
       await expect(page.getByRole("dialog").getByText("Personnalisé : Devant, « Aina »")).toBeVisible({ timeout: CART_ADD_TIMEOUT });

@@ -182,10 +182,13 @@ describe("init-production.mjs : première exécution sur une base vide", () => {
     expect(await db!.product.count({ where: { status: "DRAFT" } })).toBe(27);
   });
 
-  it("écrit le catalogue complet : traductions, photos et réglages de personnalisation", async () => {
+  it("écrit le catalogue complet : traductions, photos, variantes et réglages de personnalisation", async () => {
     expect(await db!.productTranslation.count()).toBe(products.length * 2);
     expect(await db!.categoryTranslation.count()).toBe(categories.length * 2);
     expect(await db!.productImage.count()).toBe(products.reduce((n, p) => n + p.images.length, 0));
+    const variantCount = (products as ((typeof products)[number] & { variants?: unknown[] })[]).reduce((n, p) => n + (p.variants?.length ?? 0), 0);
+    expect(variantCount).toBeGreaterThan(0);
+    expect(await db!.productVariant.count()).toBe(variantCount);
     const custom = await db!.product.findMany({ where: { customTemplate: { not: "" } }, select: { customTemplate: true } });
     expect(custom.map((p) => p.customTemplate).sort()).toEqual(products.flatMap((p) => (p.custom ? [p.custom.template] : [])).sort());
   });

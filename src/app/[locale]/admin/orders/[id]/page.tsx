@@ -96,6 +96,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                       <div className="relative size-12 shrink-0 overflow-hidden rounded-md bg-muted">{item.imageUrl && <Image src={item.imageUrl} alt="" fill sizes="48px" className="object-cover" />}</div>
                       <div className="min-w-0 flex-1">
                         {name}
+                        {item.variantLabel && <p className="text-[0.8125rem] text-muted-foreground">{t("size", { size: item.variantLabel })}</p>}
                         {quantity}
                       </div>
                       {total}
@@ -124,6 +125,12 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                       <dl className="grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[auto_minmax(0,1fr)] *:min-w-0 [&_dd]:mb-1 sm:[&_dd]:mb-0 [&_dt]:text-muted-foreground">
                         <dt>{t("custom.template")}</dt>
                         <dd>{tc(`templates.${template}`)}</dd>
+                        {item.variantLabel && (
+                          <>
+                            <dt>{t("custom.size")}</dt>
+                            <dd className="font-medium">{item.variantLabel}</dd>
+                          </>
+                        )}
                         <dt>{t("custom.side")}</dt>
                         <dd>{sideName(design.side)}</dd>
                         {design.text && (

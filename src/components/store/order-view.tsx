@@ -26,6 +26,7 @@ export function OrderView({ order, currency }: { order: Order & { items: OrderIt
               <div className="relative size-16 shrink-0 overflow-hidden rounded-sm bg-stone">{item.imageUrl && <Image src={item.imageUrl} alt="" fill sizes="64px" className="object-cover" />}</div>
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{item.name}</p>
+                {item.variantLabel && <p className="text-sm text-muted-foreground">{to("size", { size: item.variantLabel })}</p>}
                 {custom(item) && <CustomSummary custom={custom(item)!} />}
                 <p className="text-sm text-muted-foreground">
                   {item.quantity} × {price(item.priceCents)}

@@ -15,7 +15,7 @@ type OrderSnapshot = {
   status: string;
   paymentMethod: string;
   paidAt: Date | null;
-  items: { productId: string | null; quantity: number }[];
+  items: { productId: string | null; variantId: string | null; quantity: number }[];
 };
 
 /**
@@ -37,7 +37,7 @@ export async function transitionOrder(
   if (count === 0) return false;
   // Annulation ou remboursement : les articles retournent en stock, une seule fois.
   if (!VOID.includes(order.status) && VOID.includes(next.status)) {
-    const lines = order.items.flatMap((i) => (i.productId ? [{ productId: i.productId, quantity: i.quantity }] : []));
+    const lines = order.items.flatMap((i) => (i.productId ? [{ productId: i.productId, variantId: i.variantId, quantity: i.quantity }] : []));
     await releaseStock(tx, lines);
   }
   return true;

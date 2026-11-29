@@ -163,6 +163,17 @@ describe("orderReceivedMail (client)", () => {
     expect(mail.text).toContain("<b>Rakoto</b>");
   });
 
+  it("affiche la taille choisie à côté du nom de l'article (client et vendeur)", () => {
+    const withVariant = order({
+      items: [{ name: "T-shirt Essentiel blanc", variantLabel: "M", quantity: 2, priceCents: 2_500_000 }],
+    });
+    const clientMail = orderReceivedMail(withVariant, settings(), ctx);
+    const vendorMail = newOrderVendorMail(withVariant, settings(), ctx);
+    expect(flat(clientMail.text)).toContain("2 × T-shirt Essentiel blanc (M)");
+    expect(clientMail.html).toContain("2 × T-shirt Essentiel blanc (M)");
+    expect(flat(vendorMail.text)).toContain("2 × T-shirt Essentiel blanc (M)");
+  });
+
   it("Reply-To : l'adresse de contact des réglages, sauf l'adresse d'exemple", () => {
     expect(orderReceivedMail(order(), settings(), ctx).replyTo).toBeUndefined();
     expect(orderReceivedMail(order(), settings({ contactEmail: "alarobia.shop@gmail.com" }), ctx).replyTo).toBe("alarobia.shop@gmail.com");

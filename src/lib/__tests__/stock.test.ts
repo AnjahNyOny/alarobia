@@ -2,7 +2,7 @@ import type { Db } from "../db";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createTestDatabase } from "@/test/database";
 import { transitionOrder } from "../order-status";
-import { releaseStock, reserveStock, type StockLine } from "../stock";
+import { releaseStock, reserveStock, stockKey, type StockLine } from "../stock";
 
 /*
  * Point de vigilance 9, contre une vraie base PostgreSQL (schéma temporaire) : la concurrence ne se prouve pas
@@ -27,7 +27,24 @@ beforeEach(async () => {
 const product = (sku: string, stock: number, status = "ACTIVE") =>
   db.product.create({ data: { name: sku, slug: sku.toLowerCase(), sku, description: "", priceCents: 1_000_000, stock, status, categoryId } });
 
+const variantProduct = (sku: string, sizes: { label: string; stock: number }[], status = "ACTIVE") =>
+  db.product.create({
+    data: {
+      name: sku,
+      slug: sku.toLowerCase(),
+      sku,
+      description: "",
+      priceCents: 1_000_000,
+      stock: sizes.reduce((s, v) => s + v.stock, 0),
+      status,
+      categoryId,
+      variants: { create: sizes.map((v, position) => ({ ...v, position })) },
+    },
+    include: { variants: { orderBy: { position: "asc" } } },
+  });
+
 const stockOf = async (id: string) => (await db.product.findUniqueOrThrow({ where: { id } })).stock;
+const variantStockOf = async (id: string) => (await db.productVariant.findUniqueOrThrow({ where: { id } })).stock;
 
 class Shortage extends Error {}
 
@@ -91,6 +108,42 @@ describe("reserveStock", () => {
     expect(await order([{ productId: mug.id, quantity: 1 }])).toBe(mug.id);
     expect(await stockOf(mug.id)).toBe(5);
   });
+
+  it("variantes : cinq exemplaires en M, vingt commandes simultanées → cinq passent, quinze refusées, L reste intacte et le total suit", async () => {
+    const tshirt = await variantProduct("TSHIRT-CONC", [
+      { label: "M", stock: 5 },
+      { label: "L", stock: 10 },
+    ]);
+    const [m, l] = tshirt.variants;
+    const results = await Promise.all(Array.from({ length: 20 }, () => order([{ productId: tshirt.id, variantId: m.id, quantity: 1 }])));
+    expect(results.filter((r) => r === null)).toHaveLength(5);
+    expect(results.filter((r) => r === stockKey({ productId: tshirt.id, variantId: m.id }))).toHaveLength(15);
+    expect([await variantStockOf(m.id), await variantStockOf(l.id), await stockOf(tshirt.id)]).toEqual([0, 10, 10]);
+  });
+
+  it("variantes : deux paniers avec S+M et M+S ne s'interbloquent pas et décrémentent le total une fois par unité", async () => {
+    const tshirt = await variantProduct("TSHIRT-CROISE", [
+      { label: "S", stock: 50 },
+      { label: "M", stock: 50 },
+    ]);
+    const [s, m] = tshirt.variants;
+    const sm: StockLine[] = [
+      { productId: tshirt.id, variantId: s.id, quantity: 1 },
+      { productId: tshirt.id, variantId: m.id, quantity: 1 },
+    ];
+    const results = await Promise.all(Array.from({ length: 20 }, (_, i) => order(i % 2 ? sm : [...sm].reverse())));
+    expect(results).toEqual(Array(20).fill(null));
+    expect([await variantStockOf(s.id), await variantStockOf(m.id), await stockOf(tshirt.id)]).toEqual([30, 30, 60]);
+  });
+
+  it("refuse une ligne sans taille pour un produit qui a des variantes", async () => {
+    const tshirt = await variantProduct("TSHIRT-SANSTAILLE", [
+      { label: "S", stock: 5 },
+      { label: "M", stock: 5 },
+    ]);
+    expect(await order([{ productId: tshirt.id, quantity: 1 }])).toBe(tshirt.id);
+    expect(await stockOf(tshirt.id)).toBe(10);
+  });
 });
 
 describe("releaseStock", () => {
@@ -99,6 +152,21 @@ describe("releaseStock", () => {
     const bottle = await product("RENDU-B", 4);
     await db.$transaction((tx) => releaseStock(tx, [{ productId: bottle.id, quantity: 3 }, { productId: mug.id, quantity: 2 }]));
     expect([await stockOf(mug.id), await stockOf(bottle.id)]).toEqual([3, 7]);
+  });
+
+  it("remet les quantités par taille et sur le total du produit", async () => {
+    const tshirt = await variantProduct("TSHIRT-RENDU", [
+      { label: "S", stock: 2 },
+      { label: "M", stock: 3 },
+    ]);
+    const [s, m] = tshirt.variants;
+    await db.$transaction((tx) =>
+      releaseStock(tx, [
+        { productId: tshirt.id, variantId: s.id, quantity: 2 },
+        { productId: tshirt.id, variantId: m.id, quantity: 1 },
+      ]),
+    );
+    expect([await variantStockOf(s.id), await variantStockOf(m.id), await stockOf(tshirt.id)]).toEqual([4, 4, 8]);
   });
 });
 

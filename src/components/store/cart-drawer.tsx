@@ -9,11 +9,12 @@ import { buttonVariants } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { DesignSummary } from "@/lib/customization";
+import { itemDisplayName } from "@/lib/variants";
 import { useCartUI } from "./cart-context";
 import { CustomSummary } from "./custom-summary";
 import { CartLineControls } from "./quantity";
 
-export type DrawerLine = { key: string; name: string; slug: string; image: string | null; priceCents: number; quantity: number; max: number; custom: DesignSummary | null };
+export type DrawerLine = { key: string; name: string; variantLabel: string | null; slug: string; image: string | null; priceCents: number; quantity: number; max: number; custom: DesignSummary | null };
 
 export function CartButton({ count, label }: { count: number; label: string }) {
   const { setOpen } = useCartUI();
@@ -90,11 +91,12 @@ export function CartDrawer({
                         <Link href={`/products/${line.slug}`} onClick={close} className="leading-snug font-medium hover:underline hover:underline-offset-4">
                           {line.name}
                         </Link>
+                        {line.variantLabel && <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">{t("size", { size: line.variantLabel })}</p>}
                         {line.custom && <CustomSummary custom={line.custom} className="mt-0.5 text-[0.8125rem]" />}
                       </div>
                       <span className="font-medium whitespace-nowrap tabular-nums">{price(line.priceCents * line.quantity)}</span>
                     </div>
-                    <CartLineControls lineKey={line.key} quantity={line.quantity} max={line.max} name={line.name} />
+                    <CartLineControls lineKey={line.key} quantity={line.quantity} max={line.max} name={itemDisplayName(line.name, line.variantLabel)} />
                   </div>
                 </li>
               ))}

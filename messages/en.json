@@ -47,7 +47,8 @@
     "zoneRequired": "Choose a delivery zone.",
     "referenceInvalid": "Invalid reference: copy it as it appears in the SMS (4 to 40 letters or digits, no spaces).",
     "paymentUnavailable": "This payment method is not available. Choose another one.",
-    "paymentClosed": "This order is no longer waiting for a payment."
+    "paymentClosed": "This order is no longer waiting for a payment.",
+    "variantRequired": "Choose a size."
   },
   "notices": {
     "addedToCart": "{name} added to cart.",
@@ -220,6 +221,9 @@
     "stockOut": "Temporarily sold out",
     "stockLow": "Only {count} left",
     "stockIn": "In stock",
+    "size": "Size",
+    "sizeOut": "{size} (sold out)",
+    "sizeRequired": "Choose a size.",
     "add": "Add to cart",
     "soldOut": "Sold out",
     "quantity": "Quantity",
@@ -299,7 +303,8 @@
     "taxes": "Taxes included",
     "promoLabel": "Promo code",
     "promoApply": "Apply",
-    "promoRemove": "Remove code {code}"
+    "promoRemove": "Remove code {code}",
+    "size": "Size: {size}"
   },
   "checkout": {
     "title": "Complete your order",
@@ -329,7 +334,8 @@
     "amount": "Amount",
     "heading": "Order {number}",
     "placed": "Placed on {date}",
-    "back": "All my orders"
+    "back": "All my orders",
+    "size": "Size: {size}"
   },
   "status": {
     "PENDING": "Pending",
@@ -576,6 +582,17 @@
       "compareAtHint": "Former price, shown struck through during a promotion.",
       "sku": "Reference (SKU)",
       "stock": "Quantity in stock",
+      "stockTotal": "Total stock (sum of sizes)",
+      "variantsTitle": "Sizes or variants",
+      "variantsHint": "Each size tracks its own stock. With no rows here, the product sells without a size choice.",
+      "variantAdd": "Add a size",
+      "variantsPreset": "Prefill S, M, L, XL",
+      "variantLabel": "Size",
+      "variantLabelPlaceholder": "S, M, 42…",
+      "variantStock": "Stock",
+      "variantLabelN": "Size for row {n}",
+      "variantStockFor": "Stock for {label}",
+      "variantRemove": "Remove size {label}",
       "publication": "Publishing",
       "status": "Status",
       "statusHint": "Only “Online” products are visible in the shop.",
@@ -648,6 +665,14 @@
         "nothingAllowed": "Allow at least text or an image.",
         "surcharge": "Invalid surcharge.",
         "surchargeTooHigh": "The price and surcharge together exceed the {max} limit."
+      },
+      "variants": {
+        "labelRequired": "Enter a name for every size (or remove the empty row).",
+        "labelTooLong": "A size name is limited to {max} characters.",
+        "duplicate": "Two rows have the same size.",
+        "stockInvalid": "Enter a whole number for the stock of each size.",
+        "stockNegative": "A size's stock cannot be negative.",
+        "tooMany": "At most {max} sizes per product."
       },
       "orderInvalid": "Invalid data.",
       "orderNotFound": "Order not found.",
@@ -738,9 +763,11 @@
       "address": "Delivery",
       "zone": "Delivery zone",
       "promised": "Promised by {date} at the latest",
+      "size": "Size: {size}",
       "custom": {
         "preview": "Preview of the personalised item: {template}, {side}",
         "template": "Item",
+        "size": "Size",
         "side": "Side to print",
         "text": "Text to print",
         "font": "Lettering",

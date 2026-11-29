@@ -19,7 +19,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   await requireAdmin();
   const { id } = await params;
   const [product, categories, { currency }, t] = await Promise.all([
-    db.product.findUnique({ where: { id }, include: { images: { orderBy: { position: "asc" } }, translations: true } }),
+    db.product.findUnique({ where: { id }, include: { images: { orderBy: { position: "asc" } }, translations: true, variants: { orderBy: { position: "asc" } } } }),
     db.category.findMany({ orderBy: { position: "asc" } }),
     getSettings(),
     getTranslations("admin.products"),

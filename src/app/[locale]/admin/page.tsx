@@ -12,6 +12,7 @@ import { calendarDayKey, formatDate, formatDateTime, formatPrice, madagascarDayK
 import { getSettings } from "@/lib/settings";
 import { madagascarInstant, madagascarTime } from "@/lib/shipping";
 import { cn } from "@/lib/utils";
+import { itemDisplayName } from "@/lib/variants";
 import { requireAdmin } from "@/lib/auth";
 
 const PERIODS = [7, 30, 90];
@@ -61,7 +62,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     db.user.count({ where: { role: "CUSTOMER", createdAt: { gte: prevStart, lt: start } } }),
     db.order.count({ where: { status: "PAID" } }),
     db.order.count({ where: { status: "PENDING" } }),
-    db.product.findMany({ where: { status: "ACTIVE", stock: { lte: LOW_STOCK_THRESHOLD } }, orderBy: { stock: "asc" }, take: 6, include: { images: { orderBy: { position: "asc" }, take: 1 } } }),
+    db.product.findMany({
+      where: {
+        status: "ACTIVE",
+        OR: [{ variants: { none: {} }, stock: { lte: LOW_STOCK_THRESHOLD } }, { variants: { some: { stock: { lte: LOW_STOCK_THRESHOLD } } } }],
+      },
+      orderBy: { stock: "asc" },
+      take: 6,
+      include: {
+        images: { orderBy: { position: "asc" }, take: 1 },
+        variants: { where: { stock: { lte: LOW_STOCK_THRESHOLD } }, orderBy: { stock: "asc" } },
+      },
+    }),
     db.order.findMany({ orderBy: { createdAt: "desc" }, take: 7 }),
   ]);
 
@@ -98,6 +110,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     }
   const topProducts = [...top.values()].sort((a, b) => b.revenueCents - a.revenueCents).slice(0, 5);
   const topMax = topProducts[0]?.revenueCents ?? 1;
+  const lowStockAlerts = lowStock
+    .flatMap((p) =>
+      p.variants.length > 0
+        ? p.variants.map((v) => ({ id: `${p.id}-${v.id}`, productId: p.id, name: itemDisplayName(p.name, v.label), image: p.images[0]?.url, stock: v.stock }))
+        : [{ id: p.id, productId: p.id, name: p.name, image: p.images[0]?.url, stock: p.stock }],
+    )
+    .sort((a, b) => a.stock - b.stock)
+    .slice(0, 6);
 
   return (
     <>
@@ -196,14 +216,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           )}
         </Card>
         <Card title={t("lowStock")} description={t("lowStockHint", { count: LOW_STOCK_THRESHOLD })} flush>
-          {lowStock.length === 0 ? (
+          {lowStockAlerts.length === 0 ? (
             <EmptyState title={t("allInStock")} text={t("allInStockText")} />
           ) : (
             <ul className="divide-y border-t">
-              {lowStock.map((p) => (
+              {lowStockAlerts.map((p) => (
                 <li key={p.id}>
-                  <Link href={`/admin/products/${p.id}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-muted/40">
-                    <div className="relative size-9 shrink-0 overflow-hidden rounded-md bg-muted">{p.images[0] && <Image src={p.images[0].url} alt="" fill sizes="36px" className="object-cover" />}</div>
+                  <Link href={`/admin/products/${p.productId}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-muted/40">
+                    <div className="relative size-9 shrink-0 overflow-hidden rounded-md bg-muted">{p.image && <Image src={p.image} alt="" fill sizes="36px" className="object-cover" />}</div>
                     <span className="min-w-0 flex-1 truncate text-sm">{p.name}</span>
                     <span className={cn("text-sm font-medium tabular-nums", p.stock === 0 ? "text-destructive" : "text-warning")}>{p.stock === 0 ? t("outOfStock") : t("left", { count: p.stock })}</span>
                   </Link>

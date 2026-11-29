@@ -28,6 +28,7 @@ async function main() {
   await db.productTranslation.deleteMany();
   await db.categoryTranslation.deleteMany();
   await db.productImage.deleteMany();
+  await db.productVariant.deleteMany();
   await db.customization.deleteMany();
   await db.product.deleteMany();
   await db.category.deleteMany();
@@ -97,6 +98,7 @@ async function main() {
       const lines = [...affordable].sort(() => rand() - 0.5).slice(0, 1 + Math.floor(rand() * 3));
       const items = lines.map((p) => ({
         productId: p.id, name: p.name, imageUrl: p.images[0]?.url, priceCents: p.priceCents, quantity: 1 + (rand() < 0.2 ? 1 : 0),
+        ...(p.variants?.length && { variantId: p.variants[0].id, variantLabel: p.variants[0].label }),
       }));
       const subtotalCents = items.reduce((s, it) => s + it.priceCents * it.quantity, 0);
       const usePromo = rand() < 0.15;

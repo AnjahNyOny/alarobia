@@ -1,16 +1,18 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
+import { Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { saveProduct } from "@/actions/admin/products";
 import { Field, Form, FormAlert, SubmitButton } from "@/components/form";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { PRODUCT_STATUSES } from "@/lib/constants";
 import { MAX_TEXT, TEMPLATES } from "@/lib/customization";
 import { centsToInput, currencyLabel } from "@/lib/format";
 import { PRODUCT_FIELDS, untranslatedFields } from "@/lib/localize";
+import { MAX_VARIANT_LABEL, MAX_VARIANTS } from "@/lib/variants";
 import { ImageUploader } from "./image-uploader";
 import { FrenchReference, LanguageTabs } from "./language-tabs";
 import { Card } from "./ui";
@@ -21,6 +23,7 @@ type Product = {
   id: string; name: string; slug: string; tagline: string; description: string; details: string;
   priceCents: number; compareAtCents: number | null; sku: string; stock: number; status: string;
   featured: boolean; categoryId: string; images: { url: string }[];
+  variants?: { id: string; label: string; stock: number }[];
   translations: ({ locale: string } & Texts)[];
   customTemplate: string; customColors: string; customTextMax: number; customImage: boolean; customSurchargeCents: number;
 };
@@ -47,6 +50,12 @@ export function ProductForm({ product, categories, currency }: { product?: Produ
     mg: textsOf(product?.translations.find((tr) => tr.locale === "mg")),
   }));
   const [template, setTemplate] = useState(product?.customTemplate ?? "");
+  const [variants, setVariants] = useState<{ key: number; label: string; stock: string }[]>(() =>
+    (product?.variants ?? []).map((v, i) => ({ key: i + 1, label: v.label, stock: String(v.stock) })),
+  );
+  const nextKey = useRef((product?.variants?.length ?? 0) + 1);
+  const hasVariants = variants.length > 0;
+  const totalVariantStock = variants.reduce((sum, v) => sum + (/^\d+$/.test(v.stock.trim()) ? Number(v.stock.trim()) : 0), 0);
   const setText = (locale: Locale, field: keyof Texts) => (ev: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const value = ev.target.value;
     setTexts((prev) => ({ ...prev, [locale]: { ...prev[locale], [field]: value } }));
@@ -113,7 +122,105 @@ export function ProductForm({ product, categories, currency }: { product?: Produ
             <Field label={t("price", { currency: currencyLabel(currency) })} name="price" inputMode="decimal" defaultValue={centsToInput(product?.priceCents)} error={e.price} required placeholder={currency === "MGA" ? "25 000" : "0,00"} />
             <Field label={t("compareAt", { currency: currencyLabel(currency) })} name="compareAt" inputMode="decimal" defaultValue={centsToInput(product?.compareAtCents)} error={e.compareAt} optional={ta("optional")} placeholder={currency === "MGA" ? "30 000" : "0,00"} hint={t("compareAtHint")} />
             <Field label={t("sku")} name="sku" defaultValue={product?.sku} error={e.sku} required />
-            <Field label={t("stock")} name="stock" type="number" min={0} step={1} defaultValue={product?.stock ?? 0} error={e.stock} required />
+            {hasVariants ? (
+              <div className="grid content-start gap-1.5">
+                <p className="text-sm font-medium">{t("stockTotal")}</p>
+                <p className="flex h-10 items-center rounded-lg border border-input bg-muted/40 px-3 text-sm tabular-nums">{totalVariantStock}</p>
+                <input type="hidden" name="stock" value={totalVariantStock} />
+              </div>
+            ) : (
+              <Field label={t("stock")} name="stock" type="number" min={0} step={1} defaultValue={product?.stock ?? 0} error={e.stock} required />
+            )}
+          </div>
+          <div className="mt-5 border-t pt-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-medium">{t("variantsTitle")}</h3>
+                <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">{t("variantsHint")}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {!hasVariants && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const base = nextKey.current;
+                      nextKey.current += 4;
+                      setVariants(["S", "M", "L", "XL"].map((label, i) => ({ key: base + i, label, stock: "0" })));
+                    }}
+                  >
+                    {t("variantsPreset")}
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={variants.length >= MAX_VARIANTS}
+                  onClick={() => setVariants((prev) => [...prev, { key: nextKey.current++, label: "", stock: "0" }])}
+                >
+                  <Plus aria-hidden /> {t("variantAdd")}
+                </Button>
+              </div>
+            </div>
+            {hasVariants && (
+              <div className="mt-3 grid gap-2">
+                <div className="grid grid-cols-[minmax(0,1fr)_5.5rem_2.5rem] gap-2 text-xs font-medium text-muted-foreground">
+                  <span>{t("variantLabel")}</span>
+                  <span>{t("variantStock")}</span>
+                  <span className="sr-only">{ta("common.actions")}</span>
+                </div>
+                {variants.map((v, i) => {
+                  const nameLabel = v.label.trim() || `#${i + 1}`;
+                  return (
+                    <div key={v.key} className="grid grid-cols-[minmax(0,1fr)_5.5rem_2.5rem] items-center gap-2">
+                      <input
+                        type="text"
+                        name="variantLabel"
+                        value={v.label}
+                        maxLength={MAX_VARIANT_LABEL}
+                        placeholder={t("variantLabelPlaceholder")}
+                        aria-label={t("variantLabelN", { n: i + 1 })}
+                        onChange={(ev) => {
+                          const val = ev.target.value;
+                          setVariants((prev) => prev.map((row) => (row.key === v.key ? { ...row, label: val } : row)));
+                        }}
+                        className="h-10 w-full min-w-0 rounded-lg border border-input bg-card px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
+                      />
+                      <input
+                        type="number"
+                        name="variantStock"
+                        value={v.stock}
+                        min={0}
+                        step={1}
+                        aria-label={t("variantStockFor", { label: nameLabel })}
+                        onChange={(ev) => {
+                          const val = ev.target.value;
+                          setVariants((prev) => prev.map((row) => (row.key === v.key ? { ...row, stock: val } : row)));
+                        }}
+                        className="h-10 w-full min-w-0 rounded-lg border border-input bg-card px-2.5 text-sm tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="size-10 p-0"
+                        aria-label={t("variantRemove", { label: nameLabel })}
+                        onClick={() => setVariants((prev) => prev.filter((row) => row.key !== v.key))}
+                      >
+                        <Trash2 className="size-4" aria-hidden />
+                      </Button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {e.variants && (
+              <p role="alert" tabIndex={-1} className="mt-2 text-sm text-destructive">
+                {e.variants}
+              </p>
+            )}
           </div>
         </Card>
         <Card title={tc("title")} description={tc("description")}>

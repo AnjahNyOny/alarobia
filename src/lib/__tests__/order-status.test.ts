@@ -53,6 +53,52 @@ describe("cancelOrder", () => {
     expect(await stockOf(mug.id)).toBe(13);
   });
 
+  it("annule une commande contenant une taille et rend le stock à cette taille et au produit", async () => {
+    const sku = `TSHIRT-${n++}`;
+    const tshirt = await db.product.create({
+      data: {
+        name: sku,
+        slug: sku.toLowerCase(),
+        sku,
+        description: "",
+        priceCents: 1_000_000,
+        stock: 7,
+        categoryId,
+        variants: {
+          create: [
+            { label: "S", stock: 2, position: 0 },
+            { label: "M", stock: 5, position: 1 },
+          ],
+        },
+      },
+      include: { variants: { orderBy: { position: "asc" } } },
+    });
+    const [s, m] = tshirt.variants;
+    const order = await db.order.create({
+      data: {
+        number: `T-${n++}`,
+        email: "c@x.mg",
+        status: "PAID",
+        paymentMethod: "COD",
+        shippingZone: "Tana",
+        subtotalCents: 1,
+        shippingCents: 0,
+        totalCents: 1,
+        fullName: "Rado",
+        line1: "1 rue",
+        city: "Tana",
+        phone: "0340000000",
+        items: { create: [{ productId: tshirt.id, variantId: m.id, variantLabel: "M", quantity: 3, name: sku, priceCents: 1 }] },
+      },
+    });
+    expect(await cancelOrder(db, order.id)).toBe("ok");
+    expect([
+      (await db.productVariant.findUniqueOrThrow({ where: { id: s.id } })).stock,
+      (await db.productVariant.findUniqueOrThrow({ where: { id: m.id } })).stock,
+      await stockOf(tshirt.id),
+    ]).toEqual([2, 8, 10]);
+  });
+
   it("refuse une commande livrée (le colis ne revient pas forcément) sans toucher au stock", async () => {
     const mug = await product(4);
     const order = await makeOrder("DELIVERED", mug.id, 1);

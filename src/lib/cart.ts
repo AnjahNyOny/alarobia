@@ -10,6 +10,7 @@ import { db } from "./db";
 import type { FormState } from "./form";
 import { localize } from "./localize";
 import { evaluatePromo } from "./pricing";
+import { itemDisplayName } from "./variants";
 
 export const CART_COOKIE = "cart";
 export const PROMO_COOKIE = "promo";
@@ -33,28 +34,57 @@ export async function writeCartEntries(entries: CartEntry[]) {
     });
 }
 
-export type AddResult = { ok: true; name: string } | { ok: false; reason: "quantity" | "unavailable" | "outOfStock" | "max" };
+export type AddResult = { ok: true; name: string } | { ok: false; reason: "quantity" | "unavailable" | "variantRequired" | "outOfStock" | "max" };
 
 /**
  * Ajoute une ligne au panier. N'est pas une action serveur : l'identifiant de personnalisation
  * ne vient jamais directement du navigateur, c'est `actions/customizer.ts` qui le crée et le passe ici.
  */
-export async function addCartLine(target: Pick<CartEntry, "id" | "c">, quantity: number): Promise<AddResult> {
+export async function addCartLine(target: Pick<CartEntry, "id" | "v" | "c">, quantity: number): Promise<AddResult> {
   if (!Number.isInteger(quantity) || quantity < 1) return { ok: false, reason: "quantity" };
-  const product = await db.product.findFirst({ where: { id: target.id, status: "ACTIVE" } });
+  const product = await db.product.findFirst({
+    where: { id: target.id, status: "ACTIVE" },
+    include: { variants: { orderBy: { position: "asc" } } },
+  });
   if (!product) return { ok: false, reason: "unavailable" };
-  const { entries, added } = addEntry(await readCartEntries(), target, quantity, product.stock);
-  if (added === 0) return { ok: false, reason: product.stock === 0 ? "outOfStock" : "max" };
+
+  let available = product.stock;
+  let displayName = product.name;
+  let cleanTarget: Pick<CartEntry, "id" | "v" | "c"> = { id: product.id, ...(target.c && { c: target.c }) };
+
+  if (product.variants.length > 0) {
+    if (!target.v) return { ok: false, reason: "variantRequired" };
+    const variant = product.variants.find((v) => v.id === target.v);
+    if (!variant) return { ok: false, reason: "unavailable" };
+    available = variant.stock;
+    displayName = itemDisplayName(product.name, variant.label);
+    cleanTarget = { ...cleanTarget, v: variant.id };
+  } else if (target.v) {
+    return { ok: false, reason: "unavailable" };
+  }
+
+  const { entries, added } = addEntry(await readCartEntries(), cleanTarget, quantity, available);
+  if (added === 0) return { ok: false, reason: available === 0 ? "outOfStock" : "max" };
   await writeCartEntries(entries);
   revalidatePath("/", "layout");
-  return { ok: true, name: product.name };
+  return { ok: true, name: displayName };
 }
 
 /** Traduit le résultat d'un ajout au panier dans la langue du visiteur. */
 export async function addResultState(result: AddResult): Promise<FormState> {
   if (result.ok) return { ok: true, message: (await getTranslations("notices"))("addedToCart", { name: result.name }) };
   const t = await getTranslations("errors");
-  return { error: t(({ quantity: "quantityInvalid", unavailable: "productUnavailable", outOfStock: "outOfStock", max: "maxQuantity" } as const)[result.reason]) };
+  return {
+    error: t(
+      ({
+        quantity: "quantityInvalid",
+        unavailable: "productUnavailable",
+        variantRequired: "variantRequired",
+        outOfStock: "outOfStock",
+        max: "maxQuantity",
+      } as const)[result.reason],
+    ),
+  };
 }
 
 /** Champs d'une personnalisation qui forment le dessin (le reste : fichiers et dates). */
@@ -70,7 +100,11 @@ export const getCart = cache(async () => {
     entries.length
       ? db.product.findMany({
           where: { id: { in: entries.map((e) => e.id) }, status: "ACTIVE" },
-          include: { images: { orderBy: { position: "asc" }, take: 1 }, translations: true },
+          include: {
+            images: { orderBy: { position: "asc" }, take: 1 },
+            translations: true,
+            variants: { orderBy: { position: "asc" } },
+          },
         })
       : [],
     customIds.length ? db.customization.findMany({ where: { id: { in: customIds } } }) : [],
@@ -78,29 +112,39 @@ export const getCart = cache(async () => {
   const lines = entries.flatMap((e) => {
     const product = products.find((p) => p.id === e.id);
     if (!product) return [];
+    const variant = product.variants.length > 0 ? product.variants.find((v) => v.id === e.v) : null;
+    if (product.variants.length > 0 && !variant) return [];
+    if (product.variants.length === 0 && e.v) return [];
+
     // Une personnalisation disparue (nettoyée), d'un autre produit ou d'un produit qui n'est plus personnalisable : la ligne tombe.
     const options = customizerOptions(product);
     const customization = e.c ? customizations.find((c) => c.id === e.c && c.productId === product.id) : null;
     if (e.c && (!customization || !options)) return [];
     const unitCents = customization && options ? customizedUnitPrice(product.priceCents, options, customization) : product.priceCents;
+    const stock = variant ? variant.stock : product.stock;
+    const inCart = quantityOf(entries, product.id, variant?.id);
+
     return [
       {
         key: lineKey(e),
         product,
+        variant: variant ? { id: variant.id, label: variant.label, stock: variant.stock } : null,
+        variantLabel: variant?.label ?? null,
+        stock,
         customization: customization ?? null,
         /** Résumé affichable de la personnalisation (couleur, texte, image), ou null pour un article simple. */
         custom: customization ? describeDesign(customization) : null,
         // Nom dans la langue du visiteur, pour l'affichage. `product.name` reste le nom français, celui qu'enregistre la commande.
         displayName: localize(product, locale, ["name"]).name,
         quantity: e.q,
-        /** Quantité maximale de cette ligne : le stock, moins ce que prennent les autres lignes du même produit. */
-        maxQuantity: Math.min(MAX_QTY, product.stock - (quantityOf(entries, product.id) - e.q)),
+        /** Quantité maximale de cette ligne : le stock, moins ce que prennent les autres lignes du même produit (ou de la même taille). */
+        maxQuantity: Math.min(MAX_QTY, stock - (inCart - e.q)),
         // L'aperçu de l'objet personnalisé remplace la photo du produit.
         image: (customization?.preview ? `/uploads/${customization.preview}` : null) ?? product.images[0]?.url ?? null,
         unitCents,
         lineTotalCents: unitCents * e.q,
-        // Le stock est partagé entre toutes les lignes d'un même produit.
-        insufficientStock: product.stock < quantityOf(entries, product.id),
+        // Le stock est partagé entre toutes les lignes d'un même produit (ou d'une même taille).
+        insufficientStock: stock < inCart,
       },
     ];
   });

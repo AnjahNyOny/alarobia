@@ -11,7 +11,7 @@ Fait :
 - [x] **Publiés en direct le 28/11** par Muse, à la demande du propriétaire : P-001 et P-002 (ouverture), P-007 et P-008 (carrousel de présentation), P-009 (Reel). Liens dans le Sheet. La programmation de P-001 au 30/11 a été annulée.
 - [x] Gabarits de posts en code, voix off Piper et sous-titres (« Fabriquer un post »). **Voix retenue : `siwis`** (décision du 28/11).
 
-- [x] Site : la personnalisation est en **2D** en ligne, et le T-shirt Essentiel blanc et le Short en coton Tsara sont publiés et personnalisables (vendus sans choix de taille pour l'instant : ne pas en faire la promotion avant que la taille soit réglée). L'onglet Règles du Sheet ne cite encore que la tasse.
+- [x] Site : la personnalisation est en **2D** en ligne, et le T-shirt Essentiel blanc et le Short en coton Tsara sont publiés et personnalisables. Les tailles `S`, `M`, `L`, `XL` du t-shirt avec stock suivi par taille sont prêtes sur `preview` (tâche 7.18) ; le short reste sans choix de taille en attente de la suite — ne pas promouvoir les vêtements tant que les tailles ne sont pas en production (`main`). L'onglet Règles du Sheet ne cite encore que la tasse.
 
 Constaté :
 - Meta **refuse la programmation sur Instagram** pour ce compte (403). Muse publie Instagram en direct, avec l'approbation du propriétaire sur sa carte, à l'heure voulue. Facebook se programme normalement.

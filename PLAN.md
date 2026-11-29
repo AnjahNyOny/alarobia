@@ -497,6 +497,13 @@ Le propriétaire n'a pas de passerelle SMS, et beaucoup de clients à Madagascar
 2. **Essai réel** (propriétaire et architecte) : « M'envoyer un essai » depuis le back-office de l'aperçu, puis une commande à la livraison avec l'adresse personnelle du propriétaire, qui vérifie la réception, le dossier des indésirables et l'affichage sur téléphone ; inscription à la lettre, confirmation, désinscription. Commande annulée ensuite.
 3. Fusion dans `main` (15 crédits) avec le correctif 7.10. Le propriétaire met `contactEmail` à jour dans les réglages de la production.
 
+### 7.18 Variantes de produit et tailles du t-shirt (décidée le 28/11/2026)
+Le propriétaire a choisi l'option complète : de vraies variantes en base (`ProductVariant`) avec stock suivi par taille, en commençant par le T-shirt Essentiel blanc (`S`, `M`, `L`, `XL`).
+- **Schéma et migration `6_variantes`** : table `ProductVariant { id, productId, label, stock, position }` (`@@unique([productId, label])`), colonnes `OrderItem.variantId` (`SetNull`) et `OrderItem.variantLabel`. La migration répartit de façon idempotente le stock existant de `t-shirt-essentiel-blanc` entre `S` (25/120), `M` (40/120), `L` (35/120) et `XL` (le reste).
+- **Invariant de stock** : dès qu'un produit a au moins une variante, `Product.stock` vaut la somme des stocks de ses variantes (maintenu par `saveProduct`, `reserveStock`, `releaseStock` et `write-catalog.mjs`). Sans variante, le comportement du produit reste inchangé.
+- **Panier, commande, stock et e-mails** : `CartEntry` porte `v?: string`, `lineKey` combine `v` et `c` (`id@v:c`), deux tailles d'un même dessin restent deux lignes distinctes. `reserveStock` et `releaseStock` acquièrent les verrous dans l'ordre `Product` par `productId` croissant puis `ProductVariant` par `variantId` croissant. L'e-mail client et l'avis vendeur nomment la taille (`itemDisplayName`).
+- **Boutique et back-office** : sélecteur de taille obligatoire sur la fiche (partagé entre les onglets Photos et Personnaliser, pas d'envoi de fichier si aucune taille n'est choisie, tailles à stock 0 désactivées), rappel de la taille dans le panier, la commande, la confirmation et le détail admin ; gestion dynamique des tailles et bouton « Préremplir S, M, L, XL » dans le formulaire produit, détail des stocks dans la liste des produits et alertes par taille dans le tableau de bord.
+
 ### 7C et 7D (à détailler quand le propriétaire les demande)
 - **7C Mobile Money par API** : il faut les comptes marchands MVola, Orange Money et Airtel Money.
 - **7D Avant d'annoncer le site** :
@@ -511,4 +518,4 @@ Le propriétaire n'a pas de passerelle SMS, et beaucoup de clients à Madagascar
 
 - Pas de place de marché à plusieurs vendeurs : un seul vendeur, le propriétaire.
 - Pas de modèles 3D importés (fichiers GLB) dans un premier temps : quatre gabarits intégrés. L'import pourra s'ajouter ensuite.
-- Pas de variantes de produit (tailles, pointures) : à planifier à part si le besoin se confirme.
+- Variantes à plusieurs axes (par ex. couleur × taille en grille) : un seul axe (`ProductVariant.label`) est pris en charge en 7.18.
