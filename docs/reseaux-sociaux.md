@@ -36,7 +36,7 @@ Claude :
 - [ ] Après dépôt des fichiers dans le Drive par le propriétaire, mettre les liens dans la colonne Image (connecteur Drive : recherche dans le dossier).
 
 En attente d'une décision du propriétaire :
-- [ ] **Mettre la 2D en ligne** : vérifiée et committée le 28/11 (tâche 7.16), publiée sur l'aperçu ; `main` à la demande du propriétaire. Dès qu'elle est en ligne, P-003 et P-004 (« en 3D ») deviennent faux : à repasser en « À corriger ». P-011 à P-015 parlent de la position et de la face, qui n'existent qu'en 2D.
+- [x] **2D en ligne** le 28/11 (avec le t-shirt et le short, publiés et personnalisables). P-003 et P-004 (« en 3D ») deviennent faux : à repasser en « À corriger ». P-011 à P-015 parlent de la position et de la face, qui n'existent qu'en 2D.
 - [ ] Publicité payante : après une à deux semaines de posts et le lien Instagram ↔ Page confirmé.
 - [ ] Mentions légales du site encore « à compléter » (Meta peut les demander).
 
