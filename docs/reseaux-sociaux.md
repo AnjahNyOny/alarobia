@@ -20,7 +20,6 @@ Constaté :
 Propriétaire :
 - [ ] Publier **P-010** sur TikTok, à la main (`video-presentation.mp4`, texte de la ligne, musique choisie dans TikTok). Ou attendre la version avec voix (`docs/reseaux/sorties/presentation/video.mp4`, 25 s).
 - [ ] Épingler P-007 en haut de la Page Facebook, P-008 et P-009 en haut du profil Instagram.
-- [ ] Relire **P-003 à P-006** (mercredi 02/12 et samedi 05/12) : « Validé », « À corriger » ou « Refusé ». P-003 et P-004 disent « Vous voyez la tasse en 3D » : vrai tant que le site en ligne est en 3D, faux dès que la 2D y part (voir plus bas). Le plus sûr : les passer en « À corriger » pour que Claude retire « en 3D ».
 - [ ] Confirmer le lien Instagram ↔ Page dans Meta Business Suite (cause possible du refus 403).
 - [ ] Vérifier que la bio Instagram ne parle plus de Mobile Money (Muse proposait de la corriger).
 - [ ] Faire créer par Muse la session hebdomadaire (proposé : dimanche 10 h, Madagascar). Pour Instagram, elle ne peut que publier en direct : prévoir de lui dire « publie maintenant » à 18 h les jours de post, ou programmer depuis l'appli Instagram.
@@ -29,12 +28,9 @@ Propriétaire :
 
 Claude :
 - [ ] Lire l'état du Sheet (statuts, notes de Muse, chiffres des posts publiés).
-- [ ] Reprendre les lignes « À corriger » (P-003, P-004 si demandé).
 - [x] **Semaine du 07/12 préparée** (28/11, skill `post-reseaux`) : P-011 à P-017 au Sheet en « Rédigé », colonne Image vide. Fichiers `docs/reseaux/posts/s0712-mots.json` (carrousel Neny, Dada, Bebe, Dadabe), `s0912-placer.json` (vidéo 24,6 s : taille, position, face), `s1212-ecritures.json` (image : quelle écriture pour Hery ?). Revue : https://claude.ai/artifact/8UQdkpSkL8ic9fieprhVhA
 - [x] Visuels de la semaine du 07/12 déposés par Claude dans le Drive (sous-dossiers `s0712-mots`, `s0912-placer`, `s1212-ecritures`) et liens mis dans la colonne Image (lignes 13 à 19), le 28/11 après accord du propriétaire. « en 3D » retiré du texte de P-003 et P-004 (statut « Validé » gardé, accord du propriétaire).
 - [ ] Propriétaire : passer P-011 à P-017 en « Validé » dans le Sheet (Muse ne programme que ce statut).
-- [ ] Le malgache « Bebe » (grand-mère) et « Dadabe » (grand-père) de P-011 et P-012 est à confirmer par le propriétaire.
-- [ ] Après dépôt des fichiers dans le Drive par le propriétaire, mettre les liens dans la colonne Image (connecteur Drive : recherche dans le dossier).
 
 En attente d'une décision du propriétaire :
 - [x] **2D en ligne** le 28/11 (avec le t-shirt et le short, publiés et personnalisables). P-003 et P-004 (« en 3D ») deviennent faux : à repasser en « À corriger ». P-011 à P-015 parlent de la position et de la face, qui n'existent qu'en 2D.

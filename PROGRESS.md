@@ -6,7 +6,7 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 
 **Réseaux sociaux** (hors plan, commencé le 28/11/2026) : état, circuit Claude → propriétaire → Muse et prochaines étapes dans [docs/reseaux-sociaux.md](docs/reseaux-sociaux.md).
 
-**Prochaine action** : le propriétaire met `contactEmail` à `alarobia.shop@gmail.com` dans les réglages de la production. Reste de la 7A : région des fonctions Netlify à relever. 7C et 7D à détailler quand il les demande. Reste de la 7A : région des fonctions Netlify à relever.
+**Prochaine action** : le propriétaire met `contactEmail` à `alarobia.shop@gmail.com` dans les réglages de la production. Reste de la 7A : région des fonctions Netlify à relever. 7C et 7D à détailler quand il les demande.
 
 ## Décisions en attente
 
@@ -16,7 +16,7 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 
 - **Texte « Qui sommes-nous »** (D3) : proposé par Claude dans `messages/*.json`, espace `about`. À corriger ou valider.
 - **Retours** : la page d'aide annonce une reprise de l'article « convenue avec vous » et un remboursement par Mobile Money sous 5 jours ouvrés. Ce sont des hypothèses de Claude, à confirmer. (L'exception des articles personnalisés est réglée : voir les décisions du 18/11/2026.)
-- **Carnet et sac en toile** (D5) : les deux gabarits 3D existent et sont vérifiés, mais aucun produit du catalogue de démonstration ne les utilise, faute de photo. Le propriétaire peut maintenant les ajouter lui-même depuis le back-office (fiche produit, carte « Personnalisation »).
+- **Tailles du t-shirt et du short** (28/11/2026) : en vente sans choix de taille (pas de variantes dans le modèle de données). À trancher : variantes de produit, ou taille demandée au client autrement.
 - **« Taille » dans la tâche 4.5** : compris comme la taille du texte et de l'image sur l'objet (curseurs). Si le propriétaire pensait à des tailles de produit (S, M, L, contenance), c'est un autre chantier : il n'y a pas de variantes de produit dans le modèle de données.
 - **Polices proposées au client** : Archivo étroite (« Enseigne »), Baloo 2 (« Ronde »), Lora (« Classique »), Caveat (« Manuscrite »). Choix de Claude, à changer librement.
 
