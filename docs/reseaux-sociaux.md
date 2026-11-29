@@ -31,7 +31,8 @@ Claude :
 - [ ] Lire l'état du Sheet (statuts, notes de Muse, chiffres des posts publiés).
 - [ ] Reprendre les lignes « À corriger » (P-003, P-004 si demandé).
 - [x] **Semaine du 07/12 préparée** (28/11, skill `post-reseaux`) : P-011 à P-017 au Sheet en « Rédigé », colonne Image vide. Fichiers `docs/reseaux/posts/s0712-mots.json` (carrousel Neny, Dada, Bebe, Dadabe), `s0912-placer.json` (vidéo 24,6 s : taille, position, face), `s1212-ecritures.json` (image : quelle écriture pour Hery ?). Revue : https://claude.ai/artifact/8UQdkpSkL8ic9fieprhVhA
-- [ ] Après relecture : propriétaire dépose `docs/reseaux/sorties/s0712-mots`, `s0912-placer` et `s1212-ecritures` dans le Drive ; Claude met les liens dans la colonne Image (lignes 13 à 19).
+- [x] Visuels de la semaine du 07/12 déposés par Claude dans le Drive (sous-dossiers `s0712-mots`, `s0912-placer`, `s1212-ecritures`) et liens mis dans la colonne Image (lignes 13 à 19), le 28/11 après accord du propriétaire. « en 3D » retiré du texte de P-003 et P-004 (statut « Validé » gardé, accord du propriétaire).
+- [ ] Propriétaire : passer P-011 à P-017 en « Validé » dans le Sheet (Muse ne programme que ce statut).
 - [ ] Le malgache « Bebe » (grand-mère) et « Dadabe » (grand-père) de P-011 et P-012 est à confirmer par le propriétaire.
 - [ ] Après dépôt des fichiers dans le Drive par le propriétaire, mettre les liens dans la colonne Image (connecteur Drive : recherche dans le dossier).
 

@@ -69,7 +69,7 @@ node scripts/reseaux/fabriquer.mjs docs/reseaux/posts/<id>.json
   - Facebook : lien du site en dernière ligne, pas de hashtags ;
   - Instagram : « Le lien de la boutique est dans la bio. », puis 3 à 5 hashtags ;
   - TikTok : texte court, adresse du site en clair, hashtags.
-- Images : le propriétaire dépose `docs/reseaux/sorties/<id>/` dans le dossier Drive « Alarobia – Réseaux sociaux » (ou le script le copie si l'appli Google Drive tourne). Ensuite Claude cherche les fichiers avec le connecteur Drive et met leurs liens dans la colonne Image (un lien par ligne pour un carrousel, dans l'ordre).
+- Images : Claude les dépose lui-même avec le connecteur Google Drive, une fois le rendu montré au propriétaire. Un sous-dossier `<id>` dans « Alarobia – Réseaux sociaux » (id `1tS3iDhg38ScmVbKePpTHshzdGgldG6-O`), créé par `create_file` (`contentMimeType` `application/vnd.google-apps.folder`), puis un `create_file` par fichier avec `disableConversionToGoogleType: true` et `base64Content` en référence de fichier `sha256:<empreinte>:<chemin absolu>` (empreinte par `shasum -a 256`). Comparer la taille renvoyée (`fileSize`) à celle du fichier. Mettre ensuite les liens `https://drive.google.com/file/d/<id>/view` dans la colonne Image : un lien par ligne pour un carrousel, dans l'ordre ; la vidéo sert aux lignes Reel et TikTok.
 - Ne jamais mettre « Validé » : seul le propriétaire le fait. Ne pas toucher aux colonnes de Muse (L à S).
 
 ## 7. Clore
