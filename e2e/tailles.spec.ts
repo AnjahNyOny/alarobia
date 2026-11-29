@@ -152,3 +152,29 @@ test("back-office et accessibilité : doublon refusé, taille épuisée désacti
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   check();
 });
+
+test("short : refus sans taille, taille conservée entre onglets et ajout personnalisé au panier", async ({ page }) => {
+  const check = watchErrors(page);
+  await page.goto("/fr/products/short-en-coton-tsara");
+
+  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await expect(page.getByRole("alert").filter({ hasText: "Choisissez une taille." })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "S", exact: true })).toBeFocused();
+
+  await page.getByRole("radio", { name: "M", exact: true }).check();
+  await page.getByRole("tab", { name: "Personnaliser" }).click();
+  await expect(page.getByRole("radio", { name: "M", exact: true })).toBeChecked();
+
+  await page.getByLabel("Votre texte").fill("Tsara");
+  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  const drawer = page.getByRole("dialog");
+  await expect(drawer.getByText("Taille : M")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await expect(drawer.getByRole("link", { name: "Short en coton Tsara", exact: true })).toBeVisible();
+  await expect(drawer.getByText("Personnalisé : Devant, « Tsara »")).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expectAccessible(page, "fiche du short avec tailles");
+  await page.setViewportSize({ width: 320, height: 640 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  check();
+});

@@ -504,6 +504,11 @@ Le propriétaire a choisi l'option complète : de vraies variantes en base (`Pro
 - **Panier, commande, stock et e-mails** : `CartEntry` porte `v?: string`, `lineKey` combine `v` et `c` (`id@v:c`), deux tailles d'un même dessin restent deux lignes distinctes. `reserveStock` et `releaseStock` acquièrent les verrous dans l'ordre `Product` par `productId` croissant puis `ProductVariant` par `variantId` croissant. L'e-mail client et l'avis vendeur nomment la taille (`itemDisplayName`).
 - **Boutique et back-office** : sélecteur de taille obligatoire sur la fiche (partagé entre les onglets Photos et Personnaliser, pas d'envoi de fichier si aucune taille n'est choisie, tailles à stock 0 désactivées), rappel de la taille dans le panier, la commande, la confirmation et le détail admin ; gestion dynamique des tailles et bouton « Préremplir S, M, L, XL » dans le formulaire produit, détail des stocks dans la liste des produits et alertes par taille dans le tableau de bord.
 
+### 7.19 Tailles du Short en coton Tsara (décidée le 28/11/2026)
+Suite de la tâche 7.18 sur le second vêtement déjà publié : ajout des tailles `S`, `M`, `L`, `XL` sur le **Short en coton Tsara** (`short-en-coton-tsara`), avec répartition `S : 12`, `M : 20`, `L : 18`, `XL : 10` sur le stock initial de 60.
+- **Catalogue et migration `7_tailles_short`** : variantes ajoutées dans `prisma/catalog.mjs`, puis migration de données seule `7_tailles_short` (répartition proportionnelle idempotente sans effet sur une base vide ni écrasement des tailles déjà saisies dans le back-office).
+- **Tests** : `demo-catalog.test.ts`, `migrations.test.ts` (application réelle et idempotence de `7_tailles_short`) et `e2e/tailles.spec.ts` (refus sans taille, taille conservée entre onglets, ajout personnalisé au panier, accessibilité et 320 px).
+
 ### 7C et 7D (à détailler quand le propriétaire les demande)
 - **7C Mobile Money par API** : il faut les comptes marchands MVola, Orange Money et Airtel Money.
 - **7D Avant d'annoncer le site** :

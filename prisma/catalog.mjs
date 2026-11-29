@@ -247,6 +247,7 @@ export const products = [
   {
     category: "vannerie-textile", name: "Short en coton Tsara", tagline: "Molleton léger, taille élastiquée",
     priceAr: 32_000, stock: 60, featured: true, images: ["short-coton"],
+    variants: [{ label: "S", stock: 12 }, { label: "M", stock: 20 }, { label: "L", stock: 18 }, { label: "XL", stock: 10 }],
     custom: { template: "short", colors: ["blanc"], textMax: 16, image: true, surchargeAr: 4_000 },
     description: "Un short souple en coton épais écru, taille élastiquée avec cordon de serrage et poches latérales.",
     details: "100 % coton, 260 g/m²\nTaille élastiquée, cordon\nLavage à 30 °C",

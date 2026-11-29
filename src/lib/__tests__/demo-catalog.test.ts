@@ -95,9 +95,11 @@ describe("variantes du catalogue de démonstration", () => {
   type WithVariants = (typeof products)[number] & { variants?: { label: string; stock: number }[] };
   const withVariants = (products as WithVariants[]).filter((p) => p.variants && p.variants.length > 0);
 
-  it("donne les tailles S, M, L, XL au T-shirt Essentiel blanc", () => {
+  it("donne les tailles S, M, L, XL au T-shirt Essentiel blanc et au Short en coton Tsara", () => {
     const tshirt = withVariants.find((p) => p.name === "T-shirt Essentiel blanc");
+    const short = withVariants.find((p) => p.name === "Short en coton Tsara");
     expect(tshirt?.variants?.map((v) => v.label)).toEqual(["S", "M", "L", "XL"]);
+    expect(short?.variants?.map((v) => v.label)).toEqual(["S", "M", "L", "XL"]);
   });
 
   it("donne au moins deux tailles uniques, des stocks entiers positifs et une somme égale au stock du produit", () => {
