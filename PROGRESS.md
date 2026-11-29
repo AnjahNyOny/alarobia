@@ -6,7 +6,7 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 
 **Réseaux sociaux** (hors plan, commencé le 28/11/2026) : état, circuit Claude → propriétaire → Muse et prochaines étapes dans [docs/reseaux-sociaux.md](docs/reseaux-sociaux.md).
 
-**Prochaine action** : le propriétaire met `contactEmail` à `alarobia.shop@gmail.com` dans les réglages de la production. Reste de la 7A : région des fonctions Netlify à relever. 7C et 7D à détailler quand il les demande.
+**Prochaine action** : **tailles du t-shirt et du short** (en vente sans choix de taille depuis le 28/11/2026) : le propriétaire choisit entre un champ « Taille » obligatoire sur les vêtements (rapide, stock commun) et de vraies variantes (stock par taille) ; Claude a proposé la version rapide. Ensuite : `contactEmail` à `alarobia.shop@gmail.com` dans les réglages de la production (propriétaire), région des fonctions Netlify à relever (7A), 7C et 7D quand il les demande. Réseaux sociaux : voir `docs/reseaux-sociaux.md`.
 
 ## Décisions en attente
 
@@ -745,3 +745,13 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
   - Proposé au propriétaire, en attente de son accord : ligne « Livraison » dans l'avis au vendeur et le récapitulatif (27 000 Ar affichés pour une tasse à 12 000 Ar sans le détail) ; phrase « regardez dans vos indésirables » après une commande et une inscription. À terme : nom de domaine pour la délivrabilité.
 - **Correctifs après l'essai** (architecte, accord du propriétaire) : l'avis « Nouvelle commande » détaille réduction, livraison et total après les articles (`totalLines`, partagé avec le récapitulatif du client ; test vu rouge d'abord) ; `order.notify` (« Nous vous écrivons à l'adresse {email} à chaque étape de la commande. Pas d'e-mail ? Regardez dans vos indésirables. ») et `notices.newsletterDone` mentionnent les indésirables, fr, en, mg (mg à relire : « jereo ao amin'ny spam »). Désinscription essayée par le propriétaire sur l'aperçu : elle marche. `verificateur` : lint, types, 711 tests unitaires, **155 parcours navigateur sur 155**.
 - **7B en ligne** (25/11/2026, à la demande du propriétaire) : `main` avancé sur `aa6d28c` (7.10 à 7.15 et correctifs), publié en 60 s environ, migrations `1_email` à `3_newsletter_issues` appliquées par la compilation. Vérifié : `GET /api/newsletter/unsubscribe` 405, nouveau pied de page, **contrôle en ligne de la production 22 sur 22** (51 s). 15 crédits.
+
+### 28/11/2026 (soir) : point de reprise
+
+- **7.16 personnalisation en 2D** : chantier du 25/11 vérifié (lint, types, 719 tests unitaires, compilation, 152 parcours navigateur sur 152, poids, captures relues), committé (`4b094b8`). Migration `4_customizer_2d` complétée par deux mises à jour de données (anciens gabarits remis à vide, couleur `blanc` seule).
+- **7.17 t-shirt et short en ligne** (demande du propriétaire, prix du catalogue de démonstration acceptés) : migration de données `5_textile_en_ligne`, essayée deux fois sur un schéma temporaire rempli comme la production.
+- **Mise en ligne** : aperçu (21 sur 22, seul échec la connexion admin, identifiants de production), puis `main` sur `5c80382` à la demande du propriétaire (15 crédits). Production : **22 sur 22**, captures du t-shirt et du short personnalisés relues. `main` a depuis reçu des commits de suivi seulement sur `preview` (`.md` et skill) : rien à publier.
+- **Relevé, non traité** : vêtements vendus sans taille (voir « Prochaine action ») ; sur téléphone, deux bandes d'un ton différent de part et d'autre de la photo carrée de l'objet ; texte peu lisible quand le client le pose sur une image sombre ; avertissement Chrome `willReadFrequently` sur le canevas de la personnalisation (sans effet visible).
+- **Réseaux sociaux** : skill `post-reseaux` créé (`.claude/skills/post-reseaux/SKILL.md`, cité dans `CLAUDE.md`) ; semaine du 07/12 préparée (P-011 à P-017, visuels déposés par Claude dans le Drive, liens au Sheet) ; « en 3D » retiré de P-003 et P-004. Le propriétaire doit passer P-011 à P-017 en « Validé ». Détail dans `docs/reseaux-sociaux.md`.
+- `scripts/reseaux/fabriquer.mjs` : planche d'un carrousel d'une seule image (ffmpeg refuse `hstack` à une entrée).
+- `.env.secrets.local` ne se charge pas avec `source` (un `&` non protégé dans `DATABASE_URL`) : lire `ADMIN_EMAIL` et `ADMIN_PASSWORD` par leur clé pour `npm run test:prod`. Ces identifiants ne valent pas pour l'aperçu.

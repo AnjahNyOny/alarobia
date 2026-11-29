@@ -2,7 +2,7 @@
 
 Suivi de la promotion de la boutique sur les réseaux, commencée le 28/11/2026. À lire avant de reprendre ce chantier. Les décisions datées sont aussi dans `PROGRESS.md`.
 
-## État au 28/11/2026 (fin de session)
+## État au 28/11/2026 (fin de session du soir)
 
 Fait :
 - [x] Images de marque fabriquées et validées (voir « Images de marque »).
@@ -10,6 +10,8 @@ Fait :
 - [x] Page Facebook « Alarobia Shop » et Instagram professionnel `@alarobia.shop`. Muse a reçu sa consigne permanente et a créé sa tâche quotidienne de 8 h.
 - [x] **Publiés en direct le 28/11** par Muse, à la demande du propriétaire : P-001 et P-002 (ouverture), P-007 et P-008 (carrousel de présentation), P-009 (Reel). Liens dans le Sheet. La programmation de P-001 au 30/11 a été annulée.
 - [x] Gabarits de posts en code, voix off Piper et sous-titres (« Fabriquer un post »). **Voix retenue : `siwis`** (décision du 28/11).
+
+- [x] Site : la personnalisation est en **2D** en ligne, et le T-shirt Essentiel blanc et le Short en coton Tsara sont publiés et personnalisables (vendus sans choix de taille pour l'instant : ne pas en faire la promotion avant que la taille soit réglée). L'onglet Règles du Sheet ne cite encore que la tasse.
 
 Constaté :
 - Meta **refuse la programmation sur Instagram** pour ce compte (403). Muse publie Instagram en direct, avec l'approbation du propriétaire sur sa carte, à l'heure voulue. Facebook se programme normalement.
