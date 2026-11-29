@@ -1,0 +1,71 @@
+{
+  "id": "s0912-placer",
+  "produit": "tasse-en-gres-vato",
+  "captures": {
+    "miora": { "texte": "Miora", "police": "ronde", "encre": "laterite" },
+    "miora-t40": { "texte": "Miora", "police": "ronde", "encre": "laterite", "taille": 40 },
+    "miora-t60": { "texte": "Miora", "police": "ronde", "encre": "laterite", "taille": 60 },
+    "miora-haut-gauche": { "texte": "Miora", "police": "ronde", "encre": "laterite", "taille": 45, "x": 10, "y": 15 },
+    "miora-bas-droite": { "texte": "Miora", "police": "ronde", "encre": "laterite", "taille": 45, "x": 90, "y": 85 },
+    "miora-centre": { "texte": "Miora", "police": "ronde", "encre": "laterite", "taille": 45 },
+    "miora-arriere": { "texte": "Miora", "police": "ronde", "encre": "laterite", "face": "back" }
+  },
+  "prononciation": {
+    "alarobia-shop.netlify.app": "alarobia shop, point netlify, point app"
+  },
+  "video": {
+    "voix": "siwis",
+    "scenes": [
+      {
+        "modele": "titre",
+        "fond": "indigo",
+        "titre": "C’est mercredi,\nle jour\nd’Alarobia.",
+        "texte": "Cette semaine : placez le prénom où vous voulez.",
+        "voix": "C’est mercredi, le jour d’Alarobia.",
+        "duree": 2.2
+      },
+      {
+        "modele": "objet",
+        "legende": "Écrivez le prénom.",
+        "frappe": { "texte": "Miora", "police": "ronde", "encre": "laterite" },
+        "voix": "Écrivez le prénom sur la page de la tasse.",
+        "duree": 2.6
+      },
+      {
+        "modele": "objet",
+        "legende": "Choisissez sa taille.",
+        "suite": ["miora-t40", "miora-t60", "miora"],
+        "voix": "Choisissez sa taille.",
+        "duree": 2.4
+      },
+      {
+        "modele": "objet",
+        "legende": "Placez-le où vous voulez.",
+        "suite": ["miora-centre", "miora-haut-gauche", "miora-bas-droite", "miora-centre"],
+        "voix": "Placez-le où vous voulez, en haut, en bas, à gauche ou à droite.",
+        "duree": 3
+      },
+      {
+        "modele": "objet",
+        "legende": "Et choisissez la face.",
+        "suite": ["miora", "miora-arriere", "miora"],
+        "voix": "Et choisissez la face de la tasse.",
+        "duree": 2.4
+      },
+      {
+        "modele": "produit",
+        "image": "miora",
+        "etiquette": { "texte": "12 000 Ar", "x": 560, "chute": 120, "angle": 8 },
+        "texte": "+ 3 000 Ar pour l’impression.",
+        "voix": "La tasse coûte 12 000 Ar, plus 3 000 Ar pour l’impression."
+      },
+      {
+        "modele": "fin",
+        "fond": "raphia",
+        "titre": "Commandez\nsur le site.",
+        "texte": "Livrée partout à Madagascar, payée en espèces à la livraison.",
+        "voix": "Commandez sur alarobia-shop.netlify.app"
+      }
+    ]
+  }
+}

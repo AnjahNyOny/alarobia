@@ -1,0 +1,48 @@
+{
+  "id": "s1212-ecritures",
+  "produit": "tasse-en-gres-vato",
+  "captures": {
+    "hery-enseigne": {
+      "texte": "Hery",
+      "police": "enseigne",
+      "encre": "indigo"
+    },
+    "hery-ronde": {
+      "texte": "Hery",
+      "police": "ronde",
+      "encre": "indigo"
+    },
+    "hery-classique": {
+      "texte": "Hery",
+      "police": "classique",
+      "encre": "indigo"
+    },
+    "hery-manuscrite": {
+      "texte": "Hery",
+      "police": "manuscrite",
+      "encre": "indigo"
+    }
+  },
+  "carrousel": [
+    {
+      "modele": "grille",
+      "fond": "indigo",
+      "titre": "Quelle écriture\npour Hery ?",
+      "etiquette": {
+        "texte": "Aa",
+        "couleur": "laterite",
+        "taille": 96,
+        "x": 860,
+        "chute": 60,
+        "angle": -8
+      },
+      "images": [
+        "hery-enseigne",
+        "hery-ronde",
+        "hery-classique",
+        "hery-manuscrite"
+      ],
+      "texte": "En haut : enseigne et ronde.\nEn bas : classique et manuscrite.\n\nDites-nous en commentaire laquelle vous choisiriez."
+    }
+  ]
+}

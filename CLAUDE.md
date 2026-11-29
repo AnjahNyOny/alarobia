@@ -48,6 +48,7 @@ Ce qui reste chez l'architecte : le découpage, les choix d'architecture et de s
 | `systematic-debugging` | obra/superpowers | Tout bug ou comportement inattendu : chercher la cause avant de corriger. |
 | `verification-before-completion` | obra/superpowers | Avant d'annoncer qu'une tâche est finie. |
 | `webapp-testing` | anthropics/skills | Référence pour les tests navigateur (le projet utilise Playwright en Node, pas en Python). |
+| `post-reseaux` | projet (28/11/2026) | Posts des réseaux sociaux : sujets, fichier JSON, fabrication des visuels, relecture, lignes du Sheet. |
 
 Versions copiées le 13/11/2026 : `obra/superpowers@22f0b46` (MIT), `anthropics/skills@2c5958e` (Apache 2.0). Lire le contenu d'un skill tiers avant de l'ajouter.
 

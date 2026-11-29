@@ -1,0 +1,39 @@
+{
+  "id": "s0712-mots",
+  "produit": "tasse-en-gres-vato",
+  "captures": {
+    "neny": { "texte": "Neny", "police": "ronde", "encre": "laterite" },
+    "dada": { "texte": "Dada", "police": "enseigne", "encre": "indigo" },
+    "bebe": { "texte": "Bebe", "police": "manuscrite", "encre": "foret" },
+    "dadabe": { "texte": "Dadabe", "police": "classique", "encre": "charbon" }
+  },
+  "carrousel": [
+    {
+      "modele": "titre",
+      "fond": "laterite",
+      "titre": "Pas seulement\nun prénom.",
+      "texte": "Sur la tasse Vato, vous écrivez le mot que vous voulez, jusqu’à 20 caractères.",
+      "pied": "Un cadeau pour les fêtes, livré partout à Madagascar."
+    },
+    {
+      "modele": "grille",
+      "fond": "blanc",
+      "titre": "Pour Neny,\npour Dada.",
+      "images": ["neny", "dada", "bebe", "dadabe"],
+      "texte": "Écrivez-le comme vous l’appelez à la maison."
+    },
+    {
+      "modele": "produit",
+      "image": "neny",
+      "titre": "La tasse Vato.",
+      "etiquette": { "texte": "12 000 Ar", "x": 700, "chute": 150, "angle": 9 },
+      "texte": "Grès émaillé blanc mat, 30 cl.\nImpression du texte ou de votre image : 3 000 Ar."
+    },
+    {
+      "modele": "fin",
+      "fond": "raphia",
+      "titre": "Vous payez\nà la livraison.",
+      "texte": "En espèces, quand le livreur vous remet le colis. Du lundi au samedi, partout à Madagascar."
+    }
+  ]
+}

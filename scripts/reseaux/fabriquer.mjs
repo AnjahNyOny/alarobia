@@ -176,7 +176,7 @@ if (post.carrousel && !args.includes("--sans-carrousel")) {
     await rendre("carrousel", slide, null, f);
     finaux.push(f);
   }
-  ffmpeg([...post.carrousel.flatMap((_, i) => ["-i", join(OUT, `carrousel-${i + 1}.png`)]), "-filter_complex", `${post.carrousel.map((_, i) => `[${i}]`).join("")}hstack=${post.carrousel.length},scale=-1:600`, join(OUT, "planche-carrousel.jpg")]);
+  ffmpeg([...post.carrousel.flatMap((_, i) => ["-i", join(OUT, `carrousel-${i + 1}.png`)]), "-filter_complex", post.carrousel.length > 1 ? `${post.carrousel.map((_, i) => `[${i}]`).join("")}hstack=${post.carrousel.length},scale=-1:600` : "[0]scale=-1:600", join(OUT, "planche-carrousel.jpg")]);
   console.log(`carrousel : ${post.carrousel.length} images`);
 }
 

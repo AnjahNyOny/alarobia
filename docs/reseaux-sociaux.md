@@ -30,11 +30,13 @@ Propriétaire :
 Claude :
 - [ ] Lire l'état du Sheet (statuts, notes de Muse, chiffres des posts publiés).
 - [ ] Reprendre les lignes « À corriger » (P-003, P-004 si demandé).
-- [ ] **Préparer la semaine du 07/12** (lundi 07, mercredi 09, samedi 12) avec les gabarits : un fichier `docs/reseaux/posts/<id>.json` par post, au moins une vidéo avec voix `siwis`, planche relue, lignes au Sheet en « Rédigé ». Relever les prix sur le site en ligne le jour même ; ne montrer que les produits publiés (la tasse seule au 28/11).
+- [x] **Semaine du 07/12 préparée** (28/11, skill `post-reseaux`) : P-011 à P-017 au Sheet en « Rédigé », colonne Image vide. Fichiers `docs/reseaux/posts/s0712-mots.json` (carrousel Neny, Dada, Bebe, Dadabe), `s0912-placer.json` (vidéo 24,6 s : taille, position, face), `s1212-ecritures.json` (image : quelle écriture pour Hery ?). Revue : https://claude.ai/artifact/8UQdkpSkL8ic9fieprhVhA
+- [ ] Après relecture : propriétaire dépose `docs/reseaux/sorties/s0712-mots`, `s0912-placer` et `s1212-ecritures` dans le Drive ; Claude met les liens dans la colonne Image (lignes 13 à 19).
+- [ ] Le malgache « Bebe » (grand-mère) et « Dadabe » (grand-père) de P-011 et P-012 est à confirmer par le propriétaire.
 - [ ] Après dépôt des fichiers dans le Drive par le propriétaire, mettre les liens dans la colonne Image (connecteur Drive : recherche dans le dossier).
 
 En attente d'une décision du propriétaire :
-- [ ] **Mettre la 2D en ligne** : le chantier du 25/11 (2D, t-shirt, short) n'est ni vérifié ni committé, et le site en ligne montre encore la 3D alors que les posts montrent la 2D. Tâche de développement à part entière (vérification complète, puis `main` à sa demande : 15 crédits Netlify).
+- [ ] **Mettre la 2D en ligne** : vérifiée et committée le 28/11 (tâche 7.16), publiée sur l'aperçu ; `main` à la demande du propriétaire. Dès qu'elle est en ligne, P-003 et P-004 (« en 3D ») deviennent faux : à repasser en « À corriger ». P-011 à P-015 parlent de la position et de la face, qui n'existent qu'en 2D.
 - [ ] Publicité payante : après une à deux semaines de posts et le lien Instagram ↔ Page confirmé.
 - [ ] Mentions légales du site encore « à compléter » (Meta peut les demander).
 
@@ -55,7 +57,7 @@ Une présentation par réseau, en plus de P-001 à P-006 laissés tels quels. El
 
 ## Fabriquer un post (décidé le 28/11/2026)
 
-Les visuels sortent de gabarits en code, pas d'un outil de dessin : un post se décrit dans `docs/reseaux/posts/<id>.json` (format dans `docs/reseaux/posts/LISEZMOI.md`), puis `node scripts/reseaux/fabriquer.mjs docs/reseaux/posts/<id>.json` fait les captures de la 2D, le carrousel, la vidéo avec voix off et sous-titres, et une planche de contrôle. L'artefact Design de Claude sert à chercher une nouvelle direction visuelle ; une fois choisie, elle devient un modèle de `scripts/reseaux/navigateur.js`.
+Méthode complète dans le skill `.claude/skills/post-reseaux/SKILL.md` (« prépare la semaine »). Les visuels sortent de gabarits en code, pas d'un outil de dessin : un post se décrit dans `docs/reseaux/posts/<id>.json` (format dans `docs/reseaux/posts/LISEZMOI.md`), puis `node scripts/reseaux/fabriquer.mjs docs/reseaux/posts/<id>.json` fait les captures de la 2D, le carrousel, la vidéo avec voix off et sous-titres, et une planche de contrôle. L'artefact Design de Claude sert à chercher une nouvelle direction visuelle ; une fois choisie, elle devient un modèle de `scripts/reseaux/navigateur.js`.
 
 - Voix : Piper (`uv tool install piper-tts`), en français, voix dans `~/.local/share/piper-voices` (fichiers `.onnx` et `.onnx.json` sur huggingface.co/rhasspy/piper-voices). Utilisables pour une boutique : `siwis` (femme, CC-BY 4.0, base SIWIS de l'université d'Édimbourg), `jessica` et `pierre` (UPMC, CC-BY-SA 4.0). Écartée : `tom` (AGPL). Échantillons dans `docs/reseaux/sorties/voix/`.
 - Musique : pas dans la vidéo ; elle s'ajoute dans l'appli Instagram ou TikTok, sous la voix.
