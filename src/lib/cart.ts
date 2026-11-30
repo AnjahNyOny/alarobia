@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Customization } from "@prisma/client";
 import { addEntry, lineKey, MAX_QTY, parseCartEntries, quantityOf, type CartEntry } from "./cart-lines";
+import { visibleProductWhere } from "./catalog";
 import { COLOR_KEYS, customizedUnitPrice, customizerOptions, describeDesign, parseDesign, type Design } from "./customization";
 import { db } from "./db";
 import type { FormState } from "./form";
@@ -43,7 +44,7 @@ export type AddResult = { ok: true; name: string } | { ok: false; reason: "quant
 export async function addCartLine(target: Pick<CartEntry, "id" | "v" | "c">, quantity: number): Promise<AddResult> {
   if (!Number.isInteger(quantity) || quantity < 1) return { ok: false, reason: "quantity" };
   const product = await db.product.findFirst({
-    where: { id: target.id, status: "ACTIVE" },
+    where: { AND: [visibleProductWhere(), { id: target.id }] },
     include: { variants: { orderBy: { position: "asc" } } },
   });
   if (!product) return { ok: false, reason: "unavailable" };
@@ -127,7 +128,7 @@ export const getCart = cache(async () => {
   const [products, customizations] = await Promise.all([
     entries.length
       ? db.product.findMany({
-          where: { id: { in: entries.map((e) => e.id) }, status: "ACTIVE" },
+          where: { AND: [visibleProductWhere(), { id: { in: entries.map((e) => e.id) } }] },
           include: {
             images: { orderBy: { position: "asc" }, take: 1 },
             translations: true,

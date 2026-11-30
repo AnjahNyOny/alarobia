@@ -8,7 +8,7 @@ import { SortSelect } from "@/components/store/sort-select";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getUser } from "@/lib/auth";
-import { cardInclude, wishedIds } from "@/lib/catalog";
+import { cardInclude, visibleProductWhere, wishedIds } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { currencyLabel, parseAmountToCents } from "@/lib/format";
 import { CATEGORY_FIELDS, localize } from "@/lib/localize";
@@ -52,9 +52,11 @@ export default async function CataloguePage({ searchParams }: { searchParams: Pr
   const text: Prisma.StringFilter = { contains: q, mode: "insensitive" };
   const matches = (field: "name" | "tagline" | "description") => [{ [field]: text }, { translations: { some: { [field]: text } } }];
   const where: Prisma.ProductWhereInput = {
-    status: "ACTIVE",
+    AND: [
+      visibleProductWhere(),
+      ...(q ? [{ OR: [...matches("name"), ...matches("tagline"), ...matches("description")] }] : []),
+    ],
     ...(category && { categoryId: category.id }),
-    ...(q && { OR: [...matches("name"), ...matches("tagline"), ...matches("description")] }),
     ...(sp.stock && { stock: { gt: 0 } }),
     ...(sp.sale && { compareAtCents: { not: null } }),
     ...((Number.isFinite(min) || Number.isFinite(max)) && {

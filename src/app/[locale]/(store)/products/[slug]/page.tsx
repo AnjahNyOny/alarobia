@@ -17,7 +17,7 @@ import { Stars } from "@/components/store/stars";
 import { WishlistButton } from "@/components/store/wishlist-button";
 import { Link } from "@/i18n/navigation";
 import { getUser } from "@/lib/auth";
-import { cardInclude, discountPercent, ratingOf, wishedIds } from "@/lib/catalog";
+import { cardInclude, discountPercent, ratingOf, visibleProductWhere, wishedIds } from "@/lib/catalog";
 import { REVENUE_STATUSES } from "@/lib/constants";
 import { cleanText, customizerOptions, graphemes, type CustomizerOptions } from "@/lib/customization";
 import { db } from "@/lib/db";
@@ -31,7 +31,7 @@ import { estimateDelivery, madagascarTime, zoneName } from "@/lib/shipping";
 
 const getProduct = cache((slug: string) =>
   db.product.findFirst({
-    where: { slug, status: "ACTIVE" },
+    where: { AND: [visibleProductWhere(), { slug }] },
     include: {
       category: { include: { translations: true } },
       translations: true,
@@ -89,7 +89,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
     getTranslations("payment"),
   ]);
   const [related, wished, purchased] = await Promise.all([
-    db.product.findMany({ where: { status: "ACTIVE", categoryId: product.categoryId, id: { not: product.id } }, include: cardInclude, take: 4, orderBy: { featured: "desc" } }),
+    db.product.findMany({ where: { AND: [visibleProductWhere(), { categoryId: product.categoryId, id: { not: product.id } }] }, include: cardInclude, take: 4, orderBy: { featured: "desc" } }),
     wishedIds(user?.id),
     user ? db.orderItem.count({ where: { productId: product.id, order: { userId: user.id, status: { in: REVENUE_STATUSES } } } }) : 0,
   ]);

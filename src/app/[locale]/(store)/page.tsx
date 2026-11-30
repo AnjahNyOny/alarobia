@@ -7,7 +7,7 @@ import { WeekStrip } from "@/components/store/week-strip";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getUser } from "@/lib/auth";
-import { cardInclude, wishedIds } from "@/lib/catalog";
+import { cardInclude, visibleProductWhere, wishedIds } from "@/lib/catalog";
 import { customizerOptions } from "@/lib/customization";
 import { db } from "@/lib/db";
 import { CATEGORY_FIELDS, localize, PRODUCT_FIELDS } from "@/lib/localize";
@@ -23,10 +23,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const [settings, user, locale, t, tp] = await Promise.all([getSettings(), getUser(), getLocale(), getTranslations("home"), getTranslations("payment")]);
+  const visible = visibleProductWhere();
   const [categories, featured, latest, wished] = await Promise.all([
-    db.category.findMany({ orderBy: { position: "asc" }, include: { translations: true, _count: { select: { products: { where: { status: "ACTIVE" } } } } } }),
-    db.product.findMany({ where: { status: "ACTIVE", featured: true }, include: cardInclude, orderBy: { updatedAt: "desc" }, take: 8 }),
-    db.product.findMany({ where: { status: "ACTIVE" }, include: cardInclude, orderBy: { createdAt: "desc" }, take: 4 }),
+    db.category.findMany({ orderBy: { position: "asc" }, include: { translations: true, _count: { select: { products: { where: visible } } } } }),
+    db.product.findMany({ where: { AND: [visible, { featured: true }] }, include: cardInclude, orderBy: { updatedAt: "desc" }, take: 8 }),
+    db.product.findMany({ where: visible, include: cardInclude, orderBy: { createdAt: "desc" }, take: 4 }),
     wishedIds(user?.id),
   ]);
   // La frise prend pour exemple la première zone de livraison active ; sans zone, elle ne promet rien et disparaît.

@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { addCartLine, addResultState, designOf, readCartEntries } from "@/lib/cart";
+import { visibleProductWhere } from "@/lib/catalog";
 import { CUSTOM_FILE, customizerOptions, designImages, isPrinted, parseDesign, sameDesign, sideHasContent } from "@/lib/customization";
 import { db } from "@/lib/db";
 import type { FormState } from "@/lib/form";
@@ -38,7 +39,7 @@ export async function addCustomized(input: {
   if (!allow(clientIp(await headers()))) return { error: t("rate") };
 
   const product = await db.product.findFirst({
-    where: { id: String(input.productId), status: "ACTIVE" },
+    where: { AND: [visibleProductWhere(), { id: String(input.productId) }] },
     include: { variants: { orderBy: { position: "asc" } } },
   });
   const options = product && customizerOptions(product);

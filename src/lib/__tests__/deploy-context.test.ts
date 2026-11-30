@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { visibleProductWhere } from "../catalog";
 import { frozenDeployContext, frozenPreviewUrl, indexable, robotsHeaders, uploadStore } from "../deploy-context";
 
 /*
@@ -70,5 +71,18 @@ describe("frozenPreviewUrl : adresse du déploiement figée à la compilation, h
   it("DEPLOY_PRIME_URL absente : rien", () => {
     expect(frozenPreviewUrl("branch-deploy", undefined)).toBe("");
     expect(frozenPreviewUrl("branch-deploy", "")).toBe("");
+  });
+});
+
+describe("visibleProductWhere : visibilité des brouillons personnalisables sur preview", () => {
+  it("production et local : uniquement les produits ACTIVE", () => {
+    expect(visibleProductWhere("production")).toEqual({ status: "ACTIVE" });
+    expect(visibleProductWhere("local")).toEqual({ status: "ACTIVE" });
+  });
+
+  it("aperçu Netlify (branch-deploy / deploy-preview) : ACTIVE + brouillons personnalisables", () => {
+    const expected = { OR: [{ status: "ACTIVE" }, { status: "DRAFT", customTemplate: { not: "" } }] };
+    expect(visibleProductWhere("branch-deploy")).toEqual(expected);
+    expect(visibleProductWhere("deploy-preview")).toEqual(expected);
   });
 });

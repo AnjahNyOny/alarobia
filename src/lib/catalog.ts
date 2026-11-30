@@ -1,4 +1,18 @@
 import type { Prisma } from "@prisma/client";
+import { currentDeployContext, indexable } from "./deploy-context";
+
+/**
+ * Filtre des produits visibles en boutique :
+ * - en production (`main`) et en local (`local`) : uniquement les produits publiés (`ACTIVE`) ;
+ * - sur un déploiement d'aperçu Netlify (`preview`, `deploy-preview`) : inclut aussi les brouillons
+ *   personnalisables (`DRAFT` avec `customTemplate` non vide) pour contrôler les nouveaux produits
+ *   et leurs gabarits sur `preview` sans les exposer sur `main`.
+ */
+export function visibleProductWhere(context = currentDeployContext()): Prisma.ProductWhereInput {
+  return indexable(context)
+    ? { status: "ACTIVE" }
+    : { OR: [{ status: "ACTIVE" }, { status: "DRAFT", customTemplate: { not: "" } }] };
+}
 
 export const cardInclude = {
   images: { orderBy: { position: "asc" }, take: 2 },
