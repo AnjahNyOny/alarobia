@@ -9,7 +9,29 @@
 import { MAX_ORDER_CENTS } from "./constants";
 import { parseAmountToCents } from "./format";
 
-export const TEMPLATES = ["mug", "tshirt", "short"] as const;
+export const TEMPLATES = [
+  "mug",
+  "tshirt",
+  "short",
+  "bottle",
+  "totebag",
+  "hoodie",
+  "polo",
+  "cap",
+  "cushion",
+  "apron",
+  "mousepad",
+  "drawstring",
+  "backpack",
+  "phonecase",
+  "babybody",
+  "notebook",
+  "keychain",
+  "candle",
+  "frame",
+  "wallet",
+  "usb",
+] as const;
 export type Template = (typeof TEMPLATES)[number];
 
 export const SIDES = ["front", "back"] as const;

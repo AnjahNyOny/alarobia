@@ -9,6 +9,8 @@
 // à relire (voir docs/glossaire.md) ; les caractéristiques (`details`) n'y sont pas
 // traduites et retombent sur le français.
 
+import { applyCustomCatalog } from "./catalog-custom.mjs";
+
 export const settings = {
   currency: "MGA",
   announcement: "Livraison offerte dès 150 000 Ar d'achat",
@@ -70,7 +72,7 @@ export const categories = [
   },
 ];
 
-export const products = [
+export const baseProducts = [
   // ── Cuisine ──────────────────────────────────────────────────────────────
   {
     category: "cuisine", name: "Tasse en grès Vato", tagline: "Émail blanc mat, 30 cl",
@@ -508,6 +510,9 @@ export const products = [
     },
   },
 ];
+
+// Les 3 lots personnalisables (21 produits ajoutés/enrichis) sont actifs avec leurs photos studio calibrées.
+export const products = applyCustomCatalog(baseProducts, { maxLot: 3 });
 
 // Le premier client est le compte de démonstration (client@…). `zone` : rang de sa zone de livraison dans `shippingZones`.
 export const customers = [

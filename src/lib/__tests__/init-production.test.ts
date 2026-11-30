@@ -153,12 +153,12 @@ describe("init-production.mjs : première exécution sur une base vide", () => {
       ...EMPTY,
       users: 1,
       admins: 1,
-      products: 28,
+      products: products.length,
       categories: 6,
       zones: shippingZones.length,
       settings: 1,
     });
-    expect(products).toHaveLength(28);
+    expect(products.length).toBeGreaterThanOrEqual(28);
     expect(categories).toHaveLength(6);
   });
 
@@ -179,7 +179,7 @@ describe("init-production.mjs : première exécution sur une base vide", () => {
     const online = await db!.product.findMany({ where: { status: "ACTIVE" } });
     expect(online.map((p) => p.slug)).toEqual(["tasse-en-gres-vato"]);
     expect(online[0]).toMatchObject({ customTemplate: "mug", customImage: true, customTextMax: 20, customSurchargeCents: 300_000 });
-    expect(await db!.product.count({ where: { status: "DRAFT" } })).toBe(27);
+    expect(await db!.product.count({ where: { status: "DRAFT" } })).toBe(products.length - 1);
   });
 
   it("écrit le catalogue complet : traductions, photos, variantes et réglages de personnalisation", async () => {
