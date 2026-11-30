@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useRef, useState, useTransition } from "react";
-import { Eraser, ImagePlus, Loader2, Plus, RotateCcw, Search, Sparkles, Trash2 } from "lucide-react";
+import { Eraser, ImagePlus, Loader2, Plus, RotateCcw, Search, Sparkles, Trash2, Type } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { addCustomized } from "@/actions/customizer";
@@ -24,7 +24,6 @@ import {
   pricingBreakdown,
   resolveColor,
   sideHasContent,
-  SIDES,
   TEXT_PALETTE,
   textLength,
   type Design,
@@ -36,18 +35,18 @@ import { formatPrice } from "@/lib/format";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload";
 import { cn } from "@/lib/utils";
 import type { VariantOption } from "@/lib/variants";
-import { useCustomizer } from "./customizer-context";
+import { useCustomizer, type ToolTab } from "./customizer-context";
 import { fontStyle } from "./fonts";
 import { removeAiBackground, removeSolidBackground } from "./remove-background";
 import { canvasBlob, sendBlob, sendImage, type SendError } from "./send-image";
 import { ensureFont, loadImage, loadUserImages, paintMockup, paintZone } from "./texture";
 
 /**
- * Colonne de droite de la fiche d'un produit personnalisable :
+ * Colonne de réglages de la fiche d'un produit personnalisable :
  * - Onglet « Photos » : achat habituel et invitation à personnaliser.
- * - Onglet « Personnaliser » : faces devant/arrière indépendantes, teinte de l'objet,
- *   textes multiples avec 39 polices et palette complète + contour, images multiples
- *   avec suppression d'arrière-plan (instantanée ou IA), et tarif dynamique.
+ * - Onglet « Personnaliser » : interface studio compacte organisée en 3 outils
+ *   (Texte, Images, Couleur) pour éviter tout défilement interminable sur mobile,
+ *   avec nuanciers horizontaux, carrousel de polices et détourage en 1 clic.
  */
 const STONE = "#f3f2ee";
 
@@ -59,6 +58,7 @@ function ColorPalette({
   allowNone,
   noneLabel,
   customLabel,
+  wrap = false,
 }: {
   label: string;
   palette: readonly string[];
@@ -67,6 +67,8 @@ function ColorPalette({
   allowNone?: boolean;
   noneLabel?: string;
   customLabel: string;
+  /** En grille multi-lignes (ex. onglet Couleur dédié), sinon ruban horizontal compact sur mobile. */
+  wrap?: boolean;
 }) {
   const pickerId = useId();
   const resolved = value ? resolveColor(value).toLowerCase() : null;
@@ -77,16 +79,16 @@ function ColorPalette({
         <legend className="display-sm text-base">{label}</legend>
         <label
           htmlFor={pickerId}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-input bg-card px-2.5 py-1 text-xs font-medium hover:bg-stone"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-input bg-card px-2 py-1 text-xs font-medium hover:bg-stone"
         >
           <span
             aria-hidden
-            className="size-4 rounded-full border border-foreground/30"
+            className="size-4 shrink-0 rounded-full border border-foreground/30"
             style={{
               background: resolved ?? "conic-gradient(red, yellow, lime, cyan, blue, magenta, red)",
             }}
           />
-          <span>{resolved ? resolved.toUpperCase() : customLabel}</span>
+          <span className="tabular-nums">{resolved ? resolved.toUpperCase() : customLabel}</span>
           <input
             id={pickerId}
             type="color"
@@ -97,7 +99,14 @@ function ColorPalette({
           />
         </label>
       </div>
-      <div className="mt-2 flex flex-wrap gap-1.5">
+      <div
+        className={cn(
+          "mt-2 gap-2",
+          wrap
+            ? "flex flex-wrap"
+            : "relative flex flex-nowrap overflow-x-auto px-0.5 py-1 sm:flex-wrap sm:overflow-visible",
+        )}
+      >
         {allowNone && (
           <button
             type="button"
@@ -105,7 +114,7 @@ function ColorPalette({
             aria-pressed={resolved === null}
             title={noneLabel}
             className={cn(
-              "flex h-7 items-center rounded-full border px-2.5 text-xs font-medium transition-colors",
+              "flex h-8 shrink-0 items-center rounded-full border px-2.5 text-xs font-medium transition-colors",
               resolved === null ? "border-foreground bg-foreground text-background" : "border-input bg-card text-muted-foreground hover:text-foreground",
             )}
           >
@@ -122,8 +131,8 @@ function ColorPalette({
               aria-label={hex.toUpperCase()}
               aria-pressed={active}
               className={cn(
-                "size-7 rounded-full border border-foreground/25 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground",
-                active && "scale-110 outline-2 outline-offset-2 outline-foreground",
+                "size-8 shrink-0 rounded-full border border-foreground/25 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground sm:size-7",
+                active && "scale-105 outline-2 outline-offset-2 outline-foreground",
               )}
               style={{ background: hex }}
             />
@@ -155,8 +164,8 @@ function Slider({
 }) {
   const id = useId();
   return (
-    <div className="grid grid-cols-[7.5rem_1fr_auto] items-center gap-2.5">
-      <label htmlFor={id} className="text-sm font-medium">
+    <div className="grid grid-cols-[6.75rem_1fr_auto] items-center gap-2">
+      <label htmlFor={id} className="text-xs font-medium sm:text-sm">
         {label}
       </label>
       <input
@@ -167,9 +176,9 @@ function Slider({
         step={1}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-9 w-full min-w-0 accent-brand"
+        className="h-8 w-full min-w-0 accent-brand"
       />
-      <div className="flex min-w-12 items-center justify-end gap-1 text-xs text-muted-foreground tabular-nums">
+      <div className="flex min-w-11 items-center justify-end gap-1 text-xs text-muted-foreground tabular-nums">
         <span>
           {value}
           {unit}
@@ -212,10 +221,11 @@ export function BuyBox({
     options,
     mode,
     setMode,
+    activeTool,
+    setActiveTool,
     design,
     selected,
     setSelected,
-    setSide,
     setColor,
     addText,
     updateText,
@@ -239,9 +249,8 @@ export function BuyBox({
   const [fontQuery, setFontQuery] = useState("");
   const [bgTolerance, setBgTolerance] = useState(32);
   const [bgBusy, setBgBusy] = useState<null | { kind: "solid" | "ai"; percent?: number }>(null);
-
-  // Conserve le fichier d'origine de chaque calque image pour pouvoir restaurer ou ajuster le détourage
   const [originals, setOriginals] = useState<Record<string, string>>({});
+
   const fileInput = useRef<HTMLInputElement>(null);
   const firstRadioRef = useRef<HTMLInputElement>(null);
   const textId = useId();
@@ -297,6 +306,7 @@ export function BuyBox({
 
   const printed = isPrinted(design);
   const totalImages = countImages(design);
+  const activeSideTextCount = activeSide.texts.filter((x) => cleanText(x.text) !== "").length;
   const canAddMoreImages = activeSide.images.length < MAX_IMAGES_PER_SIDE && totalImages < MAX_TOTAL_IMAGES;
   const breakdown = pricingBreakdown(options, design);
   const unitCents = priceCents + breakdown.totalSurchargeCents;
@@ -316,6 +326,7 @@ export function BuyBox({
   const pickFiles = async (files: FileList | null) => {
     if (!files || files.length === 0) return;
     setImageError(null);
+    setActiveTool("images");
     const remainingSide = MAX_IMAGES_PER_SIDE - activeSide.images.length;
     const remainingTotal = MAX_TOTAL_IMAGES - totalImages;
     const limit = Math.max(0, Math.min(remainingSide, remainingTotal));
@@ -400,7 +411,6 @@ export function BuyBox({
     }
     start(async () => {
       if (!printed) return;
-      // Nettoie les blocs de texte vides avant envoi
       const cleanSide = (s: Design["front"]) => ({
         texts: s.texts
           .map((item) => ({ ...item, text: cleanText(item.text) }))
@@ -466,71 +476,82 @@ export function BuyBox({
     });
   };
 
-  const sideBadgeCount = (s: Side) =>
-    design[s].texts.filter((x) => cleanText(x.text) !== "").length + design[s].images.length;
-
   const isOriginalColor = resolveColor(design.color).toLowerCase() === COLORS.blanc.toLowerCase();
   const hasOriginalToRestore = Boolean(activeImage && originals[activeImage.id] && originals[activeImage.id] !== activeImage.file);
 
-  return (
-    <div className="grid gap-6">
-      {/* 1. Face active (Devant / Arrière indépendants) */}
-      <fieldset className="min-w-0">
-        <div className="flex items-baseline justify-between gap-2">
-          <legend className="display-sm text-lg">{t("side")}</legend>
-          <span className="text-xs text-muted-foreground">{t("sideIndependent")}</span>
-        </div>
-        <div className="mt-2 grid grid-cols-2 gap-2">
-          {SIDES.map((side) => {
-            const c = sideBadgeCount(side);
-            return (
-              <label key={side} className="relative min-w-0">
-                <input
-                  type="radio"
-                  name="face"
-                  value={side}
-                  checked={design.side === side}
-                  onChange={() => setSide(side)}
-                  className="peer absolute inset-0 size-full cursor-pointer opacity-0"
-                />
-                <span className="flex h-12 items-center justify-center gap-2 rounded-md border border-input px-3 text-base font-medium peer-checked:border-2 peer-checked:border-foreground peer-checked:bg-stone peer-focus-visible:ring-4 peer-focus-visible:ring-ring/40">
-                  <span>{t(`sides.${side}`)}</span>
-                  {c > 0 && (
-                    <span className="rounded-full bg-foreground px-1.5 py-0.5 text-xs leading-none text-background tabular-nums">{c}</span>
-                  )}
-                </span>
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
+  const tools: { key: ToolTab; label: string; icon: React.ReactNode; badge?: React.ReactNode }[] = [
+    ...(options.textMax > 0
+      ? [
+          {
+            key: "text" as const,
+            label: t("tools.text"),
+            icon: <Type className="size-4 shrink-0" aria-hidden />,
+            badge: activeSideTextCount > 0 ? <span className="rounded-full bg-background/20 px-1.5 text-[0.6875rem] tabular-nums">{activeSideTextCount}</span> : null,
+          },
+        ]
+      : []),
+    ...(options.allowImage
+      ? [
+          {
+            key: "images" as const,
+            label: t("tools.images"),
+            icon: <ImagePlus className="size-4 shrink-0" aria-hidden />,
+            badge: activeSide.images.length > 0 ? <span className="rounded-full bg-background/20 px-1.5 text-[0.6875rem] tabular-nums">{activeSide.images.length}</span> : null,
+          },
+        ]
+      : []),
+    {
+      key: "color" as const,
+      label: t("tools.color"),
+      icon: <span aria-hidden className="size-3.5 shrink-0 rounded-full border border-current/45" style={{ background: resolveColor(design.color) }} />,
+    },
+  ];
 
-      {/* 2. Couleur de l'objet (palette complète + sélecteur libre) */}
-      <div className="rounded-md border bg-card/60 p-3.5">
-        <ColorPalette
-          label={t("objectColor")}
-          palette={GARMENT_PALETTE}
-          value={design.color}
-          onChange={(hex) => hex && setColor(hex)}
-          customLabel={t("customColor")}
+  return (
+    <div className="grid gap-4">
+      {/* Entrée fichier toujours montée pour permettre l'envoi depuis n'importe quel onglet */}
+      {options.allowImage && (
+        <input
+          ref={fileInput}
+          type="file"
+          multiple
+          accept="image/jpeg,image/png,image/webp"
+          aria-label={t("imageAdd")}
+          className="sr-only"
+          tabIndex={-1}
+          onChange={(e) => pickFiles(e.target.files)}
         />
-        {!isOriginalColor && (
-          <button
-            type="button"
-            onClick={() => setColor("blanc")}
-            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
-          >
-            <RotateCcw className="size-3" aria-hidden />
-            {t("resetColor")}
-          </button>
-        )}
+      )}
+
+      {/* Barre d'outils studio (Texte | Images | Couleur) */}
+      <div role="tablist" aria-label={t("tools.label")} className="grid grid-cols-3 gap-1.5 rounded-md border border-input bg-stone/60 p-1">
+        {tools.map((tool) => {
+          const active = activeTool === tool.key;
+          return (
+            <button
+              key={tool.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTool(tool.key)}
+              className={cn(
+                "flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-sm px-1.5 text-xs font-medium transition-colors sm:px-2 sm:text-sm",
+                active ? "bg-foreground text-background shadow-xs" : "text-foreground/80 hover:bg-card hover:text-foreground",
+              )}
+            >
+              {tool.icon}
+              <span className="truncate">{tool.label}</span>
+              {tool.badge}
+            </button>
+          );
+        })}
       </div>
 
-      {/* 3. Textes sur la face active (plusieurs blocs possibles) */}
-      {options.textMax > 0 && (
-        <div className="grid gap-4 rounded-md border bg-card/60 p-3.5">
+      {/* PANNEAU 1 : TEXTE */}
+      {activeTool === "text" && options.textMax > 0 && (
+        <div className="grid min-w-0 gap-3.5 rounded-md border bg-card/70 p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <label htmlFor={textId} className="display-sm text-lg">
+            <label htmlFor={textId} className="display-sm text-base">
               {t("text")} <span className="font-sans text-xs font-normal text-muted-foreground [font-stretch:100%]">({t(`sides.${design.side}`)})</span>
             </label>
             <div className="flex items-center gap-2">
@@ -538,7 +559,7 @@ export function BuyBox({
                 {t("counter", { count, max: options.textMax })}
               </span>
               {activeSide.texts.length > 0 && activeSide.texts.length < MAX_TEXTS_PER_SIDE && (
-                <Button type="button" variant="outline" size="sm" onClick={() => addText("")}>
+                <Button type="button" variant="outline" size="sm" onClick={() => addText("")} className="h-7 px-2 text-xs">
                   <Plus className="size-3.5" aria-hidden />
                   {t("textAdd")}
                 </Button>
@@ -556,7 +577,7 @@ export function BuyBox({
                     <button
                       type="button"
                       onClick={() => setSelected({ kind: "text", id: layer.id })}
-                      className="max-w-36 truncate px-2.5 py-1.5 font-medium"
+                      className="max-w-32 truncate px-2 py-1 font-medium"
                     >
                       {chipText}
                     </button>
@@ -564,9 +585,9 @@ export function BuyBox({
                       type="button"
                       onClick={() => removeText(layer.id)}
                       aria-label={t("textRemove")}
-                      className={cn("px-1.5 py-1.5 opacity-80 hover:opacity-100", isSel ? "text-background" : "text-muted-foreground hover:text-destructive")}
+                      className={cn("px-1.5 py-1 opacity-80 hover:opacity-100", isSel ? "text-background" : "text-muted-foreground hover:text-destructive")}
                     >
-                      <Trash2 className="size-3.5" aria-hidden />
+                      <Trash2 className="size-3" aria-hidden />
                     </button>
                   </div>
                 );
@@ -583,24 +604,35 @@ export function BuyBox({
               enterKeyHint="done"
               placeholder={t("textPlaceholder")}
               onChange={(e) => handlePrimaryTextChange(e.target.value)}
-              className="display-sm h-12 min-w-0 flex-1 rounded-md border-2 border-foreground bg-card px-3 text-xl outline-none placeholder:text-muted-foreground/70 focus-visible:ring-4 focus-visible:ring-ring/30"
+              className="display-sm h-11 min-w-0 flex-1 rounded-md border-2 border-foreground bg-card px-3 text-lg outline-none placeholder:text-muted-foreground/70 focus-visible:ring-4 focus-visible:ring-ring/30"
             />
             {activeText && (
-              <Button type="button" variant="ghost" size="icon" aria-label={t("textRemove")} onClick={() => removeText(activeText.id)} className="h-12 w-12 shrink-0">
+              <Button type="button" variant="ghost" size="icon" aria-label={t("textRemove")} onClick={() => removeText(activeText.id)} className="h-11 w-11 shrink-0">
                 <Trash2 className="size-4" aria-hidden />
               </Button>
             )}
           </div>
 
+          {/* Raccourci rapide vers l'ajout d'image tant qu'aucun texte n'est saisi */}
+          {!cleanedActiveText && options.allowImage && (
+            <div className="flex items-center justify-between gap-2 border-t pt-3">
+              <p className="text-xs text-muted-foreground">{t("sideIndependent")}</p>
+              <Button type="button" variant="outline" size="sm" disabled={sending || !canAddMoreImages} onClick={() => fileInput.current?.click()}>
+                {sending ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <ImagePlus className="size-3.5" aria-hidden />}
+                {t("imageAdd")}
+              </Button>
+            </div>
+          )}
+
           {activeText && cleanedActiveText && (
-            <div className="grid gap-4 border-t pt-4">
-              {/* Polices (39 styles, filtres par catégorie + recherche) */}
+            <div className="grid min-w-0 gap-4 border-t pt-3.5">
+              {/* Polices : catégories en ruban horizontal + carrousel 2 lignes sur mobile (pas de piège de scroll vertical) */}
               <fieldset className="min-w-0">
-                <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-2">
                   <legend className="display-sm text-base">
                     {t("font")} <span className="font-sans text-xs font-normal text-muted-foreground [font-stretch:100%]">({FONT_CATALOG.length})</span>
                   </legend>
-                  <div className="relative w-40">
+                  <div className="relative w-36 sm:w-44">
                     <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
                     <input
                       id={fontSearchId}
@@ -609,18 +641,18 @@ export function BuyBox({
                       onChange={(e) => setFontQuery(e.target.value)}
                       placeholder={t("fontSearch")}
                       aria-label={t("fontSearch")}
-                      className="h-8 w-full rounded-md border border-input bg-card pr-2 pl-8 text-xs outline-none focus-visible:border-foreground"
+                      className="h-8 w-full rounded-md border border-input bg-card pr-2 pl-7 text-xs outline-none focus-visible:border-foreground"
                     />
                   </div>
                 </div>
 
-                <div className="mt-2 flex flex-wrap gap-1">
+                <div className="relative mt-2 flex flex-nowrap gap-1 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
                   <button
                     type="button"
                     onClick={() => setFontCategory("all")}
                     aria-pressed={fontCategory === "all"}
                     className={cn(
-                      "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                      "shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
                       fontCategory === "all" ? "border-foreground bg-foreground text-background" : "border-input bg-card text-muted-foreground hover:text-foreground",
                     )}
                   >
@@ -633,7 +665,7 @@ export function BuyBox({
                       onClick={() => setFontCategory(cat)}
                       aria-pressed={fontCategory === cat}
                       className={cn(
-                        "rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                        "shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
                         fontCategory === cat ? "border-foreground bg-foreground text-background" : "border-input bg-card text-muted-foreground hover:text-foreground",
                       )}
                     >
@@ -642,7 +674,7 @@ export function BuyBox({
                   ))}
                 </div>
 
-                <div className="mt-2.5 grid max-h-64 grid-cols-2 gap-1.5 overflow-y-auto pr-1">
+                <div className="relative mt-2 grid grid-flow-col grid-rows-2 auto-cols-[8.75rem] gap-1.5 overflow-x-auto pb-1.5 lg:max-h-60 lg:grid-flow-row lg:grid-cols-2 lg:grid-rows-none lg:auto-cols-auto lg:overflow-x-visible lg:overflow-y-auto lg:pr-1">
                   {filteredFonts.map((f) => (
                     <label key={f.key} className="relative min-w-0 cursor-pointer">
                       <input
@@ -651,10 +683,10 @@ export function BuyBox({
                         value={f.key}
                         checked={activeText.font === f.key}
                         onChange={() => updateText(activeText.id, { font: f.key })}
-                        className="peer sr-only"
+                        className="peer absolute inset-0 size-full cursor-pointer opacity-0"
                       />
-                      <span className="flex h-14 flex-col items-center justify-center overflow-hidden rounded-md border border-input bg-card px-2 text-center peer-checked:border-2 peer-checked:border-foreground peer-checked:bg-stone peer-focus-visible:ring-3 peer-focus-visible:ring-ring/40">
-                        <span aria-hidden className="w-full truncate text-lg leading-tight" style={fontStyle(f.key)}>
+                      <span className="flex h-13 flex-col items-center justify-center overflow-hidden rounded-md border border-input bg-card px-2 text-center peer-checked:border-2 peer-checked:border-foreground peer-checked:bg-stone peer-focus-visible:ring-3 peer-focus-visible:ring-ring/40">
+                        <span aria-hidden className="w-full truncate text-base leading-tight sm:text-lg" style={fontStyle(f.key)}>
                           {sample}
                         </span>
                         <span className="w-full truncate text-[0.6875rem] text-muted-foreground">{f.label}</span>
@@ -664,7 +696,7 @@ export function BuyBox({
                 </div>
               </fieldset>
 
-              {/* Couleur du texte (palette libre) */}
+              {/* Couleur du texte + Contour */}
               <ColorPalette
                 label={t("ink")}
                 palette={TEXT_PALETTE}
@@ -676,8 +708,7 @@ export function BuyBox({
                 <p className="text-xs text-amber-700 dark:text-amber-400">{t("lowContrastHint")}</p>
               )}
 
-              {/* Contour du texte (facultatif) */}
-              <div className="grid gap-2">
+              <div className="grid gap-1.5">
                 <ColorPalette
                   label={t("stroke")}
                   palette={TEXT_PALETTE.slice(0, 14)}
@@ -701,8 +732,8 @@ export function BuyBox({
                 )}
               </div>
 
-              {/* Placement & rotation du texte */}
-              <div className="grid gap-0.5">
+              {/* Placement & rotation */}
+              <div className="grid gap-0.5 border-t pt-2.5">
                 <Slider label={t("textSize")} value={activeText.size} onChange={(size) => updateText(activeText.id, { size })} />
                 <Slider label={t("textX")} value={activeText.x} onChange={(x) => updateText(activeText.id, { x })} />
                 <Slider label={t("textY")} value={activeText.y} onChange={(y) => updateText(activeText.id, { y })} />
@@ -722,11 +753,11 @@ export function BuyBox({
         </div>
       )}
 
-      {/* 4. Images sur la face active (plusieurs images + suppression d'arrière-plan) */}
-      {options.allowImage && (
-        <div className="grid gap-3.5 rounded-md border bg-card/60 p-3.5">
+      {/* PANNEAU 2 : IMAGES & DÉTOURAGE */}
+      {activeTool === "images" && options.allowImage && (
+        <div className="grid min-w-0 gap-3.5 rounded-md border bg-card/70 p-3.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <p className="display-sm text-lg">
+            <p className="display-sm text-base">
               {t("image")} <span className="font-sans text-xs font-normal text-muted-foreground [font-stretch:100%]">({t(`sides.${design.side}`)})</span>
             </p>
             <span className="text-xs text-muted-foreground tabular-nums">
@@ -734,22 +765,11 @@ export function BuyBox({
             </span>
           </div>
 
-          <input
-            ref={fileInput}
-            type="file"
-            multiple
-            accept="image/jpeg,image/png,image/webp"
-            aria-label={t("imageAdd")}
-            className="sr-only"
-            tabIndex={-1}
-            onChange={(e) => pickFiles(e.target.files)}
-          />
-
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
               variant="outline"
-              size="lg"
+              size="md"
               disabled={sending || !canAddMoreImages}
               onClick={() => fileInput.current?.click()}
             >
@@ -768,19 +788,18 @@ export function BuyBox({
               {t(`upload.${imageError}`)}
             </p>
           ) : (
-            activeSide.images.length === 0 && <p className="text-sm text-muted-foreground">{t("imageHint")}</p>
+            activeSide.images.length === 0 && <p className="text-xs text-muted-foreground">{t("imageHint")}</p>
           )}
 
-          {/* Vignettes des images de la face active */}
           {activeSide.images.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="relative flex flex-nowrap gap-2.5 overflow-x-auto pt-2 pb-1 sm:flex-wrap sm:overflow-visible">
               {activeSide.images.map((layer, idx) => {
                 const isSel = activeImage?.id === layer.id;
                 return (
                   <div
                     key={layer.id}
                     className={cn(
-                      "group relative flex flex-col items-center rounded-md border p-1 transition-colors",
+                      "relative shrink-0 rounded-md border p-1 transition-colors",
                       isSel ? "border-2 border-foreground bg-stone" : "border-input bg-card hover:border-foreground/50",
                     )}
                   >
@@ -789,7 +808,7 @@ export function BuyBox({
                       onClick={() => setSelected({ kind: "image", id: layer.id })}
                       aria-label={t("imageLayerN", { n: idx + 1 })}
                       aria-pressed={isSel}
-                      className="size-14 overflow-hidden rounded-sm bg-[repeating-conic-gradient(#e5e4df_0%_25%,#f7f6f2_0%_50%)] [background-size:10px_10px]"
+                      className="block size-14 overflow-hidden rounded-sm bg-[repeating-conic-gradient(#e5e4df_0%_25%,#f7f6f2_0%_50%)] [background-size:10px_10px]"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={`/uploads/${layer.file}`} alt={t("imageYours")} className="size-full object-contain" />
@@ -808,13 +827,11 @@ export function BuyBox({
             </div>
           )}
 
-          {/* Outils de l'image sélectionnée : détourage + placement */}
           {activeImage && (
             <div className="grid gap-3 border-t pt-3">
-              {/* Suppression d'arrière-plan (2 moteurs) */}
-              <div className="grid gap-2.5 rounded-md border border-dashed bg-stone/60 p-3">
+              <div className="grid gap-2 rounded-md border border-dashed bg-stone/60 p-2.5">
                 <p className="text-xs font-semibold">{t("bgTitle")}</p>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   <Button
                     type="button"
                     variant="outline"
@@ -833,9 +850,7 @@ export function BuyBox({
                     onClick={() => applyBgRemoval("ai")}
                   >
                     {bgBusy?.kind === "ai" ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <Sparkles className="size-3.5" aria-hidden />}
-                    {bgBusy?.kind === "ai"
-                      ? t("bgAiWorking", { percent: bgBusy.percent ?? 10 })
-                      : t("bgAi")}
+                    {bgBusy?.kind === "ai" ? t("bgAiWorking", { percent: bgBusy.percent ?? 10 }) : t("bgAi")}
                   </Button>
                   {hasOriginalToRestore && (
                     <Button type="button" variant="ghost" size="sm" disabled={bgBusy !== null} onClick={restoreOriginal}>
@@ -844,14 +859,7 @@ export function BuyBox({
                     </Button>
                   )}
                 </div>
-                <Slider
-                  label={t("bgTolerance")}
-                  min={5}
-                  max={90}
-                  value={bgTolerance}
-                  onChange={setBgTolerance}
-                />
-                <p className="text-xs text-muted-foreground">{t("bgHint")}</p>
+                <Slider label={t("bgTolerance")} min={5} max={90} value={bgTolerance} onChange={setBgTolerance} />
               </div>
 
               <div className="grid gap-0.5">
@@ -874,11 +882,35 @@ export function BuyBox({
         </div>
       )}
 
-      {/* 5. Tailles, tarif détaillé et ajout au panier */}
-      <div className="grid gap-4 border-t-2 border-foreground pt-5">
+      {/* PANNEAU 3 : COULEUR DE L'OBJET */}
+      {activeTool === "color" && (
+        <div className="grid min-w-0 gap-3 rounded-md border bg-card/70 p-3.5">
+          <ColorPalette
+            label={t("objectColor")}
+            palette={GARMENT_PALETTE}
+            value={design.color}
+            onChange={(hex) => hex && setColor(hex)}
+            customLabel={t("customColor")}
+            wrap
+          />
+          {!isOriginalColor && (
+            <button
+              type="button"
+              onClick={() => setColor("blanc")}
+              className="inline-flex w-fit items-center gap-1 text-xs font-medium text-muted-foreground underline underline-offset-4 hover:text-foreground"
+            >
+              <RotateCcw className="size-3" aria-hidden />
+              {t("resetColor")}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Bloc taille, tarif détaillé et ajout au panier */}
+      <div className="grid gap-3.5 border-t-2 border-foreground pt-4">
         {variants.length > 0 && <VariantPicker variants={variants} value={variantId} onChange={selectVariant} error={sizeError} firstRadioRef={firstRadioRef} />}
         <StockStatus stock={activeStock} />
-        {!printed && <p className="text-sm text-muted-foreground">{t("emptyHint")}</p>}
+        {!printed && <p className="text-xs text-muted-foreground sm:text-sm">{t("emptyHint")}</p>}
         {printed && breakdown.totalSurchargeCents > 0 && (
           <div className="grid gap-1 rounded-md bg-stone/70 p-3">
             <div className="flex items-baseline justify-between gap-4">
@@ -912,7 +944,7 @@ export function BuyBox({
             </Button>
           </div>
         )}
-        {printed && <p className="text-sm text-muted-foreground">{t("noReturn")}</p>}
+        {printed && <p className="text-xs text-muted-foreground sm:text-sm">{t("noReturn")}</p>}
         <button type="button" onClick={() => setMode("photos")} className="justify-self-start text-sm font-medium underline underline-offset-4">
           {t("backToPhotos")}
         </button>

@@ -22,15 +22,18 @@ import { ensureFont, loadImage } from "./texture";
 
 /**
  * État partagé entre l'aperçu (colonne de gauche de la fiche) et les réglages (colonne de droite) :
- * l'onglet ouvert, le dessin multi-faces/multi-calques et le calque sélectionné.
- * Le dessin reste en mémoire quand on revient aux photos.
+ * l'onglet ouvert, l'outil actif (Texte / Images / Couleur), le dessin multi-faces/multi-calques
+ * et le calque sélectionné. Le dessin reste en mémoire quand on revient aux photos.
  */
 type Mode = "photos" | "custom";
+export type ToolTab = "text" | "images" | "color";
 
 type Value = {
   options: CustomizerOptions;
   mode: Mode;
   setMode: (mode: Mode) => void;
+  activeTool: ToolTab;
+  setActiveTool: (tool: ToolTab) => void;
   design: Design;
   selected: LayerHit | null;
   setSelected: (hit: LayerHit | null) => void;
@@ -73,13 +76,20 @@ function makeInitialDesign(options: CustomizerOptions, initialText: string): Des
 
 function CustomizerProvider({ options, initialText, children }: { options: CustomizerOptions; initialText: string; children: React.ReactNode }) {
   const [mode, setMode] = useState<Mode>(initialText ? "custom" : "photos");
+  const [activeTool, setActiveTool] = useState<ToolTab>(() => (options.textMax > 0 ? "text" : options.allowImage ? "images" : "color"));
   const [design, setDesign] = useState<Design>(() => makeInitialDesign(options, initialText));
-  const [selected, setSelected] = useState<LayerHit | null>(() => (cleanText(initialText) ? { kind: "text", id: "t-1" } : null));
+  const [selected, setSelectedState] = useState<LayerHit | null>(() => (cleanText(initialText) ? { kind: "text", id: "t-1" } : null));
 
   // Charge la collection de polices exotiques uniquement quand l'onglet Personnaliser est ouvert
   useEffect(() => {
     if (mode === "custom") loadExoticFonts();
   }, [mode]);
+
+  const setSelected = useCallback((hit: LayerHit | null) => {
+    setSelectedState(hit);
+    if (hit?.kind === "text") setActiveTool("text");
+    else if (hit?.kind === "image") setActiveTool("images");
+  }, []);
 
   const setSide = useCallback((side: Side) => {
     setDesign((d) => {
@@ -90,7 +100,7 @@ function CustomizerProvider({ options, initialText, children }: { options: Custo
         : target.images[0]
           ? { kind: "image", id: target.images[0].id }
           : null;
-      setSelected(nextSel);
+      setSelectedState(nextSel);
       return { ...d, side };
     });
   }, []);
@@ -99,26 +109,26 @@ function CustomizerProvider({ options, initialText, children }: { options: Custo
     setDesign((d) => ({ ...d, color }));
   }, []);
 
-  const addText = useCallback(
-    (initial = "") => {
-      let createdId: string | null = null;
-      setDesign((d) => {
-        const current = d[d.side];
-        if (current.texts.length >= MAX_TEXTS_PER_SIDE) return d;
-        const offset = current.texts.length * 10;
-        const layer = createTextLayer({
-          text: initial,
-          color: inkFor(d.color),
-          y: Math.min(88, 42 + offset),
-        });
-        createdId = layer.id;
-        return { ...d, [d.side]: { ...current, texts: [...current.texts, layer] } };
+  const addText = useCallback((initial = "") => {
+    let createdId: string | null = null;
+    setDesign((d) => {
+      const current = d[d.side];
+      if (current.texts.length >= MAX_TEXTS_PER_SIDE) return d;
+      const offset = current.texts.length * 10;
+      const layer = createTextLayer({
+        text: initial,
+        color: inkFor(d.color),
+        y: Math.min(88, 42 + offset),
       });
-      if (createdId) setSelected({ kind: "text", id: createdId });
-      return createdId;
-    },
-    [],
-  );
+      createdId = layer.id;
+      return { ...d, [d.side]: { ...current, texts: [...current.texts, layer] } };
+    });
+    if (createdId) {
+      setSelectedState({ kind: "text", id: createdId });
+      setActiveTool("text");
+    }
+    return createdId;
+  }, []);
 
   const updateText = useCallback((id: string, changes: Partial<Omit<TextLayer, "id">>) => {
     setDesign((d) => {
@@ -136,7 +146,7 @@ function CustomizerProvider({ options, initialText, children }: { options: Custo
       const texts = current.texts.filter((t) => t.id !== id);
       return { ...d, [d.side]: { ...current, texts } };
     });
-    setSelected((prev) => (prev?.kind === "text" && prev.id === id ? null : prev));
+    setSelectedState((prev) => (prev?.kind === "text" && prev.id === id ? null : prev));
   }, []);
 
   const addImage = useCallback((file: string) => {
@@ -145,7 +155,6 @@ function CustomizerProvider({ options, initialText, children }: { options: Custo
       const current = d[d.side];
       const total = d.front.images.length + d.back.images.length;
       if (current.images.length >= MAX_IMAGES_PER_SIDE || total >= MAX_TOTAL_IMAGES) return d;
-      // Décale légèrement les images suivantes pour qu'elles ne se superposent pas exactement
       const step = current.images.length;
       const x = Math.min(85, Math.max(15, 50 + (step % 2 === 0 ? 1 : -1) * Math.min(20, step * 8)));
       const y = Math.min(85, Math.max(15, 50 + Math.floor(step / 2) * 10));
@@ -153,7 +162,10 @@ function CustomizerProvider({ options, initialText, children }: { options: Custo
       createdId = layer.id;
       return { ...d, [d.side]: { ...current, images: [...current.images, layer] } };
     });
-    if (createdId) setSelected({ kind: "image", id: createdId });
+    if (createdId) {
+      setSelectedState({ kind: "image", id: createdId });
+      setActiveTool("images");
+    }
     return createdId;
   }, []);
 
@@ -171,7 +183,7 @@ function CustomizerProvider({ options, initialText, children }: { options: Custo
       const images = current.images.filter((img) => img.id !== id);
       return { ...d, [d.side]: { ...current, images } };
     });
-    setSelected((prev) => (prev?.kind === "image" && prev.id === id ? null : prev));
+    setSelectedState((prev) => (prev?.kind === "image" && prev.id === id ? null : prev));
   }, []);
 
   const moveLayer = useCallback((hit: LayerHit, x: number, y: number) => {
@@ -189,6 +201,8 @@ function CustomizerProvider({ options, initialText, children }: { options: Custo
       options,
       mode,
       setMode,
+      activeTool,
+      setActiveTool,
       design,
       selected,
       setSelected,
@@ -202,9 +216,13 @@ function CustomizerProvider({ options, initialText, children }: { options: Custo
       removeImage,
       moveLayer,
     }),
-    [options, mode, design, selected, setSide, setColor, addText, updateText, removeText, addImage, updateImage, removeImage, moveLayer],
+    [options, mode, activeTool, design, selected, setSelected, setSide, setColor, addText, updateText, removeText, addImage, updateImage, removeImage, moveLayer],
   );
-  return <Context.Provider value={value}>{children}</Context.Provider>;
+  return (
+    <Context.Provider value={value}>
+      <div data-custom-mode={mode}>{children}</div>
+    </Context.Provider>
+  );
 }
 
 /** `null` hors d'un produit personnalisable. */

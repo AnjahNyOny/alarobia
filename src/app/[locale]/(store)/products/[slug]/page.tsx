@@ -164,31 +164,33 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           {custom ? <Stage images={photos} name={product.name} /> : <Gallery images={photos} name={product.name} />}
 
           <div className="min-w-0">
-            <h1 className="display text-4xl sm:text-5xl">{product.name}</h1>
-            {product.tagline && <p className="mt-3 text-lg text-muted-foreground">{product.tagline}</p>}
+            <div className="in-data-[custom-mode=custom]:max-lg:flex in-data-[custom-mode=custom]:max-lg:items-baseline in-data-[custom-mode=custom]:max-lg:justify-between in-data-[custom-mode=custom]:max-lg:gap-3">
+              <h1 className="display text-4xl sm:text-5xl in-data-[custom-mode=custom]:max-lg:text-xl in-data-[custom-mode=custom]:max-lg:leading-tight">{product.name}</h1>
+              {product.tagline && <p className="mt-3 text-lg text-muted-foreground in-data-[custom-mode=custom]:max-lg:hidden">{product.tagline}</p>}
 
-            <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
-              <span className={`display text-5xl sm:text-6xl ${discount ? "text-brand" : ""}`}>{price(product.priceCents)}</span>
-              {discount > 0 && (
-                <>
-                  <s className="text-lg text-muted-foreground">
-                    <span className="sr-only">{tc("oldPrice")} </span>
-                    {price(product.compareAtCents!)}
-                  </s>
-                  <span className="tag self-center bg-brand text-sm font-semibold text-brand-foreground">−{discount} %</span>
-                </>
-              )}
-            </p>
-            <p className="mt-1.5 text-sm text-muted-foreground">{t("taxes")}</p>
+              <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums in-data-[custom-mode=custom]:max-lg:mt-0 in-data-[custom-mode=custom]:max-lg:shrink-0">
+                <span className={`display text-5xl sm:text-6xl in-data-[custom-mode=custom]:max-lg:text-xl ${discount ? "text-brand" : ""}`}>{price(product.priceCents)}</span>
+                {discount > 0 && (
+                  <>
+                    <s className="text-lg text-muted-foreground in-data-[custom-mode=custom]:max-lg:hidden">
+                      <span className="sr-only">{tc("oldPrice")} </span>
+                      {price(product.compareAtCents!)}
+                    </s>
+                    <span className="tag self-center bg-brand text-sm font-semibold text-brand-foreground in-data-[custom-mode=custom]:max-lg:hidden">−{discount} %</span>
+                  </>
+                )}
+              </p>
+            </div>
+            <p className="mt-1.5 text-sm text-muted-foreground in-data-[custom-mode=custom]:max-lg:hidden">{t("taxes")}</p>
 
             {rating.count > 0 && (
-              <a href="#avis" className="mt-4 inline-flex items-center gap-2 text-sm">
+              <a href="#avis" className="mt-4 inline-flex items-center gap-2 text-sm in-data-[custom-mode=custom]:max-lg:hidden">
                 <Stars value={rating.average} />
                 <span className="underline underline-offset-4">{t("ratingLine", { value: average, count: rating.count })}</span>
               </a>
             )}
 
-            <div className="mt-6">
+            <div className="mt-6 in-data-[custom-mode=custom]:max-lg:mt-3">
               {custom ? (
                 <BuyBox
                   productId={product.id}

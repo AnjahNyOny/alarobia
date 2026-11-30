@@ -498,6 +498,14 @@
     "dragHint": "Faites glisser un texte ou une image directement sur l'objet pour le placer.",
     "emptyHint": "Écrivez un texte ou ajoutez une image pour personnaliser cet article.",
     "zoneGuide": "Zone",
+    "expandPreview": "Agrandir l'aperçu",
+    "collapsePreview": "Réduire l'aperçu",
+    "tools": {
+      "label": "Outils de personnalisation",
+      "text": "Texte",
+      "images": "Images",
+      "color": "Couleur"
+    },
     "invite": {
       "title": "Mettez-y votre nom",
       "text": "Devant, arrière, textes, images, couleurs : personnalisez cet article en direct. {surcharge} par face imprimée.",

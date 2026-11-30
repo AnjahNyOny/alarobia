@@ -498,6 +498,14 @@
     "dragHint": "Tariho mivantana eo amin'ilay entana ny soratra na ny sary hametrahana azy.",
     "emptyHint": "Manorata teny na ampidiro sary hanamboarana manokana ity entana ity.",
     "zoneGuide": "Faritra",
+    "expandPreview": "Halebiazina ny topi-maso",
+    "collapsePreview": "Hakelezina ny topi-maso",
+    "tools": {
+      "label": "Fitaovana fanamboarana",
+      "text": "Soratra",
+      "images": "Sary",
+      "color": "Loko"
+    },
     "invite": {
       "title": "Asio ny anaranao",
       "text": "Anoloana, ivoho, soratra, sary, loko: amboary manokana ity entana ity ary jereo mivantana ny vokany. {surcharge} isaky ny lafiny hatonta.",

@@ -498,6 +498,14 @@
     "dragHint": "Drag any text or image directly on the item to position it.",
     "emptyHint": "Write some text or add an image to personalise this item.",
     "zoneGuide": "Area",
+    "expandPreview": "Expand preview",
+    "collapsePreview": "Shrink preview",
+    "tools": {
+      "label": "Personalisation tools",
+      "text": "Text",
+      "images": "Images",
+      "color": "Colour"
+    },
     "invite": {
       "title": "Put your name on it",
       "text": "Front, back, texts, images, colours: personalise this item live. {surcharge} per printed side.",
