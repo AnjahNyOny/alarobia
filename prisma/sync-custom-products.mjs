@@ -20,6 +20,7 @@ import { newCustomProducts, upgradedCustomProducts } from "./catalog-custom.mjs"
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
+const usePreview = args.includes("--preview");
 const lotIdx = args.indexOf("--lot");
 const lotFilter = lotIdx !== -1 ? Number(args[lotIdx + 1]) : null;
 const statusFlagIdx = args.indexOf("--status");
@@ -66,10 +67,16 @@ function verifyAssets(targets) {
 }
 
 async function main() {
-  const variable = process.env.DATABASE_URL_UNPOOLED ? "DATABASE_URL_UNPOOLED" : "DATABASE_URL";
+  const variable = usePreview
+    ? process.env.PREVIEW_DATABASE_URL_UNPOOLED
+      ? "PREVIEW_DATABASE_URL_UNPOOLED"
+      : "PREVIEW_DATABASE_URL"
+    : process.env.DATABASE_URL_UNPOOLED
+      ? "DATABASE_URL_UNPOOLED"
+      : "DATABASE_URL";
   const databaseUrl = process.env[variable];
   if (!databaseUrl) {
-    console.error("sync-custom-products : DATABASE_URL_UNPOOLED et DATABASE_URL manquantes.");
+    console.error(`sync-custom-products : ${variable} manquante.`);
     return 1;
   }
 
