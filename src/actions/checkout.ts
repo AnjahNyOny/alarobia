@@ -8,6 +8,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { CART_COOKIE, PROMO_COOKIE, designOf, getCart } from "@/lib/cart";
+import { sideHasContent } from "@/lib/customization";
 import { availablePaymentMethods, PAYMENT_METHODS } from "@/lib/payment";
 import { MAX_ORDER_CENTS, orderWithinLimit, shippingCost } from "@/lib/pricing";
 import { formatPrice } from "@/lib/format";
@@ -110,18 +111,34 @@ async function createOrder(formData: FormData): Promise<FormState | string> {
           // Langue des e-mails qui suivront la commande : celle de la page où le client l'a passée.
           locale: isLocale(locale) ? locale : defaultLocale,
           items: {
-            create: cart.lines.map((l) => ({
-              productId: l.product.id,
-              variantId: l.variant?.id ?? null,
-              variantLabel: l.variantLabel,
-              name: l.product.name,
-              imageUrl: l.image,
-              priceCents: l.unitCents,
-              quantity: l.quantity,
-              // Copie figée : la commande ne dépend plus de la personnalisation ni du produit, qui peuvent changer.
-              customization: l.customization ? JSON.stringify({ template: l.product.customTemplate, ...designOf(l.customization) }) : null,
-              printUrl: l.customization?.print ? `/uploads/${l.customization.print}` : null,
-            })),
+            create: cart.lines.map((l) => {
+              const design = l.customization ? designOf(l.customization) : null;
+              const hasFront = design ? sideHasContent(design.front) : false;
+              const hasBack = design ? sideHasContent(design.back) : false;
+              const printFront = hasFront ? l.customization?.print ?? null : null;
+              const printBack = hasBack ? (hasFront ? l.customization?.printBack ?? null : l.customization?.print ?? null) : null;
+              return {
+                productId: l.product.id,
+                variantId: l.variant?.id ?? null,
+                variantLabel: l.variantLabel,
+                name: l.product.name,
+                imageUrl: l.image,
+                priceCents: l.unitCents,
+                quantity: l.quantity,
+                // Copie figée : la commande ne dépend plus de la personnalisation ni du produit, qui peuvent changer.
+                customization:
+                  l.customization && design
+                    ? JSON.stringify({
+                        template: l.product.customTemplate,
+                        ...design,
+                        ...(printFront && { printFront }),
+                        ...(printBack && { printBack }),
+                        ...(l.customization.previewBack && { previewBack: l.customization.previewBack }),
+                      })
+                    : null,
+                printUrl: l.customization?.print ? `/uploads/${l.customization.print}` : null,
+              };
+            }),
           },
         },
       });

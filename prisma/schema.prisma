@@ -95,12 +95,13 @@ model Product {
   variants             ProductVariant[]
   // Personnalisation (phase 4). Un gabarit vide : le produit n'est pas personnalisable.
   // Valeurs autorisées et lecture de ces champs : src/lib/customization.ts.
-  customTemplate       String               @default("") // "" | mug | tshirt | short
-  customColors         String               @default("") // clés de couleur séparées par des virgules : blanc,laterite,indigo
-  customTextMax        Int                  @default(0) // longueur maximale du texte ; 0 : pas de texte
-  customImage          Boolean              @default(false) // le client peut envoyer une image
-  customSurchargeCents Int                  @default(0) // ajouté au prix dès qu'il y a un texte ou une image à imprimer
-  customizations       Customization[]
+  customTemplate            String               @default("") // "" | mug | tshirt | short
+  customColors              String               @default("") // clés de couleur séparées par des virgules : blanc,laterite,indigo
+  customTextMax             Int                  @default(0) // longueur maximale du texte ; 0 : pas de texte
+  customImage               Boolean              @default(false) // le client peut envoyer une image
+  customSurchargeCents      Int                  @default(0) // ajouté par face imprimée (devant et/ou arrière)
+  customImageSurchargeCents Int                  @default(0) // ajouté par image supplémentaire au-delà de la première
+  customizations            Customization[]
   createdAt            DateTime             @default(now())
   updatedAt            DateTime             @updatedAt
 
@@ -124,13 +125,16 @@ model Customization {
   textSize  Int       @default(50) // tailles et positions : de 0 à 100
   textX     Int       @default(50)
   textY     Int       @default(50)
-  image     String? // image envoyée par le client
-  imageSize Int       @default(60)
-  imageX    Int       @default(50)
-  imageY    Int       @default(50)
-  preview   String? // aperçu de l'objet, montré dans le panier et la commande
-  print     String? // fichier d'impression (zone imprimable seule, fond transparent) ; absent pour un simple choix de couleur
-  orderedAt DateTime? // première commande contenant cette personnalisation : elle n'est alors plus jamais nettoyée
+  image       String? // image envoyée par le client (legacy ou première image)
+  imageSize   Int       @default(60)
+  imageX      Int       @default(50)
+  imageY      Int       @default(50)
+  data        String? // dessin complet multi-faces et multi-calques (JSON)
+  preview     String? // aperçu principal de l'objet, montré dans le panier et la commande
+  previewBack String? // aperçu de l'autre face si les deux sont imprimées
+  print       String? // fichier d'impression principal (devant, ou seule face imprimée)
+  printBack   String? // fichier d'impression de la face arrière
+  orderedAt   DateTime? // première commande contenant cette personnalisation : elle n'est alors plus jamais nettoyée
   createdAt DateTime  @default(now())
 
   @@index([productId])

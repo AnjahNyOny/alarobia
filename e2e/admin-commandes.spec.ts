@@ -80,8 +80,8 @@ test("le vendeur repère la commande à imprimer, puis y lit tout ce qu'il faut 
   await expect(custom.getByText("Arrière", { exact: true })).toBeVisible();
   await expect(custom.getByText("Enseigne", { exact: true })).toBeVisible();
   await expect(custom.getByText("Envoyée par le client")).toBeVisible();
-  await expect(custom.getByText("90 × 75 mm")).toBeVisible();
-  await expect(custom.getByText("1600 × 1333 px, fond transparent")).toBeVisible();
+  await expect(custom.getByText("100 × 108 mm")).toBeVisible();
+  await expect(custom.getByText("1481 × 1600 px, fond transparent")).toBeVisible();
 
   const print = custom.getByRole("link", { name: "Fichier d'impression" });
   const image = custom.getByRole("link", { name: "Image du client" });

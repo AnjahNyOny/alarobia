@@ -12,13 +12,13 @@ import { OrderStatus } from "@/components/order-status";
 import { TotalsRows } from "@/components/store/summary";
 import { buttonVariants } from "@/components/ui/button";
 import { addressLines } from "@/lib/address";
-import { COLORS, isPrinted, readOrderDesign, type ColorKey } from "@/lib/customization";
+import { countImages, fontLabel, isColor, isPrinted, readOrderDesign, resolveColor, sideHasContent } from "@/lib/customization";
 import { PRINT_ZONES, printPixels } from "@/lib/customizer/layout";
 import { db } from "@/lib/db";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
 import { translateMail } from "@/lib/mail/translate";
 import { customerMessage, notifyLocale, smsLink, whatsappLink } from "@/lib/notify-links";
-import { itemFile, type ItemFile } from "@/lib/order-files";
+import { listItemFiles, type ItemFile } from "@/lib/order-files";
 import { canCancel } from "@/lib/order-status";
 import { isMobileMoney, OPERATOR_NAME, paymentState } from "@/lib/payment";
 import { siteBase } from "@/lib/seo";
@@ -30,11 +30,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle") };
 }
 
-/** Pastille de couleur suivie de son nom : la teinte seule ne suffit pas à la lire. */
-function Swatch({ color, name }: { color: ColorKey; name: string }) {
+/** Pastille de couleur suivie de son nom ou code hexadécimal. */
+function Swatch({ color, name }: { color: string; name: string }) {
   return (
     <span className="inline-flex items-center gap-2">
-      <span aria-hidden className="size-3.5 shrink-0 rounded-full border border-foreground/25" style={{ background: COLORS[color] }} />
+      <span aria-hidden className="size-3.5 shrink-0 rounded-full border border-foreground/25" style={{ background: resolveColor(color) }} />
       {name}
     </span>
   );
@@ -103,16 +103,34 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                     </li>
                   );
 
-                const { template, design } = custom;
+                const { template, design, previewBack } = custom;
                 const printed = isPrinted(design);
                 const zone = PRINT_ZONES[template];
                 const pixels = printPixels(template);
-                const files = (["print", "image"] as const).filter((kind) => itemFile(item, kind));
+                const files = listItemFiles(item);
                 const nameId = `article-${item.id}`;
+                const hasFront = sideHasContent(design.front);
+                const hasBack = sideHasContent(design.back);
+                const sidesLabel = hasFront && hasBack ? sideName("both") : sideName(hasFront ? "front" : hasBack ? "back" : design.side);
+                const allTexts = [
+                  ...design.front.texts.map((tx) => ({ side: "front" as const, ...tx })),
+                  ...design.back.texts.map((tx) => ({ side: "back" as const, ...tx })),
+                ];
+                const totalImages = countImages(design);
+                const displayColor = (c: string) => (isColor(c) ? colorName(c) : resolveColor(c).toUpperCase());
+                const displayFont = (f: typeof allTexts[number]["font"]) =>
+                  f === "enseigne" || f === "ronde" || f === "classique" || f === "manuscrite" ? fontName(f) : fontLabel(f);
                 return (
                   <li key={item.id} data-item={item.id} data-customized className="grid gap-4 px-5 py-4 sm:grid-cols-[13rem_minmax(0,1fr)]">
-                    <div className="relative aspect-square w-full max-w-64 overflow-hidden rounded-md border bg-muted">
-                      {item.imageUrl && <Image src={item.imageUrl} alt={t("custom.preview", { template: tc(`templates.${template}`), side: sideName(design.side) })} fill sizes="(min-width: 640px) 208px, 256px" className="object-contain" />}
+                    <div className="grid gap-2 self-start">
+                      <div className="relative aspect-square w-full max-w-64 overflow-hidden rounded-md border bg-muted">
+                        {item.imageUrl && <Image src={item.imageUrl} alt={t("custom.preview", { template: tc(`templates.${template}`), side: sidesLabel })} fill sizes="(min-width: 640px) 208px, 256px" className="object-contain" />}
+                      </div>
+                      {previewBack && (
+                        <div className="relative aspect-square w-full max-w-64 overflow-hidden rounded-md border bg-muted">
+                          <Image src={`/uploads/${previewBack}`} alt={t("custom.preview", { template: tc(`templates.${template}`), side: sideName("back") })} fill sizes="(min-width: 640px) 208px, 256px" className="object-contain" />
+                        </div>
+                      )}
                     </div>
                     <div className="grid min-w-0 content-start gap-3">
                       <div className="flex items-start justify-between gap-4">
@@ -125,6 +143,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                       <dl className="grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[auto_minmax(0,1fr)] *:min-w-0 [&_dd]:mb-1 sm:[&_dd]:mb-0 [&_dt]:text-muted-foreground">
                         <dt>{t("custom.template")}</dt>
                         <dd>{tc(`templates.${template}`)}</dd>
+                        <dt>{t("custom.objectColor")}</dt>
+                        <dd><Swatch color={design.color} name={displayColor(design.color)} /></dd>
                         {item.variantLabel && (
                           <>
                             <dt>{t("custom.size")}</dt>
@@ -132,23 +152,24 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                           </>
                         )}
                         <dt>{t("custom.side")}</dt>
-                        <dd>{sideName(design.side)}</dd>
-                        {design.text && (
-                          <>
-                            <dt>{t("custom.text")}</dt>
-                            <dd>
-                              <span data-print-text className="rounded-sm bg-muted px-1.5 py-0.5 text-[0.9375rem] font-medium whitespace-pre-wrap [overflow-wrap:anywhere]">{design.text}</span>
+                        <dd>{sidesLabel}</dd>
+                        {allTexts.map((tx, idx) => (
+                          <div key={`${tx.side}-${tx.id}-${idx}`} className="contents">
+                            <dt>{allTexts.length > 1 ? `${t("custom.text")} (${sideName(tx.side)})` : t("custom.text")}</dt>
+                            <dd className="grid gap-1">
+                              <span data-print-text className="w-fit rounded-sm bg-muted px-1.5 py-0.5 text-[0.9375rem] font-medium whitespace-pre-wrap [overflow-wrap:anywhere]">{tx.text}</span>
+                              <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                                <span>{displayFont(tx.font)}</span>
+                                <Swatch color={tx.color} name={displayColor(tx.color)} />
+                                {tx.strokeColor && <span>{t("custom.stroke")} : <Swatch color={tx.strokeColor} name={displayColor(tx.strokeColor)} /></span>}
+                              </span>
                             </dd>
-                            <dt>{t("custom.font")}</dt>
-                            <dd>{fontName(design.font)}</dd>
-                            <dt>{t("custom.ink")}</dt>
-                            <dd><Swatch color={design.ink} name={colorName(design.ink)} /></dd>
-                          </>
-                        )}
-                        {design.image && (
+                          </div>
+                        ))}
+                        {totalImages > 0 && (
                           <>
                             <dt>{t("custom.image")}</dt>
-                            <dd>{t("custom.imageSent")}</dd>
+                            <dd>{totalImages === 1 ? t("custom.imageSent") : t("custom.imagesSent", { count: totalImages })}</dd>
                           </>
                         )}
                         {printed && (
@@ -163,13 +184,24 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                       {printed ? (
                         files.length > 0 && (
                           <div className="flex flex-wrap gap-2">
-                            {files.map((kind) => (
-                              // Simple lien : la route est hors des pages traduites, le Link de next-intl y ajouterait la langue.
-                              <a key={kind} href={download(item.id, kind)} download aria-describedby={nameId} className={buttonVariants({ variant: "outline", size: "md" })}>
-                                <Download aria-hidden />
-                                {kind === "print" ? t("custom.downloadPrint") : t("custom.downloadImage")}
-                              </a>
-                            ))}
+                            {files.map((f) => {
+                              const label =
+                                f.kind === "print"
+                                  ? t("custom.downloadPrint")
+                                  : f.kind === "print-front"
+                                    ? t("custom.downloadPrintSide", { side: sideName("front") })
+                                    : f.kind === "print-back"
+                                      ? t("custom.downloadPrintSide", { side: sideName("back") })
+                                      : f.kind === "image"
+                                        ? t("custom.downloadImage")
+                                        : t("custom.downloadImageN", { n: f.index ?? 1, side: sideName(f.side ?? "front") });
+                              return (
+                                <a key={f.kind} href={download(item.id, f.kind)} download aria-describedby={nameId} className={buttonVariants({ variant: "outline", size: "md" })}>
+                                  <Download aria-hidden />
+                                  {label}
+                                </a>
+                              );
+                            })}
                           </div>
                         )
                       ) : (

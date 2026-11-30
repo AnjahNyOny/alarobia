@@ -160,7 +160,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
 
         {/* Produit personnalisable : la colonne de photos et le bloc d'achat partagent le dessin en cours. */}
         <CustomizerShell options={custom} initialText={initialText}>
-        <div className="mt-5 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+        <div className={custom ? "mt-5 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-12" : "mt-5 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14"}>
           {custom ? <Stage images={photos} name={product.name} /> : <Gallery images={photos} name={product.name} />}
 
           <div className="min-w-0">
@@ -190,7 +190,15 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
 
             <div className="mt-6">
               {custom ? (
-                <BuyBox productId={product.id} stock={product.stock} variants={product.variants} surcharge={`+ ${price(custom.surchargeCents)}`} total={price(product.priceCents + custom.surchargeCents)}>
+                <BuyBox
+                  productId={product.id}
+                  stock={product.stock}
+                  variants={product.variants}
+                  priceCents={product.priceCents}
+                  currency={currency}
+                  surcharge={`+ ${price(custom.surchargeCents)}`}
+                  total={price(product.priceCents + custom.surchargeCents)}
+                >
                   {wishlist}
                 </BuyBox>
               ) : (

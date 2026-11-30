@@ -66,6 +66,7 @@ export async function writeCatalog(db, { status } = {}) {
             customTextMax: p.custom.textMax,
             customImage: p.custom.image,
             customSurchargeCents: p.custom.surchargeAr * 100,
+            customImageSurchargeCents: (p.custom.imageSurchargeAr ?? 0) * 100,
           }),
           images: { create: p.images.map((n, position) => ({ url: img(n), position })) },
           ...(p.variants?.length && { variants: { create: p.variants.map((v, position) => ({ label: v.label, stock: v.stock, position })) } }),

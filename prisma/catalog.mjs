@@ -75,7 +75,7 @@ export const products = [
   {
     category: "cuisine", name: "Tasse en grès Vato", tagline: "Émail blanc mat, 30 cl",
     priceAr: 12_000, stock: 85, featured: true, images: ["mug"],
-    custom: { template: "mug", colors: ["blanc"], textMax: 20, image: true, surchargeAr: 3_000 },
+    custom: { template: "mug", colors: ["blanc"], textMax: 20, image: true, surchargeAr: 3_000, imageSurchargeAr: 1_500 },
     description: "Une tasse en grès tourné, émaillée blanc mat. Sa forme arrondie tient bien en main et garde le café chaud.",
     details: "Grès émaillé, 30 cl\nPasse au micro-ondes\nSe lave à la main ou en machine",
     en: {
@@ -231,7 +231,7 @@ export const products = [
     category: "vannerie-textile", name: "T-shirt Essentiel blanc", tagline: "Coton épais, coupe droite",
     priceAr: 25_000, stock: 120, featured: true, images: ["tshirt-blanc"],
     variants: [{ label: "S", stock: 25 }, { label: "M", stock: 40 }, { label: "L", stock: 35 }, { label: "XL", stock: 20 }],
-    custom: { template: "tshirt", colors: ["blanc"], textMax: 24, image: true, surchargeAr: 5_000 },
+    custom: { template: "tshirt", colors: ["blanc"], textMax: 24, image: true, surchargeAr: 5_000, imageSurchargeAr: 2_500 },
     description: "La coupe droite que l'on cherche toujours : un coton dense, un col rond qui ne se détend pas et des coutures renforcées.",
     details: "100 % coton, 190 g/m²\nCoupe droite\nLavage à 30 °C",
     en: {
@@ -248,7 +248,7 @@ export const products = [
     category: "vannerie-textile", name: "Short en coton Tsara", tagline: "Molleton léger, taille élastiquée",
     priceAr: 32_000, stock: 60, featured: true, images: ["short-coton"],
     variants: [{ label: "S", stock: 12 }, { label: "M", stock: 20 }, { label: "L", stock: 18 }, { label: "XL", stock: 10 }],
-    custom: { template: "short", colors: ["blanc"], textMax: 16, image: true, surchargeAr: 4_000 },
+    custom: { template: "short", colors: ["blanc"], textMax: 16, image: true, surchargeAr: 4_000, imageSurchargeAr: 2_000 },
     description: "Un short souple en coton épais écru, taille élastiquée avec cordon de serrage et poches latérales.",
     details: "100 % coton, 260 g/m²\nTaille élastiquée, cordon\nLavage à 30 °C",
     en: {

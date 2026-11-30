@@ -1,6 +1,6 @@
 import { getUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { downloadName, ITEM_FILES, itemFile } from "@/lib/order-files";
+import { downloadName, isItemFile, itemFile } from "@/lib/order-files";
 import { readUpload } from "@/lib/storage";
 
 /**
@@ -17,8 +17,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   if (user?.role !== "ADMIN") return notFound();
 
   const { id, itemId, file } = await params;
-  const kind = ITEM_FILES.find((k) => k === file);
-  if (!kind) return notFound();
+  if (!isItemFile(file)) return notFound();
+  const kind = file;
 
   // Les articles dans l'ordre de la page de commande : le rang donné au fichier est celui que le vendeur voit.
   const order = await db.order.findUnique({ where: { id }, select: { number: true, items: { select: { id: true, printUrl: true, customization: true }, orderBy: { id: "asc" } } } });

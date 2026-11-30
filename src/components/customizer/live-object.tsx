@@ -2,16 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { isPrinted, type Design, type Template } from "@/lib/customization";
+import { sideHasContent, type Design, type Template } from "@/lib/customization";
 import { PRINT_ZONES } from "@/lib/customizer/layout";
-import { MOCKUP_FRAME, MOCKUPS, pickLayer, pointerToZone } from "@/lib/customizer/mockup";
+import { MOCKUP_FRAME, MOCKUPS, pickLayer, pointerToZone, type LayerHit } from "@/lib/customizer/mockup";
 import { cn } from "@/lib/utils";
 import { useDesignAssets } from "./customizer-context";
 import { layoutFor, loadImage, paintMockup } from "./texture";
 
 /**
- * Aperçu photo-réaliste en direct de l'objet personnalisé : projette le texte et l'image du client
- * sur la photo studio (devant ou arrière) et permet de déplacer l'élément directement au doigt ou à la souris.
+ * Aperçu photo-réaliste en direct de l'objet personnalisé : projette tous les textes et images de la face
+ * active sur la photo studio (teintée à la couleur choisie) et permet de sélectionner et déplacer chaque
+ * élément directement au doigt ou à la souris.
  */
 export default function LiveObject({
   template,
@@ -19,7 +20,9 @@ export default function LiveObject({
   label,
   className,
   caption = true,
-  onMove,
+  showGuide = false,
+  onSelect,
+  onMoveLayer,
   onReady,
 }: {
   template: Template;
@@ -30,18 +33,22 @@ export default function LiveObject({
   className?: string;
   /** Ligne d'aide sous le cadre. */
   caption?: boolean;
-  /** Appelé lors du glisser-déposer direct sur la zone imprimable. */
-  onMove?: (changes: Partial<Design>) => void;
+  /** Afficher en permanence le contour de la zone imprimable. */
+  showGuide?: boolean;
+  /** Appelé lorsqu'un calque est touché sur le canevas. */
+  onSelect?: (hit: LayerHit) => void;
+  /** Appelé lors du glisser-déposer direct d'un calque sur la zone imprimable. */
+  onMoveLayer?: (hit: LayerHit, x: number, y: number) => void;
   /** Appelé quand la photo de base est peinte à l'écran (la page d'accueil retire alors son image fixe). */
   onReady?: () => void;
 }) {
   const t = useTranslations("customizer");
-  const { image, ready } = useDesignAssets(design);
+  const { images, ready } = useDesignAssets(design);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [mockup, setMockup] = useState<{ src: string; element: HTMLImageElement } | null>(null);
   const [dragging, setDragging] = useState(false);
   const dragState = useRef<{
-    layer: "text" | "image";
+    hit: LayerHit;
     startZone: { x: number; y: number };
     startPos: { x: number; y: number };
   } | null>(null);
@@ -67,15 +74,15 @@ export default function LiveObject({
 
   useEffect(() => {
     if (!canvas.current || !activeMockup) return;
-    paintMockup(canvas.current, template, design, activeMockup, image, 900, { guide: dragging });
+    paintMockup(canvas.current, template, design, activeMockup, images, 900, { guide: dragging || showGuide });
     if (!notified.current) {
       notified.current = true;
       onReady?.();
     }
-  }, [template, design, activeMockup, image, ready, dragging, onReady]);
+  }, [template, design, activeMockup, images, ready, dragging, showGuide, onReady]);
 
-  const printed = isPrinted(design);
-  const canDrag = Boolean(onMove && printed);
+  const hasContent = sideHasContent(design[design.side]);
+  const canDrag = Boolean(onMoveLayer && hasContent);
 
   const clientToFrame = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -91,31 +98,39 @@ export default function LiveObject({
   const angle = spec.projection.kind === "fabric" ? spec.projection.angle ?? 0 : 0;
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    if (!canDrag || !onMove) return;
+    if (!canDrag || !onMoveLayer) return;
     const { px, py } = clientToFrame(e);
     const zonePct = pointerToZone(px, py, spec.zone, angle);
     const zoneSize = PRINT_ZONES[template];
-    const layout = layoutFor(template, design, image);
-    const layer = pickLayer({ x: (zonePct.x / 100) * zoneSize.width, y: (zonePct.y / 100) * zoneSize.height }, layout);
-    if (!layer) return;
+    const layout = layoutFor(template, design, images);
+    const hit = pickLayer({ x: (zonePct.x / 100) * zoneSize.width, y: (zonePct.y / 100) * zoneSize.height }, layout);
+    if (!hit) return;
 
+    const activeSide = design[design.side];
+    const startLayer =
+      hit.kind === "text"
+        ? activeSide.texts.find((t) => t.id === hit.id)
+        : activeSide.images.find((i) => i.id === hit.id);
+    if (!startLayer) return;
+
+    onSelect?.(hit);
     e.currentTarget.setPointerCapture(e.pointerId);
     dragState.current = {
-      layer,
+      hit,
       startZone: zonePct,
-      startPos: layer === "text" ? { x: design.textX, y: design.textY } : { x: design.imageX, y: design.imageY },
+      startPos: { x: startLayer.x, y: startLayer.y },
     };
     setDragging(true);
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const drag = dragState.current;
-    if (!drag || !onMove) return;
+    if (!drag || !onMoveLayer) return;
     const { px, py } = clientToFrame(e);
     const current = pointerToZone(px, py, spec.zone, angle);
     const nextX = Math.min(100, Math.max(0, Math.round(drag.startPos.x + (current.x - drag.startZone.x))));
     const nextY = Math.min(100, Math.max(0, Math.round(drag.startPos.y + (current.y - drag.startZone.y))));
-    onMove(drag.layer === "text" ? { textX: nextX, textY: nextY } : { imageX: nextX, imageY: nextY });
+    onMoveLayer(drag.hit, nextX, nextY);
   };
 
   const endDrag = () => {
@@ -141,7 +156,7 @@ export default function LiveObject({
           className="size-full object-contain"
         />
       </div>
-      {caption && <p className="mt-2 text-sm text-muted-foreground">{printed ? t("dragHint") : t("emptyHint")}</p>}
+      {caption && <p className="mt-2 text-sm text-muted-foreground">{hasContent ? t("dragHint") : t("emptyHint")}</p>}
     </>
   );
 }

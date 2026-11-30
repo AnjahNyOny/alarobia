@@ -63,6 +63,7 @@ export async function saveProduct(id: string | null, _: FormState, formData: For
       textMax: String(formData.get("customTextMax") ?? ""),
       image: formData.get("customImage") === "on",
       surcharge: String(formData.get("customSurcharge") ?? ""),
+      imageSurcharge: String(formData.get("customImageSurcharge") ?? ""),
     },
     parsed.success ? parsed.data.price : parseAmountToCents(String(formData.get("price") ?? "")),
   );

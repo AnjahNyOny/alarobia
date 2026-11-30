@@ -486,7 +486,8 @@
     "summary": {
       "label": "Personnalisé : {details}",
       "text": "« {text} »",
-      "image": "avec image"
+      "image": "avec image",
+      "images": "{count} images"
     },
     "tabs": {
       "label": "Voir le produit",
@@ -494,23 +495,43 @@
       "custom": "Personnaliser"
     },
     "alt": "Aperçu de votre {name}, {side}",
-    "dragHint": "Faites glisser votre texte ou image pour les placer.",
+    "dragHint": "Faites glisser un texte ou une image directement sur l'objet pour le placer.",
     "emptyHint": "Écrivez un texte ou ajoutez une image pour personnaliser cet article.",
+    "zoneGuide": "Zone",
     "invite": {
       "title": "Mettez-y votre nom",
-      "text": "Face, texte, image : personnalisez cet article et voyez le résultat en direct. {surcharge} pour l'impression.",
-      "textFree": "Face, texte, image : personnalisez cet article et voyez le résultat en direct."
+      "text": "Devant, arrière, textes, images, couleurs : personnalisez cet article en direct. {surcharge} par face imprimée.",
+      "textFree": "Devant, arrière, textes, images, couleurs : personnalisez cet article en direct."
     },
-    "side": "Face à imprimer",
+    "side": "Face à personnaliser",
+    "sideIndependent": "Devant et arrière indépendants",
     "sides": {
       "front": "Devant",
-      "back": "Arrière"
+      "back": "Arrière",
+      "both": "Devant et arrière"
     },
+    "objectColor": "Couleur de l'objet",
+    "customColor": "Palette libre",
+    "resetColor": "Blanc d'origine",
     "text": "Votre texte",
+    "textAdd": "Ajouter un texte",
+    "textLayerN": "Texte {n}",
+    "textRemove": "Retirer ce texte",
     "textPlaceholder": "Un prénom, un mot…",
     "counter": "{count} / {max}",
-    "font": "Écriture",
+    "font": "Polices",
     "fontSample": "Alarobia",
+    "fontSearch": "Chercher une police…",
+    "fontCategories": {
+      "all": "Toutes",
+      "classic": "Classiques",
+      "calligraphy": "Calligraphie",
+      "exotic": "Exotiques",
+      "street": "Street",
+      "gothic": "Gothique",
+      "retro": "Rétro",
+      "futuristic": "Futuriste"
+    },
     "fonts": {
       "enseigne": "Enseigne",
       "ronde": "Ronde",
@@ -518,20 +539,41 @@
       "manuscrite": "Manuscrite"
     },
     "ink": "Couleur du texte",
+    "lowContrastHint": "Cette couleur est proche de celle de l'objet : pensez à ajouter un contour pour la rendre bien lisible.",
+    "stroke": "Contour du texte",
+    "strokeNone": "Aucun",
+    "strokeWidth": "Épaisseur",
     "textSize": "Taille du texte",
     "textX": "Gauche, droite",
     "textY": "Haut, bas",
-    "image": "Votre image",
+    "rotation": "Rotation",
+    "resetRotation": "Remettre à 0°",
+    "image": "Vos images",
     "imageAdd": "Ajouter une image",
+    "imageAddMore": "Ajouter une autre image",
+    "imageCount": "{count} / {max}",
+    "imageLayerN": "Image {n}",
+    "extraImageRate": "+ {amount} / image suppl.",
     "imageReplace": "Changer d'image",
     "imageRemove": "Retirer",
     "imageSending": "Envoi en cours…",
     "imageYours": "Votre image",
-    "imageHint": "Photo ou logo en JPG, PNG ou WebP. L'image est réduite sur votre téléphone avant l'envoi.",
+    "imageHint": "Ajoutez une ou plusieurs photos ou logos (JPG, PNG, WebP). Vous pouvez ensuite enlever l'arrière-plan en un clic.",
     "imageSize": "Taille de l'image",
     "imageX": "Gauche, droite",
     "imageY": "Haut, bas",
+    "bgTitle": "Supprimer l'arrière-plan",
+    "bgSolid": "Fond uni (instantané)",
+    "bgAi": "Détourage IA",
+    "bgAiWorking": "Détourage IA… {percent} %",
+    "bgRestore": "Original",
+    "bgTolerance": "Tolérance",
+    "bgHint": "« Fond uni » efface un fond blanc ou uni instantanément. « Détourage IA » découpe automatiquement toute photo.",
+    "bgRemoved": "Arrière-plan supprimé.",
+    "bgError": "Impossible de retirer l'arrière-plan de cette image. Essayez l'autre mode ou une autre tolérance.",
     "surcharge": "Avec l'impression ({surcharge})",
+    "surchargeTwoSides": "Impression devant + arrière ({surcharge})",
+    "surchargeExtraImages": "{count, plural, one {# image supplémentaire} other {# images supplémentaires}} ({amount})",
     "noReturn": "Un article imprimé à votre demande n'est ni repris ni échangé. Vérifiez l'orthographe avant de commander.",
     "backToPhotos": "Revenir aux photos",
     "upload": {
@@ -545,9 +587,10 @@
     },
     "errors": {
       "rate": "Trop d'ajouts en peu de temps. Réessayez dans quelques minutes.",
-      "color": "Cette couleur n'est pas proposée pour cet article.",
+      "color": "Cette couleur n'est pas valide.",
       "textTooLong": "Le texte est trop long pour cet article.",
       "image": "L'image n'a pas été retrouvée. Envoyez-la de nouveau.",
+      "tooManyImages": "Trop d'images sur cet article.",
       "empty": "Ajoutez un texte ou une image avant de mettre au panier.",
       "files": "L'aperçu n'a pas pu être enregistré. Réessayez."
     }
@@ -627,8 +670,10 @@
       "textMaxHint": "En caractères, de 0 à {max}. 0 : pas de texte sur cet objet.",
       "image": "Le client peut ajouter une image",
       "imageHint": "Photo ou logo, envoyé depuis la fiche produit.",
-      "surcharge": "Supplément d'impression ({currency})",
-      "surchargeHint": "Ajouté au prix dès que le client fait imprimer un texte ou une image. Vide : pas de supplément."
+      "surcharge": "Supplément d'impression par face ({currency})",
+      "surchargeHint": "Ajouté par face imprimée (devant et/ou arrière). Vide : pas de supplément.",
+      "imageSurcharge": "Supplément par image suppl. ({currency})",
+      "imageSurchargeHint": "Ajouté pour chaque image au-delà de la première. Vide : pas de supplément."
     },
     "category": {
       "name": "Nom",
@@ -767,20 +812,25 @@
       "custom": {
         "preview": "Aperçu de l'objet personnalisé : {template}, {side}",
         "template": "Objet",
+        "objectColor": "Couleur de l'objet",
         "size": "Taille",
-        "side": "Face à imprimer",
+        "side": "Face(s) à imprimer",
         "text": "Texte à imprimer",
         "font": "Écriture",
         "ink": "Couleur du texte",
-        "image": "Image",
+        "stroke": "Contour",
+        "image": "Images",
         "imageSent": "Envoyée par le client",
+        "imagesSent": "{count} images envoyées par le client",
         "zone": "Zone imprimable",
         "zoneSize": "{width} × {height} mm",
         "file": "Fichier d'impression",
         "fileSize": "{width} × {height} px, fond transparent",
         "colorOnly": "Couleur seule : rien à imprimer.",
         "downloadPrint": "Fichier d'impression",
-        "downloadImage": "Image du client"
+        "downloadPrintSide": "Impression ({side})",
+        "downloadImage": "Image du client",
+        "downloadImageN": "Image {n} ({side})"
       }
     },
     "notify": {

@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { cleanText, defaultDesign, inkFor, textLength, type CustomizerOptions } from "@/lib/customization";
+import { cleanText, createTextLayer, defaultDesign, inkFor, textLength, type CustomizerOptions, type Design } from "@/lib/customization";
 import { DEMO_COLOR, DEMO_NAME, DEMO_STILL } from "@/lib/customizer/demo";
 
 /**
@@ -26,7 +26,19 @@ export function HomeDemo({ options, slug, name }: { options: CustomizerOptions; 
   const [live, setLive] = useState(false);
 
   const shown = cleanText(text) || sample;
-  const design = useMemo(() => ({ ...defaultDesign(options), side: "front" as const, color: DEMO_COLOR, ink: inkFor(DEMO_COLOR), text: shown, textSize: 60 }), [options, shown]);
+  const design = useMemo<Design>(
+    () => ({
+      ...defaultDesign(options),
+      side: "front",
+      color: DEMO_COLOR,
+      front: {
+        texts: [createTextLayer({ id: "demo-text", text: shown, color: inkFor(DEMO_COLOR), size: 60 })],
+        images: [],
+      },
+      back: { texts: [], images: [] },
+    }),
+    [options, shown],
+  );
   const ready = useCallback(() => setLive(true), []);
 
   return (

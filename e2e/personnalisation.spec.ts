@@ -52,7 +52,7 @@ test.describe("envoi d'image par un visiteur (point de vigilance 2)", () => {
 });
 
 test.describe("personnalisation sur la fiche produit", () => {
-  test("une tasse à son nom : aperçu en direct, choix de la face, supplément, aperçu jusque dans le panier", async ({ page }) => {
+  test("devant et arrière indépendants, polices exotiques, palette de couleurs, tarif double face et panier", async ({ page }) => {
     const check = watchErrors(page);
     await page.goto("/products/tasse-en-gres-vato");
     await page.getByRole("tab", { name: "Personnaliser" }).click();
@@ -62,24 +62,34 @@ test.describe("personnalisation sur la fiche produit", () => {
     // Tant qu'il n'y a ni texte ni image, le bouton d'ajout reste désactivé.
     await expect(page.getByRole("button", { name: "Ajouter au panier" })).toBeDisabled();
 
+    // Texte devant + police exotique + couleur libre
     await page.getByLabel("Votre texte").fill("Anjah");
     await expect(page.getByRole("img", { name: /Devant, « Anjah »/ })).toBeVisible();
-    await page.getByRole("radio", { name: "Arrière" }).check();
-    await expect(canvas).toHaveAttribute("data-side", "back");
-    await expect(page.getByRole("img", { name: /Arrière, « Anjah »/ })).toBeVisible();
     await expect(page.getByText("Avec l'impression (+ 3 000 Ar)")).toBeVisible();
+    await page.getByRole("button", { name: "Exotiques" }).click();
+    await expect(page.getByText("Shojumaru")).toBeVisible();
+    await page.getByRole("radio", { name: "Shojumaru" }).check({ force: true });
+
+    // Bascule vers Arrière : le texte de devant ne se déplace pas, Arrière est indépendant !
+    await page.getByRole("radio", { name: /^Arrière/ }).check();
+    await expect(canvas).toHaveAttribute("data-side", "back");
+    await expect(page.getByLabel("Votre texte")).toHaveValue("");
+    await page.getByLabel("Votre texte").fill("2026");
+    await expect(page.getByRole("img", { name: /Arrière, « 2026 »/ })).toBeVisible();
+    // Deux faces imprimées = 2 × 3 000 Ar = + 6 000 Ar (total 18 000 Ar)
+    await expect(page.getByText("Impression devant + arrière (+ 6 000 Ar)")).toBeVisible();
+    await expect(page.getByText("18 000 Ar").first()).toBeVisible();
     await expect(page.getByText("n'est ni repris ni échangé")).toBeVisible();
 
     await page.getByRole("button", { name: "Ajouter au panier" }).click();
     const drawer = page.getByRole("dialog");
-    await expect(drawer.getByText("Personnalisé : Arrière, « Anjah »")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
-    await expect(drawer.getByText("15 000 Ar").first()).toBeVisible();
-    // L'aperçu remplace la photo du produit, et c'est bien un fichier de personnalisation.
+    await expect(drawer.getByText("Personnalisé : Devant et arrière, « Anjah », « 2026 »")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+    await expect(drawer.getByText("18 000 Ar").first()).toBeVisible();
     await expect(drawer.locator('img[src*="perso-"]')).toHaveCount(1);
     check();
   });
 
-  test("t-shirt et short : bascule Devant / Arrière et déplacement au pointeur sur le canevas", async ({ page }) => {
+  test("t-shirt et short : bascule Devant / Arrière indépendante et déplacement au pointeur sur le canevas", async ({ page }) => {
     const check = watchErrors(page);
     await page.goto("/products/t-shirt-essentiel-blanc");
     await page.getByRole("tab", { name: "Personnaliser" }).click();
@@ -100,16 +110,18 @@ test.describe("personnalisation sur la fiche produit", () => {
     expect(Number(await page.getByLabel("Gauche, droite").inputValue())).toBeGreaterThan(50);
     expect(Number(await page.getByLabel("Haut, bas").inputValue())).toBeLessThan(50);
 
-    // Bascule vers le dos puis vérification sur le short.
-    await page.getByRole("radio", { name: "Arrière" }).check();
+    // Bascule vers le dos puis vérification sur le short (devant et arrière indépendants).
+    await page.getByRole("radio", { name: /^Arrière/ }).check();
     await expect(canvas).toHaveAttribute("data-side", "back");
+    await expect(page.getByLabel("Votre texte")).toHaveValue("");
 
     await page.goto("/products/short-en-coton-tsara");
     await page.getByRole("tab", { name: "Personnaliser" }).click();
     await page.getByLabel("Votre texte").fill("Tsara");
     await expect(page.getByRole("img", { name: /Devant, « Tsara »/ })).toBeVisible();
-    await page.getByRole("radio", { name: "Arrière" }).check();
-    await expect(page.getByRole("img", { name: /Arrière, « Tsara »/ })).toBeVisible();
+    await page.getByRole("radio", { name: /^Arrière/ }).check();
+    await page.getByLabel("Votre texte").fill("Dos");
+    await expect(page.getByRole("img", { name: /Arrière, « Dos »/ })).toBeVisible();
     check();
   });
 
@@ -128,7 +140,7 @@ test.describe("personnalisation sur la fiche produit", () => {
     check();
   });
 
-  test("le même dessin ajouté deux fois augmente la quantité, mais Devant et Arrière restent deux lignes", async ({ page }) => {
+  test("le même dessin ajouté deux fois augmente la quantité, mais Devant seul et Devant + Arrière restent deux lignes", async ({ page }) => {
     await page.goto("/products/t-shirt-essentiel-blanc");
     await page.getByRole("tab", { name: "Personnaliser" }).click();
     await page.getByLabel("Votre texte").fill("Aina");
@@ -138,13 +150,14 @@ test.describe("personnalisation sur la fiche produit", () => {
       await expect(page.getByRole("dialog").getByText("Personnalisé : Devant, « Aina »")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
       await page.keyboard.press("Escape");
     }
-    await page.getByRole("radio", { name: "Arrière" }).check();
+    await page.getByRole("radio", { name: /^Arrière/ }).check();
+    await page.getByLabel("Votre texte").fill("Dos");
     await page.getByRole("button", { name: "Ajouter au panier" }).click();
-    await expect(page.getByRole("dialog").getByText("Personnalisé : Arrière, « Aina »")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+    await expect(page.getByRole("dialog").getByText("Personnalisé : Devant et arrière, « Aina », « Dos »")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
 
     await page.goto("/cart");
     await expect(page.getByText("Personnalisé : Devant, « Aina »")).toHaveCount(1);
-    await expect(page.getByText("Personnalisé : Arrière, « Aina »")).toHaveCount(1);
+    await expect(page.getByText("Personnalisé : Devant et arrière, « Aina », « Dos »")).toHaveCount(1);
   });
 
   test("une image refusée est expliquée sous le bouton, sans rien casser", async ({ page }) => {
@@ -187,12 +200,27 @@ test.describe("personnalisation sur la fiche produit", () => {
     check();
   });
 
-  test("une image acceptée apparaît, avec ses réglages de taille et de position", async ({ page }) => {
+  test("plusieurs images augmentent le prix et la suppression d'arrière-plan instantanée fonctionne", async ({ page }) => {
+    await page.setExtraHTTPHeaders({ "x-forwarded-for": "198.51.100.12" });
+    const check = watchErrors(page);
     await page.goto("/products/tasse-en-gres-vato");
     await page.getByRole("tab", { name: "Personnaliser" }).click();
-    await page.getByLabel("Ajouter une image").setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: PNG });
-    await expect(page.getByRole("img", { name: "Votre image" })).toHaveAttribute("src", /\/uploads\/perso-.*\.png$/);
+    await page.getByLabel("Ajouter une image").setInputFiles({ name: "logo1.png", mimeType: "image/png", buffer: PNG });
+    await expect(page.getByRole("img", { name: "Votre image" })).toHaveCount(1);
     await expect(page.getByLabel("Taille de l'image")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Changer d'image" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ajouter une autre image" })).toBeVisible();
+    // 1re image incluse dans le tarif face : 12 000 + 3 000 = 15 000 Ar
+    await expect(page.getByText("15 000 Ar").first()).toBeVisible();
+
+    // Ajout d'une 2e image : + 1 500 Ar supplémentaires -> 16 500 Ar
+    await page.getByLabel("Ajouter une image").setInputFiles({ name: "logo2.png", mimeType: "image/png", buffer: PNG });
+    await expect(page.getByRole("img", { name: "Votre image" })).toHaveCount(2);
+    await expect(page.getByText("1 image supplémentaire (+ 1 500 Ar)")).toBeVisible();
+    await expect(page.getByText("16 500 Ar").first()).toBeVisible();
+
+    // Détourage fond uni instantané + bouton Original
+    await page.getByRole("button", { name: "Fond uni (instantané)" }).click();
+    await expect(page.getByRole("button", { name: "Original" })).toBeVisible({ timeout: 10_000 });
+    check();
   });
 });

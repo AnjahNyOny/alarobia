@@ -486,7 +486,8 @@
     "summary": {
       "label": "Personalised: {details}",
       "text": "“{text}”",
-      "image": "with image"
+      "image": "with image",
+      "images": "{count} images"
     },
     "tabs": {
       "label": "View the product",
@@ -494,23 +495,43 @@
       "custom": "Personalise"
     },
     "alt": "Preview of your {name}, {side}",
-    "dragHint": "Drag your text or image to position it.",
+    "dragHint": "Drag any text or image directly on the item to position it.",
     "emptyHint": "Write some text or add an image to personalise this item.",
+    "zoneGuide": "Area",
     "invite": {
       "title": "Put your name on it",
-      "text": "Side, text, image: personalise this item and see the result live. {surcharge} for printing.",
-      "textFree": "Side, text, image: personalise this item and see the result live."
+      "text": "Front, back, texts, images, colours: personalise this item live. {surcharge} per printed side.",
+      "textFree": "Front, back, texts, images, colours: personalise this item live."
     },
-    "side": "Side to print",
+    "side": "Side to personalise",
+    "sideIndependent": "Independent front and back",
     "sides": {
       "front": "Front",
-      "back": "Back"
+      "back": "Back",
+      "both": "Front and back"
     },
+    "objectColor": "Item colour",
+    "customColor": "Custom palette",
+    "resetColor": "Original white",
     "text": "Your text",
+    "textAdd": "Add text",
+    "textLayerN": "Text {n}",
+    "textRemove": "Remove text",
     "textPlaceholder": "A name, a word…",
     "counter": "{count} / {max}",
-    "font": "Lettering",
+    "font": "Fonts",
     "fontSample": "Alarobia",
+    "fontSearch": "Search fonts…",
+    "fontCategories": {
+      "all": "All",
+      "classic": "Classic",
+      "calligraphy": "Calligraphy",
+      "exotic": "Exotic",
+      "street": "Street",
+      "gothic": "Gothic",
+      "retro": "Retro",
+      "futuristic": "Futuristic"
+    },
     "fonts": {
       "enseigne": "Sign",
       "ronde": "Rounded",
@@ -518,20 +539,41 @@
       "manuscrite": "Handwritten"
     },
     "ink": "Text colour",
+    "lowContrastHint": "This colour is close to the item colour: consider adding an outline for better legibility.",
+    "stroke": "Text outline",
+    "strokeNone": "None",
+    "strokeWidth": "Thickness",
     "textSize": "Text size",
     "textX": "Left, right",
     "textY": "Text height",
-    "image": "Your image",
+    "rotation": "Rotation",
+    "resetRotation": "Reset to 0°",
+    "image": "Your images",
     "imageAdd": "Add an image",
+    "imageAddMore": "Add another image",
+    "imageCount": "{count} / {max}",
+    "imageLayerN": "Image {n}",
+    "extraImageRate": "+ {amount} / extra image",
     "imageReplace": "Change image",
     "imageRemove": "Remove",
     "imageSending": "Sending…",
     "imageYours": "Your image",
-    "imageHint": "Photo or logo in JPG, PNG or WebP. The image is made smaller on your phone before sending.",
+    "imageHint": "Add one or more photos or logos (JPG, PNG, WebP). You can remove the background in one click.",
     "imageSize": "Image size",
     "imageX": "Left, right",
     "imageY": "Up, down",
+    "bgTitle": "Remove background",
+    "bgSolid": "Solid bg (instant)",
+    "bgAi": "AI cutout",
+    "bgAiWorking": "AI cutout… {percent}%",
+    "bgRestore": "Original",
+    "bgTolerance": "Tolerance",
+    "bgHint": "“Solid bg” removes a white or uniform background instantly. “AI cutout” cuts out any photo automatically.",
+    "bgRemoved": "Background removed.",
+    "bgError": "Could not remove the background from this image. Try the other mode or adjust tolerance.",
     "surcharge": "With printing ({surcharge})",
+    "surchargeTwoSides": "Front + back printing ({surcharge})",
+    "surchargeExtraImages": "{count, plural, one {# extra image} other {# extra images}} ({amount})",
     "noReturn": "An item printed to your order cannot be returned or exchanged. Check the spelling before ordering.",
     "backToPhotos": "Back to photos",
     "upload": {
@@ -545,9 +587,10 @@
     },
     "errors": {
       "rate": "Too many additions in a short time. Try again in a few minutes.",
-      "color": "This colour is not offered for this item.",
+      "color": "This colour is not valid.",
       "textTooLong": "The text is too long for this item.",
       "image": "The image could not be found. Send it again.",
+      "tooManyImages": "Too many images on this item.",
       "empty": "Add some text or an image before adding to the cart.",
       "files": "The preview could not be saved. Try again."
     }
@@ -627,8 +670,10 @@
       "textMaxHint": "In characters, from 0 to {max}. 0: no text on this item.",
       "image": "Customers can add an image",
       "imageHint": "A photo or logo, uploaded from the product page.",
-      "surcharge": "Printing surcharge ({currency})",
-      "surchargeHint": "Added to the price when the customer has text or an image printed. Empty: no surcharge."
+      "surcharge": "Printing surcharge per side ({currency})",
+      "surchargeHint": "Added per printed side (front and/or back). Empty: no surcharge.",
+      "imageSurcharge": "Extra image surcharge ({currency})",
+      "imageSurchargeHint": "Added for each additional image beyond the first. Empty: no surcharge."
     },
     "category": {
       "name": "Name",
@@ -767,20 +812,25 @@
       "custom": {
         "preview": "Preview of the personalised item: {template}, {side}",
         "template": "Item",
+        "objectColor": "Item colour",
         "size": "Size",
-        "side": "Side to print",
+        "side": "Side(s) to print",
         "text": "Text to print",
         "font": "Lettering",
         "ink": "Text colour",
-        "image": "Image",
+        "stroke": "Outline",
+        "image": "Images",
         "imageSent": "Sent by the customer",
+        "imagesSent": "{count} images sent by the customer",
         "zone": "Print area",
         "zoneSize": "{width} × {height} mm",
         "file": "Print file",
         "fileSize": "{width} × {height} px, transparent background",
         "colorOnly": "Colour only: nothing to print.",
         "downloadPrint": "Print file",
-        "downloadImage": "Customer's image"
+        "downloadPrintSide": "Print ({side})",
+        "downloadImage": "Customer's image",
+        "downloadImageN": "Image {n} ({side})"
       }
     },
     "notify": {

@@ -4,11 +4,14 @@ import { PRINT_ZONES, type Box, type Layout } from "./layout";
 /**
  * Gabarits photo en 2D dans un cadre carré de 100 unités (`MOCKUP_FRAME`).
  * Chaque gabarit fournit la photo de face et de dos, la boîte englobante de l'objet (`body`),
- * la zone imprimable (`zone`) aux proportions exactes de `PRINT_ZONES`, et les paramètres de
- * projection dans la matière (courbure cylindrique pour la tasse, plis du coton pour les vêtements).
+ * la zone imprimable maximale (`zone`) aux proportions exactes de `PRINT_ZONES`, une silhouette
+ * vectorielle (`silhouette`, plus découpe éventuelle `cutout` pour l'anse de la tasse) pour teinter
+ * l'objet et contenir le dessin dans la matière, et les paramètres de projection.
  * Fonctions pures sans dépendance au DOM.
  */
 export const MOCKUP_FRAME = 100;
+
+export type Point = readonly [number, number];
 
 export type Projection =
   | { kind: "cylinder"; arc: number; sag: number; sheen: number }
@@ -18,6 +21,10 @@ export type MockupSpec = {
   src: string;
   body: Box;
   zone: Box;
+  /** Polygone fermé dans le cadre 0..100 couvrant l'objet (pour la teinte et le découpage). */
+  silhouette: readonly Point[];
+  /** Polygone secondaire optionnel à exclure (trou intérieur de l'anse de la tasse). */
+  cutout?: readonly Point[];
   projection: Projection;
 };
 
@@ -29,18 +36,112 @@ const zoneAt = (template: Template, x: number, y: number, width: number): Box =>
   height: (width * PRINT_ZONES[template].height) / PRINT_ZONES[template].width,
 });
 
+const mirrorPoly = (pts: readonly Point[]): Point[] => pts.map(([x, y]) => [Number((100 - x).toFixed(2)), y] as const);
+
+const TSHIRT_SILHOUETTE: readonly Point[] = [
+  [43.4, 19.0],
+  [50.0, 21.8],
+  [56.6, 19.0],
+  [69.3, 24.4],
+  [82.8, 36.8],
+  [74.6, 47.0],
+  [69.4, 43.8],
+  [69.9, 80.6],
+  [30.1, 80.6],
+  [30.6, 43.8],
+  [25.4, 47.0],
+  [17.2, 36.8],
+  [30.7, 24.4],
+];
+
+const TSHIRT_BACK_SILHOUETTE: readonly Point[] = [
+  [43.4, 19.0],
+  [50.0, 19.6],
+  [56.6, 19.0],
+  [69.3, 24.4],
+  [82.8, 36.8],
+  [74.6, 47.0],
+  [69.4, 43.8],
+  [69.9, 80.6],
+  [30.1, 80.6],
+  [30.6, 43.8],
+  [25.4, 47.0],
+  [17.2, 36.8],
+  [30.7, 24.4],
+];
+
+const SHORT_SILHOUETTE: readonly Point[] = [
+  [25.6, 15.1],
+  [50.0, 16.4],
+  [74.4, 15.1],
+  [77.8, 24.0],
+  [82.2, 38.0],
+  [86.5, 58.0],
+  [89.6, 77.2],
+  [70.0, 81.8],
+  [53.4, 85.0],
+  [50.4, 63.0],
+  [49.6, 63.0],
+  [47.0, 85.0],
+  [29.5, 81.8],
+  [10.9, 77.5],
+  [14.0, 58.0],
+  [18.2, 38.0],
+  [22.4, 24.0],
+];
+
+const MUG_FRONT_SILHOUETTE: readonly Point[] = [
+  // Bord supérieur du cylindre
+  [31.5, 32.0],
+  [36.0, 31.0],
+  [50.0, 30.5],
+  [63.0, 31.0],
+  [67.4, 32.0],
+  // Départ haut de l'anse
+  [67.4, 36.8],
+  [73.5, 36.7],
+  [79.2, 39.8],
+  [82.4, 45.8],
+  [82.8, 53.5],
+  [80.2, 61.5],
+  [74.2, 66.2],
+  [67.2, 66.8],
+  // Bas droit du cylindre
+  [67.0, 74.2],
+  [63.5, 76.4],
+  [50.0, 77.4],
+  [36.5, 76.4],
+  [32.2, 74.2],
+  // Côté gauche du cylindre
+  [31.5, 53.0],
+];
+
+const MUG_FRONT_CUTOUT: readonly Point[] = [
+  [67.5, 42.4],
+  [72.6, 42.4],
+  [76.8, 45.2],
+  [78.2, 51.5],
+  [76.4, 58.0],
+  [72.2, 61.4],
+  [67.3, 61.6],
+];
+
 export const MOCKUPS: Record<Template, Record<Side, MockupSpec>> = {
   mug: {
     front: {
       src: "/mockups/mug-front.jpg",
       body: { x: 31.5, y: 30.5, width: 51.5, height: 47 },
-      zone: zoneAt("mug", 32.7, 39.5, 33.6),
+      zone: zoneAt("mug", 31.8, 33.8, 35.4),
+      silhouette: MUG_FRONT_SILHOUETTE,
+      cutout: MUG_FRONT_CUTOUT,
       projection: { kind: "cylinder", arc: 1.25, sag: 0.032, sheen: 0.22 },
     },
     back: {
       src: "/mockups/mug-back.jpg",
       body: { x: 17, y: 30.5, width: 51.5, height: 47 },
-      zone: zoneAt("mug", 33.6, 39.5, 33.6),
+      zone: zoneAt("mug", 32.8, 33.8, 35.4),
+      silhouette: mirrorPoly(MUG_FRONT_SILHOUETTE),
+      cutout: mirrorPoly(MUG_FRONT_CUTOUT),
       projection: { kind: "cylinder", arc: 1.25, sag: 0.032, sheen: 0.22 },
     },
   },
@@ -48,13 +149,15 @@ export const MOCKUPS: Record<Template, Record<Side, MockupSpec>> = {
     front: {
       src: "/mockups/tshirt-front.jpg",
       body: { x: 17, y: 18.8, width: 66, height: 61.7 },
-      zone: zoneAt("tshirt", 33.2, 33, 33.6),
+      zone: zoneAt("tshirt", 30.2, 25.5, 39.6),
+      silhouette: TSHIRT_SILHOUETTE,
       projection: { kind: "fabric", warp: 2.2, shadow: 0.85, sheen: 0.14 },
     },
     back: {
       src: "/mockups/tshirt-back.jpg",
       body: { x: 17, y: 18.8, width: 66, height: 61.7 },
-      zone: zoneAt("tshirt", 33.2, 29, 33.6),
+      zone: zoneAt("tshirt", 30.2, 23.0, 39.6),
+      silhouette: TSHIRT_BACK_SILHOUETTE,
       projection: { kind: "fabric", warp: 2.2, shadow: 0.85, sheen: 0.14 },
     },
   },
@@ -62,14 +165,16 @@ export const MOCKUPS: Record<Template, Record<Side, MockupSpec>> = {
     front: {
       src: "/mockups/short-front.jpg",
       body: { x: 11, y: 14.7, width: 79, height: 70.7 },
-      zone: zoneAt("short", 58.5, 47, 21),
-      projection: { kind: "fabric", angle: -5, warp: 2.4, shadow: 0.85, sheen: 0.12 },
+      zone: zoneAt("short", 15.5, 25.5, 69),
+      silhouette: SHORT_SILHOUETTE,
+      projection: { kind: "fabric", warp: 2.4, shadow: 0.85, sheen: 0.12 },
     },
     back: {
       src: "/mockups/short-back.jpg",
       body: { x: 11, y: 14.7, width: 79, height: 70.7 },
-      zone: zoneAt("short", 21.5, 47, 21),
-      projection: { kind: "fabric", angle: 5, warp: 2.4, shadow: 0.85, sheen: 0.12 },
+      zone: zoneAt("short", 15.5, 25.5, 69),
+      silhouette: SHORT_SILHOUETTE,
+      projection: { kind: "fabric", warp: 2.4, shadow: 0.85, sheen: 0.12 },
     },
   },
 };
@@ -108,7 +213,6 @@ export function smoothLuminance(bg: Uint8ClampedArray, width: number, height: nu
   }
   const tmp = new Float32Array(n);
   const out = new Float32Array(n);
-  // Passe horizontale
   for (let y = 0; y < height; y++) {
     const row = y * width;
     for (let x = 0; x < width; x++) {
@@ -123,7 +227,6 @@ export function smoothLuminance(bg: Uint8ClampedArray, width: number, height: nu
       tmp[row + x] = sum / count;
     }
   }
-  // Passe verticale
   for (let y = 0; y < height; y++) {
     const y0 = Math.max(0, y - radius);
     const y1 = Math.min(height - 1, y + radius);
@@ -211,35 +314,68 @@ export function pointerToZone(px: number, py: number, zone: Box, angle = 0): { x
   };
 }
 
+export type LayerHit = { kind: "text" | "image"; id: string };
+
+function unrotate(pt: { x: number; y: number }, cx: number, cy: number, rotation: number) {
+  if (!rotation) return pt;
+  const rad = (-rotation * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const dx = pt.x - cx;
+  const dy = pt.y - cy;
+  return { x: cx + dx * cos - dy * sin, y: cy + dx * sin + dy * cos };
+}
+
 /**
- * Choisit quel calque (« text » ou « image ») saisit le pointeur dans la zone (coordonnées en millimètres).
- * Priorité au texte s'il est touché (il est peint au-dessus), puis à l'image si sa boîte est touchée,
- * puis à l'élément unique ou au plus proche des deux.
+ * Choisit quel calque (texte ou image, avec son `id`) saisit le pointeur dans la zone (coordonnées en millimètres).
+ * Priorité au texte du dessus s'il est touché, puis à l'image du dessus si sa boîte est touchée,
+ * puis au calque le plus proche du pointeur.
  */
-export function pickLayer(pointInZoneMm: { x: number; y: number }, layout: Layout): "text" | "image" | null {
-  const { text, image } = layout;
-  if (!text && !image) return null;
+export function pickLayer(pointInZoneMm: { x: number; y: number }, layout: Layout): LayerHit | null {
+  if (layout.texts.length === 0 && layout.images.length === 0) return null;
 
-  let textCenter: { x: number; y: number } | null = null;
-  if (text && text.lines.length > 0) {
-    const halfH = text.lineHeight / 2;
-    const hitText = text.lines.some((line) => Math.abs(pointInZoneMm.x - line.x) <= Math.max(line.width / 2, 4) && Math.abs(pointInZoneMm.y - line.y) <= Math.max(halfH, 4));
-    if (hitText) return "text";
-    const first = text.lines[0];
-    const last = text.lines[text.lines.length - 1];
-    textCenter = { x: first.x, y: (first.y + last.y) / 2 };
+  // Textes peints du bas vers le haut : on teste du dernier (dessus) au premier
+  for (let i = layout.texts.length - 1; i >= 0; i--) {
+    const t = layout.texts[i];
+    const cx = t.bounds.x + t.bounds.width / 2;
+    const cy = t.bounds.y + t.bounds.height / 2;
+    const p = unrotate(pointInZoneMm, cx, cy, t.rotation);
+    const halfH = t.lineHeight / 2;
+    const hit = t.lines.some((line) => Math.abs(p.x - line.x) <= Math.max(line.width / 2, 6) && Math.abs(p.y - line.y) <= Math.max(halfH, 6));
+    if (hit) return { kind: "text", id: t.id };
   }
 
-  if (image) {
-    const hitImage = pointInZoneMm.x >= image.x && pointInZoneMm.x <= image.x + image.width && pointInZoneMm.y >= image.y && pointInZoneMm.y <= image.y + image.height;
-    if (hitImage) return "image";
+  // Images peintes du bas vers le haut : on teste du dernier (dessus) au premier
+  for (let i = layout.images.length - 1; i >= 0; i--) {
+    const img = layout.images[i];
+    const cx = img.x + img.width / 2;
+    const cy = img.y + img.height / 2;
+    const p = unrotate(pointInZoneMm, cx, cy, img.rotation);
+    if (p.x >= img.x && p.x <= img.x + img.width && p.y >= img.y && p.y <= img.y + img.height) {
+      return { kind: "image", id: img.id };
+    }
   }
 
-  if (!image) return "text";
-  if (!textCenter) return "image";
-
-  const imgCenter = { x: image.x + image.width / 2, y: image.y + image.height / 2 };
-  const distText = Math.hypot(pointInZoneMm.x - textCenter.x, pointInZoneMm.y - textCenter.y);
-  const distImage = Math.hypot(pointInZoneMm.x - imgCenter.x, pointInZoneMm.y - imgCenter.y);
-  return distText <= distImage ? "text" : "image";
+  // Aucune boîte directement touchée : on prend l'élément le plus proche
+  let best: LayerHit | null = null;
+  let bestDist = Infinity;
+  for (const t of layout.texts) {
+    const cx = t.bounds.x + t.bounds.width / 2;
+    const cy = t.bounds.y + t.bounds.height / 2;
+    const d = Math.hypot(pointInZoneMm.x - cx, pointInZoneMm.y - cy);
+    if (d <= bestDist) {
+      bestDist = d;
+      best = { kind: "text", id: t.id };
+    }
+  }
+  for (const img of layout.images) {
+    const cx = img.x + img.width / 2;
+    const cy = img.y + img.height / 2;
+    const d = Math.hypot(pointInZoneMm.x - cx, pointInZoneMm.y - cy);
+    if (d < bestDist) {
+      bestDist = d;
+      best = { kind: "image", id: img.id };
+    }
+  }
+  return best;
 }

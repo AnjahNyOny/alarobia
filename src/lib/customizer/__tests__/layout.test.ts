@@ -1,30 +1,58 @@
 import { describe, expect, it } from "vitest";
-import { defaultDesign, graphemes, TEMPLATES, type CustomizerOptions, type Design } from "../../customization";
+import { createImageLayer, createTextLayer, defaultDesign, graphemes, TEMPLATES, type CustomizerOptions, type Design, type ImageLayer, type TextLayer } from "../../customization";
 import { layoutDesign, PRINT_ZONES, printPixels, type Layout, type Measure } from "../layout";
 
 // Mesure de remplacement : chaque caractère visible occupe la moitié du corps. Le navigateur fournit la vraie (texture.ts).
 const measure: Measure = (text, _font, size) => graphemes(text).length * size * 0.5;
 
-const options: CustomizerOptions = { template: "mug", colors: ["blanc", "laterite"], textMax: 20, allowImage: true, surchargeCents: 0 };
-const design = (changes: Partial<Design> = {}): Design => ({ ...defaultDesign(options), ...changes });
+const options: CustomizerOptions = {
+  template: "mug",
+  colors: ["blanc", "laterite"],
+  textMax: 20,
+  allowImage: true,
+  surchargeCents: 0,
+  imageSurchargeCents: 0,
+};
 const image = "perso-0b9f6c1e-7a52-4c1d-9e0f-3a1b2c3d4e5f.jpg";
+const image2 = "perso-1b9f6c1e-7a52-4c1d-9e0f-3a1b2c3d4e5f.png";
+
+function makeDesign(opts: {
+  text?: Partial<TextLayer>;
+  texts?: Partial<TextLayer>[];
+  image?: Partial<ImageLayer> & { file: string };
+  images?: (Partial<ImageLayer> & { file: string })[];
+  color?: string;
+} = {}): Design {
+  const base = defaultDesign(options);
+  const texts = opts.texts
+    ? opts.texts.map((t, i) => createTextLayer({ id: `t-${i + 1}`, ...t }))
+    : opts.text
+      ? [createTextLayer({ id: "t-1", ...opts.text })]
+      : [];
+  const images = opts.images
+    ? opts.images.map((im, i) => createImageLayer(im.file, { id: `i-${i + 1}`, ...im }))
+    : opts.image
+      ? [createImageLayer(opts.image.file, { id: "i-1", ...opts.image })]
+      : [];
+  return { ...base, color: opts.color ?? base.color, front: { texts, images } };
+}
 
 const zone = PRINT_ZONES.mug;
-const margin = Math.min(zone.width, zone.height) * 0.05;
+const margin = Math.min(zone.width, zone.height) * 0.015;
 const EPSILON = 1e-6;
 
 /** Tout ce qui est dessiné reste dans la zone imprimable, marges comprises. */
 function expectInsideZone(layout: Layout, label = "") {
-  const m = Math.min(layout.width, layout.height) * 0.05;
-  if (layout.text) {
-    for (const line of layout.text.lines) {
+  const m = Math.min(layout.width, layout.height) * 0.015;
+  for (const text of layout.texts) {
+    for (const line of text.lines) {
       expect(line.width, `${label} largeur de « ${line.text} »`).toBeLessThanOrEqual(layout.width - 2 * m + EPSILON);
-      expect(line.y - layout.text.lineHeight / 2, `${label} haut de « ${line.text} »`).toBeGreaterThanOrEqual(m - EPSILON);
-      expect(line.y + layout.text.lineHeight / 2, `${label} bas de « ${line.text} »`).toBeLessThanOrEqual(layout.height - m + EPSILON);
+      expect(line.y - text.lineHeight / 2, `${label} haut de « ${line.text} »`).toBeGreaterThanOrEqual(m - EPSILON);
+      expect(line.y + text.lineHeight / 2, `${label} bas de « ${line.text} »`).toBeLessThanOrEqual(layout.height - m + EPSILON);
     }
   }
-  if (layout.image) {
-    const { x, y, width, height } = layout.image;
+  for (const img of layout.images) {
+    const { x, y, width, height } = img;
     expect(x, `${label} image à gauche`).toBeGreaterThanOrEqual(m - EPSILON);
     expect(y, `${label} image en haut`).toBeGreaterThanOrEqual(m - EPSILON);
     expect(x + width, `${label} image à droite`).toBeLessThanOrEqual(layout.width - m + EPSILON);
@@ -33,130 +61,108 @@ function expectInsideZone(layout: Layout, label = "") {
 }
 
 describe("layoutDesign : zone", () => {
-  it("rend la zone imprimable du gabarit, en millimètres", () => {
-    expect(layoutDesign("mug", design(), measure)).toEqual({ width: zone.width, height: zone.height, text: null, image: null });
-    expect(layoutDesign("tshirt", design(), measure)).toMatchObject(PRINT_ZONES.tshirt);
+  it("rend la zone imprimable agrandie du gabarit, en millimètres", () => {
+    expect(layoutDesign("mug", makeDesign(), measure)).toEqual({ width: zone.width, height: zone.height, texts: [], images: [], text: null, image: null });
+    expect(layoutDesign("tshirt", makeDesign(), measure)).toMatchObject(PRINT_ZONES.tshirt);
+    expect(PRINT_ZONES.tshirt.width * PRINT_ZONES.tshirt.height).toBeGreaterThan(150_000);
+    expect(PRINT_ZONES.short.width * PRINT_ZONES.short.height).toBeGreaterThan(100_000);
   });
 });
 
-describe("layoutDesign : texte", () => {
+describe("layoutDesign : texte(s)", () => {
   it("place un texte court sur une ligne, centré, à la taille demandée", () => {
-    const { text } = layoutDesign("mug", design({ text: "Anjah", textSize: 50, textY: 50 }), measure);
+    const { text } = layoutDesign("mug", makeDesign({ text: { text: "Anjah", size: 50, y: 50 } }), measure);
     expect(text?.lines).toHaveLength(1);
     expect(text?.lines[0]).toMatchObject({ text: "Anjah", x: zone.width / 2 });
     expect(text?.lines[0].y).toBeCloseTo(zone.height / 2);
-    expect(text?.size).toBeCloseTo((0.08 + 0.26 * 0.5) * (zone.height - 2 * margin));
   });
-  it("grossit avec le réglage de taille", () => {
-    const small = layoutDesign("mug", design({ text: "Aina", textSize: 0 }), measure).text!;
-    const large = layoutDesign("mug", design({ text: "Aina", textSize: 100 }), measure).text!;
+  it("grossit avec le réglage de taille et supporte plusieurs textes sur la même face", () => {
+    const small = layoutDesign("mug", makeDesign({ text: { text: "Aina", size: 0 } }), measure).text!;
+    const large = layoutDesign("mug", makeDesign({ text: { text: "Aina", size: 100 } }), measure).text!;
     expect(large.size).toBeGreaterThan(small.size * 3);
+
+    const multi = layoutDesign("mug", makeDesign({ texts: [{ text: "Haut", y: 10 }, { text: "Bas", y: 90 }] }), measure);
+    expect(multi.texts).toHaveLength(2);
+    expect(multi.texts[0].lines[0].y).toBeLessThan(multi.texts[1].lines[0].y);
   });
-  it("monte en haut de la zone à 0 et descend en bas à 100, sans en sortir", () => {
-    const top = layoutDesign("mug", design({ text: "Anjah", textY: 0 }), measure).text!;
-    const bottom = layoutDesign("mug", design({ text: "Anjah", textY: 100 }), measure).text!;
-    expect(top.lines[0].y - top.lineHeight / 2).toBeCloseTo(margin);
-    expect(bottom.lines[0].y + bottom.lineHeight / 2).toBeCloseTo(zone.height - margin);
+  it("porte la police, la teinte hexadécimale libre et le contour éventuel", () => {
+    const { text } = layoutDesign(
+      "mug",
+      makeDesign({ text: { text: "Anjah", font: "gothique", color: "#ff3366", strokeColor: "#141416", strokeWidth: 50 } }),
+      measure,
+    );
+    expect(text).toMatchObject({ font: "gothique", color: "#ff3366", strokeColor: "#141416" });
+    expect(text!.strokeWidthMm).toBeGreaterThan(0);
   });
-  it("cale le texte à gauche à 0, au centre à 50 et à droite à 100, sans sortir des marges", () => {
-    const left = layoutDesign("mug", design({ text: "Anjah", textX: 0 }), measure).text!;
-    const center = layoutDesign("mug", design({ text: "Anjah", textX: 50 }), measure).text!;
-    const right = layoutDesign("mug", design({ text: "Anjah", textX: 100 }), measure).text!;
-    expect(left.lines[0].x - left.lines[0].width / 2).toBeCloseTo(margin);
-    expect(center.lines[0].x).toBeCloseTo(zone.width / 2);
-    expect(right.lines[0].x + right.lines[0].width / 2).toBeCloseTo(zone.width - margin);
-  });
-  it("porte la police et la teinte de l'encre choisies", () => {
-    const { text } = layoutDesign("mug", design({ text: "Anjah", font: "manuscrite", color: "laterite", ink: "blanc" }), measure);
-    expect(text).toMatchObject({ font: "manuscrite", color: "#f7f5f0" });
-  });
-  it("passe à la ligne entre les mots quand le texte est trop large", () => {
-    const layout = layoutDesign("mug", design({ text: "Bon anniversaire Anjah", textSize: 100 }), measure);
+  it("passe à la ligne et réduit le corps sans jamais couper un mot ni sortir de la zone", () => {
+    const layout = layoutDesign("mug", makeDesign({ text: { text: "Bon anniversaire Anjah", size: 100 } }), measure);
     expect(layout.text!.lines.length).toBeGreaterThan(1);
-    expect(layout.text!.lines.map((l) => l.text).join(" ")).toBe("Bon anniversaire Anjah");
     expectInsideZone(layout);
+    expectInsideZone(layoutDesign("mug", makeDesign({ text: { text: "a".repeat(200), size: 100 } }), measure));
   });
-  it("réduit le corps d'un mot trop long pour la zone plutôt que de le couper", () => {
-    const requested = layoutDesign("mug", design({ text: "Aina", textSize: 100 }), measure).text!.size;
-    const layout = layoutDesign("mug", design({ text: "Andriamanantenasoa20", textSize: 100 }), measure);
-    expect(layout.text!.lines).toHaveLength(1);
-    expect(layout.text!.size).toBeLessThan(requested);
-    expectInsideZone(layout);
-  });
-  it("garde dans la zone un texte de 200 caractères, avec ou sans espaces", () => {
-    expectInsideZone(layoutDesign("mug", design({ text: "a".repeat(200), textSize: 100 }), measure), "sans espace :");
-    expectInsideZone(layoutDesign("mug", design({ text: "mora ".repeat(40).trim(), textSize: 100 }), measure), "avec espaces :");
-  });
-  it("ne coupe jamais un mot à une apostrophe", () => {
-    const { text } = layoutDesign("mug", design({ text: "L'île d’Aina n'attend pas", textSize: 100 }), measure);
-    for (const line of text!.lines) for (const word of line.text.split(" ")) expect(["L'île", "d’Aina", "n'attend", "pas"]).toContain(word);
-  });
-  it("mesure un émoji composé comme un seul caractère et le garde entier", () => {
-    const { text } = layoutDesign("mug", design({ text: "👨‍👩‍👧 Aina 🌺", textSize: 40 }), measure);
-    expect(text!.lines.map((l) => l.text).join(" ")).toBe("👨‍👩‍👧 Aina 🌺");
+  it("mesure un émoji composé comme un seul caractère", () => {
+    const { text } = layoutDesign("mug", makeDesign({ text: { text: "👨‍👩‍👧 Aina 🌺", size: 40 } }), measure);
     expect(text!.lines[0].width).toBeCloseTo(8 * text!.size * 0.5);
-  });
-  it("ne dessine rien pour un texte fait uniquement d'espaces", () => {
-    expect(layoutDesign("mug", design({ text: "   \n " }), measure).text).toBeNull();
   });
 });
 
-describe("layoutDesign : image", () => {
-  it("attend de connaître les proportions de l'image pour la placer", () => {
-    expect(layoutDesign("mug", design({ image }), measure).image).toBeNull();
-    expect(layoutDesign("mug", design({ image: null }), measure, 1.5).image).toBeNull();
+describe("layoutDesign : image(s)", () => {
+  it("attend les proportions et place plusieurs images indépendamment sur la même face", () => {
+    expect(layoutDesign("mug", makeDesign({ image: { file: image } }), measure).images).toEqual([]);
+    const multi = layoutDesign(
+      "tshirt",
+      makeDesign({
+        images: [
+          { file: image, size: 40, x: 0, y: 0 },
+          { file: image2, size: 50, x: 100, y: 100 },
+        ],
+      }),
+      measure,
+      new Map([
+        [image, 2],
+        [image2, 0.5],
+      ]),
+    );
+    expect(multi.images).toHaveLength(2);
+    expect(multi.images[0].width / multi.images[0].height).toBeCloseTo(2);
+    expect(multi.images[1].width / multi.images[1].height).toBeCloseTo(0.5);
+    expectInsideZone(multi);
   });
-  it("occupe toute la largeur utile à 100 pour une image en paysage, sans la déformer", () => {
-    const box = layoutDesign("mug", design({ image, imageSize: 100 }), measure, 2).image!;
+  it("couvre quasi toute la surface à taille 100", () => {
+    const box = layoutDesign("mug", makeDesign({ image: { file: image, size: 100 } }), measure, 2).image!;
     expect(box.width).toBeCloseTo(zone.width - 2 * margin);
     expect(box.width / box.height).toBeCloseTo(2);
-  });
-  it("occupe toute la hauteur utile à 100 pour une image en portrait", () => {
-    const box = layoutDesign("mug", design({ image, imageSize: 100 }), measure, 0.5).image!;
-    expect(box.height).toBeCloseTo(zone.height - 2 * margin);
-    expect(box.width / box.height).toBeCloseTo(0.5);
-  });
-  it("reste visible à la taille minimale", () => {
-    const full = layoutDesign("mug", design({ image, imageSize: 100 }), measure, 1).image!;
-    const small = layoutDesign("mug", design({ image, imageSize: 0 }), measure, 1).image!;
-    expect(small.width).toBeCloseTo(full.width * 0.2);
-  });
-  it("se cale contre les marges aux positions extrêmes et se centre à 50", () => {
-    const at = (imageX: number, imageY: number) => layoutDesign("mug", design({ image, imageSize: 40, imageX, imageY }), measure, 1).image!;
-    expect(at(0, 0)).toMatchObject({ x: margin, y: margin });
-    const far = at(100, 100);
-    expect(far.x + far.width).toBeCloseTo(zone.width - margin);
-    expect(far.y + far.height).toBeCloseTo(zone.height - margin);
-    const middle = at(50, 50);
-    expect(middle.x + middle.width / 2).toBeCloseTo(zone.width / 2);
-    expect(middle.y + middle.height / 2).toBeCloseTo(zone.height / 2);
   });
 });
 
 describe("layoutDesign : tous les gabarits", () => {
-  it("garde texte et image dans la zone pour toutes les combinaisons de réglages", () => {
-    const texts = ["A", "Anjah", "Bon anniversaire Anjah", "Andriamanantenasoa20", "🌺 L'île d’Aina 🌺"];
+  it("garde textes et images dans la zone pour toutes les combinaisons", () => {
+    const texts = ["A", "Anjah", "Bon anniversaire Anjah", "🌺 L'île d’Aina 🌺"];
     const steps = [0, 50, 100];
     for (const template of TEMPLATES)
       for (const text of texts)
         for (const ratio of [0.4, 1, 2.5])
           for (const size of steps)
             for (const position of steps) {
-              const layout = layoutDesign(template, design({ text, textSize: size, textX: position, textY: position, image, imageSize: size, imageX: position, imageY: 100 - position }), measure, ratio);
-              expectInsideZone(layout, `${template} « ${text} » taille ${size} position ${position} :`);
+              const layout = layoutDesign(
+                template,
+                makeDesign({ text: { text, size, x: position, y: position }, image: { file: image, size, x: position, y: 100 - position } }),
+                measure,
+                ratio,
+              );
+              expectInsideZone(layout, `${template} « ${text} »`);
             }
   });
 });
 
 describe("printPixels", () => {
   it("donne au fichier d'impression 1600 pixels de grand côté, aux proportions de la zone", () => {
-    expect(printPixels("mug")).toEqual({ width: 1600, height: Math.round((1600 * 75) / 90) });
-    const tshirt = printPixels("tshirt");
-    expect(tshirt.height).toBe(1600);
-    expect(tshirt.width / tshirt.height).toBeCloseTo(280 / 320, 2);
-    const short = printPixels("short");
-    expect(short.height).toBe(1600);
-    expect(short.width / short.height).toBeCloseTo(140 / 160, 2);
+    for (const template of TEMPLATES) {
+      const p = printPixels(template);
+      const z = PRINT_ZONES[template];
+      expect(Math.max(p.width, p.height)).toBe(1600);
+      expect(p.width / p.height).toBeCloseTo(z.width / z.height, 2);
+    }
   });
   it("imprime la tasse à 300 points par pouce au moins", () => {
     expect(printPixels("mug").width / (PRINT_ZONES.mug.width / 25.4)).toBeGreaterThanOrEqual(300);

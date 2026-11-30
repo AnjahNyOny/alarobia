@@ -486,7 +486,8 @@
     "summary": {
       "label": "Namboarina manokana: {details}",
       "text": "« {text} »",
-      "image": "misy sary"
+      "image": "misy sary",
+      "images": "sary {count}"
     },
     "tabs": {
       "label": "Hijery ny entana",
@@ -494,23 +495,43 @@
       "custom": "Amboary manokana"
     },
     "alt": "Topi-maso ny {name}-nao, {side}",
-    "dragHint": "Tariho ny soratra na ny sary hametrahana azy.",
+    "dragHint": "Tariho mivantana eo amin'ilay entana ny soratra na ny sary hametrahana azy.",
     "emptyHint": "Manorata teny na ampidiro sary hanamboarana manokana ity entana ity.",
+    "zoneGuide": "Faritra",
     "invite": {
       "title": "Asio ny anaranao",
-      "text": "Lafiny, soratra, sary: amboary manokana ity entana ity ary jereo avy hatrany ny vokany. {surcharge} ho an'ny fanontana.",
-      "textFree": "Lafiny, soratra, sary: amboary manokana ity entana ity ary jereo avy hatrany ny vokany."
+      "text": "Anoloana, ivoho, soratra, sary, loko: amboary manokana ity entana ity ary jereo mivantana ny vokany. {surcharge} isaky ny lafiny hatonta.",
+      "textFree": "Anoloana, ivoho, soratra, sary, loko: amboary manokana ity entana ity ary jereo mivantana ny vokany."
     },
-    "side": "Lafiny hatonta",
+    "side": "Lafiny amboarina",
+    "sideIndependent": "Anoloana sy ivoho misaraka",
     "sides": {
       "front": "Anoloana",
-      "back": "Ivoho"
+      "back": "Ivoho",
+      "both": "Anoloana sy ivoho"
     },
+    "objectColor": "Lokon'ny entana",
+    "customColor": "Safidy loko malalaka",
+    "resetColor": "Fotsy tany am-boalohany",
     "text": "Ny soratrao",
+    "textAdd": "Manampy soratra",
+    "textLayerN": "Soratra {n}",
+    "textRemove": "Esory ity soratra ity",
     "textPlaceholder": "Anarana, teny iray…",
     "counter": "{count} / {max}",
     "font": "Endri-tsoratra",
     "fontSample": "Alarobia",
+    "fontSearch": "Hitady endri-tsoratra…",
+    "fontCategories": {
+      "all": "Rehetra",
+      "classic": "Mahazatra",
+      "calligraphy": "Kaligrafia",
+      "exotic": "Miavaka",
+      "street": "Street",
+      "gothic": "Gotika",
+      "retro": "Taloha",
+      "futuristic": "Hoavy"
+    },
     "fonts": {
       "enseigne": "Soratra famantarana",
       "ronde": "Boribory",
@@ -518,20 +539,41 @@
       "manuscrite": "Sora-tanana"
     },
     "ink": "Lokon'ny soratra",
+    "lowContrastHint": "Mifanakaiky amin'ny lokon'ny entana ity loko ity: asio sisiny mba ho hita mazava kokoa.",
+    "stroke": "Sisiny soratra",
+    "strokeNone": "Tsy misy",
+    "strokeWidth": "Hateviny",
     "textSize": "Haben'ny soratra",
     "textX": "Havia, havanana",
     "textY": "Haavon'ny soratra",
+    "rotation": "Fihodinana",
+    "resetRotation": "Averina 0°",
     "image": "Ny sarinao",
     "imageAdd": "Hampiditra sary",
+    "imageAddMore": "Hampiditra sary hafa",
+    "imageCount": "{count} / {max}",
+    "imageLayerN": "Sary {n}",
+    "extraImageRate": "+ {amount} / sary fanampiny",
     "imageReplace": "Hanova sary",
     "imageRemove": "Esory",
     "imageSending": "Eo am-pandefasana…",
     "imageYours": "Ny sarinao",
-    "imageHint": "Sary na logo JPG, PNG na WebP. Hakelezina ao amin'ny findainao ny sary alohan'ny handefasana azy.",
+    "imageHint": "Ampidiro sary na logo iray na maromaro (JPG, PNG, WebP). Azo esorina amin'ny tsindry iray ny loko ambadika.",
     "imageSize": "Haben'ny sary",
     "imageX": "Havia, havanana",
     "imageY": "Ambony, ambany",
+    "bgTitle": "Hanala ny loko ambadika",
+    "bgSolid": "Loko tokana (avy hatrany)",
+    "bgAi": "Fanalana IA",
+    "bgAiWorking": "Fanalana IA… {percent}%",
+    "bgRestore": "Tany am-boalohany",
+    "bgTolerance": "Fandeferana",
+    "bgHint": "« Loko tokana » dia manala avy hatrany ny ambadika fotsy na mitovy loko. « Fanalana IA » dia manapaka ho azy ny sary rehetra.",
+    "bgRemoved": "Voaisotra ny loko ambadika.",
+    "bgError": "Tsy nety nesorina ny ambadik'ity sary ity. Andramo ny fomba hafa na ovao ny fandeferana.",
     "surcharge": "Miaraka amin'ny fanontana ({surcharge})",
+    "surchargeTwoSides": "Fanontana anoloana + ivoho ({surcharge})",
+    "surchargeExtraImages": "{count, plural, one {Sary fanampiny #} other {Sary fanampiny #}} ({amount})",
     "noReturn": "Tsy azo averina na takalozina ny entana natonta araka ny fangatahanao. Hamarino ny tsipelina alohan'ny hanafarana.",
     "backToPhotos": "Hiverina amin'ny sary",
     "upload": {
@@ -545,9 +587,10 @@
     },
     "errors": {
       "rate": "Be loatra ny fampidirana tao anatin'ny fotoana fohy. Andramo indray afaka minitra vitsy.",
-      "color": "Tsy misy io loko io ho an'ity entana ity.",
+      "color": "Tsy mety io loko io.",
       "textTooLong": "Lava loatra ny soratra ho an'ity entana ity.",
       "image": "Tsy hita ny sary. Alefaso indray.",
+      "tooManyImages": "Be loatra ny sary amin'ity entana ity.",
       "empty": "Ampio soratra na sary alohan'ny hampidirana ao anaty harona.",
       "files": "Tsy voatahiry ny topi-maso. Andramo indray."
     }
@@ -627,8 +670,10 @@
       "textMaxHint": "Isan'ny litera, 0 hatramin'ny {max}. 0: tsy misy soratra amin'ity zavatra ity.",
       "image": "Afaka manampy sary ny mpanjifa",
       "imageHint": "Sary na logo, alefa avy eo amin'ny pejin'ny entana.",
-      "surcharge": "Saran'ny fanontana ({currency})",
-      "surchargeHint": "Ampiana amin'ny vidiny rehefa misy soratra na sary hatonta. Foana: tsy misy fanampiny."
+      "surcharge": "Saran'ny fanontana isaky ny lafiny ({currency})",
+      "surchargeHint": "Ampiana isaky ny lafiny hatonta (anoloana sy/na ivoho). Foana: tsy misy fanampiny.",
+      "imageSurcharge": "Saran'ny sary fanampiny ({currency})",
+      "imageSurchargeHint": "Ampiana isaky ny sary mihoatra ny voalohany. Foana: tsy misy fanampiny."
     },
     "category": {
       "name": "Anarana",
@@ -767,20 +812,25 @@
       "custom": {
         "preview": "Endriky ny zavatra namboarina manokana: {template}, {side}",
         "template": "Zavatra",
+        "objectColor": "Lokon'ny entana",
         "size": "Habe",
         "side": "Lafiny hatonta",
         "text": "Soratra hatonta",
         "font": "Endri-tsoratra",
         "ink": "Loko ny soratra",
+        "stroke": "Sisiny",
         "image": "Sary",
         "imageSent": "Nalefan'ny mpanjifa",
+        "imagesSent": "Sary {count} nalefan'ny mpanjifa",
         "zone": "Faritra azo anontana",
         "zoneSize": "{width} × {height} mm",
         "file": "Rakitra hatonta",
         "fileSize": "{width} × {height} px, tsy misy loko ambadika",
         "colorOnly": "Loko fotsiny: tsy misy hatonta.",
         "downloadPrint": "Rakitra hatonta",
-        "downloadImage": "Sarin'ny mpanjifa"
+        "downloadPrintSide": "Fanontana ({side})",
+        "downloadImage": "Sarin'ny mpanjifa",
+        "downloadImageN": "Sary {n} ({side})"
       }
     },
     "notify": {

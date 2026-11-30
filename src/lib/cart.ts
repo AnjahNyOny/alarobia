@@ -5,7 +5,7 @@ import { cookies } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import type { Customization } from "@prisma/client";
 import { addEntry, lineKey, MAX_QTY, parseCartEntries, quantityOf, type CartEntry } from "./cart-lines";
-import { customizedUnitPrice, customizerOptions, describeDesign, type Design } from "./customization";
+import { COLOR_KEYS, customizedUnitPrice, customizerOptions, describeDesign, parseDesign, type Design } from "./customization";
 import { db } from "./db";
 import type { FormState } from "./form";
 import { localize } from "./localize";
@@ -87,9 +87,37 @@ export async function addResultState(result: AddResult): Promise<FormState> {
   };
 }
 
-/** Champs d'une personnalisation qui forment le dessin (le reste : fichiers et dates). */
+const ANY_OPTIONS = { template: "tshirt" as const, colors: COLOR_KEYS, textMax: Number.POSITIVE_INFINITY, allowImage: true, surchargeCents: 0, imageSurchargeCents: 0 };
+
+/** Champs d'une personnalisation qui forment le dessin complet (lit `data` JSON si présent, sinon les colonnes historiques). */
 export function designOf(c: Customization): Design {
-  return { side: c.side, color: c.color, text: c.text, font: c.font, ink: c.ink, textSize: c.textSize, textX: c.textX, textY: c.textY, image: c.image, imageSize: c.imageSize, imageX: c.imageX, imageY: c.imageY } as Design;
+  if (c.data) {
+    try {
+      const parsed = parseDesign(JSON.parse(c.data), ANY_OPTIONS);
+      if (parsed.ok) return parsed.design;
+    } catch {
+      // repli sur les colonnes plates
+    }
+  }
+  const legacy = parseDesign(
+    {
+      side: c.side,
+      color: c.color,
+      text: c.text,
+      font: c.font,
+      ink: c.ink,
+      textSize: c.textSize,
+      textX: c.textX,
+      textY: c.textY,
+      image: c.image,
+      imageSize: c.imageSize,
+      imageX: c.imageX,
+      imageY: c.imageY,
+    },
+    ANY_OPTIONS,
+  );
+  if (legacy.ok) return legacy.design;
+  return { side: "front", color: "blanc", front: { texts: [], images: [] }, back: { texts: [], images: [] } };
 }
 
 /** Panier résolu contre la base : prix et stocks viennent toujours du serveur, jamais du cookie. */
@@ -120,7 +148,7 @@ export const getCart = cache(async () => {
     const options = customizerOptions(product);
     const customization = e.c ? customizations.find((c) => c.id === e.c && c.productId === product.id) : null;
     if (e.c && (!customization || !options)) return [];
-    const unitCents = customization && options ? customizedUnitPrice(product.priceCents, options, customization) : product.priceCents;
+    const unitCents = customization && options ? customizedUnitPrice(product.priceCents, options, designOf(customization)) : product.priceCents;
     const stock = variant ? variant.stock : product.stock;
     const inCart = quantityOf(entries, product.id, variant?.id);
 

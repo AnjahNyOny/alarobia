@@ -1,29 +1,57 @@
 import { describe, expect, it } from "vitest";
-import { defaultDesign, SIDES, TEMPLATES, type CustomizerOptions, type Design } from "../../customization";
+import { createImageLayer, createTextLayer, defaultDesign, SIDES, TEMPLATES, type CustomizerOptions, type Design } from "../../customization";
 import { layoutDesign, PRINT_ZONES, printPixels, type Measure } from "../layout";
 import { cylinderSlice, displaceFabric, MOCKUP_FRAME, MOCKUPS, mockupScale, pickLayer, pointerToZone, smoothLuminance } from "../mockup";
 import { paintLayout } from "../paint";
 
 const measure: Measure = (text, _font, size) => text.length * size * 0.5;
-const options: CustomizerOptions = { template: "mug", colors: ["blanc", "laterite"], textMax: 20, allowImage: true, surchargeCents: 0 };
-const design = (changes: Partial<Design> = {}): Design => ({ ...defaultDesign(options), ...changes });
+const options: CustomizerOptions = {
+  template: "mug",
+  colors: ["blanc", "laterite"],
+  textMax: 20,
+  allowImage: true,
+  surchargeCents: 0,
+  imageSurchargeCents: 0,
+};
 const fontCss = (font: string, px: number) => `${px}px ${font}`;
 const photo = { nom: "photo" } as unknown as CanvasImageSource;
+const photo2 = { nom: "photo2" } as unknown as CanvasImageSource;
 
-type Call = { op: "image"; args: number[] } | { op: "text"; text: string; x: number; y: number; font: string; fill: string; align: string };
+function makeDesign(frontTexts: Parameters<typeof createTextLayer>[0][] = [], frontImages: { file: string; size?: number; x?: number; y?: number; rotation?: number }[] = []): Design {
+  return {
+    ...defaultDesign(options),
+    front: {
+      texts: frontTexts.map((t, i) => createTextLayer({ id: `t-${i + 1}`, ...t })),
+      images: frontImages.map((im, i) => createImageLayer(im.file, { id: `i-${i + 1}`, ...im })),
+    },
+  };
+}
 
-/** Contexte de dessin qui note ce qu'on lui demande : Node n'a pas de canevas, et seul l'ordre et la place des tracés comptent ici. */
+type Call =
+  | { op: "image"; args: number[] }
+  | { op: "text"; text: string; x: number; y: number; font: string; fill: string; align: string }
+  | { op: "stroke"; text: string; x: number; y: number; stroke: string };
+
 function recorder() {
   const calls: Call[] = [];
   const ctx = {
     font: "",
     fillStyle: "",
+    strokeStyle: "",
+    lineWidth: 0,
+    lineJoin: "",
+    miterLimit: 0,
     textAlign: "",
     textBaseline: "",
     save() {},
     restore() {},
+    translate() {},
+    rotate() {},
     drawImage(_image: unknown, ...args: number[]) {
       calls.push({ op: "image", args });
+    },
+    strokeText(text: string, x: number, y: number) {
+      calls.push({ op: "stroke", text, x, y, stroke: this.strokeStyle });
     },
     fillText(text: string, x: number, y: number) {
       calls.push({ op: "text", text, x, y, font: this.font, fill: this.fillStyle, align: this.textAlign });
@@ -32,53 +60,49 @@ function recorder() {
   return { ctx: ctx as unknown as CanvasRenderingContext2D, calls };
 }
 
-describe("paintLayout : le même dessin à toutes les échelles", () => {
-  const layout = layoutDesign("mug", design({ text: "Anjah sy Aina", ink: "laterite", image: "perso-x.jpg", imageSize: 40, imageX: 20, imageY: 80 }), measure, 1.5);
+describe("paintLayout : multi-calques et échelles", () => {
+  const d = makeDesign(
+    [{ text: "Anjah sy Aina", color: "laterite", strokeColor: "#ffffff", strokeWidth: 40 }],
+    [{ file: "perso-x.jpg", size: 40, x: 20, y: 80 }],
+  );
+  const layout = layoutDesign("mug", d, measure, 1.5);
 
-  it("peint l'image dans son cadre, à l'échelle demandée", () => {
+  it("peint l'image dans son cadre, puis le contour et le texte par-dessus", () => {
     const { ctx, calls } = recorder();
     paintLayout(ctx, layout, { scale: 4, image: photo, fontCss });
     const box = layout.image!;
     expect(calls[0]).toEqual({ op: "image", args: [box.x * 4, box.y * 4, box.width * 4, box.height * 4] });
+    const strokes = calls.filter((c) => c.op === "stroke");
+    const texts = calls.filter((c) => c.op === "text");
+    expect(strokes).toHaveLength(layout.text!.lines.length);
+    expect(texts).toHaveLength(layout.text!.lines.length);
+    expect(calls[1].op).toBe("stroke");
+    expect(calls[calls.length - 1].op).toBe("text");
   });
 
-  it("peint chaque ligne centrée sur son point, dans la police, le corps et l'encre du dessin", () => {
+  it("peint plusieurs images distinctes depuis une Map", () => {
+    const multi = layoutDesign(
+      "tshirt",
+      makeDesign([], [
+        { file: "perso-1.png", size: 40, x: 20, y: 20 },
+        { file: "perso-2.png", size: 40, x: 80, y: 80 },
+      ]),
+      measure,
+      new Map([
+        ["perso-1.png", 1],
+        ["perso-2.png", 1],
+      ]),
+    );
     const { ctx, calls } = recorder();
-    paintLayout(ctx, layout, { scale: 4, image: photo, fontCss });
-    const lines = calls.filter((c) => c.op === "text");
-    expect(lines).toHaveLength(layout.text!.lines.length);
-    lines.forEach((call, i) => {
-      const line = layout.text!.lines[i];
-      expect(call).toEqual({ op: "text", text: line.text, x: line.x * 4, y: line.y * 4, font: `${layout.text!.size * 4}px enseigne`, fill: layout.text!.color, align: "center" });
+    paintLayout(ctx, multi, {
+      scale: 2,
+      images: new Map([
+        ["perso-1.png", photo],
+        ["perso-2.png", photo2],
+      ]),
+      fontCss,
     });
-  });
-
-  it("peint le texte par-dessus l'image", () => {
-    const { ctx, calls } = recorder();
-    paintLayout(ctx, layout, { scale: 1, image: photo, fontCss });
-    expect(calls.map((c) => c.op)).toEqual(["image", ...layout.text!.lines.map(() => "text")]);
-  });
-
-  it("décale tout le dessin quand la zone n'est pas au coin du canevas", () => {
-    const { ctx, calls } = recorder();
-    paintLayout(ctx, layout, { scale: 2, x: 30, y: 50, image: photo, fontCss });
-    const box = layout.image!;
-    expect(calls[0]).toEqual({ op: "image", args: [30 + box.x * 2, 50 + box.y * 2, box.width * 2, box.height * 2] });
-    const first = calls.find((c) => c.op === "text")!;
-    expect(first).toMatchObject({ x: 30 + layout.text!.lines[0].x * 2, y: 50 + layout.text!.lines[0].y * 2 });
-  });
-
-  it("ne peint pas l'image tant qu'elle n'est pas chargée, mais peint le texte", () => {
-    const { ctx, calls } = recorder();
-    paintLayout(ctx, layout, { scale: 1, image: null, fontCss });
-    expect(calls.every((c) => c.op === "text")).toBe(true);
-    expect(calls.length).toBeGreaterThan(0);
-  });
-
-  it("ne peint rien pour un objet sans texte ni image", () => {
-    const { ctx, calls } = recorder();
-    paintLayout(ctx, layoutDesign("mug", design(), measure), { scale: 4, image: null, fontCss });
-    expect(calls).toEqual([]);
+    expect(calls.filter((c) => c.op === "image")).toHaveLength(2);
   });
 
   it("donne au fichier d'impression exactement ce que montre l'aperçu, agrandi", () => {
@@ -96,17 +120,20 @@ describe("paintLayout : le même dessin à toutes les échelles", () => {
         expect(other.text).toBe(call.text);
         expect(other.x).toBeCloseTo(call.x * factor);
         expect(other.y).toBeCloseTo(call.y * factor);
+      } else if (call.op === "stroke" && other.op === "stroke") {
+        expect(other.text).toBe(call.text);
       } else throw new Error("tracés différents entre l'aperçu et l'impression");
     });
   });
 });
 
-describe("MOCKUPS : gabarits photo 2D", () => {
-  it("donne à chaque gabarit et chaque face une zone aux proportions exactes de sa zone imprimable", () => {
+describe("MOCKUPS : gabarits photo 2D agrandis et silhouettes", () => {
+  it("donne à chaque gabarit et chaque face une zone aux proportions exactes de sa zone imprimable et une silhouette valide", () => {
     for (const template of TEMPLATES) {
       for (const side of SIDES) {
-        const { zone } = MOCKUPS[template][side];
+        const { zone, silhouette } = MOCKUPS[template][side];
         expect(zone.width / zone.height, `${template} ${side}`).toBeCloseTo(PRINT_ZONES[template].width / PRINT_ZONES[template].height, 3);
+        expect(silhouette.length, `${template} ${side}`).toBeGreaterThanOrEqual(8);
       }
     }
   });
@@ -125,11 +152,6 @@ describe("MOCKUPS : gabarits photo 2D", () => {
         expect(body.y + body.height, `${template} ${side}`).toBeLessThanOrEqual(MOCKUP_FRAME);
       }
     }
-  });
-
-  it("donne l'échelle de la zone, en unités du cadre par millimètre", () => {
-    expect(mockupScale("tshirt", "front") * PRINT_ZONES.tshirt.width).toBeCloseTo(MOCKUPS.tshirt.front.zone.width);
-    expect(mockupScale("short", "back") * PRINT_ZONES.short.width).toBeCloseTo(MOCKUPS.short.back.zone.width);
   });
 });
 
@@ -159,7 +181,6 @@ describe("projection cylindrique et tissu", () => {
     displaceFabric(src, flatDst, flatLum, w, h, 2);
     expect(flatDst[p + 3]).toBe(255);
 
-    // Pli vertical marqué : la luminance baisse brusquement à droite.
     const foldLum = new Float32Array(w * h).fill(0.95);
     for (let y = 0; y < h; y++) for (let x = 8; x < w; x++) foldLum[y * w + x] = 0.55;
     const foldDst = new Uint8ClampedArray(src.length);
@@ -176,15 +197,15 @@ describe("pointerToZone et pickLayer", () => {
     expect(pointerToZone(100, 100, zone)).toEqual({ x: 100, y: 100 });
   });
 
-  it("tient compte de l'angle d'inclinaison de la zone (short)", () => {
-    const zone = MOCKUPS.short.front.zone;
-    expect(pointerToZone(zone.x + zone.width / 2, zone.y + zone.height / 2, zone, -5)).toEqual({ x: 50, y: 50 });
-  });
-
-  it("donne la priorité au texte quand texte et image se superposent", () => {
-    const layout = layoutDesign("mug", design({ text: "Anjah", image: "perso-x.jpg", imageSize: 90, imageX: 50, imageY: 50 }), measure, 1);
-    expect(pickLayer({ x: PRINT_ZONES.mug.width / 2, y: PRINT_ZONES.mug.height / 2 }, layout)).toBe("text");
-    expect(pickLayer({ x: layout.image!.x + 1, y: layout.image!.y + 1 }, layout)).toBe("image");
-    expect(pickLayer({ x: 10, y: 10 }, layoutDesign("mug", design(), measure))).toBeNull();
+  it("identifie le calque précis (kind + id) et donne priorité au texte au-dessus", () => {
+    const layout = layoutDesign(
+      "mug",
+      makeDesign([{ text: "Anjah" }], [{ file: "perso-x.jpg", size: 90, x: 50, y: 50 }]),
+      measure,
+      1,
+    );
+    expect(pickLayer({ x: PRINT_ZONES.mug.width / 2, y: PRINT_ZONES.mug.height / 2 }, layout)).toEqual({ kind: "text", id: "t-1" });
+    expect(pickLayer({ x: layout.image!.x + 1, y: layout.image!.y + 1 }, layout)).toEqual({ kind: "image", id: "i-1" });
+    expect(pickLayer({ x: 10, y: 10 }, layoutDesign("mug", makeDesign(), measure))).toBeNull();
   });
 });

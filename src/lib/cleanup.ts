@@ -21,6 +21,33 @@ export function staleFiles(files: { name: string; uploadedAt: Date }[], referenc
 
 const baseName = (url: string | null) => url?.split("/").pop() || null;
 
+/** Collecte tous les noms de fichiers `perso-…` présents dans un JSON de dessin (ancien ou multi-faces). */
+function collectJsonFiles(raw: string | null | undefined, out: Set<string>) {
+  if (!raw) return;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return;
+  }
+  if (typeof parsed !== "object" || parsed === null) return;
+  const r = parsed as Record<string, unknown>;
+  for (const key of ["image", "printFront", "printBack", "previewBack"]) {
+    if (typeof r[key] === "string" && r[key]) out.add(r[key]);
+  }
+  for (const sideKey of ["front", "back"]) {
+    const side = r[sideKey];
+    if (typeof side !== "object" || side === null) continue;
+    const images = (side as { images?: unknown }).images;
+    if (!Array.isArray(images)) continue;
+    for (const img of images) {
+      if (typeof img === "object" && img !== null && typeof (img as { file?: unknown }).file === "string") {
+        out.add((img as { file: string }).file);
+      }
+    }
+  }
+}
+
 /**
  * Supprime (ou, à blanc, compte) les personnalisations jamais commandées depuis plus de sept jours, puis les fichiers de
  * personnalisation que plus rien ne référence. Rend le nombre de personnalisations et les noms des fichiers concernés.
@@ -30,21 +57,22 @@ export async function cleanupCustomizations({ dryRun, now }: { dryRun: boolean; 
   const abandoned = dryRun ? await db.customization.count({ where }) : (await db.customization.deleteMany({ where })).count;
 
   // Tout ce qui reste utile : personnalisations récentes ou commandées, et copies figées dans les commandes.
-  const kept = await db.customization.findMany({ where: dryRun ? { NOT: where } : {}, select: { image: true, preview: true, print: true } });
+  const kept = await db.customization.findMany({
+    where: dryRun ? { NOT: where } : {},
+    select: { image: true, preview: true, previewBack: true, print: true, printBack: true, data: true },
+  });
   const items = await db.orderItem.findMany({ where: { customization: { not: null } }, select: { imageUrl: true, printUrl: true, customization: true } });
   const referenced = new Set<string>();
-  for (const c of kept) for (const file of [c.image, c.preview, c.print]) if (file) referenced.add(file);
+  for (const c of kept) {
+    for (const file of [c.image, c.preview, c.previewBack, c.print, c.printBack]) if (file) referenced.add(file);
+    collectJsonFiles(c.data, referenced);
+  }
   for (const item of items) {
     for (const url of [item.imageUrl, item.printUrl]) {
       const file = baseName(url);
       if (file) referenced.add(file);
     }
-    try {
-      const { image } = JSON.parse(item.customization ?? "{}");
-      if (typeof image === "string") referenced.add(image);
-    } catch {
-      // copie illisible : rien à protéger de plus
-    }
+    collectJsonFiles(item.customization, referenced);
   }
 
   const files = staleFiles(await listUploads("perso-"), referenced, now);

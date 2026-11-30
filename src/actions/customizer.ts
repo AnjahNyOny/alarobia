@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { addCartLine, addResultState, designOf, readCartEntries } from "@/lib/cart";
-import { CUSTOM_FILE, customizerOptions, isPrinted, parseDesign, sameDesign } from "@/lib/customization";
+import { CUSTOM_FILE, customizerOptions, designImages, isPrinted, parseDesign, sameDesign, sideHasContent } from "@/lib/customization";
 import { db } from "@/lib/db";
 import type { FormState } from "@/lib/form";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
@@ -19,12 +19,21 @@ async function uploaded(name: unknown): Promise<string | null> {
 }
 
 /**
- * Ajoute au panier un article personnalisé. Le dessin est revalidé contre les réglages du produit ;
- * l'aperçu et le fichier d'impression ont déjà été envoyés par `/api/customizer/upload`, qui les a
- * contrôlés : on ne reçoit ici que leurs noms, dont on vérifie qu'ils ont bien été enregistrés. Le prix n'est pas calculé ici
- * mais à chaque lecture du panier, à partir du produit.
+ * Ajoute au panier un article personnalisé (mono ou double face, textes et images multiples).
+ * Le dessin est revalidé contre les réglages du produit ; les aperçus et fichiers d'impression ont déjà
+ * été envoyés par `/api/customizer/upload` et sont vérifiés ici. Le prix est toujours recalculé côté serveur
+ * à la lecture du panier.
  */
-export async function addCustomized(input: { productId: string; variantId?: string; quantity: number; design: unknown; preview: string; print: string | null }): Promise<FormState> {
+export async function addCustomized(input: {
+  productId: string;
+  variantId?: string;
+  quantity: number;
+  design: unknown;
+  preview: string;
+  previewBack?: string | null;
+  print: string | null;
+  printBack?: string | null;
+}): Promise<FormState> {
   const t = await getTranslations("customizer.errors");
   if (!allow(clientIp(await headers()))) return { error: t("rate") };
 
@@ -50,20 +59,55 @@ export async function addCustomized(input: { productId: string; variantId?: stri
   if (!parsed.ok) return { error: t(parsed.error) };
   const { design } = parsed;
   if (!isPrinted(design)) return { error: t("empty") };
-  if (design.image && !(await uploaded(design.image))) return { error: t("image") };
+
+  // Chaque image référencée (devant et arrière) doit réellement exister dans le stockage
+  const images = designImages(design);
+  for (const img of images) {
+    if (!(await uploaded(img.file))) return { error: t("image") };
+  }
 
   // Le même dessin déjà dans le panier : on augmente la quantité de sa ligne (ou on réutilise son fichier pour une autre taille).
   const inCart = (await readCartEntries()).flatMap((e) => (e.id === product.id && e.c ? [e.c] : []));
-  const existing = inCart.length ? (await db.customization.findMany({ where: { id: { in: inCart }, productId: product.id } })).find((c) => sameDesign(designOf(c), design)) : undefined;
+  const existing = inCart.length
+    ? (await db.customization.findMany({ where: { id: { in: inCart }, productId: product.id } })).find((c) => sameDesign(designOf(c), design))
+    : undefined;
   if (existing) return addResultState(await addCartLine({ id: product.id, ...(variantId && { v: variantId }), c: existing.id }, input.quantity));
 
+  const bothSides = sideHasContent(design.front) && sideHasContent(design.back);
   const preview = await uploaded(input.preview);
-  const print = isPrinted(design) ? await uploaded(input.print) : null;
-  if (!preview || (isPrinted(design) && !print)) return { error: t("files") };
+  const previewBack = input.previewBack ? await uploaded(input.previewBack) : null;
+  const print = await uploaded(input.print);
+  const printBack = bothSides ? await uploaded(input.printBack) : null;
+  if (!preview || !print || (bothSides && !printBack)) return { error: t("files") };
 
-  const created = await db.customization.create({ data: { productId: product.id, ...design, preview, print } });
+  // Colonnes legacy renseignées à partir du premier calque pour compatibilité maximale
+  const firstText = design.front.texts[0] ?? design.back.texts[0] ?? null;
+  const firstImage = design.front.images[0] ?? design.back.images[0] ?? null;
+  const primarySide = sideHasContent(design.front) ? "front" : "back";
+
+  const created = await db.customization.create({
+    data: {
+      productId: product.id,
+      side: primarySide,
+      color: design.color,
+      text: firstText?.text ?? "",
+      font: firstText?.font ?? "enseigne",
+      ink: firstText?.color ?? "indigo",
+      textSize: firstText?.size ?? 50,
+      textX: firstText?.x ?? 50,
+      textY: firstText?.y ?? 50,
+      image: firstImage?.file ?? null,
+      imageSize: firstImage?.size ?? 60,
+      imageX: firstImage?.x ?? 50,
+      imageY: firstImage?.y ?? 50,
+      data: JSON.stringify(design),
+      preview,
+      previewBack,
+      print,
+      printBack,
+    },
+  });
   const result = await addCartLine({ id: product.id, ...(variantId && { v: variantId }), c: created.id }, input.quantity);
-  // Rien n'a été ajouté (stock, quantité maximale) : la ligne ne servirait à rien. Ses fichiers partent avec le nettoyage.
   if (!result.ok) await db.customization.delete({ where: { id: created.id } });
   return addResultState(result);
 }

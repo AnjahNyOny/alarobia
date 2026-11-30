@@ -25,7 +25,7 @@ type Product = {
   featured: boolean; categoryId: string; images: { url: string }[];
   variants?: { id: string; label: string; stock: number }[];
   translations: ({ locale: string } & Texts)[];
-  customTemplate: string; customColors: string; customTextMax: number; customImage: boolean; customSurchargeCents: number;
+  customTemplate: string; customColors: string; customTextMax: number; customImage: boolean; customSurchargeCents: number; customImageSurchargeCents?: number;
 };
 
 const TRANSLATED = ["en", "mg"] as const;
@@ -233,9 +233,10 @@ export function ProductForm({ product, categories, currency }: { product?: Produ
             </Field>
             {/* Sans gabarit, les réglages restent dans la page (désactivés, donc ni envoyés ni validés) : rien n'est perdu si l'on revient en arrière. */}
             <fieldset disabled={!template} hidden={!template} className="grid min-w-0 gap-4">
-              <div className="grid gap-4 *:min-w-0 sm:grid-cols-2">
+              <div className="grid gap-4 *:min-w-0 sm:grid-cols-3">
                 <Field label={tc("textMax")} name="customTextMax" type="number" min={0} max={MAX_TEXT} step={1} defaultValue={product?.customTextMax ?? 0} error={e.customTextMax} hint={tc("textMaxHint", { max: MAX_TEXT })} />
                 <Field label={tc("surcharge", { currency: currencyLabel(currency) })} name="customSurcharge" inputMode="decimal" defaultValue={product?.customSurchargeCents ? centsToInput(product.customSurchargeCents) : ""} error={e.customSurcharge} optional={ta("optional")} hint={tc("surchargeHint")} />
+                <Field label={tc("imageSurcharge", { currency: currencyLabel(currency) })} name="customImageSurcharge" inputMode="decimal" defaultValue={product?.customImageSurchargeCents ? centsToInput(product.customImageSurchargeCents) : ""} error={e.customImageSurcharge} optional={ta("optional")} hint={tc("imageSurchargeHint")} />
               </div>
               <label className="flex items-start gap-2.5 text-sm">
                 <input type="checkbox" name="customImage" defaultChecked={product?.customImage} className="mt-0.5 size-4 shrink-0 accent-[var(--brand)]" />
