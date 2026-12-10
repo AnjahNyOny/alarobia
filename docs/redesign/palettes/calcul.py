@@ -38,9 +38,16 @@ PALETTES_2 = [
     {"id": "H", "nom": "Étal de nuit", "idee": "Le site en sombre : fond noir, texte clair, un vert pomme acide. Les objets personnalisés ressortent, le logo passe en blanc. Un choix de thème, pas seulement de couleur.",
      "fond": "#121212", "surface": "#1F1F1F", "encre": "#F5F5F2", "accent": "#B8F53C", "second": None, "sombre": True},
 ]
+PALETTES_3 = [
+    {"id": "I", "nom": "Rouge flamboyant et ciel", "idee": "Le rouge du flamboyant, l'arbre qui fleurit à Madagascar, sur un fond blanc et un bleu ciel pâle pour poser les objets. Pas de vert : rouge et blanc sans vert ne rappellent pas le drapeau. Piège : le rouge ressemble à notre couleur d'erreur, donc une erreur se montre toujours par une icône et un message, jamais par la couleur seule.",
+     "fond": "#FFFFFF", "surface": "#E6F2FA", "surface_nom": "Ciel", "encre": "#101820", "accent": "#D4231A", "second": None,
+     "variantes": [{"nom": "Rouge vif", "hex": "#F03A2E"}, {"nom": "Flamboyant", "hex": "#D4231A"}, {"nom": "Grenat", "hex": "#A3121F"}]},
+]
 LOT = sys.argv[1] if len(sys.argv) > 1 else "1"
 if LOT == "2":
     PALETTES = PALETTES_2
+if LOT == "3":
+    PALETTES = PALETTES_3
 for p in PALETTES:
     cands = ["#FFFFFF", p["encre"], p["fond"]]
     meilleur = max(cands, key=lambda c: ratio(c, p["accent"]))
@@ -51,6 +58,9 @@ for p in PALETTES:
         "accent sur fond (graphisme, 3 minimum)": ratio(p["accent"], p["fond"]),
         "texte sur accent (bouton)": ratio(meilleur, p["accent"]),
     }
+    for v in p.get("variantes", []):
+        v["blanc_dessus"] = ratio("#FFFFFF", v["hex"])
+        v["encre_dessus"] = ratio(p["encre"], v["hex"])
     if p["second"] and p.get("second_nom") == "Gousse":
         p["mesures"]["gousse sur fond (texte, lien)"] = ratio(p["second"], p["fond"])
     elif p["second"]:

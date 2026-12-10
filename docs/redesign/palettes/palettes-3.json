@@ -1,0 +1,52 @@
+{
+ "commun": {
+  "kraft": "#C9A27A",
+  "succes": "#177A4F",
+  "erreur": "#C8202F"
+ },
+ "commun_mesures": {
+  "succes sur blanc": 5.3,
+  "erreur sur blanc": 5.7
+ },
+ "palettes": [
+  {
+   "id": "I",
+   "nom": "Rouge flamboyant et ciel",
+   "idee": "Le rouge du flamboyant, l'arbre qui fleurit à Madagascar, sur un fond blanc et un bleu ciel pâle pour poser les objets. Pas de vert : rouge et blanc sans vert ne rappellent pas le drapeau. Piège : le rouge ressemble à notre couleur d'erreur, donc une erreur se montre toujours par une icône et un message, jamais par la couleur seule.",
+   "fond": "#FFFFFF",
+   "surface": "#E6F2FA",
+   "surface_nom": "Ciel",
+   "encre": "#101820",
+   "accent": "#D4231A",
+   "second": null,
+   "variantes": [
+    {
+     "nom": "Rouge vif",
+     "hex": "#F03A2E",
+     "blanc_dessus": 3.9,
+     "encre_dessus": 4.6
+    },
+    {
+     "nom": "Flamboyant",
+     "hex": "#D4231A",
+     "blanc_dessus": 5.2,
+     "encre_dessus": 3.5
+    },
+    {
+     "nom": "Grenat",
+     "hex": "#A3121F",
+     "blanc_dessus": 7.9,
+     "encre_dessus": 2.3
+    }
+   ],
+   "sur_accent": "#FFFFFF",
+   "mesures": {
+    "encre sur fond": 17.9,
+    "encre sur surface": 15.7,
+    "accent sur fond (graphisme, 3 minimum)": 5.2,
+    "texte sur accent (bouton)": 5.2,
+    "kraft avec encre": 7.6
+   }
+  }
+ ]
+}
