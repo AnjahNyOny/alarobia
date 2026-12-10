@@ -1,4 +1,4 @@
-# Plateforme de marque et ton — Alarobia (brouillon du 09/12/2026, à relire)
+# Plateforme de marque et ton — Alarobia (09/12/2026)
 
 Tâche 8.2 de `PLAN.md`. Elle part du brief (`brief.md`) et fixe ce que la marque dit et comment elle le dit. La direction visuelle (8.4) en découlera : une planche qui ne raconte pas ce qui est écrit ici est hors sujet.
 
@@ -31,7 +31,8 @@ Jusqu'ici, le nom n'était expliqué que par une frise des jours. Proposition : 
 
 - Le nom se comprend par l'usage, sans explication.
 - Cela donne un rythme naturel aux réseaux sociaux.
-- **Cela engage le propriétaire** à publier quelque chose chaque semaine. À décider : rituel tenu, ou simple clin d'œil (« le jour du marché ») sans promesse.
+- **Décidé le 09/12/2026 : le rituel est tenu.** Le propriétaire publie chaque mercredi un nouvel objet, une police, un motif ou une palette à personnaliser.
+- Conséquences pour le design (8.7) : l'accueil a une place « Ce mercredi » qui montre la nouveauté de la semaine ; une nouveauté se reconnaît sans badge « Nouveau » collé sur chaque carte. Pour les réseaux : le post du mercredi annonce la nouveauté.
 
 ## Ton
 
@@ -43,7 +44,7 @@ Jusqu'ici, le nom n'était expliqué que par une frise des jours. Proposition : 
 | Réseaux sociaux, campagnes festives (Saint-Valentin, fête des mères), messages d'une ligne | **tu** possible, si le post vise les jeunes | « Ton prénom sur ta tasse, avant mercredi ? » |
 | Erreur ou problème de paiement | **vous**, toujours | « Le paiement n'est pas arrivé. Vérifiez le numéro MVola, puis réessayez. » |
 
-À confirmer : le « tu » réservé aux réseaux sociaux, jamais sur le site. Cela reste simple à tenir.
+**Décidé le 09/12/2026 : le « tu » est réservé aux réseaux sociaux, jamais sur le site.**
 
 **Anglais** : simple, chaleureux, international (lu par la diaspora et par des étrangers à Madagascar). « you », phrases courtes, pas d'argot.
 
@@ -72,11 +73,18 @@ Pour l'accueil, les réseaux et l'image de partage. À trier : en garder deux ou
 | Un prénom, une photo, une phrase. On s'occupe du reste. | A name, a photo, a line. We do the rest. | Rassurer sur la simplicité |
 | Ce mercredi, c'est pour vous. | This Wednesday, it's yours. | Le rituel du mercredi, si on le retient |
 
-Versions malgaches à rédiger pour les deux ou trois accroches retenues.
+### Retenues (proposées par Claude le 09/12/2026, le propriétaire n'en avait pas)
 
-## Questions pour le propriétaire
+| Usage | Français | Anglais | Malgache (à relire par le propriétaire) |
+| --- | --- | --- | --- |
+| Accroche principale : logo, image de partage, accueil | **Votre nom dessus.** | Your name on it. | Ny anaranao eo aminy. |
+| Cadeaux : accueil, campagnes de fêtes | **Offrez ce qui n'existe qu'une fois.** | Give something that exists only once. | Omeo izay tsy misy afa-tsy iray monja. |
+| Rituel du mercredi : bloc « Ce mercredi », post du mercredi | **Ce mercredi, c'est pour vous.** | This Wednesday, it's yours. | Ity Alarobia ity, ho anao. |
 
-1. Le rituel du mercredi : on le tient (un nouvel objet ou une nouvelle police chaque semaine), ou on le garde comme simple clin d'œil ?
-2. Le « tu » réservé aux réseaux sociaux, jamais sur le site : d'accord ?
-3. Les deux ou trois accroches que tu préfères, ou ce qui te manque.
-4. Les trois traits (habile, franche, joueuse) te ressemblent-ils ?
+Elles restent révisables quand les maquettes les mettront en situation.
+
+## Décisions du propriétaire (09/12/2026)
+
+1. Rituel du mercredi : **tenu**, chaque semaine.
+2. « Tu » : **réseaux sociaux seulement**.
+3. Accroches : le propriétaire n'en a pas ; Claude propose les trois ci-dessus pour l'instant.

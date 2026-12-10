@@ -8,7 +8,7 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 
 **Redesign (phase 8, sur `preview`, commencée le 09/12/2026)** : audit fait (`docs/redesign/audit.md`), brief créatif fait (`docs/redesign/brief.md`). **Ne plus fusionner `preview` dans `main` avant la fin de la phase 8.**
 
-**Prochaine action** : 8.2 plateforme de marque et ton (brouillon à relire par le propriétaire). Le propriétaire envoie le lien ou une capture du concept « Velour » vu sur Dribbble. Réseaux sociaux : voir `docs/reseaux-sociaux.md`.
+**Prochaine action** : le propriétaire génère dans Google Flow les 9 images de `docs/redesign/images/consignes.md` et les dépose dans `docs/redesign/images/recues/` ; il dépose des captures du concept « Velour » dans `docs/redesign/references/` (Dribbble bloque la lecture automatique). Ensuite : relecture des images (fin de 8.3), puis logos et planches des trois pistes (8.4). Réseaux sociaux : voir `docs/reseaux-sociaux.md`.
 
 ## Décisions en attente
 
@@ -162,8 +162,8 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
 ### Phase 8 — Redesign de la boutique et de la marque (sur `preview`)
 - [x] 8.0 Audit du design actuel : `docs/redesign/audit.md`, captures dans `docs/redesign/audit/` (Pixel 7 et 1440 px : accueil, catalogue, fiche, personnalisation, « Qui sommes-nous »)
 - [x] 8.1 Brief créatif : `docs/redesign/brief.md`, réponses du propriétaire du 09/12/2026 intégrées
-- [ ] 8.2 Plateforme de marque et ton (brouillon dans `docs/redesign/marque.md`, à relire)
-- [ ] 8.3 Consignes d'images pour Nano Banana 3 (Google Flow)
+- [x] 8.2 Plateforme de marque et ton : `docs/redesign/marque.md`. Décidé le 09/12/2026 : rituel du mercredi tenu chaque semaine, « tu » sur les réseaux seulement, accroches proposées par Claude (« Votre nom dessus. », « Offrez ce qui n'existe qu'une fois. », « Ce mercredi, c'est pour vous. »)
+- [ ] 8.3 Consignes d'images pour Nano Banana 3 (Google Flow) : première série écrite (`docs/redesign/images/consignes.md`, 9 images pour les trois pistes de `docs/redesign/directions.md`), en attente des images du propriétaire
 - [ ] 8.4 Trois directions d'identité
 - [ ] 8.5 Identité finale et charte
 - [ ] 8.6 Design system en code
