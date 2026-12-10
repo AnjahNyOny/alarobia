@@ -8,7 +8,7 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 
 **Redesign (phase 8, sur `preview`, commencée le 09/12/2026)** : audit fait (`docs/redesign/audit.md`), brief créatif fait (`docs/redesign/brief.md`). **Ne plus fusionner `preview` dans `main` avant la fin de la phase 8.**
 
-**Prochaine action** : le propriétaire génère dans Google Flow les 12 images de `docs/redesign/images/consignes.md` et les dépose dans `docs/redesign/images/recues/` . Captures du concept « Velour » reçues et analysées (`docs/redesign/references/LISEZMOI.md`) ; sa grammaire est reportée dans les trois pistes. Ensuite : relecture des images (fin de 8.3), puis logos et planches des trois pistes (8.4). Réseaux sociaux : voir `docs/reseaux-sociaux.md`.
+**Prochaine action** (pause du 10/12/2026, reprise à la prochaine session) : choisir la palette parmi les trois lots de `docs/redesign/palettes/` (A à D, E à H, I ; le propriétaire n'a rien retenu ; ses favoris proposés par Claude : C violet tampon, G fuchsia, ou I rouge en accent avec la marque en encre ; il pense peut-être mélanger). Le logo est décidé (étiquette B3 à fente, « ar » en minuscules, Bricolage Grotesque, Archivo en appoint) : tout est résumé dans `docs/redesign/logo/choix.md`. Ensuite : la charte (8.5), puis les images de 8.3 que le propriétaire génère dans Google Flow (`docs/redesign/images/consignes.md`, dépôt dans `docs/redesign/images/recues/`). Réseaux sociaux : voir `docs/reseaux-sociaux.md`.
 
 ## Décisions en attente
 
