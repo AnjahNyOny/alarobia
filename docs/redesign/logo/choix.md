@@ -8,7 +8,7 @@ Résumé pour la charte (tâche 8.5). Les dessins sont dans les dossiers `etique
 | --- | --- | --- |
 | Forme | On garde l'idée de l'étiquette, modernisée ; la piste Parasol est abandonnée | 10/12 |
 | Variante | **B3** : étiquette portrait pointée vers le haut, fente de sac à la place de l'œillet (se lit aussi comme un panier) | 10/12 |
-| Lettres | **« ar »** en minuscules, évidées (le fond traverse), pas « al » | 10/12 |
+| Lettres | **« ar »** en minuscules, évidées (le fond traverse), pas « al ». Casse confirmée contre « Ar » et « AR » ; dans le mot, le « ar » de al**ar**obia peut se colorer en accent. Le prix reste « Ar » (la monnaie) | 10/12 |
 | Police du logo | **Bricolage Grotesque** (opsz 96, wdth 100, wght 800), dessinée en tracés | 10/12 |
 | Archivo | Reste utilisée « dans certains cas » (les cas restent à fixer, voir ci-dessous) | 10/12 |
 
