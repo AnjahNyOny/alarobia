@@ -1,0 +1,90 @@
+{
+ "commun": {
+  "kraft": "#C9A27A",
+  "succes": "#177A4F",
+  "erreur": "#C8202F"
+ },
+ "commun_mesures": {
+  "succes sur blanc": 5.3,
+  "erreur sur blanc": 5.7
+ },
+ "palettes": [
+  {
+   "id": "E",
+   "nom": "Vanille et brun",
+   "idee": "Le jaune de la vanille de Madagascar sur un brun presque noir. Chaud, gourmand, sans terracotta. Le jaune ne s'écrit jamais seul sur blanc : un brun foncé « gousse » le remplace pour les liens.",
+   "fond": "#FFFFFF",
+   "surface": "#F3F2EC",
+   "encre": "#1A120B",
+   "accent": "#FFC81E",
+   "second": "#8A5A00",
+   "second_nom": "Gousse",
+   "sur_accent": "#1A120B",
+   "mesures": {
+    "encre sur fond": 18.5,
+    "encre sur surface": 16.5,
+    "accent sur fond (graphisme, 3 minimum)": 1.6,
+    "texte sur accent (bouton)": 11.9,
+    "gousse sur fond (texte, lien)": 5.9,
+    "kraft avec encre": 7.9
+   }
+  },
+  {
+   "id": "F",
+   "nom": "Lagon et corail",
+   "idee": "Le turquoise des lagons de la côte, un corail en renfort. Frais, clair, le plus « vacances » : à voir si ça sert l'objet personnalisé.",
+   "fond": "#FFFFFF",
+   "surface": "#E7F3F2",
+   "encre": "#0A2A2F",
+   "accent": "#00A396",
+   "second": "#FF6B57",
+   "second_nom": "Corail",
+   "sur_accent": "#0A2A2F",
+   "mesures": {
+    "encre sur fond": 15.2,
+    "encre sur surface": 13.4,
+    "accent sur fond (graphisme, 3 minimum)": 3.1,
+    "texte sur accent (bouton)": 4.8,
+    "encre sur second": 5.4,
+    "kraft avec encre": 6.4
+   }
+  },
+  {
+   "id": "G",
+   "nom": "Fuchsia et nuit",
+   "idee": "Le fuchsia des bougainvilliers sur un noir prune. Plus saturé que le rose de B, plus chaud que le violet de C.",
+   "fond": "#FFFFFF",
+   "surface": "#FCEEF5",
+   "encre": "#1A0A14",
+   "accent": "#E4007C",
+   "second": null,
+   "sur_accent": "#FFFFFF",
+   "mesures": {
+    "encre sur fond": 19.1,
+    "encre sur surface": 17.0,
+    "accent sur fond (graphisme, 3 minimum)": 4.6,
+    "texte sur accent (bouton)": 4.6,
+    "kraft avec encre": 8.1
+   }
+  },
+  {
+   "id": "H",
+   "nom": "Étal de nuit",
+   "idee": "Le site en sombre : fond noir, texte clair, un vert pomme acide. Les objets personnalisés ressortent, le logo passe en blanc. Un choix de thème, pas seulement de couleur.",
+   "fond": "#121212",
+   "surface": "#1F1F1F",
+   "encre": "#F5F5F2",
+   "accent": "#B8F53C",
+   "second": null,
+   "sombre": true,
+   "sur_accent": "#121212",
+   "mesures": {
+    "texte clair sur fond": 17.2,
+    "encre sur surface": 15.1,
+    "accent sur fond (graphisme, 3 minimum)": 14.4,
+    "texte sur accent (bouton)": 14.4,
+    "kraft avec encre": 8.0
+   }
+  }
+ ]
+}
