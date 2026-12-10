@@ -1,0 +1,87 @@
+{
+ "commun": {
+  "kraft": "#C9A27A",
+  "succes": "#177A4F",
+  "erreur": "#C8202F"
+ },
+ "commun_mesures": {
+  "succes sur blanc": 5.3,
+  "erreur sur blanc": 5.7
+ },
+ "palettes": [
+  {
+   "id": "A",
+   "nom": "Encre et piment",
+   "idee": "Noir et blanc, un seul feu : le piment. La plus proche de la grammaire de la référence Velour, donc la plus nette.",
+   "fond": "#FFFFFF",
+   "surface": "#F1F1ED",
+   "encre": "#0F0F0F",
+   "accent": "#FF4B12",
+   "second": null,
+   "sur_accent": "#0F0F0F",
+   "mesures": {
+    "encre sur fond": 19.2,
+    "encre sur surface": 16.9,
+    "accent sur fond (graphisme, 3 minimum)": 3.4,
+    "texte sur accent (bouton)": 5.7,
+    "kraft avec encre": 8.2
+   }
+  },
+  {
+   "id": "B",
+   "nom": "Vert bouteille et rose peint",
+   "idee": "Le vert foncé des bouteilles et des pousse-pousse peints, un rose franc. Deux jaunes d'enseigne en renfort.",
+   "fond": "#FFFFFF",
+   "surface": "#EBF1ED",
+   "encre": "#0E3B2E",
+   "accent": "#FF7AA8",
+   "second": "#FFD23F",
+   "sur_accent": "#0E3B2E",
+   "mesures": {
+    "encre sur fond": 12.5,
+    "encre sur surface": 10.9,
+    "accent sur fond (graphisme, 3 minimum)": 2.4,
+    "texte sur accent (bouton)": 5.1,
+    "encre sur second": 8.6,
+    "kraft avec encre": 5.3
+   }
+  },
+  {
+   "id": "C",
+   "nom": "Violet tampon",
+   "idee": "L'encre violette des tampons de bureau. Sobre, très lisible, étrange pour une boutique : ce qui la rend reconnaissable.",
+   "fond": "#FFFFFF",
+   "surface": "#F1EEFB",
+   "encre": "#1E1A2E",
+   "accent": "#5B2EE5",
+   "second": null,
+   "sur_accent": "#FFFFFF",
+   "mesures": {
+    "encre sur fond": 16.9,
+    "encre sur surface": 14.8,
+    "accent sur fond (graphisme, 3 minimum)": 7.1,
+    "texte sur accent (bouton)": 7.1,
+    "kraft avec encre": 7.2
+   }
+  },
+  {
+   "id": "D",
+   "nom": "Cobalt et citron",
+   "idee": "Un bleu électrique et un jaune acide : la plus vive, la plus jeune. Se démarque, mais le plus « startup ».",
+   "fond": "#FFFFFF",
+   "surface": "#EFF0F8",
+   "encre": "#0F0F0F",
+   "accent": "#2D3DFF",
+   "second": "#D7F34A",
+   "sur_accent": "#FFFFFF",
+   "mesures": {
+    "encre sur fond": 19.2,
+    "encre sur surface": 16.9,
+    "accent sur fond (graphisme, 3 minimum)": 6.5,
+    "texte sur accent (bouton)": 6.5,
+    "encre sur second": 15.3,
+    "kraft avec encre": 8.2
+   }
+  }
+ ]
+}
