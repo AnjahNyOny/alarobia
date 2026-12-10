@@ -24,11 +24,17 @@ class _Pen(SVGPathPen):
         self._lastX, self._lastY = x, y
 
 
+REMOVE_OVERLAP = False  # vrai : fusionne les contours qui se chevauchent (Bricolage), requis pour le remplissage evenodd (skia-pathops)
+
+
 @lru_cache(maxsize=None)
 def _instance(path, axes_items):
     f = TTFont(path)
     if "fvar" in f:
-        f = instancer.instantiateVariableFont(f, dict(axes_items))
+        if REMOVE_OVERLAP:
+            f = instancer.instantiateVariableFont(f, dict(axes_items), overlap=instancer.OverlapMode.REMOVE)
+        else:
+            f = instancer.instantiateVariableFont(f, dict(axes_items))
     return f
 
 

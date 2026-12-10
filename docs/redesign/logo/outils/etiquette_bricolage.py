@@ -6,6 +6,8 @@ Remplace la police des scripts etiquette_b/c/d/e avant de les importer : ils éc
 import sys
 font, out = sys.argv[1], sys.argv[2]
 sys.argv = [sys.argv[0], font, out]
+import glyphs
+glyphs.REMOVE_OVERLAP = True   # les glyphes de Bricolage se chevauchent : sans cela, evenodd les troue
 import etiquette as e
 import etiquette_b as b
 
