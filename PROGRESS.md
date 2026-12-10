@@ -162,7 +162,7 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
 ### Phase 8 — Redesign de la boutique et de la marque (sur `preview`)
 - [x] 8.0 Audit du design actuel : `docs/redesign/audit.md`, captures dans `docs/redesign/audit/` (Pixel 7 et 1440 px : accueil, catalogue, fiche, personnalisation, « Qui sommes-nous »)
 - [x] 8.1 Brief créatif : `docs/redesign/brief.md`, réponses du propriétaire du 09/12/2026 intégrées
-- [ ] 8.2 Plateforme de marque et ton
+- [ ] 8.2 Plateforme de marque et ton (brouillon dans `docs/redesign/marque.md`, à relire)
 - [ ] 8.3 Consignes d'images pour Nano Banana 3 (Google Flow)
 - [ ] 8.4 Trois directions d'identité
 - [ ] 8.5 Identité finale et charte
