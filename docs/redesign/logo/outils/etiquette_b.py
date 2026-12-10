@@ -111,7 +111,8 @@ def ecrire(nom, paths, accent, marge=4):
         open(os.path.join(OUT, f"{nom}-noir.svg"), "w").write(svg(noir))
 
 
-for nom, fn in [("b1-ar", v1), ("b2-ar-curseur", v2), ("b3-ar-fente", v3), ("b4-ar-anse", v4), ("b5-ar-panier", v5)]:
-    paths, accent = fn()
-    ecrire(nom, paths, accent)
-    print(nom)
+if __name__ == '__main__':
+    for nom, fn in [("b1-ar", v1), ("b2-ar-curseur", v2), ("b3-ar-fente", v3), ("b4-ar-anse", v4), ("b5-ar-panier", v5)]:
+        paths, accent = fn()
+        ecrire(nom, paths, accent)
+        print(nom)
