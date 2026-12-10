@@ -519,6 +519,82 @@ Suite de la tâche 7.18 sur le second vêtement déjà publié : ajout des taill
 
 ---
 
+## Phase 8 — Redesign de la boutique et de la marque (décidée le 09/12/2026)
+
+Le propriétaire trouve que le site « fait design de 2012 » et demande un redesign complet de la boutique et de la marque, logo et palette compris, mené comme dans une vraie équipe de design. Travail sur la branche `redesign`, partie de `preview` au commit `f44821d` (`main` y était déjà entièrement contenu).
+
+**Décisions du propriétaire (09/12/2026)** : spécialiste de l'objet personnalisé, le reste du catalogue en complément ; moderne et attirant, minimaliste mais original, oser ; on garde Alarobia et l'idée du marché ; images générées par Nano Banana 3 ; la boutique seulement, pas le back-office.
+
+**Méthode** : on n'écrit pas de code d'interface avant que la direction (8.4) et les maquettes fil de fer (8.7) soient validées. Chaque étape de design se termine par un livrable que le propriétaire valide. Les planches et les maquettes sont présentées en pages privées (artefacts), les décisions écrites dans `docs/redesign/`. Skills : `frontend-design` (direction, clichés, critique sur capture d'écran), `logo-design` (logo, essais, planches, déclinaisons), `writing-plans` (détail des tâches de construction).
+
+### Contraintes propres à la phase 8
+- Celles de tout le plan (trois langues, 320 px, AA, `prefers-reduced-motion`, Android modeste et 3G) et de `CLAUDE.md`, y compris la liste des clichés à ne pas refaire.
+- **Back-office** : non redessiné, mais il partage `globals.css`. Les nouveaux jetons ne doivent pas le rendre illisible : contrôle sur captures à chaque changement de jetons.
+- **Polices** : toute nouvelle famille ou largeur demande son sous-ensemble (`scripts/police-archivo.py` comme modèle), ses polices de remplacement calibrées (`fallback-font.test.ts`) et l'import depuis la page pour rester dans le CSS écrit dans le HTML (`e2e/performance.spec.ts`).
+- **Poids** : l'accueil et le catalogue ne doivent pas peser plus qu'avant le redesign. Mesure de référence prise en 8.6, avant tout changement de code.
+- **Nano Banana 3** : modèle `gemini-nano-banana-3` de l'API Gemini, offre payante uniquement. La clé (`GEMINI_API_KEY`) va dans `.env.secrets.local` (lu par `--env-file`), jamais dans un fichier que Next charge ni dans git. Images optimisées (WebP ou AVIF, `next/image`) avant d'entrer dans `public/`.
+- **Envois sur GitHub** : vérifier dans Netlify qu'un envoi de `redesign` ne déclenche pas de mise en ligne payante avant de pousser la branche. Fusion dans `preview` en 8.10, dans `main` à la demande du propriétaire.
+
+### 8.0 Audit du design actuel (fait le 09/12/2026)
+- **Livrable** : `docs/redesign/audit.md` et captures dans `docs/redesign/audit/`.
+
+### 8.1 Brief créatif
+- **Livrable** : `docs/redesign/brief.md` : positionnement, cibles, promesse, principes, garde-fous, ce qu'on garde et ce qu'on jette, critères de réussite mesurables.
+- **Fin** : brief validé par le propriétaire, questions ouvertes tranchées. `CLAUDE.md` (description du projet et règles de design) mis à jour en conséquence.
+
+### 8.2 Plateforme de marque et ton
+- **Livrable** : `docs/redesign/marque.md` : promesse, personnalité (trois adjectifs, et leur contraire à éviter), ton en fr, en et mg (vouvoiement ou tutoiement), place du marché et du mercredi dans la marque, 5 à 10 accroches candidates.
+- **Fin** : validé par le propriétaire.
+
+### 8.3 Fabrique d'images Nano Banana 3
+- **Fichiers** : `scripts/images/generer.mjs` (appel de l'API, une image par entrée), `docs/redesign/images/*.json` (une consigne par image : texte, format, images de référence, graine si disponible), sorties brutes dans `docs/redesign/images/sorties/` (ignorées par git au-delà des images retenues).
+- **Logique testée** : construction de la requête à partir d'un fichier JSON (fonction pure, test Vitest), refus clair si la clé manque, journal du nombre d'images et du coût estimé à chaque lancement.
+- **Premier usage** : les images des trois directions de 8.4.
+- **Fin** : une image générée, relue, et le coût réel de l'essai noté dans `PROGRESS.md`.
+
+### 8.4 Trois directions d'identité
+- **Méthode** : skill `logo-design` (brief, idées, choix du type de marque, SVG géométrique, essais) et skill `frontend-design` (plan de jetons, relecture contre les clichés avant de dessiner).
+- **Chaque direction** : un logo (complet et pictogramme), une palette de 4 à 6 couleurs nommées avec contrastes mesurés, un couple de polices (avec leur poids en ko), deux ou trois images Nano Banana 3, et une application, le premier écran mobile de l'accueil et de la fiche produit.
+- **Essais du logo** : 16 px, une couleur, en négatif, sur photo.
+- **Livrable** : une planche par direction en page privée, plus `docs/redesign/directions.md`.
+- **Fin** : le propriétaire choisit une direction (ou un mélange argumenté).
+
+### 8.5 Identité finale et charte
+- **Fichiers** : `src/components/logo.tsx`, `src/app/icon.svg`, `src/app/apple-icon.png`, `public/og.png` (et son générateur), `docs/redesign/charte.md`, fichiers sources du logo dans `docs/redesign/logo/`.
+- **Livrable** : logo en trois versions (complet, pictogramme seul, une couleur), palette, typographie, règles d'usage des images et du logo.
+- **Fin** : essais du logo repassés sur la version finale, charte validée.
+
+### 8.6 Design system en code
+- **Avant tout changement** : mesure de référence du poids et des temps (`scripts/poids-pages.mjs`, `scripts/mesure-telephone.mjs`), notée dans `PROGRESS.md`.
+- **Fichiers** : `src/app/globals.css` (jetons : couleurs, échelle typographique, espacements, rayons, mouvement), `src/app/fonts/`, `src/components/ui/` (composants rhabillés), une page de référence des composants visible seulement en développement.
+- **Tests** : un test Vitest vérifie le contraste AA de chaque paire texte/fond déclarée dans les jetons ; `fallback-font.test.ts` et `e2e/performance.spec.ts` passent.
+- **Fin** : page de référence revue sur captures ; back-office contrôlé sur captures.
+
+### 8.7 Parcours et maquettes fil de fer
+- **Écrans** : accueil, catalogue, fiche produit avec personnalisation, panier et commande, à 390 px puis 1440 px. Organisation des rayons revue (les objets personnalisables d'abord).
+- **Livrable** : maquettes fil de fer en page privée, parcours « découvrir → personnaliser → commander » écrit dans `docs/redesign/parcours.md`.
+- **Fin** : validé par le propriétaire. Les tâches 8.8 sont alors détaillées avec le skill `writing-plans`.
+
+### 8.8 Construction, page par page
+Une tâche par lot, chacune confiée à `developpeur` puis vérifiée par `verificateur` (tests à jour, trois langues, captures à 320, 390, 768 et 1440 px), un commit par lot :
+- **8.8a** En-tête, navigation mobile, pied de page.
+- **8.8b** Accueil.
+- **8.8c** Catalogue et carte produit.
+- **8.8d** Fiche produit et personnalisation.
+- **8.8e** Panier, commande, confirmation.
+- **8.8f** Compte, connexion, inscription, aide, « Qui sommes-nous », mentions légales, 404.
+
+### 8.9 Photos produit Nano Banana 3
+- Photos des produits publiés et personnalisables d'abord : une vue studio dans la nouvelle direction, une vue en situation avec la personnalisation visible.
+- **Fin** : images optimisées, poids des pages dans le budget de 8.6.
+
+### 8.10 Recette et mise en ligne
+- Critères de réussite du brief vérifiés un par un (dont le test des 5 secondes fait par le propriétaire), suite complète de tests, mesure en 3G comparée à la référence de 8.6.
+- Gabarits des réseaux sociaux (skill `post-reseaux`) et images de profil passés à la nouvelle identité.
+- Fusion dans `preview` (aperçu en ligne), puis dans `main` à la demande du propriétaire.
+
+---
+
 ## Ce que ce plan ne fait pas
 
 - Pas de place de marché à plusieurs vendeurs : un seul vendeur, le propriétaire.

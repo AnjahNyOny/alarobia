@@ -6,7 +6,9 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 
 **Réseaux sociaux** (hors plan, commencé le 28/11/2026) : état, circuit Claude → propriétaire → Muse et prochaines étapes dans [docs/reseaux-sociaux.md](docs/reseaux-sociaux.md).
 
-**Prochaine action** : vérifier l'aperçu `https://preview--alarobia-shop.netlify.app/fr/products/short-en-coton-tsara`, puis relire les nouveaux textes malgaches (section « Décisions en attente ») ou fusionner `preview` dans `main` pour mettre les tailles du t-shirt et du short en ligne (à la demande du propriétaire). Ensuite : région des fonctions Netlify à relever (7A), 7C et 7D quand il les demande. Réseaux sociaux : voir `docs/reseaux-sociaux.md`.
+**Redesign (phase 8, branche `redesign`, commencée le 09/12/2026)** : audit fait (`docs/redesign/audit.md`), brief créatif en brouillon (`docs/redesign/brief.md`).
+
+**Prochaine action** : le propriétaire relit le brief de la tâche 8.1 et répond à ses quatre questions ; il ajoute une clé `GEMINI_API_KEY` (offre payante) dans `.env.secrets.local` pour la tâche 8.3. Avant le redesign, sur `preview` : vérifier l'aperçu du short, relire les textes malgaches en attente, fusion dans `main` à sa demande. Réseaux sociaux : voir `docs/reseaux-sociaux.md`.
 
 ## Décisions en attente
 
@@ -59,6 +61,7 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 | 28/11/2026 | Réseaux sociaux : personnalisation montrée en **2D** sur les réseaux (la 3D a déçu le propriétaire). Visuels fabriqués par des gabarits en code (`scripts/reseaux/fabriquer.mjs`, un fichier JSON par post), voix off Piper en français, voix `siwis`, sous-titres incrustés. L'artefact Design de Claude ne sert qu'à explorer une nouvelle direction. Présentation publiée le 28/11 sur Facebook et Instagram. |
 | 28/11/2026 | Personnalisation en 2D sur le site (tâche 7.16), mise en ligne à la demande du propriétaire. En production, les brouillons gourde, carnet et tote ne sont plus personnalisables ; t-shirt et short le deviennent seulement si le propriétaire les configure et les publie. |
 | 28/11/2026 | Variantes de produit (tâche 7.18) : le propriétaire choisit l'option complète (table `ProductVariant` avec stock suivi par taille) et commence par le T-shirt Essentiel blanc (`S`, `M`, `L`, `XL`), avec choix de taille obligatoire sans présélection. `contactEmail` mis à jour en production par le propriétaire. |
+| 09/12/2026 | Redesign de la boutique et de la marque (phase 8) sur la branche `redesign`. Positionnement : spécialiste de l'objet personnalisé, le reste du catalogue en complément. Ambition : moderne et attirant, minimaliste mais original, oser (le site actuel « fait design de 2012 »). On garde le nom Alarobia et l'idée du marché. Images générées par Nano Banana 3 (`gemini-nano-banana-3`, API Gemini, offre payante). Périmètre : la boutique, pas le back-office. |
 
 ## Avancement
 
@@ -155,6 +158,19 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
 - [x] 7.19 Tailles du Short en coton Tsara (`S`, `M`, `L`, `XL`), sur `preview`. Variantes `S : 12`, `M : 20`, `L : 18`, `XL : 10` dans `prisma/catalog.mjs` et migration de données idempotente `7_tailles_short` (répartition proportionnelle sans écraser les tailles déjà saisies dans le back-office). Vérifié : `npm run lint`, `npx tsc --noEmit`, **51 fichiers / 737 tests unitaires** (dont `demo-catalog.test.ts` et application/idempotence de `7_tailles_short` dans `migrations.test.ts`), `npm run build` propre (`tsconfig.json` intact), `npm run db:seed` (`28 produits, 8 clients, 67 commandes`), **156 parcours navigateur sur 156** (dont nouveau test sur le short dans `e2e/tailles.spec.ts`), captures relues à 390 px et 1440 px (Photos et Personnaliser).
 
 7B (e-mails et SMS, services gratuits uniquement), 7C (Mobile Money par API) et 7D (avant d'annoncer le site) : à détailler quand le propriétaire les demande.
+
+### Phase 8 — Redesign de la boutique et de la marque (branche `redesign`)
+- [x] 8.0 Audit du design actuel : `docs/redesign/audit.md`, captures dans `docs/redesign/audit/` (Pixel 7 et 1440 px : accueil, catalogue, fiche, personnalisation, « Qui sommes-nous »)
+- [ ] 8.1 Brief créatif (brouillon dans `docs/redesign/brief.md`, à valider)
+- [ ] 8.2 Plateforme de marque et ton
+- [ ] 8.3 Fabrique d'images Nano Banana 3
+- [ ] 8.4 Trois directions d'identité
+- [ ] 8.5 Identité finale et charte
+- [ ] 8.6 Design system en code
+- [ ] 8.7 Parcours et maquettes fil de fer
+- [ ] 8.8 Construction page par page (8.8a à 8.8f)
+- [ ] 8.9 Photos produit Nano Banana 3
+- [ ] 8.10 Recette et mise en ligne
 
 ## Points de vigilance (voir PLAN.md)
 
