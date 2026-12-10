@@ -521,9 +521,9 @@ Suite de la tâche 7.18 sur le second vêtement déjà publié : ajout des taill
 
 ## Phase 8 — Redesign de la boutique et de la marque (décidée le 09/12/2026)
 
-Le propriétaire trouve que le site « fait design de 2012 » et demande un redesign complet de la boutique et de la marque, logo et palette compris, mené comme dans une vraie équipe de design. Travail sur la branche `redesign`, partie de `preview` au commit `f44821d` (`main` y était déjà entièrement contenu).
+Le propriétaire trouve que le site « fait design de 2012 » et demande un redesign complet de la boutique et de la marque, logo et palette compris, mené comme dans une vraie équipe de design. Travail directement sur `preview` (décidé le 09/12/2026 : ses déploiements ne coûtent aucun crédit). Conséquence : tant que la phase 8 n'est pas finie, **ne pas fusionner `preview` dans `main`**, sinon un redesign à moitié fait part en ligne. Un correctif urgent pour le site en ligne se fait sur une branche partie de `main`, puis est reporté sur `preview`.
 
-**Décisions du propriétaire (09/12/2026)** : spécialiste de l'objet personnalisé, le reste du catalogue en complément ; moderne et attirant, minimaliste mais original, oser ; on garde Alarobia et l'idée du marché ; images générées par Nano Banana 3 ; la boutique seulement, pas le back-office.
+**Décisions du propriétaire (09/12/2026)** : spécialiste de l'objet personnalisé, le reste du catalogue en complément ; moderne et attirant, minimaliste mais original, oser ; on garde Alarobia et l'idée du marché ; images générées par Nano Banana 3 dans Google Flow par le propriétaire, sur consignes écrites par Claude ; la boutique seulement, pas le back-office. Diaspora : cible secondaire, Madagascar d'abord. Ton : « vous » principalement. Référence : le concept « Velour » (Dribbble), minimaliste avec du style, pas de cases carrées partout.
 
 **Méthode** : on n'écrit pas de code d'interface avant que la direction (8.4) et les maquettes fil de fer (8.7) soient validées. Chaque étape de design se termine par un livrable que le propriétaire valide. Les planches et les maquettes sont présentées en pages privées (artefacts), les décisions écrites dans `docs/redesign/`. Skills : `frontend-design` (direction, clichés, critique sur capture d'écran), `logo-design` (logo, essais, planches, déclinaisons), `writing-plans` (détail des tâches de construction).
 
@@ -532,8 +532,8 @@ Le propriétaire trouve que le site « fait design de 2012 » et demande un rede
 - **Back-office** : non redessiné, mais il partage `globals.css`. Les nouveaux jetons ne doivent pas le rendre illisible : contrôle sur captures à chaque changement de jetons.
 - **Polices** : toute nouvelle famille ou largeur demande son sous-ensemble (`scripts/police-archivo.py` comme modèle), ses polices de remplacement calibrées (`fallback-font.test.ts`) et l'import depuis la page pour rester dans le CSS écrit dans le HTML (`e2e/performance.spec.ts`).
 - **Poids** : l'accueil et le catalogue ne doivent pas peser plus qu'avant le redesign. Mesure de référence prise en 8.6, avant tout changement de code.
-- **Nano Banana 3** : modèle `gemini-nano-banana-3` de l'API Gemini, offre payante uniquement. La clé (`GEMINI_API_KEY`) va dans `.env.secrets.local` (lu par `--env-file`), jamais dans un fichier que Next charge ni dans git. Images optimisées (WebP ou AVIF, `next/image`) avant d'entrer dans `public/`.
-- **Envois sur GitHub** : vérifier dans Netlify qu'un envoi de `redesign` ne déclenche pas de mise en ligne payante avant de pousser la branche. Fusion dans `preview` en 8.10, dans `main` à la demande du propriétaire.
+- **Images** : le propriétaire les génère dans Google Flow (Nano Banana 3, gratuit) à partir des consignes de Claude, et les dépose dans `docs/redesign/images/recues/`. Aucune clé d'API. Images optimisées (WebP ou AVIF, `next/image`) avant d'entrer dans `public/`.
+- **Envois sur GitHub** : `preview` reçoit les lots vérifiés (0 crédit) ; `main` seulement à la demande du propriétaire, une fois la phase finie.
 
 ### 8.0 Audit du design actuel (fait le 09/12/2026)
 - **Livrable** : `docs/redesign/audit.md` et captures dans `docs/redesign/audit/`.
@@ -546,15 +546,14 @@ Le propriétaire trouve que le site « fait design de 2012 » et demande un rede
 - **Livrable** : `docs/redesign/marque.md` : promesse, personnalité (trois adjectifs, et leur contraire à éviter), ton en fr, en et mg (vouvoiement ou tutoiement), place du marché et du mercredi dans la marque, 5 à 10 accroches candidates.
 - **Fin** : validé par le propriétaire.
 
-### 8.3 Fabrique d'images Nano Banana 3
-- **Fichiers** : `scripts/images/generer.mjs` (appel de l'API, une image par entrée), `docs/redesign/images/*.json` (une consigne par image : texte, format, images de référence, graine si disponible), sorties brutes dans `docs/redesign/images/sorties/` (ignorées par git au-delà des images retenues).
-- **Logique testée** : construction de la requête à partir d'un fichier JSON (fonction pure, test Vitest), refus clair si la clé manque, journal du nombre d'images et du coût estimé à chaque lancement.
-- **Premier usage** : les images des trois directions de 8.4.
-- **Fin** : une image générée, relue, et le coût réel de l'essai noté dans `PROGRESS.md`.
+### 8.3 Consignes d'images pour Nano Banana 3 (Google Flow)
+- **Fichiers** : `docs/redesign/images/consignes.md` (règles communes : lumière, cadrage, matières, ce qu'on refuse ; puis une consigne par image, numérotée, avec format et usage), `docs/redesign/images/recues/` (images déposées par le propriétaire, nommées par le numéro de la consigne).
+- **Circuit** : Claude écrit les consignes en anglais (langue la mieux suivie par le modèle), le propriétaire génère dans Flow et dépose les images, Claude les relit sur le fond (mains, texte lisible, objet fidèle, pas de cliché) et réécrit la consigne si besoin.
+- **Fin** : une première série reçue, relue, et les corrections de consigne notées dans le fichier.
 
 ### 8.4 Trois directions d'identité
 - **Méthode** : skill `logo-design` (brief, idées, choix du type de marque, SVG géométrique, essais) et skill `frontend-design` (plan de jetons, relecture contre les clichés avant de dessiner).
-- **Chaque direction** : un logo (complet et pictogramme), une palette de 4 à 6 couleurs nommées avec contrastes mesurés, un couple de polices (avec leur poids en ko), deux ou trois images Nano Banana 3, et une application, le premier écran mobile de l'accueil et de la fiche produit.
+- **Chaque direction** : un logo (complet et pictogramme), une palette de 4 à 6 couleurs nommées avec contrastes mesurés, un couple de polices (avec leur poids en ko), deux ou trois images Nano Banana 3 générées sur les consignes de 8.3, et une application, le premier écran mobile de l'accueil et de la fiche produit.
 - **Essais du logo** : 16 px, une couleur, en négatif, sur photo.
 - **Livrable** : une planche par direction en page privée, plus `docs/redesign/directions.md`.
 - **Fin** : le propriétaire choisit une direction (ou un mélange argumenté).

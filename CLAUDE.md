@@ -1,6 +1,6 @@
 # Alarobia — boutique en ligne
 
-Plateforme e-commerce pour Madagascar : objets du quotidien, catalogue libre (le propriétaire doit pouvoir y vendre ce qu'il veut), personnalisation des produits en 3D, interface en français, anglais et malgache.
+Plateforme e-commerce pour Madagascar, spécialiste de l'objet personnalisé (décidé le 09/12/2026) : le client y met son prénom, sa photo ou sa phrase et voit l'objet avant de payer. Le reste du catalogue vient en complément (catalogue libre : le propriétaire doit pouvoir y vendre ce qu'il veut). Interface en français, anglais et malgache. Clients à Madagascar d'abord, diaspora ensuite.
 
 « Alarobia » signifie mercredi en malgache. Le projet a d'abord été construit sous le nom provisoire « Sève » (boutique généraliste en français, en euros) ; il est en cours de refonte.
 
@@ -117,7 +117,7 @@ scripts/                 mesures (poids, 3G, hydratation), icône, police
 
 ## Règles de design
 
-Identité voulue : un marché malgache du quotidien, pas une boutique « lifestyle » internationale. Le détail (palette, typographie, logo, mise en page) est fixé en phase 2 de `PLAN.md`.
+Identité voulue : l'étal du marché malgache qui grave, brode ou imprime un nom, en ligne. Moderne, minimaliste mais original, qui ose ; pas une boutique « lifestyle » internationale. Une refonte complète (logo, palette, typographie, mise en page) est en cours en phase 8 de `PLAN.md` : son brief, `docs/redesign/brief.md`, fait référence pour toute décision de design. Jusqu'à la tâche 8.5, l'identité de la phase 2 reste en place dans le code.
 
 À ne pas refaire, ce sont les signes d'un design générique relevés par le skill `frontend-design` et présents dans la première version :
 

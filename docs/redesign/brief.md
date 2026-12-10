@@ -1,4 +1,4 @@
-# Brief créatif — redesign d'Alarobia (brouillon du 09/12/2026, à valider)
+# Brief créatif — redesign d'Alarobia (09/12/2026)
 
 Tâche 8.1 de `PLAN.md`. Ce brief fixe ce que la nouvelle identité doit accomplir ; il ne dit pas encore à quoi elle ressemble (tâche 8.4). Une fois validé par le propriétaire, il sert de référence à chaque décision de design, et toute proposition se juge contre lui.
 
@@ -7,7 +7,7 @@ Tâche 8.1 de `PLAN.md`. Ce brief fixe ce que la nouvelle identité doit accompl
 - **Positionnement** : spécialiste de l'objet personnalisé ; le reste du catalogue vient en complément.
 - **Ambition** : moderne et attirant, minimaliste mais original, oser. Le site actuel « fait design de 2012 ».
 - **On garde** le nom Alarobia (« mercredi ») et l'idée du marché.
-- **Images** générées par Nano Banana 3 (Google, `gemini-nano-banana-3`).
+- **Images** générées par Nano Banana 3 dans Google Flow (gratuit) : le propriétaire les génère, Claude écrit les consignes (prompts).
 - **Périmètre** : la boutique. Le back-office n'est pas redessiné.
 
 ## Positionnement proposé
@@ -26,7 +26,7 @@ Le marché reste l'idée de la marque, mais il change de rôle : ce n'était qu'
 | **Celui qui se fait plaisir** | Sa tasse, son t-shirt, sa coque avec son prénom ou sa photo | Rapidité : écrire, voir, commander en moins de deux minutes |
 | **Le groupe** (équipe, association, famille pour un événement) | Le même objet en plusieurs exemplaires | Plus tard : tarifs par quantité. Le design doit le permettre, sans le construire maintenant |
 
-Question ouverte : la diaspora malgache (commande depuis la France pour un proche à Madagascar) est-elle une cible ? Elle justifierait l'anglais et le français soignés, et un parcours « offrir à quelqu'un sur l'île ».
+**Cible secondaire, la diaspora** (décidé le 09/12/2026) : un Malgache de France ou d'ailleurs qui commande pour un proche sur l'île. Les cibles à Madagascar passent d'abord ; le design laisse la place, plus tard, à un parcours « offrir à quelqu'un sur l'île » (adresse du destinataire, message), sans le construire maintenant.
 
 ## Principes de design
 
@@ -62,9 +62,11 @@ Vérifiables avant la mise en ligne (tâche 8.10) :
 - **Zone d'achat** : prix, supplément et total lisibles sans défiler, à côté du bouton.
 - **Mesures** : poids de l'accueil et du catalogue au plus égal à celui d'avant le redesign (`scripts/poids-pages.mjs`), CLS à 0, contrastes AA mesurés, aucun débordement à 320 px dans les trois langues.
 
-## Questions pour le propriétaire
+## Réponses du propriétaire (09/12/2026)
 
-1. La diaspora est-elle une cible ?
-2. Ton : vouvoiement (actuel) ou tutoiement ?
-3. Budget d'images Nano Banana 3 : combien d'euros par mois au plus ? (Ordre de grandeur relevé le 09/12/2026, à confirmer sur la page de tarifs de Google : quelques centimes de dollar par image.)
-4. Trois ou quatre sites, marques ou comptes Instagram dont le style te plaît, même hors de la boutique en ligne.
+1. **Diaspora** : cible, mais secondaire ; Madagascar d'abord.
+2. **Ton** : « vous » principalement ; le « tu » reste possible selon la situation (fixé en 8.2).
+3. **Images** : générées gratuitement par le propriétaire dans Google Flow avec Nano Banana 3 ; Claude fournit les consignes. Pas d'appel d'API, pas de budget.
+4. **Référence** : « Velour », un concept vu sur Dribbble : minimaliste mais avec du style, **pas des cases carrées dans tout le site**. Lien exact ou capture à fournir (plusieurs projets portent ce nom). On en retient des qualités, on ne le copie pas.
+
+Conséquence pour la mise en page : rompre la grille de cartes identiques. Tailles d'images variées, objets détourés qui sortent de leur cadre, vides assumés, rythme de page plutôt qu'une succession de blocs carrés.
