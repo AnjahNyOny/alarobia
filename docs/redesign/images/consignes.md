@@ -4,6 +4,8 @@ Tâche 8.3 de `PLAN.md`. Claude écrit les consignes, le propriétaire génère 
 
 Les consignes sont en anglais : c'est la langue que le modèle suit le mieux.
 
+Chaque piste a quatre images : le geste en situation, l'objet seul, une matière d'ambiance, et un portrait studio à détourer, autour duquel le titre de l'accueil sera composé (grammaire tirée de la référence Velour, voir `../references/LISEZMOI.md`).
+
 ## Mode d'emploi dans Flow
 
 1. Copier le bloc **Base commune**, puis coller à la suite le bloc de l'image voulue.
@@ -38,6 +40,11 @@ Studio product photograph of a plain white cotton t-shirt, laid perfectly flat a
 Close-up of the hand-painted back panel of a pousse-pousse rickshaw in Antsirabe: flat bright pink, yellow and sky-blue paint with visible brush strokes and slight wear, a painted decorative border, and no readable text at all. Shallow depth of field, warm sunlight raking across the paint so the texture shows. Abstract enough to be used as a background.
 ```
 
+**A4 — Portrait studio à détourer, pour le titre de l'accueil** (portrait 3:4)
+```
+Studio portrait of a young Malagasy man, from mid-thigh up, standing relaxed and turned slightly to the side, wearing a plain white cotton t-shirt with the name "HERY" printed large across the chest in chunky bottle-green letters. He looks off-frame, not at the camera, with a calm confident expression. Plain seamless background in flat light grey #E9E9E6, no texture, no props, no shadow on the background, so the figure can be cut out cleanly. Soft frontal light with a gentle edge light, sharp fabric detail.
+```
+
 ---
 
 ## Piste B — Parasol (lumière blanche, cercles)
@@ -59,6 +66,11 @@ Studio product photograph of a natural cotton tote bag standing upright on a low
 Under a white market parasol in Antananarivo, the hands of a Malagasy craftsman press a heat-transfer print onto a white mug resting on a small wooden table. The name "Tiana" is visible on the mug in black letters. The light is soft and white, filtered through the parasol fabric. Only the hands, the mug and the edge of the table are sharp; the busy market behind is a bright, pale blur. No faces.
 ```
 
+**B4 — Portrait studio à détourer, pour le titre de l'accueil** (portrait 3:4)
+```
+Studio portrait of a young Malagasy woman, from the waist up, holding a natural cotton tote bag against her chest with both hands, the name "Fanja" printed on the bag in clean black wide sans-serif letters. She looks slightly down at the bag with a small smile, not at the camera. Plain seamless pure white background, no props, no shadow on the background, so the figure can be cut out cleanly. Soft bright overhead light as if under a white parasol.
+```
+
 ---
 
 ## Piste C — Tampon (encre violette)
@@ -78,6 +90,11 @@ Studio product photograph, seen from directly above, of a closed hardcover noteb
 **C3 — Ambiance, matière de marque** (paysage 16:9)
 ```
 Extreme close-up of violet rubber-stamp ink on off-white paper: several overlapping round stamp impressions, the ink uneven and slightly bleeding into the paper fibres, with no readable text and no numbers. Shallow depth of field, soft side light showing the paper texture. Abstract enough to be used as a background.
+```
+
+**C4 — Portrait studio à détourer, pour le titre de l'accueil** (portrait 3:4)
+```
+Studio portrait of a Malagasy woman in her thirties, from the waist up, holding an off-white hardcover notebook facing the camera, the name "Soa" stamped on its cover in violet ink #5B2EE5 with the uneven edges of a real rubber stamp. She looks at the notebook, not at the camera. Plain seamless off-white paper background #FAFAF7, no props, no shadow on the background, so the figure can be cut out cleanly. Soft window light from the side.
 ```
 
 ---

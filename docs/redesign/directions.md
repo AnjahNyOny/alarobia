@@ -4,7 +4,15 @@ Trois façons de dire la même plateforme (`marque.md`) : **l'étal du marché q
 
 Relu contre les clichés de `CLAUDE.md`, du skill `frontend-design` et du brief (baobab, lémurien, lamba en papier peint, drapeau). Aucune piste ne reprend l'indigo, la latérite ou le raphia de la version actuelle.
 
-Exigence commune, tirée de la référence « Velour » du propriétaire : **pas de cases carrées partout**. Chaque piste a sa propre façon de poser un objet, autre qu'une grille de cartes identiques.
+## Grammaire commune, tirée de Velour
+
+Les captures de la référence du propriétaire sont analysées dans `references/LISEZMOI.md`. Les trois pistes en reprennent la grammaire et changent le vocabulaire :
+
+- **Une forme découpée propre à la piste** au lieu du rectangle, pour les images et les blocs : c'est la réponse au « pas de cases carrées ». Velour coupe les coins en biais ; nous prenons une forme du marché malgache.
+- **Le titre joue avec l'objet personnalisé détouré** : sur l'accueil, l'objet portant un prénom est au centre, et le texte l'entoure.
+- **Base presque monochrome, un seul accent vif et rare.**
+- **Composition aérée et asymétrique**, chaque écran composé plutôt que rempli de cartes.
+- **Rayons en liste typographique géante**, sans compteur d'articles.
 
 ---
 
@@ -13,6 +21,10 @@ Exigence commune, tirée de la référence « Velour » du propriétaire : **pas
 **Le geste** : à Antsirabe, chaque pousse-pousse est peint de couleurs franches et porte un nom écrit à la main, sur l'arrière ou sur la capote. Chacun est unique, et son nom se voit de loin. C'est exactement la promesse : « Votre nom dessus. »
 
 **L'audace** : la couleur. De grands aplats saturés derrière les objets détourés. Chaque rayon ou chaque produit phare a sa couleur, comme chaque pousse-pousse a la sienne.
+
+**La forme découpée** : l'arche de la capote. Images et aplats ont un sommet arrondi en arc, le reste droit. L'arche est assez grande pour qu'un objet détouré en dépasse par le haut.
+
+**Écart assumé avec Velour** : ici, la couleur est abondante, pas rare. Une seule couleur d'aplat par écran garde la sobriété.
 
 | Rôle | Nom | Hex | Contraste mesuré |
 | --- | --- | --- | --- |
@@ -35,6 +47,10 @@ Exigence commune, tirée de la référence « Velour » du propriétaire : **pas
 
 **L'audace** : le cercle. Les objets sont posés sur des disques, pas dans des cartes carrées. Le reste est blanc, noir, net, avec beaucoup de vide.
 
+**La forme découpée** : le disque et le demi-disque (le parasol vu d'en haut, puis de profil). Une photo peut être coupée en demi-cercle, un objet détouré déborde de son disque.
+
+**Piste la plus proche de Velour** (monochrome et un accent rare), donc celle qui doit le plus prouver qu'elle n'est pas une copie : le cercle et le marché vu d'en haut doivent porter l'identité.
+
 | Rôle | Nom | Hex | Contraste mesuré |
 | --- | --- | --- | --- |
 | Fond | Blanc | `#FFFFFF` | |
@@ -55,6 +71,8 @@ Exigence commune, tirée de la référence « Velour » du propriétaire : **pas
 
 **L'audace** : l'empreinte. Le nom du client, les prix et le « payé » de la commande apparaissent comme des marques d'encre légèrement imparfaites. Le reste est une mise en page administrative impeccable, presque sévère, ce qui fait ressortir l'encre.
 
+**La forme découpée** : le bord dentelé du timbre, et le cartouche aux coins rentrés du tampon. Les images principales ont un bord dentelé, les étiquettes de prix sont des cartouches.
+
 | Rôle | Nom | Hex | Contraste mesuré |
 | --- | --- | --- | --- |
 | Fond | Papier | `#FAFAF7` | |
@@ -72,7 +90,7 @@ Exigence commune, tirée de la référence « Velour » du propriétaire : **pas
 
 ## Ce qui reste à faire pour chaque piste
 
-1. Images : le propriétaire génère les 9 images de `images/consignes.md` (trois par piste) dans Flow.
+1. Images : le propriétaire génère les 12 images de `images/consignes.md` (quatre par piste) dans Flow.
 2. Logo : trois propositions par piste avec le skill `logo-design`, essais à 16 px, en une couleur et en négatif.
 3. Planche : logo, palette, typographie, images, et le premier écran mobile de l'accueil et de la fiche produit, en page privée.
 4. Choix du propriétaire.
