@@ -81,7 +81,7 @@ test("zones de livraison : création, validation, visible à la commande, la der
   await page.getByRole("radio", { name: /Nosy Be/ }).check();
   await expect(page.getByText("32 000 Ar")).toBeVisible();
   await page.goto("/fr/help");
-  await expect(page.getByRole("row", { name: /Nosy Be/ })).toContainText("4 à 7 jours ouvrés");
+  await expect(page.locator("#livraison dl > div").filter({ hasText: "Nosy Be" })).toContainText(/20\s000\sAr\s*4 à 7 jours ouvrés/);
 
   // Suppression : la zone disparaît ; on ne peut pas fermer la boutique par mégarde en supprimant la dernière zone ouverte.
   await page.goto("/admin/shipping");

@@ -91,3 +91,25 @@ export function issueSchema(t: ErrorT) {
       .pipe(z.string().min(1, t("issueBodyRequired")).max(ISSUE_BODY_MAX, t("tooLong", { max: ISSUE_BODY_MAX }))),
   });
 }
+
+export const CONTACT_MESSAGE_MAX = 2000;
+
+/**
+ * « Écrivez-nous » (page d'aide). `contact` : un e-mail, ou un numéro malgache ramené à la forme « 034 12 345 67 ».
+ * Les fins de ligne Windows, que le formulaire ajoute à l'envoi, ne comptent que pour un caractère, comme dans le champ.
+ */
+export function contactSchema(t: ErrorT) {
+  const text = z.string().default("");
+  return z.object({
+    message: text
+      .transform((s) => s.replace(/\r\n?/g, "\n").trim())
+      .pipe(z.string().min(1, t("required")).max(CONTACT_MESSAGE_MAX, t("messageTooLong", { max: CONTACT_MESSAGE_MAX }))),
+    contact: text.transform((s, ctx) => {
+      const value = s.trim();
+      const contact = value.includes("@") ? z.email().max(254).safeParse(value.toLowerCase()).data : normalizePhone(value);
+      if (contact) return contact;
+      ctx.addIssue({ code: "custom", message: t(value ? "contactInvalid" : "required") });
+      return z.NEVER;
+    }),
+  });
+}

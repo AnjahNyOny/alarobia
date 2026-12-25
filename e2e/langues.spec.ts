@@ -72,7 +72,7 @@ test("les messages d'erreur suivent la langue de l'adresse", async ({ page }) =>
   for (const [locale, email, password, submit, message] of [
     ["en", "Email address", "Password", "Sign in", "Wrong email or password."],
     ["mg", "Adiresy mailaka", "Teny miafina", "Hiditra", "Diso ny mailaka na ny teny miafina."],
-    ["fr", "Adresse e-mail", "Mot de passe", "Se connecter", "E-mail ou mot de passe incorrect."],
+    ["fr", "Adresse e-mail", "Mot de passe", "Me connecter", "E-mail ou mot de passe incorrect."],
   ]) {
     await page.goto(`/${locale}/login`);
     await page.getByLabel(email).fill("personne@example.com");

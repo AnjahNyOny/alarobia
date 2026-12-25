@@ -18,14 +18,27 @@ test("mobile : pas de défilement horizontal, menu utilisable", async ({ page })
   check();
 });
 
-test("mobile : le tableau des zones de livraison tient dans l'écran", async ({ page }) => {
+test("mobile : les zones de livraison tiennent dans l'écran, prix compris", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
   await page.goto("/help");
-  const table = page.locator("#livraison table");
-  await expect(table).toBeVisible();
-  const box = await table.evaluate((el) => {
-    const c = el.parentElement!;
-    return { container: c.scrollWidth - c.clientWidth, page: document.documentElement.scrollWidth - document.documentElement.clientWidth };
-  });
-  expect(box.container, "défilement horizontal du tableau").toBeLessThanOrEqual(0);
-  expect(box.page, "défilement horizontal de la page").toBeLessThanOrEqual(0);
+  const zones = page.locator("#livraison dl > div");
+  await expect(zones.first()).toBeVisible();
+  for (const zone of await zones.all()) {
+    const right = await zone.evaluate((el) => Math.max(...[...el.children].map((c) => c.getBoundingClientRect().right)));
+    expect(right, (await zone.textContent())!).toBeLessThanOrEqual(320);
+  }
+});
+
+test("mobile : pages d'information et page introuvable sans défilement horizontal à 320 px, dans les trois langues", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const locale of ["fr", "en", "mg"])
+    for (const path of ["/help", "/about", "/legal", "/page-qui-n-existe-pas"]) {
+      await page.goto(`/${locale}${path}`);
+      // Les sections cachent ce qui dépasse : on mesure aussi les titres, que `scrollWidth` de la page ne verrait pas.
+      const over = await page.evaluate(() => {
+        const width = document.documentElement.clientWidth;
+        return [document.documentElement.scrollWidth - width, ...[...document.querySelectorAll("main :is(h1, h2)")].map((el) => el.scrollWidth - el.clientWidth)];
+      });
+      expect(Math.max(...over), `/${locale}${path}`).toBeLessThanOrEqual(1);
+    }
 });

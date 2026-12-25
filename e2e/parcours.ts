@@ -511,7 +511,7 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
     await checkScreen(client, "accueil");
     await (await storeNav(client, t)).getByRole("link", { name: t("nav.signIn"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/login$`));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("auth.loginTitle"));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("auth.title"));
     await checkScreen(client, "connexion");
     await signIn(client, t, CLIENT, "/account");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(pattern(t, "account.hello", { name: ".+" }));
@@ -530,7 +530,7 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
     // Les favoris se trouvent dans l'espace client, sur ordinateur comme sur téléphone.
     await (await storeNav(client, t)).getByRole("link", { name: t("nav.account"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/account$`));
-    await page.getByRole("navigation", { name: t("account.nav") }).getByRole("link", { name: t("account.navWishlist"), exact: true }).click();
+    await page.getByRole("navigation", { name: t("account.nav") }).getByRole("link", { name: t("account.wishlistTitle"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/account/wishlist$`));
     await expect(page.getByRole("heading", { level: 2, name: t("account.wishlistTitle"), exact: true })).toBeVisible();
     await checkScreen(client, "favoris");
@@ -581,7 +581,7 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
   });
 
   await test.step("le favori se retire depuis la liste", async () => {
-    await page.getByRole("navigation", { name: t("account.nav") }).getByRole("link", { name: t("account.navWishlist"), exact: true }).click();
+    await page.getByRole("navigation", { name: t("account.nav") }).getByRole("link", { name: t("account.wishlistTitle"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/account/wishlist$`));
     const heart = page.getByRole("button", { name: t("card.removeWish", { name: favorite.name }), exact: true });
     await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && r.ok()), heart.click()]);
