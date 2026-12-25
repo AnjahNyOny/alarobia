@@ -61,7 +61,7 @@ export async function Vitrine({ produits, reste, rayons, currency, wished }: Pro
     const part = largeur / COLONNE;
     // Dans le coin de la photo, ou dans celui de la colonne pour un objet détouré : jamais sur la création.
     const favori = (
-      <div className={cn("absolute top-0 right-0 z-10 [&>button]:size-11", modele && "[&>button]:top-0 [&>button]:right-0")}>
+      <div className={cn("absolute top-0 right-0 z-10 [&>button]:size-11", modele && "[&>button]:top-0 [&>button]:right-0 [&>button]:bg-transparent")}>
         <WishlistButton productId={produit.id} active={wished.has(produit.id)} name={name} />
       </div>
     );
