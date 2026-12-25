@@ -173,6 +173,7 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
 - [ ] 8.8 Construction page par page
   - [x] 8.8a En-tête, menu du téléphone, pied de page
   - [x] 8.8b Accueil
+  - [x] 8.8c Partie C : connexion, compte, aide, « Qui sommes-nous », mentions, page introuvable
   - [x] Suite, partie A : schéma commun et fiche produit de l'administration
   - [ ] Suite : voir « Suite de la phase 8 » dans `PLAN.md`
 - [ ] 8.9 Photos produit Nano Banana 3
@@ -795,6 +796,18 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Pas mesuré** : temps d'affichage avec `mesure-telephone.mjs`.
 - **À aligner en 8.8e** : l'accueil ajoute 1 jour de fabrication à la date d'exemple, la commande n'en tient pas encore compte.
 - **Malgache à relire** : espaces `home`, `nav` et `footer`.
+
+### 25/12/2026 : compte, connexion, aide et pages d'information (8.8c, partie C)
+
+- **Pages refaites** d'après les maquettes : `/login` et `/register` (une composition, bascule qui garde `?next=`), `/account` et ses sous-pages, `/help`, `/about`, `/legal`, page introuvable et page d'erreur. Aucun changement de base de données.
+- **Bases partagées** : `data-entete` accepte orange, lilas, rose et bleu ; `PageHaut` (haut de page coloré), `Zones` (zones de livraison, accueil et aide), `Field taille="grande"`.
+- **« Écrivez-nous »** (aide) : vrai formulaire (`src/actions/contact.ts`), envoyé à l'adresse des réglages, cinq messages par heure et par adresse, champ piège. Le message n'est pas gardé en base : si l'e-mail ne part pas, la page le dit et donne l'adresse.
+- **« Mes créations »** : tirées des articles personnalisés des commandes, rien en base. Les aperçus enregistrés sont des photos opaques, donc montrés en carrés arrondis.
+- **Écarts avec les maquettes** : connexion par e-mail seulement (la base ne gère pas le téléphone) ; « Mot de passe oublié ? » mène à « Écrivez-nous », aucune réinitialisation n'existe ; « Posez-les sur un autre objet » retiré jusqu'à L'établi ; favoris gardés ; réponse sur la photo ramenée à ce que fait l'outil actuel ; section « Hébergement » gardée. Le bandeau « Modèle à faire relire » disparaît des mentions, mais éditeur et hébergeur restent « à compléter » **avant la mise en ligne**.
+- **Budget de la fiche personnalisable** relevé de 379 à 392 ko (382 mesurés, 377 avant) : la feuille de style commune grossit de 3 ko avec les nouvelles pages. Budget de JavaScript inchangé.
+- **Vérifié** : lint et types propres, tests unitaires au vert, 177 parcours navigateur au vert sur la version compilée (176 au passage complet, le budget de la fiche relancé seul après relèvement). Captures de 320 à 1920 px en français, à 320, 390 et 1440 px en anglais et en malgache pour l'aide et les pages d'information.
+- **Confirmé par le propriétaire le 25/12/2026** : « on refait l'objet à nos frais » et « réponse le jour même, sauf le dimanche ».
+- **Malgache à relire** : espaces `help`, `about`, `legal`, `pages` ; dans `auth` : `title`, `nav`, `haveAccount`, `firstName`, `forgot`, `guest` ; dans `account` : `hello`, `itemCount`, `shippedFor`, `creations*`, `infoTitle`, `address{None,Add}`, `edit`, `back` ; `errors.contact*`, `errors.messageTooLong`, `notices.contactSent`.
 
 ### 25/12/2026 : partie A, réglages des produits et schéma commun
 

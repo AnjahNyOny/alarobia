@@ -27,8 +27,8 @@ async function withNumbers(numbers: Numbers, run: () => Promise<void>) {
 
 /** « En trois gestes », sur l'accueil, dans toutes les langues. */
 const steps = (page: Page) => page.locator('section[aria-labelledby="etapes-titre"]');
-/** Réponse de la question fréquente sur les moyens de paiement. */
-const paymentAnswer = (page: Page) => page.locator("dt", { hasText: "Quels moyens de paiement acceptez-vous ?" }).locator("xpath=following-sibling::dd[1]");
+/** Section « Paiement » de l'aide. */
+const paymentAnswer = (page: Page) => page.locator("#paiement p");
 
 test("seuls les opérateurs dont le numéro est saisi sont annoncés", async ({ page }) => {
   const check = watchErrors(page);
@@ -38,12 +38,12 @@ test("seuls les opérateurs dont le numéro est saisi sont annoncés", async ({ 
     await expect(steps(page)).not.toContainText("Orange Money");
 
     await page.goto("/fr/help");
-    await expect(paymentAnswer(page)).toHaveText(/^MVola ou Airtel Money : après la commande, vous envoyez le montant au numéro indiqué/);
-    await expect(paymentAnswer(page)).toContainText("Vous pouvez aussi payer en espèces à la livraison.");
+    await expect(paymentAnswer(page)).toHaveText(/^MVola ou Airtel Money\s: vous envoyez la somme, on commence à fabriquer\./);
+    await expect(paymentAnswer(page)).toContainText("Ou en espèces, au livreur, en échange du harona.");
     await expect(paymentAnswer(page)).not.toContainText("Orange Money");
 
     await page.goto("/fr/about");
-    await expect(page.getByText("Par MVola ou Airtel Money, ou en espèces quand le colis arrive.")).toBeVisible();
+    await expect(page.getByText("Vous payez par MVola ou Airtel Money, ou en espèces quand le colis arrive.")).toBeVisible();
 
     await page.goto("/fr/products/tasse-en-gres-vato");
     await expect(page.getByText("Paiement par MVola ou Airtel Money, ou à la livraison.")).toBeVisible();
@@ -66,10 +66,12 @@ test("sans numéro Mobile Money, seul le paiement à la livraison est annoncé",
     await expect(steps(page)).not.toContainText(operators);
 
     await page.goto("/fr/help");
-    await expect(paymentAnswer(page)).toHaveText("En espèces, à la livraison : vous payez le livreur quand il vous remet le colis.");
+    await expect(paymentAnswer(page)).toHaveText("En espèces, au livreur, en échange du harona.");
+    // Les remboursements passent par Mobile Money : seule la section du paiement ne doit citer aucun opérateur.
+    await expect(paymentAnswer(page)).not.toContainText(operators);
 
     await page.goto("/fr/about");
-    await expect(page.getByText("En espèces, quand le colis arrive.")).toBeVisible();
+    await expect(page.getByText("Vous payez en espèces, quand le colis arrive.")).toBeVisible();
     await expect(page.getByRole("main")).not.toContainText(operators);
 
     await page.goto("/fr/products/tasse-en-gres-vato");

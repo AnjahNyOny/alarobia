@@ -49,6 +49,9 @@
     "paymentUnavailable": "Ce moyen de paiement n'est pas disponible. Choisissez-en un autre.",
     "paymentClosed": "Cette commande n'attend plus de paiement.",
     "variantRequired": "Choisissez une taille.",
+    "contactInvalid": "Indiquez un e-mail, ou un numéro malgache comme 034 12 345 67.",
+    "messageTooLong": "{max} caractères au plus.",
+    "contactNotSent": "Votre message n'est pas parti. Réessayez dans un moment, ou écrivez directement à {email}.",
     "colorRequired": "Choisissez une couleur.",
     "colorSizeRequired": "Choisissez une couleur et une taille."
   },
@@ -62,7 +65,8 @@
     "wishlistRemoved": "Retiré des favoris.",
     "reviewPublished": "Merci, votre avis est publié.",
     "newsletterDone": "Vérifiez votre boîte : un e-mail de confirmation vient de partir. S'il n'arrive pas, regardez dans vos indésirables.",
-    "referenceSaved": "Référence enregistrée. Nous vérifions votre paiement."
+    "referenceSaved": "Référence enregistrée. Nous vérifions votre paiement.",
+    "contactSent": "Message envoyé, merci. On vous répond vite."
   },
   "address": {
     "fullName": "Nom complet",
@@ -456,35 +460,33 @@
   },
   "auth": {
     "loginTitle": "Connexion",
-    "loginLead": "Retrouvez vos commandes, vos favoris et votre adresse.",
     "email": "Adresse e-mail",
     "password": "Mot de passe",
-    "signIn": "Se connecter",
-    "noAccount": "Pas encore de compte ? <link>Créer un compte</link>",
+    "signIn": "Me connecter",
     "registerTitle": "Créer un compte",
-    "registerLead": "Suivez vos commandes et commandez plus vite la prochaine fois.",
     "fullName": "Nom complet",
     "passwordHint": "8 caractères minimum.",
     "createAccount": "Créer mon compte",
-    "already": "Déjà inscrit ? <link>Se connecter</link>"
+    "title": "Un harona à votre nom.",
+    "nav": "Compte",
+    "haveAccount": "J'en ai un",
+    "firstName": "Votre prénom",
+    "forgot": "Mot de passe oublié ?",
+    "guest": "Commander sans compte"
   },
   "account": {
     "metaTitle": "Mon compte",
-    "hello": "Bonjour, {name}",
+    "hello": "Salut {name}.",
     "signOut": "Se déconnecter",
     "nav": "Espace client",
-    "navOrders": "Commandes",
-    "navWishlist": "Favoris",
-    "navProfile": "Profil et adresse",
     "ordersTitle": "Mes commandes",
     "ordersEmptyTitle": "Aucune commande pour l'instant",
     "ordersEmptyText": "Vos commandes et leur suivi apparaîtront ici.",
     "ordersEmptyCta": "Voir les produits",
-    "orderLine": "{date}, {count, plural, one {# article} other {# articles}}",
     "wishlistTitle": "Mes favoris",
     "wishlistEmptyTitle": "Aucun favori",
     "wishlistEmptyText": "Touchez le cœur d'un produit pour le retrouver ici.",
-    "infoTitle": "Informations",
+    "infoTitle": "Mes informations",
     "infoText": "Votre nom apparaît sur vos avis.",
     "addressTitle": "Adresse de livraison",
     "addressText": "Elle sera proposée par défaut à la commande.",
@@ -495,71 +497,122 @@
     "save": "Enregistrer",
     "currentPassword": "Mot de passe actuel",
     "newPassword": "Nouveau mot de passe",
-    "changePassword": "Modifier le mot de passe"
+    "changePassword": "Modifier le mot de passe",
+    "itemCount": "{count, plural, one {# article} other {# articles}}",
+    "shippedFor": "{status}, {date} chez vous",
+    "creationsTitle": "Mes créations",
+    "creationsText": "Tout ce que vous avez fait faire, gardé ici.",
+    "addressNone": "Pas encore d'adresse enregistrée.",
+    "addressAdd": "Ajouter mon adresse",
+    "edit": "Modifier",
+    "back": "Retour à mon compte"
   },
   "help": {
-    "title": "Livraison, retours et aide",
+    "metaTitle": "Livraison, retours et aide",
     "metaDescription": "Délais et tarifs de livraison par zone, retours et réponses aux questions fréquentes.",
+    "title": "On vous dit tout.",
+    "lead": "La livraison, le paiement, la fabrication, et quoi faire si ça ne va pas.",
     "delivery": "Livraison",
-    "zone": "Zone",
-    "delay": "Délai",
-    "cost": "Tarif",
+    "making": "On fabrique d'abord : 1 jour pour une impression, 2 à 3 jours pour une broderie. Puis on livre :",
     "freeFrom": "La livraison est offerte dès {amount} d'achat, quelle que soit la zone.",
     "deliveryNote": "Nous ne livrons pas le dimanche. Le livreur vous appelle avant de passer : indiquez un numéro où vous êtes joignable et, si possible, un repère près de chez vous.",
-    "returns": "Retours et remboursements",
+    "payment": "Paiement",
+    "pay": "{operators} : vous envoyez la somme, on commence à fabriquer. Ou en espèces, au livreur, en échange du harona.",
+    "payCod": "En espèces, au livreur, en échange du harona.",
+    "faq": "Vos questions",
+    "questions": {
+      "photo": {
+        "q": "Ma photo est-elle assez bonne ?",
+        "a": "Regardez-la sur l'objet avant de commander : si elle paraît floue à l'écran, elle le sera aussi une fois imprimée. Prenez la photo d'origine plutôt qu'une capture d'écran ou une copie reçue par messagerie. Un doute ? <ecrire>Écrivez-nous</ecrire>."
+      },
+      "technique": {
+        "q": "Imprimé ou brodé ?",
+        "a": "L'impression rend toutes les couleurs et les photos. La broderie est cousue au fil, en relief : idéale pour un prénom, une forme, un dessin simple. Elle se fait sur les textiles, à partir de {price}. Le prix monte avec la quantité de fil et le nombre de couleurs."
+      },
+      "time": {
+        "q": "Combien de temps pour fabriquer ?",
+        "a": "Un jour pour un objet imprimé, deux à trois jours pour un objet brodé, selon la pièce. La livraison s'ajoute ensuite. Pour un groupe, on vous donne la date avant que vous payiez."
+      },
+      "mistake": {
+        "q": "Et si le prénom est mal écrit ?",
+        "a": "Si l'erreur vient de nous, on refait l'objet à nos frais. Relisez quand même avant de commander : on fabrique exactement ce que vous écrivez."
+      },
+      "custom": {
+        "q": "Puis-je rendre un objet personnalisé ?",
+        "a": "Un objet à votre nom ne peut être ni repris ni échangé, sauf s'il a un défaut. Les autres objets se rendent sous 30 jours."
+      },
+      "group": {
+        "q": "Comment commander pour un groupe ?",
+        "a": "<ecrire>Écrivez-nous</ecrire> avec l'idée du dessin et la liste des noms et des tailles. On vous répond avec un prix de groupe, avant tout paiement."
+      },
+      "account": {
+        "q": "Puis-je commander sans créer de compte ?",
+        "a": "Oui. Une adresse e-mail et un numéro de téléphone suffisent. Créer un compte permet en plus de suivre vos commandes et d'enregistrer votre adresse."
+      },
+      "promo": {
+        "q": "Comment utiliser un code promo ?",
+        "a": "Saisissez-le dans le harona, avant de passer la commande. La réduction s'affiche tout de suite dans le récapitulatif. Un seul code par commande."
+      },
+      "soldOut": {
+        "q": "Un article est épuisé, reviendra-t-il ?",
+        "a": "La plupart du temps, oui. Ajoutez-le à vos favoris pour le retrouver à votre prochaine visite."
+      },
+      "returns": {
+        "q": "Comment rendre un objet ?"
+      }
+    },
     "r1": "Prévenez-nous sous 30 jours.",
     "r1text": "Écrivez à {email} en indiquant votre numéro de commande.",
     "r2": "Rendez l'article.",
-    "r2text": "Non utilisé, dans son emballage d'origine. Un article personnalisé n'est ni repris ni échangé. Nous convenons avec vous de la façon de le récupérer.",
+    "r2text": "Non utilisé, dans son emballage d'origine. Un article personnalisé n'est ni repris ni échangé, sauf défaut. Nous convenons avec vous de la façon de le récupérer.",
     "r3": "Vous êtes remboursé.",
     "r3text": "Par Mobile Money, sous 5 jours ouvrés après réception de l'article.",
-    "faq": "Questions fréquentes",
-    "q1": "Puis-je commander sans créer de compte ?",
-    "a1": "Oui. Une adresse e-mail et un numéro de téléphone suffisent. Créer un compte permet en plus de suivre vos commandes et d'enregistrer votre adresse.",
-    "q2": "Comment utiliser un code promo ?",
-    "a2": "Saisissez-le dans le panier, avant de passer la commande. La réduction s'affiche tout de suite dans le récapitulatif. Un seul code par commande.",
-    "q3": "Un article est épuisé, reviendra-t-il ?",
-    "a3": "La plupart du temps, oui. Ajoutez-le à vos favoris pour le retrouver à votre prochaine visite.",
-    "q4": "Quels moyens de paiement acceptez-vous ?",
-    "a4": "{operators} : après la commande, vous envoyez le montant au numéro indiqué puis vous recopiez la référence de la transaction. Vous pouvez aussi payer en espèces à la livraison.",
-    "a4Cod": "En espèces, à la livraison : vous payez le livreur quand il vous remet le colis.",
-    "q5": "Comment vous contacter ?",
-    "a5": "Écrivez-nous à {email}. Nous répondons du lundi au samedi."
+    "contact": {
+      "title": "Écrivez-nous",
+      "message": "Votre message",
+      "messagePlaceholder": "Dites-nous tout, avec le numéro de commande si vous l'avez.",
+      "from": "Votre téléphone ou e-mail",
+      "send": "Envoyer",
+      "delay": "Réponse le jour même, sauf le dimanche.",
+      "direct": "Ou par e-mail : <adresse>{email}</adresse>"
+    }
   },
   "about": {
     "metaTitle": "Qui sommes-nous",
     "metaDescription": "Alarobia veut dire mercredi : une boutique en ligne d'objets du quotidien, livrés partout à Madagascar.",
     "title": "Alarobia veut dire mercredi.",
-    "lead": "Dans bien des villes de l'île, le marché porte le nom de son jour. On y revient chaque semaine chercher ce dont la maison a besoin. {name} fait la même chose, en ligne, tous les jours sauf le dimanche.",
     "week": "Les jours de la semaine en malgache",
-    "p1": "Des objets de tous les jours",
-    "p1text": "Vaisselle, paniers, épicerie, soins, petits appareils : ce qui sert vraiment à la maison, pas des objets de vitrine.",
-    "p2": "Des prix en ariary, sans surprise",
-    "p2text": "Le prix affiché est le prix payé. Le tarif et le jour de livraison sont annoncés avant la commande, zone par zone.",
-    "p3": "Payer comme d'habitude",
-    "p3text": "Par {operators}, ou en espèces quand le colis arrive.",
-    "p3textCod": "En espèces, quand le colis arrive.",
-    "cta": "Voir tous les produits"
+    "market": "Le marché porte le nom de son jour",
+    "marketText": "Dans bien des villes de l'île, on va au marché du mercredi avec son harona, et on revient avec ce dont la maison a besoin. Ici, c'est pareil, sauf que tout peut porter votre nom, votre photo ou votre dessin.",
+    "made": "Fait ici, un par un",
+    "madeText": "Chaque objet personnalisé est imprimé ou brodé à Antananarivo, au moment où vous le commandez. Le prix est en ariary, livraison annoncée avant de payer.",
+    "pay": "Vous payez par {operators}, ou en espèces quand le colis arrive.",
+    "payCod": "Vous payez en espèces, quand le colis arrive.",
+    "cupAlt": "Tasse avec le prénom Hery écrit en hauteur",
+    "capAlt": "Casquette jaune avec un harona et le prénom Soa",
+    "yours": "Et le vôtre, il dira quoi ?",
+    "cta": "Personnaliser un objet"
   },
   "legal": {
-    "title": "Mentions légales et CGV",
-    "notice": "Modèle à faire relire et compléter par un professionnel du droit avant toute mise en ligne commerciale.",
+    "title": "Mentions légales et conditions",
     "s1": "Éditeur du site",
-    "s1text": "{name}. Raison sociale, forme juridique, adresse du siège, numéro d'immatriculation et directeur de la publication : à compléter avant la mise en ligne.",
+    "s1text": "{name}. Raison sociale, adresse, numéro d'immatriculation et responsable de la publication : à compléter.",
     "s2": "Hébergement",
-    "s2text": "Nom et adresse de l'hébergeur : à compléter avant la mise en ligne.",
-    "s3": "Conditions générales de vente",
-    "s3text": "Les prix sont indiqués toutes taxes comprises, hors frais de livraison. La vente est conclue à la confirmation de la commande. Vous pouvez nous retourner un article non utilisé dans les 30 jours qui suivent sa réception, sauf article personnalisé : un article imprimé à votre demande n'est ni repris ni échangé.",
-    "s4": "Données personnelles",
-    "s4text": "Les informations collectées servent uniquement au traitement de vos commandes et, si vous y avez consenti, à l'envoi de notre lettre d'information. Vous pouvez demander l'accès, la rectification ou la suppression de vos données à {email}.",
+    "s2text": "Nom et adresse de l'hébergeur : à compléter.",
+    "s3": "Conditions de vente",
+    "s3text": "Les prix sont en ariary, toutes taxes comprises, hors livraison. La vente est conclue à la confirmation de la commande. Un objet personnalisé n'est ni repris ni échangé, sauf défaut. Les autres se rendent sous 30 jours après réception, non utilisés.",
+    "photos": "Vos photos et vos textes",
+    "photosText": "Ils servent à fabriquer votre objet, et à rien d'autre. Vous gardez vos droits, et vous confirmez avoir le droit de les utiliser.",
+    "s4": "Vos informations",
+    "s4text": "Elles servent à traiter la commande, à répondre à vos messages et, si vous l'avez demandé, à vous envoyer notre lettre d'information. Pour les voir, les corriger ou les effacer, écrivez à {email}.",
     "s5": "Cookies",
-    "s5text": "Ce site n'utilise que des cookies strictement nécessaires : votre session, votre panier et votre langue. Aucun traceur publicitaire n'est déposé."
+    "s5text": "Seulement ceux qui font marcher le site : votre session, votre harona, votre langue. Aucune publicité."
   },
   "pages": {
-    "notFoundTitle": "Cette page n'existe pas",
-    "notFoundText": "Le lien est peut-être ancien, ou le produit a été retiré de la vente.",
-    "home": "Retour à l'accueil",
-    "products": "Voir les produits",
+    "notFoundTitle": "Rien dans ce harona.",
+    "notFoundText": "Le lien est ancien, ou l'objet a quitté le marché.",
+    "home": "Retourner au marché",
+    "oops": "oups",
     "errorTitle": "La page n'a pas pu s'afficher",
     "errorText": "Réessayez ; si le problème persiste, revenez dans quelques minutes.",
     "retry": "Réessayer"
@@ -1541,6 +1594,19 @@
     "letter": {
       "footer": "Vous recevez cette lettre parce que vous vous êtes inscrit à la lettre d'information de {shop} et avez confirmé votre adresse.",
       "unsubscribe": "Se désinscrire"
+    },
+    "contact": {
+      "subject": "Message reçu sur le site, {date}",
+      "title": "Un client vous écrit",
+      "from": "Pour lui répondre : {contact}",
+      "language": "Langue du site : {language}",
+      "footerEmail": "Envoyé depuis le formulaire de la page d'aide. Répondre à ce message écrit directement au client.",
+      "footerPhone": "Envoyé depuis le formulaire de la page d'aide. Le client a laissé un téléphone : appelez-le ou envoyez-lui un SMS.",
+      "languages": {
+        "fr": "français",
+        "en": "anglais",
+        "mg": "malgache"
+      }
     }
   }
 }
