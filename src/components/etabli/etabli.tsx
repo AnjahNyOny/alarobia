@@ -11,6 +11,7 @@ import { calqueChoisi, caseDe, couleurDe, enAttente, estBrode, garnie, ongletsDe
 import { glyphesPrets } from "@/lib/etabli/fil";
 import { devis as calculer } from "@/lib/etabli/prix";
 import { POLICES, type ClePolice } from "@/lib/creations/polices";
+import { decrireSupplement } from "@/lib/etabli/resume";
 import { formatDate, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { effacer } from "./brouillon";
@@ -126,7 +127,7 @@ function Calques({ nomDe }: { nomDe: (c: CalqueAtelier) => string }) {
             aria-pressed={c.id === etat.choisi}
             aria-label={mal ? t("calques.aRevoir", { nom: nomDe(c) }) : undefined}
             onClick={() => agir({ type: "choisir", id: c.id })}
-            className={cn("max-w-50 min-h-11 shrink-0 cursor-pointer truncate rounded-full px-3.5 text-[0.9375rem] font-[650]", mal ? "bg-jaune aria-pressed:shadow-[inset_0_0_0_3px_var(--foreground)]" : "hover:bg-foreground/6 aria-pressed:bg-foreground aria-pressed:text-white")}
+            className={cn("max-w-50 min-h-11 shrink-0 cursor-pointer truncate rounded-full px-3.5 text-[0.9375rem] font-[650]", mal ? "bg-jaune aria-pressed:shadow-[inset_0_0_0_3px_var(--foreground)]" : "not-aria-pressed:hover:bg-foreground/6 aria-pressed:bg-foreground aria-pressed:text-white")}
           >
             {nomDe(c)}
           </button>
@@ -247,7 +248,7 @@ function Suite() {
   const n = etat.quantite;
   const unitaire = duServeur?.cle === signature ? duServeur.cents : devis.unitaireCents;
   const plus = unitaire - produit.priceCents;
-  const brodee = devis.lignes.some((l) => l.cle === "broderie");
+  const { quoi, faces } = decrireSupplement(creation);
   const relire = etat.mode === "relire";
   const soucis = relire ? tousLesSoucis() : [];
   const fil = !relire ? devis.fil[etat.face] : undefined;
@@ -260,8 +261,8 @@ function Suite() {
         ? t("prix.detailPlus", {
             nom: produit.nom,
             prix: prix(produit.priceCents),
-            quoi: brodee ? (creation.tressage ? "mixte" : "broderie") : creation.tressage && !creation.devant.calques.length && !creation.dos.calques.length ? "tressage" : "impression",
-            faces: creation.devant.calques.length > 0 && creation.dos.calques.length > 0 ? "deux" : "",
+            quoi,
+            faces,
             plus: prix(plus),
           })
         : t("prix.detail", { nom: produit.nom, prix: prix(produit.priceCents) });

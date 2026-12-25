@@ -40,6 +40,15 @@ export function resumer(creation: CreationClient): ResumeCreation {
   };
 }
 
+/** Ce que le supplément paie, en un mot du message `etabli.prix.detailPlus` ; `faces` : « devant et dos », si les deux sont faites pareil. */
+export function decrireSupplement(creation: CreationClient): { quoi: "impression" | "tressage" | "tressageImpression" | "broderie" | "impressionBroderie" | "mixte" | "tout"; faces: "deux" | "" } {
+  const [devant, dos] = [techniqueDe(creation.devant), techniqueDe(creation.dos)];
+  const emploie = (t: TechniqueFace) => devant === t || dos === t || devant === "mixte" || dos === "mixte";
+  const [imprime, brode, tresse] = [emploie("impression"), emploie("broderie"), creation.tressage !== null];
+  const quoi = brode ? (imprime ? (tresse ? "tout" : "impressionBroderie") : tresse ? "mixte" : "broderie") : tresse ? (imprime ? "tressageImpression" : "tressage") : "impression";
+  return { quoi, faces: devant !== null && devant === dos ? "deux" : "" };
+}
+
 /** Les éléments du résumé, à réunir par des virgules. `t` : l'espace `creation.resume`. */
 export function phrasesResume(t: (cle: string, valeurs?: Record<string, string | number>) => string, r: ResumeCreation): string[] {
   return [

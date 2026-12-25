@@ -27,7 +27,7 @@ export function Relecture({ soucis }: { soucis: readonly Souci[] }) {
   const fait = mots(`technique.${brode ? "broderie" : pose ? "impression" : "tressage"}`);
   const fabrication = devant && dos ? t("deuxFaces", { fait }) : dos ? t("dosSeul", { fait }) : devant && aUnDos(produit) ? t("devantSeul", { fait }) : fait;
   const lignes: { nom: string; valeur: ReactNode; vers?: "objet" | "tressage" | "taille" }[] = [
-    { nom: t("objet"), valeur: `${produit.nom}${TOUS_OBJETS[produit.objet].fixe ? "" : `, ${couleurs(creation.couleur as "blanc").toLowerCase()}`}`, vers: "objet" },
+    { nom: t("objet"), valeur: `${produit.nom}${TOUS_OBJETS[produit.objet].fixe || produit.couleurs.length < 2 ? "" : `, ${couleurs(creation.couleur as "blanc").toLowerCase()}`}`, vers: "objet" },
     ...(creation.tressage ? [{ nom: t("tressage"), valeur: t("tressageValeur", { nom: mots(`tressage.${creation.tressage}`) }), vers: "tressage" as const }] : []),
     { nom: t("fabrication"), valeur: fabrication },
     taille ? { nom: t("taille"), valeur: t("tailleValeur", { taille, n: etat.quantite }), vers: "taille" } : { nom: t("quantite"), valeur: etat.quantite, vers: "taille" },

@@ -1150,7 +1150,7 @@
       "pieces": "{n} pièces",
       "comprend": "La broderie comprend {cm2} cm² de fil et {n, plural, one {# couleur} other {# couleurs}}.",
       "detail": "{nom} {prix}",
-      "detailPlus": "{nom} {prix}, {quoi, select, broderie {broderie} tressage {tressage} mixte {tressage et broderie} other {impression}}{faces, select, deux { devant et dos} other {}} {plus}",
+      "detailPlus": "{nom} {prix}, {quoi, select, broderie {broderie} tressage {tressage} mixte {tressage et broderie} tressageImpression {tressage et impression} impressionBroderie {impression et broderie} tout {tressage, impression et broderie} other {impression}}{faces, select, deux { devant et dos} other {}} {plus}",
       "detailNombre": "{n} × {prix}",
       "detailFil": "{cm2} cm² de fil, {n, plural, one {# couleur} other {# couleurs}}",
       "calcul": "Calcul du prix…",

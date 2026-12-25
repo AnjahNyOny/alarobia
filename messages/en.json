@@ -1150,7 +1150,7 @@
       "pieces": "{n} pieces",
       "comprend": "Embroidery includes {cm2} cm² of thread and {n, plural, one {# colour} other {# colours}}.",
       "detail": "{nom} {prix}",
-      "detailPlus": "{nom} {prix}, {quoi, select, broderie {embroidery} tressage {weave} mixte {weave and embroidery} other {printing}}{faces, select, deux { front and back} other {}} {plus}",
+      "detailPlus": "{nom} {prix}, {quoi, select, broderie {embroidery} tressage {weave} mixte {weave and embroidery} tressageImpression {weave and printing} impressionBroderie {printing and embroidery} tout {weave, printing and embroidery} other {printing}}{faces, select, deux { front and back} other {}} {plus}",
       "detailNombre": "{n} × {prix}",
       "detailFil": "{cm2} cm² of thread, {n, plural, one {# colour} other {# colours}}",
       "calcul": "Working out the price…",

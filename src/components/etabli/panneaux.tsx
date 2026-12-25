@@ -188,7 +188,7 @@ function Polices({ calque }: { calque: Extract<CalqueAtelier, { type: "texte" }>
               aria-label={[t(`polices.${cle}`), texte].filter(Boolean).join(", ")}
               title={t(`polices.${cle}`)}
               onClick={() => agir({ type: "modifier", valeurs: { police: cle } })}
-              className="grid h-11.5 min-w-0 cursor-pointer place-items-center overflow-hidden rounded-[14px] px-1.5 text-lg whitespace-nowrap hover:bg-foreground/5 aria-pressed:bg-foreground aria-pressed:text-white"
+              className="grid h-11.5 min-w-0 cursor-pointer place-items-center overflow-hidden rounded-[14px] px-1.5 text-lg whitespace-nowrap not-aria-pressed:hover:bg-foreground/5 aria-pressed:bg-foreground aria-pressed:text-white"
             >
               <span className={cn("leading-none", cle === "pixel" && "text-[0.6875rem]", (cle === "disco" || cle === "cyber" || cle === "western") && "text-[0.9375rem]", cle === "enseigne" && "font-sans [font-stretch:75%]")} style={{ fontWeight: graisse, ...(cle !== "enseigne" && { fontFamily: `"${famille}", sans-serif` }) }}>
                 {texte || t(`polices.${cle}`)}
@@ -467,7 +467,7 @@ function Taille() {
                 disabled={epuisee}
                 onClick={() => agir({ type: "taille", taille: s })}
                 className={cn(
-                  "h-19.5 min-w-16.5 cursor-pointer rounded-[26px] px-3.25 leading-none font-extrabold tracking-[-0.03em] not-disabled:hover:bg-foreground/5 disabled:cursor-default disabled:text-[#77717f] aria-pressed:bg-foreground aria-pressed:text-white lg:h-23 lg:min-w-18.5 lg:px-4",
+                  "h-19.5 min-w-16.5 cursor-pointer rounded-[26px] px-3.25 leading-none font-extrabold tracking-[-0.03em] not-disabled:not-aria-pressed:hover:bg-foreground/5 disabled:cursor-default disabled:text-[#77717f] aria-pressed:bg-foreground aria-pressed:text-white lg:h-23 lg:min-w-18.5 lg:px-4",
                   courte ? "text-[2.75rem] lg:text-[3.25rem]" : "text-[1.6875rem]",
                 )}
                 style={{ fontStretch: courte ? (LARGEURS[s] ?? "100%") : "84%" }}

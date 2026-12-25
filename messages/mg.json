@@ -1150,7 +1150,7 @@
       "pieces": "{n} isa",
       "comprend": "Tafiditra ao amin’ny peta-kofehy ny kofehy {cm2} sm² sy loko {n}.",
       "detail": "{nom} {prix}",
-      "detailPlus": "{nom} {prix}, {quoi, select, broderie {peta-kofehy} tressage {rary} mixte {rary sy peta-kofehy} other {fanontana}}{faces, select, deux { anoloana sy ivoho} other {}} {plus}",
+      "detailPlus": "{nom} {prix}, {quoi, select, broderie {peta-kofehy} tressage {rary} mixte {rary sy peta-kofehy} tressageImpression {rary sy fanontana} impressionBroderie {fanontana sy peta-kofehy} tout {rary, fanontana ary peta-kofehy} other {fanontana}}{faces, select, deux { anoloana sy ivoho} other {}} {plus}",
       "detailNombre": "{n} × {prix}",
       "detailFil": "Kofehy {cm2} sm², loko {n}",
       "calcul": "Kajiana ny vidiny…",
