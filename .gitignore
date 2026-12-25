@@ -53,3 +53,6 @@ next-env.d.ts
 /uploads-test/
 # e-mails écrits par le serveur au lieu d'être envoyés (MAIL_OUTBOX)
 .mail-outbox*
+
+# serveurs de développement en parallèle (NEXT_DIST_DIR)
+/.next-*/

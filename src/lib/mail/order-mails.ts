@@ -234,8 +234,8 @@ export function paymentDeclaredVendorMail(order: MailOrder, settings: MailSettin
 
 /**
  * Changement de statut (client), ou null s'il n'y a rien à annoncer (`statusToNotify`) ou pas d'e-mail. `change.from` est le statut
- * d'avant : une annulation ne promet un remboursement que si le paiement Mobile Money avait été confirmé, même règle
- * que la boîte de confirmation du back-office (`paymentState` de la commande telle qu'elle était).
+ * d'avant : une annulation ne promet un remboursement que si l'argent était arrivé, par Mobile Money ou des mains du
+ * livreur (`paymentState` de la commande telle qu'elle était).
  */
 export function statusMail(order: MailOrder, change: { from: string; to: string }, settings: MailSettings, ctx: MailContext): MailMessage | null {
   const status = statusToNotify(change.from, change.to);
@@ -257,8 +257,8 @@ export function statusMail(order: MailOrder, change: { from: string; to: string 
     extra.push(t(key("returns")));
   } else if (status === "CANCELLED") {
     const method = order.paymentMethod;
-    const wasPaid = isMobileMoney(method) && paymentState({ ...order, status: change.from }) === "received";
-    extra.push(wasPaid ? t(key("refund"), { ...values, operator: OPERATOR_NAME[method] }) : null);
+    const wasPaid = paymentState({ ...order, status: change.from }) === "received";
+    extra.push(!wasPaid ? null : isMobileMoney(method) ? t(key("refund"), { ...values, operator: OPERATOR_NAME[method] }) : t(key("refundCash"), values));
   }
 
   return message(

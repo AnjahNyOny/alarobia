@@ -9,9 +9,10 @@ import { cn } from "@/lib/utils";
 /**
  * Liens vers la même page dans chaque langue, chacune écrite dans sa langue. `underlined` souligne les autres langues et
  * met la courante en gras (menu et pied de page) ; sinon c'est la courante qui est soulignée (back-office).
+ * `court` : FR, EN, MG, le nom entier restant lu par les lecteurs d'écran.
  * `listClassName` et `linkClassName` complètent la liste et les liens (le back-office agrandit les zones cliquables).
  */
-export function LanguageSwitcher({ underlined = false, className, listClassName, linkClassName }: { underlined?: boolean; className?: string; listClassName?: string; linkClassName?: string }) {
+export function LanguageSwitcher({ underlined = false, court = false, className, listClassName, linkClassName }: { underlined?: boolean; court?: boolean; className?: string; listClassName?: string; linkClassName?: string }) {
   const t = useTranslations("common");
   const current = useLocale();
   const pathname = usePathname();
@@ -27,6 +28,7 @@ export function LanguageSwitcher({ underlined = false, className, listClassName,
               locale={locale}
               hrefLang={locale}
               lang={locale}
+              aria-label={court ? localeNames[locale] : undefined}
               aria-current={locale === current ? "true" : undefined}
               className={cn(
                 "rounded-md text-sm transition-colors",
@@ -36,7 +38,7 @@ export function LanguageSwitcher({ underlined = false, className, listClassName,
                 linkClassName
               )}
             >
-              {localeNames[locale]}
+              {court ? locale.toUpperCase() : localeNames[locale]}
             </Link>
           </li>
         ))}

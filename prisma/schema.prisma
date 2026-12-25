@@ -354,6 +354,11 @@ model StoreSettings {
   mvolaNumber                String @default("")
   orangeMoneyNumber          String @default("")
   airtelMoneyNumber          String @default("")
+  // Moyens ouverts : en éteindre un le retire de la commande sans effacer son numéro (les commandes déjà passées le gardent).
+  mvolaOpen                  Boolean @default(true)
+  orangeMoneyOpen            Boolean @default(true)
+  airtelMoneyOpen            Boolean @default(true)
+  codOpen                    Boolean @default(true)
   mobileMoneyName            String @default("") // titulaire des comptes, affiché au client pour qu'il vérifie avant d'envoyer
 }
 

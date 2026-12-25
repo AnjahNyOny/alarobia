@@ -27,9 +27,11 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const rienAFabriquer = !order.items.some((i) => i.customization);
   const clos =
     moment === "annulee"
-      ? order.paidAt && isMobileMoney(order.paymentMethod)
-        ? t("cancelledPaid", { amount, operator: OPERATOR_NAME[order.paymentMethod] })
-        : t("cancelled")
+      ? !order.paidAt
+        ? t("cancelled")
+        : isMobileMoney(order.paymentMethod)
+          ? t("cancelledPaid", { amount, operator: OPERATOR_NAME[order.paymentMethod] })
+          : t("cancelledPaidCash", { amount })
       : moment === "remboursee" && t.rich("refunded", { amount, ecrire: lienAide });
 
   return (

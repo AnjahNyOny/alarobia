@@ -61,3 +61,24 @@ test("back-office sur téléphone : tableau de bord et menu ouvert", async ({ pa
   await expect(page.getByRole("dialog").getByRole("navigation", { name: "Administration" })).toBeVisible();
   await check(page, "menu du back-office ouvert");
 });
+
+test("back-office sur téléphone : changer de page ne glisse pas le titre sous l'en-tête", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 640 });
+  await login(page, ADMIN.email, ADMIN.password);
+  await page.waitForURL("**/admin");
+  const titreVisible = async () => {
+    const titre = page.getByRole("heading", { level: 1 });
+    await expect(titre).toBeVisible();
+    // Next fait défiler après l'affichage, en douceur : mesuré trop tôt, le défaut ne se voit pas.
+    await page.waitForTimeout(1000);
+    const bas = await page.locator("[data-entete-admin]").evaluate((e) => e.getBoundingClientRect().bottom);
+    expect(await titre.evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThanOrEqual(bas);
+  };
+  await titreVisible();
+  // Depuis le bas de la page : c'est là que Next doit remonter.
+  await page.evaluate(() => scrollTo({ top: 500, behavior: "instant" }));
+  await page.getByRole("button", { name: "Ouvrir le menu" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Produits" }).click();
+  await page.waitForURL("**/admin/products");
+  await titreVisible();
+});

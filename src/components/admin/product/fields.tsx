@@ -54,6 +54,10 @@ export function BigField({ label, name, error, hint, as = "input", className, ..
   );
 }
 
+/** Rail d'un interrupteur de formulaire (case à cocher `role="switch"`), 44 px sous le doigt. */
+export const switchControl =
+  "relative h-8.5 w-14.5 shrink-0 cursor-pointer scroll-my-24 appearance-none rounded-full bg-[#767676] transition-colors before:absolute before:top-1 before:left-1 before:size-6.5 before:rounded-full before:bg-white before:transition-transform after:absolute after:-inset-1.5 checked:bg-vert checked:before:translate-x-6 aria-invalid:ring-2 aria-invalid:ring-destructive aria-invalid:ring-offset-2 forced-colors:appearance-auto";
+
 type ToggleProps = { title: string; note: string; error?: string; className?: string; id?: string } & Omit<React.ComponentProps<"input">, "type" | "role" | "title" | "className" | "id">;
 
 /**
@@ -73,7 +77,7 @@ export function Toggle({ title, note, error, className, side = "left", id: given
           aria-labelledby={`${id}-title`}
           aria-describedby={error ? `${id}-error` : `${id}-note`}
           aria-invalid={error ? true : undefined}
-          className="relative h-8.5 w-14.5 shrink-0 cursor-pointer scroll-my-24 appearance-none rounded-full bg-[#767676] transition-colors before:absolute before:top-1 before:left-1 before:size-6.5 before:rounded-full before:bg-white before:transition-transform checked:bg-vert checked:before:translate-x-6 aria-invalid:ring-2 aria-invalid:ring-destructive aria-invalid:ring-offset-2 forced-colors:appearance-auto"
+          className={switchControl}
         />
         <span className="min-w-0">
           <span id={`${id}-title`} className="block text-[1.1875rem] font-bold">

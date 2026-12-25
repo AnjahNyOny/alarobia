@@ -48,6 +48,9 @@ export function letterParagraphs(body: string): string[] {
     .filter(Boolean);
 }
 
+/** Pied d'une lettre : pourquoi on la reçoit, et le lien pour ne plus la recevoir. */
+export const letterFooter = (t: MailT) => ({ texte: t("mail.letter.footer", { shop: SHOP_NAME }), lien: t("mail.letter.unsubscribe") });
+
 /**
  * Une lettre d'information pour un inscrit confirmé (PLAN.md 7.14). L'objet et le texte sont ceux du vendeur ; le pied
  * (pourquoi on la reçoit, lien « Se désinscrire ») est dans la langue de l'inscription. Le lien du pied mène à la page
@@ -57,7 +60,7 @@ export function letterParagraphs(body: string): string[] {
  */
 export function newsletterIssueMail(letter: LetterContent, subscriber: { email: string; token: string; locale: string }, ctx: NewsletterMailContext): MailMessage {
   const locale = isLocale(subscriber.locale) ? subscriber.locale : defaultLocale;
-  const t = ctx.translate(locale);
+  const pied = letterFooter(ctx.translate(locale));
   return {
     to: subscriber.email,
     subject: letter.subject,
@@ -69,8 +72,8 @@ export function newsletterIssueMail(letter: LetterContent, subscriber: { email: 
       title: letter.subject,
       paragraphs: letterParagraphs(letter.body),
       links: true,
-      footer: t("mail.letter.footer", { shop: SHOP_NAME }),
-      footerLink: { label: t("mail.letter.unsubscribe"), url: `${ctx.base}/${locale}/newsletter/unsubscribe/${subscriber.token}` },
+      footer: pied.texte,
+      footerLink: { label: pied.lien, url: `${ctx.base}/${locale}/newsletter/unsubscribe/${subscriber.token}` },
     }),
   };
 }

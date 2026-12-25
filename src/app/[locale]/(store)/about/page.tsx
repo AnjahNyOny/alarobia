@@ -5,7 +5,7 @@ import { Harona, HaronaFormes } from "@/components/creations/harona";
 import { grandBouton, Section, tailles } from "@/components/home/section";
 import { Link } from "@/i18n/navigation";
 import { weekdayName } from "@/lib/format";
-import { openOperators, operatorList } from "@/lib/payment";
+import { announcedPayment, openOperators, operatorList } from "@/lib/payment";
 import { pageAlternates, siteBase } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
@@ -24,7 +24,7 @@ const DEUX = "grid grid-cols-[minmax(0,1fr)] items-center gap-8.5 py-12 lg:grid-
 export default async function AboutPage() {
   const [settings, locale, t, tp] = await Promise.all([getSettings(), getLocale(), getTranslations("about"), getTranslations("payment")]);
   // Les moyens de paiement réellement ouverts, comme à la commande.
-  const operators = openOperators(settings);
+  const annonce = announcedPayment(settings);
   return (
     <>
       <HaronaFormes />
@@ -71,7 +71,7 @@ export default async function AboutPage() {
             {t("made")}
           </h2>
           <p className="mt-6 max-w-120 text-lg lg:text-[1.1875rem]">{t("madeText")}</p>
-          <p className="mt-3 max-w-120 text-lg lg:text-[1.1875rem]">{operators.length > 0 ? t("pay", { operators: tp("operators", operatorList(operators)) }) : t("payCod")}</p>
+          <p className="mt-3 max-w-120 text-lg lg:text-[1.1875rem]">{annonce === "cod" ? t("payCod") : t(annonce === "both" ? "pay" : "payMobile", { operators: tp("operators", operatorList(openOperators(settings))) })}</p>
         </div>
       </Section>
 

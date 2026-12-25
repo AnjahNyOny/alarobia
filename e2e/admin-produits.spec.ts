@@ -3,6 +3,8 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { POLICES } from "../src/lib/creations/polices";
 import { ajouterTexte, champTexte, etabli, ouvrirEtabli, prix } from "./etabli";
+import { createDb } from "../src/lib/db";
+import { E2E_DATABASE_URL } from "./database";
 import { ADMIN, heavyPhoto, login, naturalSize, sentBytes, UPLOAD_LIMIT, watchErrors } from "./helpers";
 
 // Produits et rayon choisis parce qu'aucune autre spec ne les vérifie (base partagée, rechargée une fois au début).
@@ -17,7 +19,7 @@ test("traduction d'un produit : onglets de langue, compteur à traduire, nom ang
   const check = watchErrors(page);
   await page.goto("/admin/products?q=Thé noir Matinée");
   const row = page.getByRole("row", { name: /Thé noir Matinée/ });
-  await expect(row).toContainText("À traduire : mg");
+  await expect(row).toContainText("Malgache à traduire");
   await row.getByRole("link", { name: "Thé noir Matinée", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Thé noir Matinée" })).toBeVisible();
 
@@ -53,6 +55,52 @@ test("traduction d'un produit : onglets de langue, compteur à traduire, nom ang
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dite mainty Matinée");
   // En malgache, les caractéristiques non traduites restent en français.
   await expect(page.getByRole("region", { name: "Toetoetra" }).getByRole("listitem").first()).toHaveText("Thé noir en feuilles entières");
+  check();
+});
+
+test("le stock se change dans la liste : clics regroupés, saisie refusée si une commande est passée, stock par couleur", async ({ page }) => {
+  const check = watchErrors(page);
+  const db = createDb(E2E_DATABASE_URL);
+  const slugs = ["casque-mono-filaire", "tablier-de-cuisine-nahandro"];
+  const [casque, tablier] = await Promise.all(slugs.map((slug) => db.product.findUniqueOrThrow({ where: { slug }, select: { id: true, name: true, stock: true } })));
+  const enBase = async (id: string) => (await db.product.findUniqueOrThrow({ where: { id }, select: { stock: true } })).stock;
+  try {
+    await db.product.update({ where: { id: casque.id }, data: { stock: 7 } });
+    await page.goto(`/admin/products?q=${casque.name}`);
+    const row = page.getByRole("row", { name: new RegExp(casque.name) });
+    const champ = row.getByRole("textbox", { name: `Stock, ${casque.name}` });
+    const moins = row.getByRole("button", { name: `Un de moins, ${casque.name}` });
+    await moins.click();
+    await moins.click();
+    await expect(champ).toHaveValue("5");
+    await expect(row).toContainText("Bientôt épuisé");
+    await expect.poll(() => enBase(casque.id)).toBe(5);
+
+    // Une commande passe pendant que la page est affichée : la saisie est refusée, la vraie valeur s'affiche.
+    await db.product.update({ where: { id: casque.id }, data: { stock: 3 } });
+    await champ.fill("40");
+    await champ.press("Enter");
+    await expect(page.getByText("Le stock a changé entre-temps : il en reste 3.")).toBeVisible();
+    await expect(champ).toHaveValue("3");
+    await champ.fill("40");
+    await champ.press("Enter");
+    await expect.poll(() => enBase(casque.id)).toBe(40);
+
+    await db.product.update({ where: { id: tablier.id }, data: { stock: 9, variants: { create: [{ label: "", color: "blanc", stock: 9 }, { label: "", color: "noir", stock: 0, position: 1 }] } } });
+    await page.goto(`/admin/products?q=${tablier.name}`);
+    const parCouleur = page.getByRole("row", { name: new RegExp(tablier.name) });
+    await expect(parCouleur).toContainText("Épuisé en noir");
+    await parCouleur.getByRole("button", { name: `Par couleur, ${tablier.name}` }).click();
+    const noir = page.getByRole("textbox", { name: `Stock, ${tablier.name}, noir` });
+    await noir.fill("4");
+    await noir.press("Enter");
+    await expect(page.getByText("Épuisé en noir")).toHaveCount(0);
+    await expect.poll(() => enBase(tablier.id)).toBe(13);
+  } finally {
+    await db.productVariant.deleteMany({ where: { productId: tablier.id } });
+    for (const p of [casque, tablier]) await db.product.update({ where: { id: p.id }, data: { stock: p.stock } });
+    await db.$disconnect();
+  }
   check();
 });
 
@@ -126,16 +174,16 @@ test("rendre un produit personnalisable : validation, puis options proposées su
   check();
 });
 
-test("une catégorie reçoit un nom anglais, visible dans la navigation en anglais", async ({ page }) => {
+test("un rayon reçoit un nom anglais, visible dans la navigation en anglais", async ({ page }) => {
   const check = watchErrors(page);
   await page.goto("/admin/categories");
   await page.getByRole("link", { name: "Modifier Soin" }).click();
   await expect(page.getByRole("heading", { name: "Modifier « Soin »" })).toBeVisible();
   const english = page.getByRole("tab", { name: /English/ });
   await english.click();
-  await page.getByLabel("Nom (anglais)").fill("Body care");
+  await page.getByLabel("Nom en anglais").fill("Body care");
   await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByText("Catégorie modifiée.")).toBeVisible();
+  await expect(page.getByText("Rayon modifié.")).toBeVisible();
 
   await page.goto("/en/products");
   await expect(page.getByRole("navigation", { name: "Choose an aisle" }).getByRole("link", { name: "Body care" })).toBeVisible();

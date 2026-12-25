@@ -1,6 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { createDb } from "../src/lib/db";
+import { E2E_DATABASE_URL } from "./database";
 import { adressePropre, attendrePeint, boutonMettre, boutonRelire, champTexte, etabli, panneau, prix } from "./etabli";
-import { ADMIN, CART_ADD_TIMEOUT, confirmedOrderId, expectFocusShown, orderEmail, tabTo } from "./helpers";
+import { ADMIN, CART_ADD_TIMEOUT, confirmedOrderId, expectFocusShown, login, orderEmail, orderState, tabTo } from "./helpers";
 
 // Parcours au clavier seul : Tab, Maj+Tab, Entrée, Espace, flèches, Échap et la frappe de texte.
 // Les sélecteurs ne servent qu'à vérifier où est le focus ; aucun click() ni fill() pour agir.
@@ -260,6 +262,8 @@ test.describe("tiroir et menus", () => {
       await page.keyboard.type(ADMIN.password);
       await page.keyboard.press("Enter");
       await page.waitForURL("**/fr/admin");
+      // Après un changement de page, Tab repart parfois du contenu : on recharge pour partir du haut, comme sur la boutique.
+      await page.reload();
       const opener = page.getByRole("button", { name: "Ouvrir le menu" });
       await tabTo(page, opener, { step: "bouton du menu" });
       await page.keyboard.press("Enter");
@@ -391,23 +395,55 @@ test("back-office au clavier : barre latérale, onglets de langue, enregistremen
   // Paiement reçu sur une commande Mobile Money en attente. On vise une ligne dont le paiement est à confirmer :
   // la première commande en attente peut être celle, payable à la livraison, d'un parcours d'achat lancé avant.
   await page.goto("/fr/admin/orders?status=PENDING");
-  const order = page.getByRole("main").getByRole("row").filter({ hasText: /Pas encore payé|Référence à vérifier/ }).first().getByRole("link", { name: /^AL-/ });
+  const order = page.getByRole("main").getByRole("row").filter({ hasText: /Pas encore payée|Paiement à vérifier/ }).first().getByRole("link");
   await tabTo(page, order, { step: "liste des commandes", max: 80 });
   await page.keyboard.press("Enter");
   await page.waitForURL(/\/fr\/admin\/orders\/c/);
-  const paid = page.getByRole("button", { name: "Paiement reçu" });
-  await tabTo(page, paid, { step: "paiement reçu", max: 80 });
+  // Le bouton agit sans fenêtre et disparaît : le focus va au titre du panneau, qui dit le nouvel état.
+  await tabTo(page, page.getByRole("button", { name: "C'est arrivé" }), { step: "paiement reçu", max: 80 });
   await page.keyboard.press("Enter");
-  const dialog = page.getByRole("dialog");
-  await expect(dialog).toBeVisible();
-  await expectFocusInside(dialog);
-  await tabTo(page, dialog.getByRole("button", { name: "Paiement reçu" }), { step: "confirmation" });
-  await page.keyboard.press("Enter");
-  const done = page.getByText("Paiement confirmé : la commande est à préparer.");
-  await expect(done).toBeVisible();
-  expect(await done.evaluate((el) => !!el.closest('[aria-live="polite"], [aria-live="assertive"], [role="status"], [role="alert"]'))).toBe(true);
-  // Le bouton a disparu : le focus va sur le texte qui confirme le nouvel état, au lieu de retomber sur la page.
-  await focused(page.getByRole("main").getByText(/^Paiement confirmé/));
+  await expect(orderState(page)).toHaveText(/^À (fabriquer|emballer)$/);
+  await focused(orderState(page));
+  await expectFocusShown(page, "état de la commande");
+});
+
+test("« Aujourd'hui » au clavier : un paiement confirmé après une fenêtre, les ventes jour par jour", async ({ page }) => {
+  // Une commande à vérifier plus ancienne que les autres : elle est en tête de la rangée.
+  const db = createDb(E2E_DATABASE_URL);
+  const { id } = await db.order.create({
+    data: { number: "AL-900001", status: "PENDING", paymentMethod: "MVOLA", paymentReference: "CLAVIER01", createdAt: new Date(Date.now() - 20 * 86_400_000), shippingZone: "Antananarivo ville", subtotalCents: 1_800_000, shippingCents: 300_000, totalCents: 2_100_000, email: "", fullName: "Zo Clavier", phone: "034 21 654 98", line1: "", city: "", district: "Isoraka", items: { create: [{ name: "Café", imageUrl: "/products/cafe.jpg", priceCents: 1_800_000, quantity: 1 }] } },
+  });
+  try {
+    await login(page, ADMIN.email, ADMIN.password);
+    await page.waitForURL("**/admin");
+    await page.goto("/fr/admin");
+    await tabTo(page, page.getByRole("button", { name: /^C'est arrivé, paiement de Zo/ }), { step: "paiement à vérifier", max: 80 });
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog", { name: /^L'argent de Zo.* est arrivé \?$/ });
+    await expect(dialog).toContainText("CLAVIER01");
+    await expectFocusInside(dialog);
+    await tabTo(page, dialog.getByRole("button", { name: "C'est arrivé" }), { step: "confirmation" });
+    await page.keyboard.press("Enter");
+    const done = page.getByText("Paiement confirmé : la commande est à préparer.");
+    await expect(done).toBeVisible();
+    expect(await done.evaluate((el) => !!el.closest('[aria-live="polite"], [aria-live="assertive"], [role="status"], [role="alert"]'))).toBe(true);
+    await expect(page.getByRole("button", { name: /paiement de Zo/ })).toHaveCount(0);
+    // Le bouton a disparu : le focus va au titre, qui dit ce qu'il reste à faire.
+    await focused(page.getByRole("heading", { level: 1 }));
+
+    // Le graphique se lit aux flèches, un jour à la fois.
+    const jours = page.getByRole("slider", { name: "Ventes par jour" });
+    await tabTo(page, jours, { step: "ventes", max: 80 });
+    const dernier = await jours.getAttribute("aria-valuetext");
+    expect(dernier).toMatch(/Ar, \d+ commandes?$/);
+    await page.keyboard.press("ArrowLeft");
+    await expect(jours).not.toHaveAttribute("aria-valuetext", dernier!);
+    await page.keyboard.press("End");
+    await expect(jours).toHaveAttribute("aria-valuetext", dernier!);
+  } finally {
+    await db.order.delete({ where: { id } });
+    await db.$disconnect();
+  }
 });
 
 test("connexion refusée : le message est annoncé et le focus n'est pas perdu", async ({ page }) => {

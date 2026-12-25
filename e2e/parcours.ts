@@ -22,7 +22,7 @@ import mgMessages from "../messages/mg.json";
 import { createDb } from "../src/lib/db";
 import { E2E_DATABASE_URL } from "./database";
 import { attendrePeint, etabli, panneau, prix } from "./etabli";
-import { ADMIN, CLIENT, CART_ADD_TIMEOUT, paymentCard } from "./helpers";
+import { ADMIN, CLIENT, CART_ADD_TIMEOUT, orderState, paymentCard } from "./helpers";
 
 /** Base du serveur de test, pour ce que l'écran ne montre pas (la langue enregistrée avec une commande). */
 const db = createDb(E2E_DATABASE_URL);
@@ -149,7 +149,9 @@ async function checkScreen(s: Session, where: string) {
       const key = new RegExp(`(^|[^\\w@.])(${namespaces.join("|")})\\.[a-zA-Z]\\w*(\\.\\w+)*`);
       const keys = everything.filter((text) => key.test(text));
       const wholeSet = new Set(whole);
-      const page = normalize(document.body.innerText);
+      // Aperçu du bandeau dans les réglages : la phrase du vendeur, en français et marquée comme telle, n'est pas un texte de l'interface.
+      const previews = [...document.querySelectorAll<HTMLElement>('main [aria-hidden="true"][lang="fr"]')].map((el) => normalize(el.innerText)).filter(Boolean);
+      const page = previews.reduce((text, preview) => text.replace(preview, ""), normalize(document.body.innerText));
       const french = [...everything.filter((text) => wholeSet.has(text)), ...parts.filter((part) => page.includes(part))];
       const prefix = (href: string) => href === `/${locale}` || /^\/(api|uploads|_next)\//.test(href) || new RegExp(`^/${locale}[/?#]`).test(href);
       const links = [
@@ -216,12 +218,21 @@ async function signIn(s: Session, t: Translate, account: { email: string; passwo
   await s.page.waitForURL(new RegExp(`/${s.locale}${landing}$`));
 }
 
+/** Titres possibles de l'accueil du back-office, écrits dans la langue du parcours. */
+function dashboardTitles(locale: Locale) {
+  const { markup } = createTranslator({ locale, messages: messagesFor(locale) as typeof frMessages });
+  const br = () => " ";
+  const counts = Array.from({ length: 200 }, (_, i) => i + 1);
+  return [markup("admin.dashboard.rien", { br }), ...counts.flatMap((n) => [markup("admin.dashboard.remplir", { n, br }), markup("admin.dashboard.verifierTitre", { n, br })])].map(space);
+}
+
 /** Le vendeur, sur son propre appareil : connexion, puis la commande retrouvée par son numéro dans la liste. */
 async function vendorOpensOrder(s: Session, t: Translate, number: string) {
   await s.page.goto(`/${s.locale}/login`);
   await checkScreen(s, "connexion");
   await signIn(s, t, ADMIN, "/admin");
-  await expect(s.page.getByRole("heading", { level: 1 })).toHaveText(t("admin.dashboard.title"));
+  // Le titre compte les haronas à remplir, ou les paiements à vérifier : leur nombre dépend des autres parcours.
+  expect(dashboardTitles(s.locale)).toContain(space(await s.page.getByRole("heading", { level: 1 }).innerText()));
   await checkScreen(s, "tableau de bord");
 
   await (await adminNav(s, t)).getByRole("link", { name: new RegExp(`^${escape(t("admin.nav.orders"))}`) }).click();
@@ -230,18 +241,19 @@ async function vendorOpensOrder(s: Session, t: Translate, number: string) {
   await search.fill(number);
   await search.press("Enter");
   await s.page.waitForURL(new RegExp(`/${s.locale}/admin/orders\\?q=${number}$`));
-  const row = s.page.getByRole("row", { name: new RegExp(number) });
+  // Tableau sur ordinateur, lignes empilées sur téléphone.
+  const row = s.page.getByRole("main").getByRole(s.device === "mobile" ? "listitem" : "row").filter({ hasText: number });
   await expect(row).toHaveCount(1);
   return row;
 }
 
-async function vendorShips(s: Session, t: Translate, tracking: string) {
-  await s.page.getByLabel(t("admin.orderForm.status"), { exact: true }).selectOption("SHIPPED");
-  await s.page.getByLabel(new RegExp(`^${escape(t("admin.orderForm.tracking"))}`)).fill(tracking);
-  await s.page.getByRole("button", { name: t("admin.orderForm.save"), exact: true }).click();
-  await expect(s.page.getByText(t("admin.notices.orderUpdated"), { exact: true })).toBeVisible();
-  const header = s.page.locator("header", { has: s.page.getByRole("heading", { level: 1 }) });
-  await expect(header.getByText(t("status.SHIPPED"), { exact: true })).toBeVisible();
+/** Le colis est prêt : le vendeur le remet au livreur, avec le numéro de suivi. */
+async function vendorShips({ page }: Session, t: Translate, tracking: string) {
+  await expect(orderState(page)).toHaveText(t("admin.order.emballer.titre"));
+  await page.getByLabel(t("admin.order.emballer.suivi"), { exact: true }).fill(tracking);
+  await page.getByRole("button", { name: t("admin.order.emballer.parti"), exact: true }).click();
+  await expect(orderState(page)).toHaveText(t("admin.order.route.titre"));
+  await expect(page.getByText(t("admin.order.route.suiviNumero", { numero: tracking }), { exact: true })).toBeVisible();
 }
 
 /** Remplit l'adresse de livraison d'un client sans compte, avec une adresse malgache. */
@@ -457,47 +469,56 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
   try {
     await test.step("le vendeur repère la commande « référence à vérifier »", async () => {
       const row = await vendorOpensOrder(vendor, t, number);
-      await expect(row).toContainText(t("admin.orders.paymentDeclared"));
-      await expect(row).toContainText(t("admin.orders.toPrint", { count: 1 }));
-      await expect(row).toContainText(t("status.PENDING"));
+      await expect(row).toContainText(t("admin.etats.verifier"));
+      if (device === "ordinateur") {
+        await expect(row).toContainText(t("admin.orders.numberItems", { number, count: 2 }));
+        await expect(row).toContainText("MVola");
+      }
       await expect(row).toContainText(space(price(totalAr, locale)));
       await checkScreen(vendor, "liste des commandes");
-      await row.getByRole("link", { name: number, exact: true }).click();
+      await row.getByRole("link", { name: "Fara Randrianarisoa", exact: true }).click();
       await vendorPage.waitForURL(new RegExp(`/${locale}/admin/orders/c\\w+$`));
     });
 
     await test.step("détail : article personnalisé et fichier d'impression", async () => {
-      await expect(vendorPage.getByRole("heading", { level: 1 })).toHaveText(t("admin.order.title", { number }));
+      await expect(vendorPage.getByRole("heading", { level: 1 })).toHaveText("Fara Randrianarisoa");
+      await expect(vendorPage.getByText(space(t("admin.order.phrase", { number, count: 2 })))).toBeVisible();
+      await expect(orderState(vendorPage)).toHaveText(t("admin.order.verifier.titre"));
       await expect(vendorPage.locator("li[data-item]")).toHaveCount(2);
       const custom = vendorPage.locator("li[data-customized]");
       await expect(custom).toHaveCount(1);
       const template = t("admin.customization.templates.mug");
       await expect(custom.getByRole("img", { name: t("admin.order.custom.preview", { template, side }), exact: true })).toBeVisible();
       await expect(custom.locator("[data-print-text]")).toHaveText(firstName);
-      await expect(custom.getByText(template, { exact: true })).toBeVisible();
+      await expect(custom.getByRole("heading", { level: 2 })).toHaveText("Tasse en grès Vato");
+      await custom.getByText(t("admin.order.article.details"), { exact: true }).click();
       await expect(custom.getByRole("region", { name: side, exact: true }).getByText(t("admin.order.creation.techniques.impression"), { exact: true })).toBeVisible();
       await expect(custom.getByText(price(mugUnitAr, locale), { exact: true })).toBeVisible();
-      const download = custom.getByRole("link", { name: t("admin.order.custom.downloadPrint"), exact: true });
+      const download = custom.getByRole("link", { name: t("admin.make.fichiers.print", { broderie: "non" }), exact: true });
       const printed = await vendorPage.request.get((await download.getAttribute("href"))!);
       expect(printed.status()).toBe(200);
       expect(printed.headers()["content-type"]).toBe("image/png");
       // Signature PNG : c'est bien une image, pas une page d'erreur servie avec le bon type.
       expect((await printed.body()).subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
       await expect(vendorPage.getByText(reference, { exact: true })).toBeVisible();
-      await expect(vendorPage.getByText(t("admin.order.declaredCheck"), { exact: true })).toBeVisible();
+      await expect(vendorPage.getByText(t("admin.order.verifier.regarder"), { exact: true })).toBeVisible();
       await checkScreen(vendor, "détail de la commande");
       await capture(vendorPage, `A-${locale}-${device}-back-office`);
     });
 
-    await test.step("le vendeur confirme le paiement, puis expédie", async () => {
-      await vendorPage.getByRole("button", { name: t("admin.order.markPaid"), exact: true }).click();
-      const dialog = vendorPage.getByRole("alertdialog").or(vendorPage.getByRole("dialog"));
-      await expect(dialog.getByText(t("admin.order.confirmTitle"), { exact: true })).toBeVisible();
-      await dialog.getByRole("button", { name: t("admin.order.markPaid"), exact: true }).click();
-      await expect(vendorPage.getByText(t("admin.notices.paymentConfirmed"), { exact: true })).toBeVisible();
-      await expect(vendorPage.getByLabel(t("admin.orderForm.status"), { exact: true })).toHaveValue("PAID");
-      await expect(vendorPage.getByText(pattern(t, "admin.order.receivedMobile", { date: ".+" }))).toBeVisible();
+    await test.step("le vendeur confirme le paiement, fabrique la tasse, puis expédie", async () => {
+      await vendorPage.getByRole("button", { name: t("admin.order.verifier.arrive"), exact: true }).click();
+      await expect(orderState(vendorPage)).toHaveText(t("admin.order.fabriquer.titre"));
+      await expect(vendorPage.getByText(pattern(t, "admin.order.paiement.confirme", { quand: ".+" }))).toBeVisible();
       await checkScreen(vendor, "paiement confirmé");
+      // Rien ne part tant que la tasse au prénom du client n'est pas cochée, puis la commande validée.
+      const validate = vendorPage.getByRole("button", { name: t("admin.order.fabriquer.valider"), exact: true });
+      await expect(validate).toBeDisabled();
+      await expect(vendorPage.getByRole("button", { name: t("admin.order.emballer.parti") })).toHaveCount(0);
+      await vendorPage.getByRole("button", { name: t("admin.make.objetDe", { texte: t("admin.make.fait"), objet: "Tasse en grès Vato", nom: "Fara" }), exact: true }).click();
+      await expect(orderState(vendorPage)).toHaveText(t("admin.order.fabriquer.aValider"));
+      await checkScreen(vendor, "objet fabriqué");
+      await validate.click();
       await vendorShips(vendor, t, tracking);
       await checkScreen(vendor, "commande expédiée");
     });
@@ -643,12 +664,13 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
   try {
     await test.step("le vendeur expédie la commande payable à la livraison", async () => {
       const row = await vendorOpensOrder(vendor, t, number);
-      await expect(row).toContainText(t("payment.cod"));
-      await expect(row).toContainText(t("status.PENDING"));
-      await row.getByRole("link", { name: number, exact: true }).click();
+      // Payable à la livraison : rien à vérifier avant de préparer le colis.
+      await expect(row).toContainText(t("admin.etats.emballer"));
+      if (device === "ordinateur") await expect(row).toContainText(t("admin.orders.onDelivery"));
+      await row.getByRole("link").click();
       await vendorPage.waitForURL(new RegExp(`/${locale}/admin/orders/c\\w+$`));
-      await expect(vendorPage.getByText(t("admin.order.onDelivery"), { exact: true })).toBeVisible();
-      await expect(vendorPage.getByRole("button", { name: t("admin.order.markPaid") })).toHaveCount(0);
+      await expect(vendorPage.getByText(t("admin.order.paiement.especes", { montant: price(totalAr, locale) }))).toBeVisible();
+      await expect(vendorPage.getByRole("button", { name: t("admin.order.verifier.arrive") })).toHaveCount(0);
       await checkScreen(vendor, "détail de la commande");
       await vendorShips(vendor, t, tracking);
       await checkScreen(vendor, "commande expédiée");

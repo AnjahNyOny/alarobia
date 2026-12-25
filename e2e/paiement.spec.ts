@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, confirmedOrderId, fillOrder, login, watchErrors, CART_ADD_TIMEOUT } from "./helpers";
+import { ADMIN, confirmedOrderId, fillOrder, login, orderState, watchErrors, CART_ADD_TIMEOUT } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -16,10 +16,10 @@ async function order(page: Page, email: string, payment: RegExp) {
   return page.url();
 }
 
-/** Cellule « stock » du Clavier Frappe dans la liste des produits, attendue à cette valeur. */
-const keyboardStockCell = async (page: Page, stock: number) => {
+/** Vérifie le stock du Clavier Frappe dans la liste des produits. */
+const expectKeyboardStock = async (page: Page, stock: number) => {
   await page.goto("/admin/products?q=Clavier Frappe");
-  return page.getByRole("row", { name: /Clavier Frappe/ }).getByRole("cell", { name: String(stock), exact: true });
+  await expect(page.getByRole("textbox", { name: "Stock, Clavier Frappe" })).toHaveValue(String(stock));
 };
 
 let unpaidOrderUrl = "";
@@ -57,22 +57,35 @@ test("le vendeur voit la référence, n'a rien reçu, annule : le stock est rend
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
   // Le dernier exemplaire reste réservé tant que la commande est en attente.
-  await expect(await keyboardStockCell(page, 1)).toBeVisible();
+  await expectKeyboardStock(page, 1);
 
   await page.goto("/admin/orders?q=jamais.recu");
-  const row = page.getByRole("row", { name: /jamais\.recu/ });
-  await expect(row).toContainText("En attente");
-  await expect(row).toContainText("Référence à vérifier");
-  await row.getByRole("link", { name: /^AL-/ }).click();
+  const row = page.getByRole("row", { name: /Noro Rasoa/ });
+  await expect(row).toContainText("Paiement à vérifier");
+  await expect(row).toContainText("Orange Money");
+  await row.getByRole("link", { name: "Noro Rasoa" }).click();
   await page.waitForURL(/\/admin\/orders\/c/);
   await expect(page.getByText("PP261114.1010.A00002")).toBeVisible();
-  await expect(page.getByText(/n'expédiez pas avant/)).toBeVisible();
+  await expect(orderState(page)).toHaveText("L'argent est arrivé ?");
+  await expect(page.getByText("Regardez sur votre téléphone que la somme est bien là avant de confirmer.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Le livreur est passé" })).toHaveCount(0);
 
-  await page.getByLabel("Statut").selectOption("CANCELLED");
-  await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByText("Commande mise à jour.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Paiement reçu" })).toHaveCount(0);
-  await expect(await keyboardStockCell(page, 2)).toBeVisible();
+  // « Pas reçu » ne change rien à la commande : il ouvre le message à envoyer au client.
+  await page.getByRole("button", { name: "Pas reçu" }).click();
+  await expect(page.getByText("Demandez à Noro de vérifier")).toBeFocused();
+  await expect(page.getByText(/nous ne voyons pas encore votre paiement de 123\s000\sAr/)).toBeVisible();
+  await expect(orderState(page)).toHaveText("L'argent est arrivé ?");
+
+  await page.getByRole("button", { name: "Annuler la commande" }).click();
+  const dialog = page.getByRole("dialog", { name: "Annuler pour de bon ?" });
+  await expect(dialog).toContainText("Les objets retournent en stock.");
+  await expect(dialog).not.toContainText("remboursez");
+  await dialog.getByRole("button", { name: "Annuler la commande" }).click();
+  await expect(page.getByText("Commande annulée.", { exact: true })).toBeVisible();
+  await expect(orderState(page)).toHaveText("Annulée");
+  await expect(page.getByText("Vous n'aviez rien reçu : il n'y a rien à rembourser.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^C'est (arrivé|remboursé)$/ })).toHaveCount(0);
+  await expectKeyboardStock(page, 2);
   check();
 });
 
@@ -96,13 +109,22 @@ test("paiement à la livraison : pas d'indications Mobile Money, encaissé à la
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
   await page.goto("/admin/orders?q=a.la.livraison");
-  await page.getByRole("row", { name: /a\.la\.livraison/ }).getByRole("link", { name: /^AL-/ }).click();
+  const row = page.getByRole("row", { name: /Noro Rasoa/ });
+  await expect(row).toContainText("À la livraison");
+  await row.getByRole("link", { name: "Noro Rasoa" }).click();
   await page.waitForURL(/\/admin\/orders\/c/);
-  await expect(page.getByText("À encaisser par le livreur, en espèces.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Paiement reçu" })).toHaveCount(0);
-  await page.getByLabel("Statut").selectOption("DELIVERED");
-  await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByText(/Encaissé à la livraison le/)).toBeVisible();
+  await expect(orderState(page)).toHaveText("À emballer");
+  const paiement = page.getByRole("region", { name: "Paiement" });
+  await expect(paiement).toContainText("123 000 Ar en espèces, au livreur");
+  await expect(paiement).toContainText("Pas encore reçu");
+  await expect(page.getByRole("button", { name: /^C'est arrivé|confirmation du paiement/ })).toHaveCount(0);
+  // Le numéro de suivi est facultatif.
+  await page.getByRole("button", { name: "Le livreur est passé" }).click();
+  await expect(orderState(page)).toHaveText("En route");
+  await expect(paiement).toContainText("Pas encore reçu");
+  await page.getByRole("button", { name: "Livré, 123 000 Ar reçus" }).click();
+  await expect(orderState(page)).toHaveText("Livrée");
+  await expect(paiement).toContainText(/Reçu aujourd’hui à/);
   check();
 });
 
@@ -111,17 +133,22 @@ test("réglages : un numéro du mauvais réseau est refusé, un opérateur sans 
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
   await page.goto("/admin/settings");
-  await page.getByLabel("Numéro MVola").fill("032 11 222 33");
-  await page.getByLabel("Numéro Airtel Money").fill("");
+  const mvola = page.getByRole("textbox", { name: "MVola", exact: true });
+  const airtel = page.getByRole("textbox", { name: "Airtel Money", exact: true });
+  const airtelOpen = page.getByRole("switch", { name: "Proposer Airtel Money" });
+  await mvola.fill("032 11 222 33");
+  await airtel.fill("");
+  await airtelOpen.uncheck();
   await page.getByRole("button", { name: "Enregistrer les réglages" }).click();
   await expect(page.getByText("Ce numéro n'est pas sur le réseau MVola (il commence par 034 ou 038).")).toBeVisible();
-  await page.getByLabel("Numéro MVola").fill("+261 38 11 222 33");
+  await mvola.fill("+261 38 11 222 33");
   await page.getByRole("button", { name: "Enregistrer les réglages" }).click();
   await expect(page.getByText("Réglages enregistrés.")).toBeVisible();
   // Le numéro est enregistré sous sa forme nationale, celle que le client verra.
   await page.reload();
-  await expect(page.getByLabel("Numéro MVola")).toHaveValue("038 11 222 33");
-  await expect(page.getByLabel("Numéro Airtel Money")).toHaveValue("");
+  await expect(mvola).toHaveValue("038 11 222 33");
+  await expect(airtel).toHaveValue("");
+  await expect(airtelOpen).not.toBeChecked();
 
   await page.goto("/fr/products/cafe-en-grains-des-hautes-terres");
   await page.getByRole("button", { name: /^Mettre dans mon harona/ }).click();

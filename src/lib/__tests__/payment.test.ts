@@ -4,19 +4,34 @@ import { mergeMessages, type Messages } from "@/i18n/messages";
 import en from "../../../messages/en.json";
 import fr from "../../../messages/fr.json";
 import mg from "../../../messages/mg.json";
-import { availablePaymentMethods, checkMerchantNumber, isMobileMoney, merchantNumber, normalizePaymentReference, openOperators, operatorList, operatorOf, paymentState } from "../payment";
+import { announcedPayment, availablePaymentMethods, checkMerchantNumber, isMobileMoney, merchantNumber, normalizePaymentReference, openOperators, operatorList, operatorOf, paymentState } from "../payment";
 
-const numbers = { mvolaNumber: "034 00 123 45", orangeMoneyNumber: "032 00 123 45", airtelMoneyNumber: "" };
+const allOpen = { mvolaOpen: true, orangeMoneyOpen: true, airtelMoneyOpen: true, codOpen: true };
+const numbers = { mvolaNumber: "034 00 123 45", orangeMoneyNumber: "032 00 123 45", airtelMoneyNumber: "", ...allOpen };
 
 describe("availablePaymentMethods", () => {
   it("propose chaque opérateur dont le numéro marchand est renseigné, puis le paiement à la livraison", () => {
     expect(availablePaymentMethods(numbers)).toEqual(["MVOLA", "ORANGE_MONEY", "COD"]);
   });
   it("garde le paiement à la livraison quand aucun numéro n'est renseigné", () => {
-    expect(availablePaymentMethods({ mvolaNumber: "", orangeMoneyNumber: " ", airtelMoneyNumber: "" })).toEqual(["COD"]);
+    expect(availablePaymentMethods({ mvolaNumber: "", orangeMoneyNumber: " ", airtelMoneyNumber: "", ...allOpen })).toEqual(["COD"]);
+  });
+  it("retire un moyen éteint sans avoir besoin d'effacer son numéro", () => {
+    expect(availablePaymentMethods({ ...numbers, mvolaOpen: false })).toEqual(["ORANGE_MONEY", "COD"]);
+    expect(availablePaymentMethods({ ...numbers, codOpen: false })).toEqual(["MVOLA", "ORANGE_MONEY"]);
+    const closed = { ...numbers, mvolaOpen: false };
+    expect(merchantNumber("MVOLA", closed)).toBe("034 00 123 45");
   });
   it("ne propose plus la carte bancaire", () => {
     expect(availablePaymentMethods(numbers)).not.toContain("CARD");
+  });
+});
+
+describe("announcedPayment", () => {
+  it("ne promet que ce que la commande propose", () => {
+    expect(announcedPayment(numbers)).toBe("both");
+    expect(announcedPayment({ ...numbers, codOpen: false })).toBe("mobile");
+    expect(announcedPayment({ ...numbers, mvolaOpen: false, orangeMoneyOpen: false })).toBe("cod");
   });
 });
 
@@ -25,7 +40,7 @@ describe("openOperators", () => {
     expect(openOperators(numbers)).toEqual(["MVOLA", "ORANGE_MONEY"]);
   });
   it("n'en garde aucun quand aucun numéro n'est renseigné : seul le paiement à la livraison reste", () => {
-    expect(openOperators({ mvolaNumber: "", orangeMoneyNumber: " ", airtelMoneyNumber: "" })).toEqual([]);
+    expect(openOperators({ mvolaNumber: "", orangeMoneyNumber: " ", airtelMoneyNumber: "", ...allOpen })).toEqual([]);
   });
 });
 

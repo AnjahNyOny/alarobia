@@ -1,5 +1,6 @@
 import { MAX_ORDER_CENTS } from "./constants";
 import { db } from "./db";
+import { remisePromo } from "./promo";
 
 /** Frais de livraison : le tarif de la zone, offert à partir du seuil de gratuité (0 = jamais offert). */
 export function shippingCost(zone: { priceCents: number }, subtotalAfterDiscount: number, freeThresholdCents: number) {
@@ -26,8 +27,7 @@ export async function evaluatePromo(rawCode: string, subtotalCents: number): Pro
   if (promo.expiresAt && promo.expiresAt < new Date()) return { ok: false, reason: "expired" };
   if (promo.maxUses != null && promo.usedCount >= promo.maxUses) return { ok: false, reason: "exhausted" };
   if (subtotalCents < promo.minSubtotalCents) return { ok: false, reason: "minimum", minSubtotalCents: promo.minSubtotalCents };
-  const raw = promo.type === "PERCENT" ? Math.round((subtotalCents * promo.value) / 100) : promo.value;
-  return { ok: true, code, discountCents: Math.min(raw, subtotalCents), type: promo.type === "PERCENT" ? "PERCENT" : "FIXED", value: promo.value };
+  return { ok: true, code, discountCents: remisePromo(promo, subtotalCents), type: promo.type === "PERCENT" ? "PERCENT" : "FIXED", value: promo.value };
 }
 
 export function promoLabel(promo: { type: "PERCENT" | "FIXED"; value: number }, format: (cents: number) => string) {

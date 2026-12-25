@@ -83,9 +83,8 @@ test("inscription, e-mail de confirmation, confirmation, back-office, désinscri
   await login(admin, ADMIN.email, ADMIN.password);
   await admin.waitForURL("**/admin");
   await admin.goto(`/fr/admin/newsletter?q=${encodeURIComponent(email)}`);
-  await expect(admin.getByRole("columnheader", { name: fr("admin.newsletter.colConfirmed") })).toBeVisible();
-  const adminRow = admin.getByRole("row", { name: new RegExp(email.replaceAll(".", "\\.")) });
-  await expect(adminRow.getByRole("cell").nth(2)).toHaveText(/\d{4}$/);
+  const adminRow = admin.getByRole("main").getByRole("listitem").filter({ hasText: email });
+  await expect(adminRow).toContainText(fr("admin.newsletter.confirmed"));
   await admin.close();
 
   // Désinscription : ouvrir le lien ne retire rien, le bouton retire l'adresse.

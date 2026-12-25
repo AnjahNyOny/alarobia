@@ -521,16 +521,18 @@ test.describe("L'établi", () => {
       await vendeur.waitForURL("**/admin");
       await vendeur.goto(`/fr/admin/orders/${id}`);
       const article = vendeur.locator("li[data-customized]");
-      await expect(article.getByText("30 × 41 cm")).toBeVisible();
+      await expect(article.locator("[data-print-text]")).toHaveText("Hasina");
+      await article.getByText("Détails pour l'atelier").click();
+      await expect(article.getByText("30 × 41 cm", { exact: true })).toBeVisible();
       await expect(article.getByRole("img", { name: /^Aperçu de l'objet personnalisé : T-shirt, (Devant|Arrière)$/ })).toHaveCount(2);
       const [devant, dos] = ["Devant", "Arrière"].map((name) => article.getByRole("region", { name, exact: true }));
-      await expect(devant.locator("[data-print-text]")).toHaveText("Hasina");
+      await expect(devant.getByText("Hasina", { exact: true })).toBeVisible();
       await expect(devant.getByText("Broderie", { exact: true })).toBeVisible();
       await expect(devant.getByText("112 cm² en 1 couleur", { exact: true })).toBeVisible();
       await expect(dos.getByText("Impression", { exact: true })).toBeVisible();
       await expect(dos.getByText("Photo 1, découpée : Cercle")).toBeVisible();
       const fichiers: Buffer[] = [];
-      for (const name of ["Impression (Devant)", "Impression (Arrière)"]) {
+      for (const name of ["Fichier du devant", "Fichier du dos"]) {
         const reponse = await vendeur.request.get((await article.getByRole("link", { name }).getAttribute("href"))!);
         expect(reponse.status(), name).toBe(200);
         expect(reponse.headers()["content-type"], name).toBe("image/png");

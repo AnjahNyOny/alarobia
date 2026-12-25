@@ -70,6 +70,9 @@ export const orderEmail = (page: Page) => page.getByRole("main").getByLabel(/^Vo
 /** Carte de paiement d'une commande en attente : son titre change une fois la référence donnée. */
 export const paymentCard = (page: Page) => page.locator('section[aria-labelledby="paiement-titre"]');
 
+/** Côté vendeur, titre du panneau de couleur d'une commande : où elle en est. Il reçoit le focus à chaque pas. */
+export const orderState = (page: Page) => page.locator("#commande-etat");
+
 /** Attend la confirmation, `/order/<id>/thanks`, et renvoie l'identifiant de la commande. */
 export async function confirmedOrderId(page: Page) {
   const thanks = /\/order\/(c\w+)\/thanks$/;

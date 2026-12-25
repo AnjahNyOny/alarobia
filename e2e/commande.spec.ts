@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createDb } from "../src/lib/db";
 import { E2E_DATABASE_URL } from "./database";
-import { ADMIN, CART_ADD_TIMEOUT, CLIENT, confirmedOrderId, expectAccessible, fillOrder, login, orderEmail, paymentCard, readOutbox, watchErrors } from "./helpers";
+import { ADMIN, CART_ADD_TIMEOUT, CLIENT, confirmedOrderId, expectAccessible, fillOrder, login, orderEmail, orderState, paymentCard, readOutbox, watchErrors } from "./helpers";
 
 /*
  * Commande, confirmation et suivi (PLAN.md 8.8e) : ce que les parcours d'achat ne couvrent pas. Cadeau de bout en bout,
@@ -127,14 +127,19 @@ test("cadeau de bout en bout : payé par Mobile Money, confirmé à la personne 
     await admin.goto(`/fr/admin/orders?q=${number}`);
     await expect(admin.getByRole("row", { name: new RegExp(number) })).toContainText("Cadeau");
     await admin.goto(`/fr/admin/orders/${id}`);
-    await expect(admin.getByText("Offert par Noro. Le colis va chez Fara Randria, qui ne paie rien.")).toBeVisible();
+    await expect(admin.getByRole("heading", { level: 1 })).toHaveText("Noro");
+    await expect(admin.getByText("C'est un cadeau", { exact: true })).toBeVisible();
+    await expect(admin.getByText("Le colis va chez Fara Randria, qui ne paie rien.")).toBeVisible();
     await expect(admin.getByText("Ne pas dire de qui ça vient.")).toBeVisible();
     await expect(admin.getByText("Aucun prix dans le colis : ni facture, ni étiquette.")).toBeVisible();
     await expect(admin.getByRole("figure", { name: "Mot à recopier à la main sur une carte" })).toContainText("Tratry ny taona !\nOn pense à toi.");
     // On écrit à la personne qui offre, on appelle celle qui reçoit.
-    await expect(admin.getByText("Pour écrire au client").locator("xpath=..")).toContainText(DONNE);
-    await expect(admin.getByText("À appeler pour la livraison").locator("xpath=..")).toContainText(RECOIT);
-    const notify = admin.getByRole("region", { name: "Prévenir le client" });
+    const offert = admin.getByRole("region", { name: "Offert par" });
+    for (const texte of ["Noro", DONNE, email]) await expect(offert).toContainText(texte);
+    const livrer = admin.getByRole("region", { name: "Livrer à" });
+    for (const texte of ["Fara Randria", RECOIT, "Portail vert"]) await expect(livrer).toContainText(texte);
+    await expect(livrer).not.toContainText(DONNE);
+    const notify = admin.getByRole("region", { name: "Prévenir Noro" });
     await expect(notify.getByRole("link", { name: /^WhatsApp/ })).toHaveAttribute("href", /^https:\/\/wa\.me\/261334567890\?/);
     await expect(notify.getByRole("link", { name: /^SMS/ })).toHaveAttribute("href", /^sms:\+261334567890\?/);
     await expectAccessible(admin, "admin, commande cadeau");
@@ -166,10 +171,9 @@ test("commande sans e-mail : elle passe, on dit de garder le numéro, aucun mess
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
   await page.goto(`/fr/admin/orders/${id}`);
-  await expect(page.getByText("Pas d'e-mail")).toBeVisible();
-  await page.getByRole("button", { name: "Paiement reçu" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Paiement reçu" }).click();
-  await expect(page.getByText("Paiement confirmé : la commande est à préparer.")).toBeVisible();
+  await expect(page.getByText("Pas d'e-mail : rien ne part tout seul.")).toBeVisible();
+  await page.getByRole("button", { name: "C'est arrivé" }).click();
+  await expect(orderState(page)).toHaveText("À emballer");
   // Rien à attendre à l'écran : on laisse à un message envoyé à tort le temps d'arriver.
   await page.waitForTimeout(1500);
   const mails = await mailsAbout(number);
@@ -275,9 +279,10 @@ test("le suivi avance avec le vendeur : payée, expédiée, livrée", async ({ p
     await login(admin, ADMIN.email, ADMIN.password);
     await admin.waitForURL("**/admin");
     await admin.goto(`/fr/admin/orders/${order.id}`);
-    await admin.getByRole("button", { name: "Paiement reçu" }).click();
-    await admin.getByRole("dialog").getByRole("button", { name: "Paiement reçu" }).click();
-    await expect(admin.getByText("Paiement confirmé : la commande est à préparer.")).toBeVisible();
+    // Aucune référence donnée, mais l'argent est là : le vendeur peut confirmer.
+    await expect(orderState(admin)).toHaveText("Pas encore payée");
+    await admin.getByRole("button", { name: "C'est arrivé" }).click();
+    await expect(orderState(admin)).toHaveText("À emballer");
 
     await page.reload();
     // Rien de personnalisé dans cette commande : on la prépare, on ne la fabrique pas.
@@ -289,20 +294,17 @@ test("le suivi avance avec le vendeur : payée, expédiée, livrée", async ({ p
     await page.goto(`${url}/thanks`);
     await expect(page).toHaveURL(new RegExp(`${url}$`));
 
-    const status = async (value: string, tracking?: string) => {
-      await admin.getByLabel("Statut").selectOption(value);
-      if (tracking) await admin.getByLabel("Numéro de suivi").fill(tracking);
-      await admin.getByRole("button", { name: "Enregistrer" }).click();
-      await expect.poll(async () => (await db.order.findUniqueOrThrow({ where: { id: order.id } })).status).toBe(value);
-    };
-    await status("SHIPPED", "6C00011122233");
+    await admin.getByLabel("Numéro de suivi").fill("6C00011122233");
+    await admin.getByRole("button", { name: "Le livreur est passé" }).click();
+    await expect(orderState(admin)).toHaveText("En route");
     await page.reload();
     await expect(title).toHaveText("Votre harona est en route.");
     await expect(current).toContainText("Le livreur vous appelle avant de passer");
     await expect(current).toContainText("Numéro de suivi : 6C00011122233");
     await expect(page.getByRole("listitem").filter({ hasText: "Chez vous" })).toContainText("Mercredi 30 décembre");
 
-    await status("DELIVERED");
+    await admin.getByRole("button", { name: "C'est livré" }).click();
+    await expect(orderState(admin)).toHaveText("Livrée");
     await page.reload();
     await expect(title).toHaveText("Votre harona est arrivé.");
     await expect(current).toHaveCount(0);

@@ -2,7 +2,7 @@ import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { escapeHtml, renderMail } from "../mail/layout";
+import { escapeHtml, morceaux, renderMail } from "../mail/layout";
 import type { MailMessage } from "../mail/transport";
 
 /*
@@ -23,6 +23,14 @@ describe("escapeHtml", () => {
     ["Rakoto Jean", "Rakoto Jean"],
   ])("%s", (input, expected) => {
     expect(escapeHtml(input)).toBe(expected);
+  });
+});
+
+describe("morceaux", () => {
+  it("sépare les adresses http(s) du texte, sans la ponctuation qui termine la phrase", () => {
+    expect(morceaux("Voir https://exemple.mg/a?x=1. À mercredi")).toEqual([{ texte: "Voir " }, { texte: "https://exemple.mg/a?x=1", lien: true }, { texte: ". À mercredi" }]);
+    expect(morceaux("javascript:alert(1)")).toEqual([{ texte: "javascript:alert(1)" }]);
+    expect(morceaux("")).toEqual([]);
   });
 });
 

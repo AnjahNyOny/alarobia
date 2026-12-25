@@ -8,7 +8,7 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 
 **Redesign (phase 8, sur `preview`, commencée le 09/12/2026)** : audit fait (`docs/redesign/audit.md`), brief créatif fait (`docs/redesign/brief.md`). **Ne plus fusionner `preview` dans `main` avant la fin de la phase 8.**
 
-**Prochaine action** : parties A, B, C et E de la suite faites le 25/12/2026 ; restent D (L'établi, en cours) et F (administration), dans l'ordre donné par « Suite de la phase 8 » dans `PLAN.md`. Les maquettes validées (https://claude.ai/artifact/SwCARMN6Ahnowz2J7HmTRM) font référence pour toute page.
+**Prochaine action** : les six parties de la « Suite de la phase 8 » (`PLAN.md`) sont construites, la partie F (administration) attend sa fusion dans `preview` ; viennent ensuite 8.9 (photos) et 8.10 (recette et mise en ligne). Les maquettes validées (https://claude.ai/artifact/SwCARMN6Ahnowz2J7HmTRM) font référence pour toute page.
 
 ## Décisions en attente
 
@@ -179,6 +179,7 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
   - [x] 8.8c Partie C : connexion, compte, aide, « Qui sommes-nous », mentions, page introuvable
   - [x] 8.8d (partie D) L'établi, l'outil de personnalisation
   - [x] 8.8e (partie E) Panier, commande, confirmation, suivi, option cadeau
+  - [x] 8.8f (partie F) Administration
   - [x] Suite, partie A : schéma commun et fiche produit de l'administration
   - [ ] Suite : voir « Suite de la phase 8 » dans `PLAN.md`
 - [ ] 8.9 Photos produit Nano Banana 3
@@ -873,3 +874,15 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Poids** (téléphone) : fiche personnalisable 402 → 532 ko, dont 95 ko de polices Google (celles des idées affichées, attribution à confirmer) ; budgets à la mesure plus 5 %. Des vignettes fabriquées à l'avance pourraient l'alléger. Fiche simple inchangée.
 - **Vérifié** sur le code réuni avec les parties B, C, E et le mot de passe oublié : types, lint, 1 242 tests unitaires et 227 parcours navigateur (226 au premier passage ; le dernier visait deux lignes à la fois, test corrigé et repassé). Captures relues à 390 et 1440 px, et par le sous-agent de 320 à 1920 px. Pas vérifié : vrai téléphone, Safari et Firefox, `mesure-telephone.mjs`, détourage d'une photo au fond complexe.
 - **Malgache à relire** : tout l'espace `etabli`, `creation.*`, `admin.order.creation.*`, `admin.customization.{embroideryArea,daysNote}`, `admin.orders.toPrint`.
+
+### 25/12/2026 : partie F, administration (8.8f)
+
+- **Tous les écrans du back-office** refaits d'après les maquettes validées : menu noir (plein écran sur téléphone), Aujourd'hui, Commandes et page d'une commande, À fabriquer (`/admin/make`), Clients, Produits, Rayons, Ce mercredi, Avis, Lettre, Codes promo, Livraison, Réglages. Pièces communes dans `src/components/admin/kit.tsx` et `interrupteur.tsx`. `ui.tsx`, `small-forms.tsx`, `order-form.tsx`, `revenue-chart.tsx`, cinq composants shadcn sans emploi et `recharts` supprimés.
+- **Atelier** (décision du propriétaire, 24/12/2026) : chaque objet se coche (`OrderItem.madeAt`), puis la commande se valide (`Order.readyAt`). Une commande à fabriquer ne part qu'une fois validée.
+- **Page d'une commande** : plus de liste de statuts, un panneau par état et de quoi revenir sur un clic de trop (`src/lib/order-status.ts`), sans e-mail au client pour un retour en arrière. Annulation : un objet personnalisé déjà fait ou déjà parti ne revient pas en stock, il porte un nom. « C'est remboursé » seulement si l'argent était arrivé.
+- **Mobile Money** : numéro et nom du compte se changent dans Réglages, avec un interrupteur par opérateur et un pour le paiement à la livraison. Migration `9c_moyens_de_paiement` (quatre colonnes, `true` par défaut). La suivante est `9d_…`.
+- **« Rétablir »** : dix secondes dans une notification après une suppression (`src/lib/corbeille.ts`). Pas pour un choix du mercredi, et un produit se supprime seulement depuis sa fiche.
+- **Choix** : « Encaissé » ne compte une commande à la livraison qu'une fois livrée ; livraison offerte éteinte = seuil à 0, et le bandeau d'annonce, texte libre, ne le suit pas ; les produits archivés ne sont pas dans « Tous » ; renommer un rayon garde son adresse ; un numéro de suivi ajouté après l'envoi n'envoie pas d'e-mail ; confirmation gardée sur « C'est arrivé », qui écrit au client.
+- **Vérifié** : lint et types propres, 1 395 tests unitaires, compilation de production, 240 parcours navigateur sur 240. Ensuite, un défaut trouvé sur captures et corrigé : sur téléphone, un changement de page laissait le haut du titre sous l'en-tête (`scroll-padding-top` dans `admin.css`, test ajouté) ; 102 parcours relancés (téléphone, administration, clavier, poids), dont deux tests corrigés puis repassés. Captures relues à 390 et 1440 px, débordement contrôlé à 320 px. Pas vérifié : vrai téléphone, Safari, envoi réel d'e-mails, téléchargement de plusieurs fichiers à la fois hors de Chromium.
+- **Reste possible** : l'e-mail de la lettre a encore l'ancien habillage (« Voir l'e-mail exact » le montre).
+- **Malgache à relire** : tout ce qui est nouveau dans l'espace `admin` (surtout `dashboard`, `order`, `make`, `etats`, `notify`, `settings`, `shipping`, `newsletter`), `home.steps.s2textMobile`, `product.payMobileOnly`, `help.payMobile`, `about.payMobile`, `order.cancelledPaidCash`, `mail.status.CANCELLED.refundCash`.

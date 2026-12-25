@@ -83,8 +83,10 @@ test("deux tailles avec le même dessin font deux lignes, suivent jusqu'à l'e-m
   await expect(itemsList.nth(1)).toContainText("L");
 
   await page.getByRole("button", { name: "Annuler la commande" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Annuler la commande" }).click();
-  await expect(page.getByText("Commande annulée : les articles sont de retour en stock.")).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Les objets retournent en stock.");
+  await dialog.getByRole("button", { name: "Annuler la commande" }).click();
+  await expect(page.getByText("Commande annulée.", { exact: true })).toBeVisible();
 
   const afterCancel = await db.product.findUniqueOrThrow({
     where: { id: before.id },
@@ -122,7 +124,12 @@ test("back-office et accessibilité : doublon refusé, taille épuisée désacti
   await page.getByLabel("Stock pour M").fill("3");
   await page.getByRole("button", { name: "Enregistrer" }).last().click();
   await page.waitForURL(/\/admin\/products(\?|$)/);
-  await expect(page.getByRole("row", { name: /T-shirt Atelier noir/ })).toContainText("S : 0, M : 3");
+  await page.goto("/fr/admin/products?q=T-shirt Atelier noir");
+  const row = page.getByRole("row", { name: /T-shirt Atelier noir/ });
+  await expect(row).toContainText("S 0, M 3");
+  // Plusieurs tailles : le stock se change sur la fiche.
+  await expect(row.getByRole("link", { name: "Par taille, T-shirt Atelier noir" })).toBeVisible();
+  await expect(row.getByRole("textbox")).toHaveCount(0);
 
   await page.goto("/fr/products/t-shirt-atelier-noir");
   await expect(page.getByRole("radio", { name: "S (épuisé)", exact: true })).toBeDisabled();
@@ -133,7 +140,8 @@ test("back-office et accessibilité : doublon refusé, taille épuisée désacti
 
   await page.setViewportSize({ width: 320, height: 640 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-  await page.goto("/fr/admin/products");
+  await page.goto("/fr/admin/products?q=T-shirt Essentiel blanc");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   await page.getByRole("link", { name: "T-shirt Essentiel blanc", exact: true }).click();
   await expect(page.getByLabel("Taille de la ligne 1")).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);

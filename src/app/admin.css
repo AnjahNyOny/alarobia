@@ -4,3 +4,15 @@
  * l'emporterait sur `md:h-10`).
  */
 @import "./globals.css";
+
+/*
+ * Sous 1024 px, l'en-tête noir reste collé en haut (4rem). À chaque changement de page, Next fait défiler jusqu'au
+ * contenu : sans cette marge, le haut du titre passe dessous.
+ */
+@layer base {
+  @media (width < 64rem) {
+    html:has([data-entete-admin]) {
+      scroll-padding-top: 4rem;
+    }
+  }
+}

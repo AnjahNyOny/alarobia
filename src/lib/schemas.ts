@@ -65,9 +65,9 @@ export function makeSchemas(t: ErrorT) {
   return { required, email, password, name, phone, address, order };
 }
 
-const days = (msg: string) => z.coerce.number(msg).int(msg).min(0, msg).max(60, msg);
+const days = (msg: string) => z.string().trim().regex(/^\d{1,2}$/, msg).transform(Number).refine((n) => n <= 60, msg);
 
-/** Zone de livraison saisie dans le back-office. `t` est le traducteur de « admin.errors » : les messages sont dans la langue de l'interface. */
+/** Zone de livraison saisie dans le back-office ; sa place et son ouverture ont leurs propres actions. `t` est le traducteur de « admin.errors » : les messages sont dans la langue de l'interface. */
 export function zoneSchema(t: ErrorT) {
   return z
     .object({
@@ -76,15 +76,13 @@ export function zoneSchema(t: ErrorT) {
       nameMg: z.string().trim().max(60, t("tooLong", { max: 60 })).default(""),
       price: z
         .string()
-        .transform((v) => parseAmountToCents(v))
+        .transform((v) => (v.trim() ? parseAmountToCents(v) : NaN))
         .refine((n) => Number.isInteger(n) && n >= 0 && n <= MAX_ORDER_CENTS, t("zoneRateInvalid")),
       minDays: days(t("daysInvalid")),
       maxDays: days(t("daysInvalid")),
-      position: z.coerce.number().int().min(0).default(0),
-      active: z.string().optional(),
     })
     .refine((zone) => zone.maxDays >= zone.minDays, { path: ["maxDays"], message: t("daysOrder") })
-    .transform(({ price, active, ...zone }) => ({ ...zone, priceCents: price, active: active === "on" }));
+    .transform(({ price, ...zone }) => ({ ...zone, priceCents: price }));
 }
 
 export const WEDNESDAY_TITLE_MAX = 60;

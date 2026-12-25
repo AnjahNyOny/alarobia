@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN, confirmedOrderId, fillOrder, login, paymentCard, watchErrors, CART_ADD_TIMEOUT } from "./helpers";
+import { ADMIN, confirmedOrderId, fillOrder, login, orderState, paymentCard, watchErrors, CART_ADD_TIMEOUT } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -77,23 +77,24 @@ test("le stock a baissé et l'administrateur expédie la commande", async ({ pag
   await page.waitForURL("**/admin");
   await page.goto("/admin/orders?q=test.invite");
   // La liste signale la référence à vérifier ; la commande n'est pas payée tant que le vendeur ne l'a pas confirmé.
-  await expect(page.getByRole("row", { name: /test\.invite/ })).toContainText("Référence à vérifier");
-  await page.getByRole("link", { name: /^AL-/ }).first().click();
+  const row = page.getByRole("row", { name: /Test Invité/ });
+  await expect(row).toContainText("Paiement à vérifier");
+  await row.getByRole("link", { name: "Test Invité" }).click();
   await page.waitForURL(/\/admin\/orders\/c/);
-  await expect(page.getByText("En attente").first()).toBeVisible();
+  await expect(orderState(page)).toHaveText("L'argent est arrivé ?");
   await expect(page.getByText("1234567890")).toBeVisible();
-  await page.getByRole("button", { name: "Paiement reçu" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Paiement reçu" }).click();
-  await expect(page.getByText("Paiement confirmé : la commande est à préparer.")).toBeVisible();
-  await expect(page.getByLabel("Statut")).toHaveValue("PAID");
-  await expect(page.getByRole("button", { name: "Paiement reçu" })).toHaveCount(0);
-  await page.getByLabel("Statut").selectOption("SHIPPED");
+  await expect(page.getByRole("button", { name: "Le livreur est passé" })).toHaveCount(0);
+  await page.getByRole("button", { name: "C'est arrivé" }).click();
+  await expect(orderState(page)).toHaveText("À emballer");
+  await expect(page.getByRole("button", { name: "C'est arrivé" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "Paiement" })).toContainText(/Confirmé aujourd’hui à/);
   await page.getByLabel("Numéro de suivi").fill("6A00011122233");
-  await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByText("Commande mise à jour.")).toBeVisible();
+  await page.getByRole("button", { name: "Le livreur est passé" }).click();
+  await expect(orderState(page)).toHaveText("En route");
+  await expect(page.getByText("Numéro de suivi : 6A00011122233", { exact: true })).toBeVisible();
 
   await page.goto("/admin/products?q=Casque Studio");
-  await expect(page.getByRole("row", { name: /Casque Studio One/ })).toContainText("18");
+  await expect(page.getByRole("textbox", { name: "Stock, Casque Studio One" })).toHaveValue("18");
   check();
 });
 

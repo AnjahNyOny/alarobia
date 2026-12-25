@@ -1,13 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
+import { createDb } from "../src/lib/db";
+import { E2E_DATABASE_URL } from "./database";
 import { ADMIN, login, watchErrors } from "./helpers";
 
 // Après une visite en /en ou /mg, une adresse sans préfixe redirige vers cette langue (cookie) :
 // les adresses de ce fichier portent toujours leur langue, et chaque parcours finit en français.
 
+const db = createDb(E2E_DATABASE_URL);
+test.afterAll(() => db.$disconnect());
+
 test.beforeEach(async ({ page }) => {
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
 });
+
+/** Titre de l'accueil : il dit ce qu'il y a à faire, donc change avec les commandes. */
+const ACCUEIL = { fr: /à remplir|à vérifier/, en: /to fill|to check/, mg: /hofenoina|hohamarinina/ };
 
 /** Défilement horizontal de la page ; clientWidth et non innerWidth, qui s'élargit avec le contenu en émulation mobile. */
 async function horizontalOverflow(page: Page) {
@@ -24,8 +32,8 @@ test("le sélecteur de langue du back-office garde la page et ses paramètres", 
     await languages.getByRole("link", { name: "Malagasy" }).click();
 
     await expect(page).toHaveURL(/\/mg\/admin$/);
-    await expect(page.getByRole("heading", { level: 1, name: "Topimaso" })).toBeVisible();
-    await expect(page).toHaveTitle(/^Topimaso — /);
+    await expect(page.getByRole("heading", { level: 1, name: ACCUEIL.mg })).toBeVisible();
+    await expect(page).toHaveTitle(/^Androany — /);
     const sidebar = page.getByRole("navigation", { name: "Fitantanana" });
     await expect(sidebar.getByRole("link", { name: "Komandy" })).toBeVisible();
     await expect(sidebar.getByRole("link", { name: "Fandrindrana" })).toBeVisible();
@@ -43,15 +51,17 @@ test("le sélecteur de langue du back-office garde la page et ses paramètres", 
 
 // Titre de niveau 1 de chaque page, par langue (le français sert de repère : il ne doit plus apparaître en anglais ni en malgache).
 const PAGES = [
-  ["/admin", "Tableau de bord", "Dashboard", "Topimaso"],
+  ["/admin", ACCUEIL.fr, ACCUEIL.en, ACCUEIL.mg],
   ["/admin/orders", "Commandes", "Orders", "Komandy"],
   ["/admin/products", "Produits", "Products", "Entana"],
   ["/admin/products/new", "Nouveau produit", "New product", "Entana vaovao"],
-  ["/admin/categories", "Catégories", "Categories", "Sokajy"],
+  ["/admin/categories", "Rayons", "Aisles", "Sokajy"],
   ["/admin/customers", "Clients", "Customers", "Mpanjifa"],
   ["/admin/shipping", "Livraison", "Delivery", "Fanaterana"],
   ["/admin/promotions", "Codes promo", "Promo codes", "Kaody fihenam-bidy"],
-  ["/admin/reviews", "Avis clients", "Customer reviews", "Hevitry ny mpanjifa"],
+  ["/admin/newsletter", "Lettre", "Newsletter", "Taratasy"],
+  ["/admin/wednesday", "Ce mercredi", "This Wednesday", "Ity alarobia ity"],
+  ["/admin/reviews", "Avis", "Reviews", "Hevitra"],
   ["/admin/settings", "Réglages", "Settings", "Fandrindrana"],
 ] as const;
 
@@ -75,20 +85,22 @@ test("toutes les pages du back-office existent en anglais et en malgache", async
 test.describe("téléphone de 320 px en malgache", () => {
   test.use({ viewport: { width: 320, height: 640 }, isMobile: true, hasTouch: true });
 
-  test("tableau de bord et menu sans défilement horizontal", async ({ page }) => {
+  test("accueil et menu sans défilement horizontal", async ({ page }) => {
     const check = watchErrors(page);
     try {
       await page.goto("/mg/admin");
-      await expect(page.getByRole("heading", { level: 1, name: "Topimaso" })).toBeVisible();
-      expect(await horizontalOverflow(page), "tableau de bord").toBeLessThanOrEqual(1);
+      await expect(page.getByRole("heading", { level: 1, name: ACCUEIL.mg })).toBeVisible();
+      expect(await horizontalOverflow(page), "accueil").toBeLessThanOrEqual(1);
 
       await page.getByRole("button", { name: "Sokafy ny menio" }).click();
       const menu = page.getByRole("dialog");
       await expect(menu.getByRole("link", { name: "Fandrindrana" })).toBeVisible();
       expect(await horizontalOverflow(page), "menu ouvert").toBeLessThanOrEqual(1);
       expect(await menu.evaluate((el) => el.scrollWidth - el.clientWidth), "contenu du menu").toBeLessThanOrEqual(1);
-      // Le sélecteur tient dans le menu : ses trois langues sont entièrement à l'écran.
-      for (const name of ["Français", "English", "Malagasy"]) await expect(menu.getByRole("navigation", { name: "Fiteny" }).getByRole("link", { name })).toBeInViewport({ ratio: 1 });
+      // Le menu occupe tout l'écran et défile ; en bas, les trois langues tiennent entières à l'écran.
+      const languages = menu.getByRole("navigation", { name: "Fiteny" });
+      await languages.scrollIntoViewIfNeeded();
+      for (const name of ["Français", "English", "Malagasy"]) await expect(languages.getByRole("link", { name })).toBeInViewport({ ratio: 1 });
     } finally {
       await page.goto("/fr/admin");
     }
@@ -97,7 +109,11 @@ test.describe("téléphone de 320 px en malgache", () => {
 
   test("aucune page du back-office ne déborde à 320 px en malgache", async ({ page }) => {
     const check = watchErrors(page);
-    const paths = ["/mg/admin", "/mg/admin/orders", "/mg/admin/products", "/mg/admin/products/new", "/mg/admin/categories", "/mg/admin/customers", "/mg/admin/shipping", "/mg/admin/promotions", "/mg/admin/reviews", "/mg/admin/settings"];
+    const paths = ["/mg/admin", "/mg/admin/orders", "/mg/admin/make", "/mg/admin/products", "/mg/admin/products/new", "/mg/admin/categories", "/mg/admin/customers", "/mg/admin/newsletter", "/mg/admin/wednesday", "/mg/admin/shipping", "/mg/admin/promotions", "/mg/admin/reviews", "/mg/admin/settings"];
+    // Une commande par état : le panneau, ses boutons et ses étapes changent avec lui.
+    const parEtat = await db.order.findMany({ distinct: ["status"], orderBy: { totalCents: "desc" }, select: { id: true } });
+    expect(parEtat.length).toBeGreaterThan(3);
+    paths.push(...parEtat.map((o) => `/mg/admin/orders/${o.id}`));
     try {
       for (const path of paths) {
         await page.goto(path);
