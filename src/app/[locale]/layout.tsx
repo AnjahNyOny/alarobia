@@ -8,7 +8,7 @@ import { isLocale } from "@/i18n/routing";
 import { Toaster } from "@/components/ui/sonner";
 import { openGraphBase, siteBase } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
-import "../globals.css";
+import "../boutique.css";
 
 // Police variable : graisse et largeur (axe wdth), pour des titres étroits et un texte courant normal.
 // Archivo de Google Fonts (sous-ensemble latin), réduite aux graisses 400 à 800 et aux largeurs 68 à 100 % que le site

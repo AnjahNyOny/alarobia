@@ -174,6 +174,13 @@ describe("orderReceivedMail (client)", () => {
     expect(flat(vendorMail.text)).toContain("2 × T-shirt Essentiel blanc (M)");
   });
 
+  it("traduit la couleur dans la langue du lecteur : le client dans la sienne, le vendeur en français", () => {
+    const colored = order({ locale: "en", items: [{ name: "T-shirt", variantLabel: "M", variantColor: "jaune", quantity: 1, priceCents: 2_500_000 }, { name: "Tasse", variantLabel: null, variantColor: "noir", quantity: 1, priceCents: 2_500_000 }] });
+    expect(flat(orderReceivedMail(colored, settings(), ctx).text)).toContain("1 × T-shirt (M, Yellow)");
+    expect(flat(orderReceivedMail(colored, settings(), ctx).text)).toContain("1 × Tasse (Black)");
+    expect(flat(newOrderVendorMail(colored, settings(), ctx).text)).toContain("1 × T-shirt (M, Jaune)");
+  });
+
   it("Reply-To : l'adresse de contact des réglages, sauf l'adresse d'exemple", () => {
     expect(orderReceivedMail(order(), settings(), ctx).replyTo).toBeUndefined();
     expect(orderReceivedMail(order(), settings({ contactEmail: "alarobia.shop@gmail.com" }), ctx).replyTo).toBe("alarobia.shop@gmail.com");

@@ -17,6 +17,7 @@ import { produitsParObjet } from "@/lib/home";
 import { CATEGORY_FIELDS, localize, PRODUCT_FIELDS } from "@/lib/localize";
 import { catalogPath, jsonLdScript, openGraphBase, pageAlternates, schemaPrice, siteBase } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
+import { withStockColors } from "@/lib/variant-choice";
 
 const getProduct = cache((slug: string) => db.product.findFirst({ where: { AND: [visibleProductWhere(), { slug }] }, include: ficheInclude }));
 
@@ -48,7 +49,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   // Un champ non traduit reste en français : jamais de trou sur la fiche.
   const product = localize(raw, locale, PRODUCT_FIELDS);
   const category = localize(raw.category, locale, CATEGORY_FIELDS);
-  const custom = customizerOptions(product);
+  const custom = withStockColors(customizerOptions(product), product.variants);
 
   const [settings, user, zones, t, tasse] = await Promise.all([
     getSettings(),

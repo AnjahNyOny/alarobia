@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "../../admin.css";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { AdminSidebar } from "@/components/admin/sidebar";

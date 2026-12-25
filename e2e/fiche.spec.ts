@@ -33,28 +33,34 @@ test("le total du bouton suit la quantité, et le panier reçoit cette quantité
 
 test("changer de zone change le jour et le prix ; la livraison est offerte au-delà du seuil", async ({ page }) => {
   const check = watchErrors(page);
-  const zones = await db.shippingZone.findMany({ where: { active: true }, orderBy: [{ position: "asc" }, { name: "asc" }] });
-  const { freeShippingThresholdCents: seuil } = await db.storeSettings.findUniqueOrThrow({ where: { id: 1 } });
-  const cafe = await db.product.findUniqueOrThrow({ where: { slug: "cafe-en-grains-des-hautes-terres" } });
-  const canape = await db.product.findUniqueOrThrow({ where: { slug: "canape-dune-en-lin" } });
-  expect(zones.length).toBeGreaterThan(1);
-  expect(cafe.priceCents).toBeLessThan(seuil);
-  expect(canape.priceCents).toBeGreaterThanOrEqual(seuil);
+  // `admin.spec.ts` supprime des zones du seed : on ajoute la sienne, pour qu'il y ait toujours un choix.
+  const ajoutee = await db.shippingZone.create({ data: { name: "Zone de la fiche e2e", priceCents: 1_234_500, minDays: 4, maxDays: 7, position: 98 } });
+  try {
+    const zones = await db.shippingZone.findMany({ where: { active: true }, orderBy: [{ position: "asc" }, { name: "asc" }] });
+    const { freeShippingThresholdCents: seuil } = await db.storeSettings.findUniqueOrThrow({ where: { id: 1 } });
+    const cafe = await db.product.findUniqueOrThrow({ where: { slug: "cafe-en-grains-des-hautes-terres" } });
+    const canape = await db.product.findUniqueOrThrow({ where: { slug: "canape-dune-en-lin" } });
+    expect(zones.length).toBeGreaterThan(1);
+    expect(cafe.priceCents).toBeLessThan(seuil);
+    expect(canape.priceCents).toBeGreaterThanOrEqual(seuil);
 
-  const livraison = page.getByRole("region", { name: "Livraison", exact: true });
-  const jour = (zone: (typeof zones)[number]) => `Chez vous vers le ${formatDate(estimateDelivery(madagascarTime(), zone), "fr", "weekday")}`;
-  await page.goto(CAFE);
-  const choix = livraison.getByLabel("Où ?");
-  await expect(choix.getByRole("option")).toHaveText(zones.map((z) => z.name));
-  for (const zone of [zones[0], ...zones.slice().reverse()]) {
-    await choix.selectOption({ label: zone.name });
-    const annonce = livraison.locator("[aria-live=polite]");
-    await expect(annonce).toContainText(jour(zone));
-    await expect(annonce).toContainText(zone.priceCents === 0 ? "Livraison offerte" : `Livraison ${formatPrice(zone.priceCents)}`);
+    const livraison = page.getByRole("region", { name: "Livraison", exact: true });
+    const jour = (zone: (typeof zones)[number]) => `Chez vous vers le ${formatDate(estimateDelivery(madagascarTime(), zone), "fr", "weekday")}`;
+    await page.goto(CAFE);
+    const choix = livraison.getByLabel("Où ?");
+    await expect(choix.getByRole("option")).toHaveText(zones.map((z) => z.name));
+    for (const zone of [zones[0], ...zones.slice().reverse()]) {
+      await choix.selectOption({ label: zone.name });
+      const annonce = livraison.locator("[aria-live=polite]");
+      await expect(annonce).toContainText(jour(zone));
+      await expect(annonce).toContainText(zone.priceCents === 0 ? "Livraison offerte" : `Livraison ${formatPrice(zone.priceCents)}`);
+    }
+
+    await page.goto("/fr/products/canape-dune-en-lin");
+    await expect(livraison.locator("[aria-live=polite]")).toContainText(`${jour(zones[0])}Livraison offerte`);
+  } finally {
+    await db.shippingZone.delete({ where: { id: ajoutee.id } });
   }
-
-  await page.goto("/fr/products/canape-dune-en-lin");
-  await expect(livraison.locator("[aria-live=polite]")).toContainText(`${jour(zones[0])}Livraison offerte`);
   check();
 });
 

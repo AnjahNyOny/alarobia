@@ -132,22 +132,23 @@ test.describe("téléphone de 320 px en malgache", () => {
 test.describe("fiche produit sur téléphone", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 
-  test("le bouton d'enregistrement reste atteignable et ne masque pas le statut", async ({ page }) => {
+  test("le bouton d'enregistrement reste atteignable et ne masque pas la mise en ligne", async ({ page }) => {
     const check = watchErrors(page);
     await page.goto("/fr/admin/products?q=Tasse en grès Vato");
     await page.getByRole("link", { name: "Tasse en grès Vato", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Tasse en grès Vato" })).toBeVisible();
 
-    const status = page.getByLabel("Statut");
-    const save = page.getByRole("button", { name: "Enregistrer", exact: true });
-    // On parcourt la page de haut en bas : à aucun moment la barre d'enregistrement ne passe sur le champ.
+    const status = page.getByRole("switch", { name: "En ligne" });
+    // Le second bouton : le premier est en tête de page.
+    const save = page.getByRole("button", { name: "Enregistrer", exact: true }).last();
+    // On parcourt la page de haut en bas : à aucun moment le bouton ne passe sur l'interrupteur.
     const height = await page.evaluate(() => document.documentElement.scrollHeight);
     for (let y = 0; y <= height; y += 150) {
       await page.evaluate((top) => window.scrollTo(0, top), y);
-      const [a, b] = await Promise.all([status.boundingBox(), save.locator("xpath=..").locator("xpath=..").boundingBox()]);
+      const [a, b] = await Promise.all([status.boundingBox(), save.boundingBox()]);
       if (!a || !b) continue;
       const overlap = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-      expect(overlap, `barre d'enregistrement sur le champ « Statut » (défilement ${y} px)`).toBe(false);
+      expect(overlap, `« Enregistrer » sur l'interrupteur « En ligne » (défilement ${y} px)`).toBe(false);
     }
     await save.scrollIntoViewIfNeeded();
     await expect(save).toBeInViewport();

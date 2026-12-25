@@ -10,7 +10,7 @@ export const ficheInclude = {
   category: { include: { translations: true } },
   translations: true,
   images: { orderBy: { position: "asc" } },
-  variants: { orderBy: { position: "asc" }, select: { id: true, label: true, stock: true } },
+  variants: { orderBy: { position: "asc" }, select: { id: true, label: true, color: true, stock: true } },
   reviews: { where: { status: "PUBLISHED" }, orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } },
 } satisfies Prisma.ProductInclude;
 
