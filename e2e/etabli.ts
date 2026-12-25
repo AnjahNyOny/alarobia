@@ -58,7 +58,7 @@ export async function relire(page: Page) {
 /** De la relecture au panier ; rend le tiroir ouvert. */
 export async function mettreAuPanier(page: Page) {
   await boutonMettre(page).click();
-  const tiroir = page.getByRole("dialog", { name: "Votre panier" });
+  const tiroir = page.getByRole("dialog", { name: "Votre harona" });
   await expect(tiroir).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   return tiroir;
 }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, login, watchErrors, CART_ADD_TIMEOUT } from "./helpers";
+import { ADMIN, confirmedOrderId, fillOrder, login, watchErrors, CART_ADD_TIMEOUT } from "./helpers";
 
 // Point de vigilance 6 : « 1 250 000 Ar » et au-delà doivent tenir à 320 px, la largeur minimale supportée.
 test.use({ viewport: { width: 320, height: 640 } });
@@ -63,7 +63,7 @@ test("gros montants en ariary à 320 px : catalogue, fiche, panier et commande d
   await page.goto("/fr/products/canape-dune-en-lin");
   await page.getByRole("button", { name: "Augmenter la quantité" }).click();
   await page.getByRole("button", { name: /^Mettre dans mon harona/ }).click();
-  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await expectAmountsFit(page, "le panneau du panier");
 
   for (const locale of ["fr", "en", "mg"]) {
@@ -77,21 +77,15 @@ test("gros montants en ariary à 320 px : catalogue, fiche, panier et commande d
 
   // Jusqu'au bout : sur la confirmation, le montant à envoyer par Mobile Money est écrit en grand.
   await page.goto("/fr/checkout");
-  await page.getByLabel("Adresse e-mail").fill("gros.montant@example.com");
-  await page.getByLabel("Nom complet").fill("Lova Rabe");
-  await page.getByLabel("Téléphone", { exact: true }).fill("034 55 666 77");
-  await page.getByLabel("Adresse ou lot").fill("Lot 3");
-  await page.getByLabel("Quartier").fill("Analakely");
-  await page.getByLabel("Ville", { exact: true }).fill("Antananarivo");
-  await page.getByLabel("Province", { exact: true }).selectOption("Antananarivo");
-  await page.getByRole("button", { name: "Valider la commande" }).click();
-  await page.waitForURL(/\/order\/c/);
-  const confirmation = new URL(page.url()).pathname.replace(/^\/fr/, "");
-  for (const locale of ["fr", "en", "mg"]) {
-    await page.goto(`/${locale}${confirmation}`);
-    await expect(page.getByRole("region").getByText(/5[\s,]700[\s,]000/)).toBeVisible();
-    await expectAmountsFit(page, `/${locale}/order/…`);
-  }
+  await fillOrder(page, { name: "Lova Rabe", phone: "034 55 666 77", district: "Analakely", landmark: "Lot 3", email: "gros.montant@example.com" });
+  await page.getByRole("button", { name: "Commander", exact: true }).click();
+  const id = await confirmedOrderId(page);
+  for (const locale of ["fr", "en", "mg"])
+    for (const path of [`/order/${id}/thanks`, `/order/${id}`]) {
+      await page.goto(`/${locale}${path}`);
+      await expect(page.locator("#paiement-titre")).toHaveText(/5[\s,]700[\s,]000/);
+      await expectAmountsFit(page, `/${locale}${path}`);
+    }
   check();
 });
 

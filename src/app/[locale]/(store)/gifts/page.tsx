@@ -15,6 +15,7 @@ import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { produitsParObjet } from "@/lib/home";
 import { localize, PRODUCT_FIELDS } from "@/lib/localize";
+import { openOperators } from "@/lib/payment";
 import { pageAlternates, siteBase } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
@@ -30,7 +31,7 @@ const HARONA = [440, 300] as const;
 const VIGNETTE = 72;
 
 export default async function GiftsPage({ searchParams }: { searchParams: Promise<{ pour?: string | string[] }> }) {
-  const [{ pour }, { currency }, locale, t, th, produits] = await Promise.all([
+  const [{ pour }, settings, locale, t, th, produits] = await Promise.all([
     searchParams,
     getSettings(),
     getLocale(),
@@ -38,6 +39,9 @@ export default async function GiftsPage({ searchParams }: { searchParams: Promis
     getTranslations("home"),
     db.product.findMany({ where: { AND: [visibleProductWhere(), { customTemplate: { not: "" }, stock: { gt: 0 } }] }, include: { translations: true } }),
   ]);
+  const { currency } = settings;
+  // La commande ne propose l'option cadeau qu'avec un Mobile Money ouvert : sans lui, rien à annoncer.
+  const cadeauPossible = openOperators(settings).length > 0;
   const prix = (cents: number) => formatPrice(cents, currency, locale);
   const cadeaux = cadeauxEnVente(produitsParObjet(produits));
   const depart = Math.max(0, cadeaux.findIndex((c) => c.nom === pour));
@@ -59,6 +63,7 @@ export default async function GiftsPage({ searchParams }: { searchParams: Promis
         <PrenomProvider repli={th("heros.repli")} defaut={cadeaux[depart].nom}>
           <Choix
             depart={depart}
+            mot={cadeauPossible ? { titre: t("mot.titre"), texte: t("mot.texte") } : null}
             cartes={cartesCadeaux(cadeaux, { t: th, prix, href: (c) => `/gifts?pour=${encodeURIComponent(c.nom)}#a-son-nom`, premierVisible: true })}
             haronas={cadeaux.map((c) => ({
               nom: c.nom,

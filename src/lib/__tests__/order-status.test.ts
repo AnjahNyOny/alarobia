@@ -196,3 +196,41 @@ describe("onStatusChanged", () => {
     expect(seen).toEqual(["PENDING"]);
   });
 });
+
+describe("dates du suivi", () => {
+  const lire = (id: string) => db.order.findUniqueOrThrow({ where: { id }, include: { items: true } });
+  const jour = (d: number) => new Date(2026, 11, d);
+  // Jeudi 24 décembre 2026, 9 h à Antananarivo.
+  const commandee = { createdAt: new Date("2026-12-24T06:00:00Z"), estimatedDelivery: jour(30) };
+
+  it("note l'envoi et la remise, sans les réécrire pour un simple numéro de suivi", async () => {
+    const mug = await product(5);
+    const { id } = await makeOrder("PAID", mug.id, 1, { paymentMethod: "MVOLA" });
+    await changeOrderStatus(db, id, { status: "SHIPPED" });
+    const { shippedAt } = await lire(id);
+    expect(shippedAt).not.toBeNull();
+    await changeOrderStatus(db, id, { status: "SHIPPED", trackingNumber: "TR-1" });
+    expect((await lire(id)).shippedAt).toEqual(shippedAt);
+    await changeOrderStatus(db, id, { status: "DELIVERED" });
+    expect((await lire(id)).deliveredAt).not.toBeNull();
+  });
+
+  it("un paiement arrivé plus tard repousse la fabrication et la livraison d'autant", async () => {
+    const mug = await product(5);
+    const { id } = await makeOrder("PENDING", mug.id, 1, { paymentMethod: "MVOLA" });
+    // Référence indiquée le lundi 28 : vendredi, samedi et lundi, trois jours ouvrés.
+    await db.order.update({ where: { id }, data: { ...commandee, paymentDeclaredAt: new Date("2026-12-28T06:00:00Z"), items: { updateMany: { where: {}, data: { makeBy: jour(28) } } } } });
+    await changeOrderStatus(db, id, { status: "PAID" });
+    const apres = await lire(id);
+    expect(apres.estimatedDelivery).toEqual(new Date(2027, 0, 2));
+    expect(apres.items[0].makeBy).toEqual(jour(31));
+  });
+
+  it("payée le jour même, la date promise ne bouge pas", async () => {
+    const mug = await product(5);
+    const { id } = await makeOrder("PENDING", mug.id, 1, { paymentMethod: "MVOLA" });
+    await db.order.update({ where: { id }, data: { ...commandee, paymentDeclaredAt: new Date("2026-12-24T18:00:00Z") } });
+    await changeOrderStatus(db, id, { status: "PAID" });
+    expect((await lire(id)).estimatedDelivery).toEqual(jour(30));
+  });
+});

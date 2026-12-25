@@ -1,6 +1,7 @@
 import type { OrderStatus } from "./constants";
 import type { Db, Tx } from "./db";
 import { isMobileMoney } from "./payment";
+import { addBusinessDays, businessDaysBetween, madagascarTime } from "./shipping";
 import { releaseStock } from "./stock";
 
 const VOID: string[] = ["CANCELLED", "REFUNDED"];
@@ -15,8 +16,20 @@ type OrderSnapshot = {
   status: string;
   paymentMethod: string;
   paidAt: Date | null;
-  items: { productId: string | null; variantId: string | null; quantity: number }[];
+  createdAt: Date;
+  paymentDeclaredAt: Date | null;
+  estimatedDelivery: Date | null;
+  items: { id: string; makeBy: Date | null; productId: string | null; variantId: string | null; quantity: number }[];
 };
+
+/**
+ * Jours ouvrés dont la fabrication est repoussée : elle commence quand l'argent arrive, pas à la commande. On compte
+ * jusqu'au jour où le client a indiqué sa référence s'il l'a fait : le temps que le vendeur vérifie n'est pas à sa charge.
+ */
+function retardDePaiement(order: OrderSnapshot, now: Date): number {
+  if (!isMobileMoney(order.paymentMethod) || order.status !== "PENDING") return 0;
+  return businessDaysBetween(madagascarTime(order.createdAt), madagascarTime(order.paymentDeclaredAt ?? now));
+}
 
 /**
  * Change le statut d'une commande, dans sa transaction. `order` est l'instantané lu avant : l'écriture est
@@ -30,11 +43,23 @@ export async function transitionOrder(
 ): Promise<boolean> {
   // Date d'encaissement : au passage à « payée », ou à la remise du colis pour un paiement à la livraison.
   const collected = next.status === "PAID" || (next.status === "DELIVERED" && !isMobileMoney(order.paymentMethod));
+  const now = new Date();
+  const changed = next.status !== order.status;
+  const retard = next.status === "PAID" ? retardDePaiement(order, now) : 0;
   const { count } = await tx.order.updateMany({
     where: { id: order.id, status: order.status },
-    data: { status: next.status, trackingNumber: next.trackingNumber, ...(collected && !order.paidAt && { paidAt: new Date() }) },
+    data: {
+      status: next.status,
+      trackingNumber: next.trackingNumber,
+      ...(collected && !order.paidAt && { paidAt: now }),
+      ...(changed && next.status === "SHIPPED" && { shippedAt: now }),
+      ...(changed && next.status === "DELIVERED" && { deliveredAt: now }),
+      ...(retard > 0 && order.estimatedDelivery && { estimatedDelivery: addBusinessDays(order.estimatedDelivery, retard) }),
+    },
   });
   if (count === 0) return false;
+  if (retard > 0)
+    for (const item of order.items) if (item.makeBy) await tx.orderItem.update({ where: { id: item.id }, data: { makeBy: addBusinessDays(item.makeBy, retard) } });
   // Annulation ou remboursement : les articles retournent en stock, une seule fois.
   if (!VOID.includes(order.status) && VOID.includes(next.status)) {
     const lines = order.items.flatMap((i) => (i.productId ? [{ productId: i.productId, variantId: i.variantId, quantity: i.quantity }] : []));

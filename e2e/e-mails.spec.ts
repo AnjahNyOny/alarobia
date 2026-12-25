@@ -6,7 +6,7 @@ import { mergeMessages } from "../src/i18n/messages";
 import { createDb } from "../src/lib/db";
 import { formatPrice } from "../src/lib/format";
 import { E2E_DATABASE_URL } from "./database";
-import { ADMIN, CART_ADD_TIMEOUT, login, readOutbox, watchErrors } from "./helpers";
+import { ADMIN, CART_ADD_TIMEOUT, confirmedOrderId, login, paymentCard, readOutbox, watchErrors } from "./helpers";
 
 /*
  * E-mails de commande (PLAN.md 7.12), lus dans l'outbox du serveur de test (`MAIL_OUTBOX`) : une commande passée en
@@ -43,17 +43,14 @@ test("commande Mobile Money en malgache : un e-mail au client, en malgache, et u
   await expect(page.getByRole("heading", { name: mg("cart.title") })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.goto("/mg/checkout");
   const field = (key: string) => page.getByLabel(mg(key), { exact: true });
-  await field("checkout.email").fill(email);
-  await field("address.fullName").fill("Fanja Rakotomalala");
-  await field("address.phone").fill("034 21 654 98");
-  await field("address.line1").fill("Lot IVD 27 bis");
-  await field("address.district").fill("Ambatonakanga");
-  await field("address.city").fill("Antananarivo");
-  await field("address.province").selectOption("Antananarivo");
+  await field("checkout.fullName").fill("Fanja Rakotomalala");
+  await field("checkout.phone").fill("034 21 654 98");
+  await page.getByRole("main").getByLabel(new RegExp(`^${mg("checkout.email")}`)).fill(email);
+  await field("checkout.district").fill("Ambatonakanga");
   await page.getByRole("radio", { name: /MVola/ }).check();
-  await page.getByRole("button", { name: mg("payment.submit"), exact: true }).click();
-  await page.waitForURL(/\/mg\/order\/c/);
-  orderId = new URL(page.url()).pathname.split("/").pop()!;
+  await page.getByRole("button", { name: mg("payment.submit", { operator: "MVola" }), exact: true }).click();
+  orderId = await confirmedOrderId(page);
+  expect(new URL(page.url()).pathname).toBe(`/mg/order/${orderId}/thanks`);
 
   const order = await db.order.findUniqueOrThrow({ where: { id: orderId } });
   const settings = await db.storeSettings.findUniqueOrThrow({ where: { id: 1 } });
@@ -80,10 +77,11 @@ test("commande Mobile Money en malgache : un e-mail au client, en malgache, et u
 test("le client indique sa référence : un avis au vendeur, rien au client", async ({ page }) => {
   const check = watchErrors(page);
   await page.goto(`/mg/order/${orderId}`);
-  const panel = page.getByRole("region", { name: mg("payment.title", { operator: "MVola" }) });
+  const panel = paymentCard(page);
+  await panel.getByText(mg("order.pay.sent"), { exact: true }).click();
   await panel.getByLabel(mg("payment.referenceLabel")).fill(reference);
   await panel.getByRole("button", { name: mg("payment.referenceSubmit") }).click();
-  await expect(panel.getByText(new RegExp(reference))).toBeVisible();
+  await expect(panel.getByText(new RegExp(reference)).first()).toBeVisible();
 
   await expect.poll(async () => (await mailsOf(VENDOR)).length).toBe(2);
   const declared = (await mailsOf(VENDOR))[1];

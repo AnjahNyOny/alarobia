@@ -1,95 +1,122 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CustomSummary, thumbnailFit } from "@/components/store/custom-summary";
+import { lien } from "@/components/account/styles";
+import { Creation } from "@/components/creations/creation";
+import { HaronaFormes } from "@/components/creations/harona";
+import { tailles } from "@/components/home/section";
+import { Panier } from "@/components/panier/panier";
+import { Suggestions } from "@/components/panier/suggestions";
+import { Visuel } from "@/components/panier/visuel";
+import { CustomSummary } from "@/components/store/custom-summary";
+import { HaronaRempli, objetDuHarona } from "@/components/store/harona-rempli";
 import { PromoForm } from "@/components/store/promo-form";
-import { CartLineControls } from "@/components/store/quantity";
-import { TotalsRows } from "@/components/store/summary";
-import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
+import { getUser } from "@/lib/auth";
 import { getCart } from "@/lib/cart";
+import { visibleProductWhere } from "@/lib/catalog";
+import { FORMAT_CREATION } from "@/lib/creations/format";
+import { lienFiche } from "@/lib/creations/lien";
+import { PRENOM_DEFAUT } from "@/lib/creations/prenom";
+import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
-import { promoLabel } from "@/lib/pricing";
+import { localize, PRODUCT_FIELDS } from "@/lib/localize";
+import { aProposer, motDuPanier } from "@/lib/panier";
+import { promoLabel, shippingCost } from "@/lib/pricing";
 import { getSettings } from "@/lib/settings";
-import { cn } from "@/lib/utils";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("cart");
-  return { title: t("pageTitle"), robots: { index: false } };
+  return { title: t("title"), robots: { index: false } };
 }
 
 export default async function CartPage() {
-  const [cart, settings, locale, t] = await Promise.all([getCart(), getSettings(), getLocale(), getTranslations("cart")]);
-  const price = (cents: number) => formatPrice(cents, settings.currency, locale);
-
-  if (cart.lines.length === 0)
-    return (
-      <div className="container-page pt-10 pb-10 md:pt-16">
-        <h1 className="display text-5xl md:text-6xl">{t("emptyTitle")}</h1>
-        <p className="mt-4 max-w-md text-lg text-muted-foreground">{t("emptyText")}</p>
-        <Link href="/products" className={cn(buttonVariants({ size: "xl" }), "mt-7")}>
-          {t("browse")}
-        </Link>
-      </div>
-    );
-
-  const blocked = cart.lines.some((l) => l.insufficientStock);
+  const [cart, settings, user, locale, t, td, produits, zones] = await Promise.all([
+    getCart(),
+    getSettings(),
+    getUser(),
+    getLocale(),
+    getTranslations("cart"),
+    getTranslations("delivery"),
+    db.product.findMany({ where: { AND: [visibleProductWhere(), { customTemplate: { not: "" }, stock: { gt: 0 } }] }, include: { translations: true } }),
+    db.shippingZone.findMany({ where: { active: true }, select: { priceCents: true } }),
+  ]);
+  const prix = (cents: number) => formatPrice(cents, settings.currency, locale);
+  const vide = cart.lines.length === 0;
+  const mot = motDuPanier(user?.name, cart.lines.flatMap((l) => (l.custom ? ("textes" in l.custom ? l.custom.textes : l.custom.texts) : [])));
+  const aPayer = cart.subtotalCents - cart.discountCents;
+  const livraison = zones.length > 0 ? Math.min(...zones.map((z) => shippingCost(z, aPayer, settings.freeShippingThresholdCents))) : null;
+  const objets = aProposer(produits, cart.lines.map((l) => l.product.customTemplate));
 
   return (
-    <div className="container-page pt-8 md:pt-12">
-      <h1 className="display text-5xl md:text-6xl">{t("pageTitle")}</h1>
-      <div className="mt-8 grid gap-10 *:min-w-0 lg:grid-cols-[1fr_380px] lg:gap-14">
-        <ul className="divide-y border-y">
-          {cart.lines.map((line, i) => (
-            <li key={line.key} className="flex gap-4 py-5 sm:gap-6">
-              {/* Doublon du lien sur le nom, juste à côté : réservé à la souris, hors tabulation et hors lecture. */}
-              <Link href={`/products/${line.product.slug}`} tabIndex={-1} aria-hidden className="relative size-24 shrink-0 overflow-hidden rounded-sm bg-stone sm:size-28">
-                {/* Les premières vignettes sont visibles dès l'arrivée : chargées tout de suite, pas après la mise en page (en 3G, l'attente se voyait). */}
-                {line.image && <Image src={line.image} alt="" fill sizes="112px" loading={i < 3 ? "eager" : "lazy"} className={thumbnailFit(line.custom)} />}
-              </Link>
-              <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
-                <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
-                  <div className="min-w-0 flex-1 basis-44">
-                    <Link href={`/products/${line.product.slug}`} className="font-medium hover:underline hover:underline-offset-4">
-                      {line.displayName}
-                    </Link>
-                    {line.variantText && <p className="mt-0.5 text-sm text-muted-foreground">{line.variantText}</p>}
-                    {line.custom && <CustomSummary custom={line.custom} className="mt-0.5" />}
-                    <p className="mt-0.5 text-sm text-muted-foreground">{t("unit", { price: price(line.unitCents) })}</p>
-                    {line.insufficientStock && (
-                      <p role="alert" className="mt-1.5 text-sm text-destructive">
-                        {line.stock === 0 ? t("noStock") : t("onlyLeft", { count: line.stock })}
-                      </p>
-                    )}
-                  </div>
-                  <p className="display-sm text-xl whitespace-nowrap tabular-nums">{price(line.lineTotalCents)}</p>
-                </div>
-                <CartLineControls lineKey={line.key} quantity={line.quantity} max={Math.max(line.maxQuantity, 1)} name={line.fullName} />
-              </div>
-            </li>
-          ))}
-        </ul>
-
-        <aside className="h-fit rounded-sm border-2 border-foreground p-5 sm:p-6 lg:sticky lg:top-24">
-          <h2 className="display-sm text-2xl">{t("summary")}</h2>
-          <div className="mt-5">
-            <PromoForm applied={cart.promo ? { code: cart.promo.code, label: promoLabel(cart.promo, price) } : null} />
+    <>
+      <HaronaFormes />
+      <Panier
+        haut={
+          <div className="flex flex-col">
+            <h1 className="display px-4 pt-19.5 text-[clamp(2.5rem,14.36cqw,6rem)] sm:px-6 lg:px-9 lg:pt-28 lg:text-[6.94cqw]">{t("title")}</h1>
+            <div className="flex flex-1 flex-col justify-end pt-[min(38.5cqw,12rem)] lg:pt-[18.8cqw] lg:pl-[6.25cqw]">
+              {/* Un long panier fait défiler la page : le harona reste au bas de l'écran, coupé comme par le bord de la section. */}
+              <HaronaRempli
+                objets={cart.lines.flatMap((l) => objetDuHarona(l.key, l.image, l.customization?.format))}
+                mot={mot}
+                sizes={tailles(270, "(min-width: 500px) 190px, 37vw")}
+                className="mx-auto mb-[max(-4.9cqw,-1.5rem)] w-[min(74.4cqw,23rem)] lg:sticky lg:bottom-[-6.6cqw] lg:mx-0 lg:mb-[-6.6cqw] lg:w-[36.1cqw]"
+              />
+            </div>
           </div>
-          <div className="mt-6">
-            <TotalsRows subtotalCents={cart.subtotalCents} discountCents={cart.discountCents} promoCode={cart.promo?.code} shippingCents={null} totalCents={cart.subtotalCents - cart.discountCents} currency={settings.currency} />
-          </div>
-          {blocked ? (
-            <p className="mt-6 rounded-sm bg-destructive/5 px-3 py-2.5 text-sm text-destructive">{t("blocked")}</p>
-          ) : (
-            <Link href="/checkout" className={cn(buttonVariants({ size: "xl" }), "mt-6 w-full")}>
-              {t("checkout")}
+        }
+        lignes={cart.lines.map((l) => ({
+          cle: l.key,
+          nom: l.fullName,
+          quantite: l.quantity,
+          max: Math.max(l.maxQuantity, 1),
+          prix: Array.from({ length: Math.max(l.maxQuantity, l.quantity) }, (_, i) => prix(l.unitCents * (i + 1))),
+          visuel: <Visuel image={l.image} format={l.customization?.format} sizes="120px" />,
+          modifier: l.customization?.format === FORMAT_CREATION && (
+            <Link href={`/products/${l.product.slug}?creation=${l.customization.id}`} className={lien}>
+              {t("edit")}
+              <span className="sr-only"> {l.fullName}</span>
             </Link>
-          )}
-          <Link href="/products" className="mt-4 block text-sm underline underline-offset-4">
-            {t("continue")}
-          </Link>
-        </aside>
-      </div>
-    </div>
+          ),
+          details: (
+            <>
+              <Link href={`/products/${l.product.slug}`} className="flex min-h-11 items-end text-lg leading-tight font-bold tracking-[-0.02em] wrap-anywhere underline-offset-4 hover:underline lg:text-[1.375rem]">
+                {l.displayName}
+              </Link>
+              {l.custom && <CustomSummary custom={l.custom} className="mt-0.5 text-base text-foreground" />}
+              {l.variantText && <p className="mt-0.5">{l.variantText}</p>}
+              {l.insufficientStock && (
+                <p role="alert" className="mt-1 font-medium text-destructive">
+                  {l.stock === 0 ? t("noStock") : t("onlyLeft", { count: l.stock })}
+                </p>
+              )}
+            </>
+          ),
+        }))}
+        montants={{
+          objets: prix(cart.subtotalCents),
+          aPayer: prix(aPayer),
+          livraison: livraison === null ? null : livraison === 0 ? { libelle: t("shipping"), montant: td("free") } : { libelle: t("withDelivery"), montant: t("from", { price: prix(aPayer + livraison) }) },
+        }}
+        promo={<PromoForm applied={cart.promo ? { code: cart.promo.code, label: cart.promo.type === "PERCENT" ? promoLabel(cart.promo, prix) : "", montant: prix(cart.discountCents) } : null} />}
+        bloque={cart.lines.some((l) => l.insufficientStock)}
+        bande={
+          objets.length > 0 && (
+            <Suggestions
+              titre={t(vide ? "startTitle" : "roomTitle")}
+              texte={t(vide ? "startText" : "roomText")}
+              objets={objets.map((o) => ({
+                cle: o.objet,
+                href: lienFiche(o.produit.slug, o.produit.customTextMax, mot ?? PRENOM_DEFAUT),
+                nom: localize(o.produit, locale, PRODUCT_FIELDS).name,
+                prix: prix(o.prixCents),
+                largeur: o.largeur,
+                image: <Creation objet={o.objet} creation={o.creation} couleur={o.couleur} nom={mot ?? PRENOM_DEFAUT} alt="" sizes={tailles(o.largeur, `${Math.round(o.largeur * 0.8)}px`)} />,
+              }))}
+            />
+          )
+        }
+      />
+    </>
   );
 }

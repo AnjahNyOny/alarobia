@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createDb } from "../src/lib/db";
 import { E2E_DATABASE_URL } from "./database";
-import { ADMIN, CART_ADD_TIMEOUT, login, watchErrors } from "./helpers";
+import { ADMIN, CART_ADD_TIMEOUT, confirmedOrderId, fillOrder, login, watchErrors } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -42,19 +42,13 @@ test("un client commande une tasse à son nom, avec une image, et une tasse ordi
 
   await page.goto("/products/tasse-en-gres-vato");
   await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
 
   await page.goto("/checkout");
-  await page.getByLabel("Adresse e-mail").fill(EMAIL);
-  await page.getByLabel("Nom complet").fill("Anjah Rakoto");
-  await page.getByLabel("Téléphone", { exact: true }).fill("034 12 345 67");
-  await page.getByLabel("Adresse ou lot").fill("Lot II J 45");
-  await page.getByLabel("Quartier").fill("Analakely");
-  await page.getByLabel("Ville", { exact: true }).fill("Antananarivo");
-  await page.getByLabel("Province", { exact: true }).selectOption("Antananarivo");
-  await page.getByRole("radio", { name: /Paiement à la livraison/ }).check();
-  await page.getByRole("button", { name: "Valider la commande" }).click();
-  await page.waitForURL(/\/order\/c/);
+  await fillOrder(page, { name: "Anjah Rakoto", phone: "034 12 345 67", district: "Analakely", landmark: "Lot II J 45", email: EMAIL });
+  await page.getByRole("radio", { name: "En espèces, à la livraison" }).check();
+  await page.getByRole("button", { name: "Commander, payer à la livraison" }).click();
+  await confirmedOrderId(page);
   check();
 });
 
@@ -69,7 +63,7 @@ test("le vendeur repère la commande à imprimer, puis y lit tout ce qu'il faut 
   await page.waitForURL(/\/admin\/orders\/c/);
   orderPath = new URL(page.url()).pathname;
   orderNumber = ((await page.getByRole("heading", { level: 1 }).textContent()) ?? "").replace("Commande ", "").trim();
-  expect(orderNumber).toMatch(/^AL-/);
+  expect(orderNumber).toMatch(/^AL-\d{6}$/);
 
   const custom = page.locator("li[data-customized]");
   await expect(custom).toHaveCount(1);

@@ -10,14 +10,17 @@ import { getUser } from "@/lib/auth";
 import { CART_COOKIE, PROMO_COOKIE, designOf, getCart } from "@/lib/cart";
 import { sideHasContent } from "@/lib/customization";
 import { figerCreation } from "@/lib/etabli/commande";
-import { availablePaymentMethods, PAYMENT_METHODS } from "@/lib/payment";
+import { availablePaymentMethods, isMobileMoney, PAYMENT_METHODS } from "@/lib/payment";
 import { MAX_ORDER_CENTS, orderWithinLimit, shippingCost } from "@/lib/pricing";
 import { formatPrice } from "@/lib/format";
-import { estimateDelivery, madagascarTime } from "@/lib/shipping";
+import { aFabriquerPour, datePromise, joursDeFabrication } from "@/lib/fabrication";
+import { nouveauNumero } from "@/lib/order-number";
+import { madagascarTime } from "@/lib/shipping";
 import { getSettings } from "@/lib/settings";
 import { invalid, type FormState } from "@/lib/form";
 import { getLocale, getTranslations } from "next-intl/server";
 import { makeSchemas } from "@/lib/schemas";
+import { adresseCourte } from "@/lib/commande";
 import { consumePromo } from "@/lib/promo";
 import { reserveStock, stockKey } from "@/lib/stock";
 import { clientIp, createRateLimiter, withRateLimit } from "@/lib/rate-limit";
@@ -44,24 +47,25 @@ export async function placeOrder(_: FormState, formData: FormData): Promise<Form
   store.delete(CART_COOKIE);
   store.delete(PROMO_COOKIE);
   revalidatePath("/", "layout");
-  return redirectTo(`/order/${orderId}`);
+  return redirectTo(`/order/${orderId}/thanks`);
 }
 
 /** Crée la commande et renvoie son identifiant, ou l'état du formulaire à réafficher. */
 async function createOrder(formData: FormData): Promise<FormState | string> {
   const t = await getTranslations("errors");
   const schemas = makeSchemas(t);
-  const parsed = schemas.address
-    .extend({
-      email: schemas.email,
-      shippingZoneId: z.string(t("zoneRequired")).min(1, t("zoneRequired")),
-      paymentMethod: z.enum(PAYMENT_METHODS, t("paymentUnavailable")),
-      note: z.string().trim().max(500).optional(),
-    })
-    .safeParse(Object.fromEntries(formData));
-  if (!parsed.success) return invalid(parsed.error, t("formInvalid"));
-  const { email, shippingZoneId, paymentMethod, note, ...fields } = parsed.data;
-  const address = { ...fields, line2: fields.line2 || null, country: "Madagascar" };
+  const donnees = Object.fromEntries(formData);
+  const choix = z
+    .object({ shippingZoneId: z.string(t("zoneRequired")).min(1, t("zoneRequired")), paymentMethod: z.enum(PAYMENT_METHODS, t("paymentUnavailable")) })
+    .safeParse(donnees);
+  const client = schemas.order.safeParse(donnees);
+  if (!client.success || !choix.success)
+    // Les deux lectures ensemble : toutes les erreurs du formulaire sont montrées en une fois.
+    return invalid(new z.ZodError([...(client.error?.issues ?? []), ...(choix.error?.issues ?? [])]), t("formInvalid"));
+  const { shippingZoneId, paymentMethod } = choix.data;
+  const { email, gift, giftAnonymous, giftMessage, giftNoPrices, senderName, senderPhone, fullName, phone, district, line2 } = client.data;
+  // Payé au livreur, un cadeau serait payé par la personne qui le reçoit.
+  if (gift && !isMobileMoney(paymentMethod)) return { error: t("formInvalid"), fieldErrors: { paymentMethod: t("giftPayment") } };
 
   const [user, cart, settings, locale] = await Promise.all([getUser(), getCart(), getSettings(), getLocale()]);
   if (cart.lines.length === 0) return { error: t("cartEmpty") };
@@ -75,7 +79,9 @@ async function createOrder(formData: FormData): Promise<FormState | string> {
   const shippingCents = shippingCost(zone, cart.subtotalCents - cart.discountCents, settings.freeShippingThresholdCents);
   const totalCents = cart.subtotalCents - cart.discountCents + shippingCents;
   if (!orderWithinLimit(totalCents)) return { error: t("orderTooLarge", { amount: formatPrice(MAX_ORDER_CENTS, settings.currency, locale) }) };
-  const number = `AL-${Date.now().toString(36).toUpperCase()}${Math.floor(Math.random() * 36).toString(36).toUpperCase()}`;
+  const number = await nouveauNumero(async (n) => (await db.order.count({ where: { number: n } })) > 0);
+  const aujourdhui = madagascarTime();
+  const lignes = cart.lines.map((l) => ({ ...l, fabrication: joursDeFabrication(l.product, l.customization) }));
 
   let orderId: string;
   try {
@@ -88,8 +94,17 @@ async function createOrder(formData: FormData): Promise<FormState | string> {
       }
       // Même principe pour le code promo : épuisé, expiré ou coupé depuis la validation du panier, il annule tout (stock compris).
       if (cart.promo && !(await consumePromo(tx, cart.promo.code))) throw new PromoError(cart.promo.code);
-      if (user) {
-        await tx.address.upsert({ where: { userId: user.id }, update: address, create: { ...address, userId: user.id } });
+      // L'adresse d'un cadeau n'est pas celle du client. La sienne n'est réécrite que s'il l'a changée : la forme longue de son
+      // compte (lot, ville, province) est gardée tant que les deux champs de la commande la redisent.
+      if (user && !gift) {
+        const connue = await tx.address.findUnique({ where: { userId: user.id } });
+        const courte = connue && adresseCourte(connue);
+        const lieu = courte && courte.quartier === district && courte.repere === line2 ? {} : { line1: "", line2: line2 || null, district, city: "", province: "", postalCode: "" };
+        await tx.address.upsert({
+          where: { userId: user.id },
+          update: { fullName, phone, ...lieu },
+          create: { userId: user.id, fullName, phone, line1: "", line2: line2 || null, district, city: "" },
+        });
       }
       const order = await tx.order.create({
         data: {
@@ -100,18 +115,29 @@ async function createOrder(formData: FormData): Promise<FormState | string> {
           status: "PENDING",
           paymentMethod,
           shippingZone: zone.name,
-          estimatedDelivery: estimateDelivery(madagascarTime(), zone),
+          estimatedDelivery: datePromise(aujourdhui, lignes, zone),
           subtotalCents: cart.subtotalCents,
           discountCents: cart.discountCents,
           shippingCents,
           totalCents,
           promoCode: cart.promo?.code,
-          note: note || null,
-          ...address,
+          fullName,
+          phone,
+          district,
+          line2: line2 || null,
+          // Le formulaire ne demande plus que le quartier ou la ville et un repère : ces deux colonnes servent aux anciennes commandes.
+          line1: "",
+          city: "",
+          gift,
+          giftAnonymous,
+          giftMessage,
+          giftNoPrices,
+          senderName,
+          senderPhone,
           // Langue des e-mails qui suivront la commande : celle de la page où le client l'a passée.
           locale: isLocale(locale) ? locale : defaultLocale,
           items: {
-            create: cart.lines.map((l) => {
+            create: lignes.map((l) => {
               const design = l.customization && !l.etabli ? designOf(l.customization) : null;
               const hasFront = design ? sideHasContent(design.front) : false;
               const hasBack = design ? sideHasContent(design.back) : false;
@@ -126,6 +152,7 @@ async function createOrder(formData: FormData): Promise<FormState | string> {
                 imageUrl: l.image,
                 priceCents: l.unitCents,
                 quantity: l.quantity,
+                makeBy: aFabriquerPour(aujourdhui, l.fabrication),
                 // Copie figée : la commande ne dépend plus de la personnalisation ni du produit, qui peuvent changer.
                 customization:
                   l.customization && l.etabli

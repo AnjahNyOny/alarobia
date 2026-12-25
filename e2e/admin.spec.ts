@@ -76,7 +76,7 @@ test("zones de livraison : création, validation, visible à la commande, la der
   // Côté boutique : la zone est proposée, sans traduction elle garde son nom français.
   await page.goto("/products/cafe-en-grains-des-hautes-terres");
   await page.getByRole("button", { name: /^Mettre dans mon harona/ }).click();
-  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.goto("/mg/checkout");
   await page.getByRole("radio", { name: /Nosy Be/ }).check();
   await expect(page.getByText("38 000 Ar")).toBeVisible();

@@ -53,6 +53,12 @@ const order = (extra: Partial<MailOrder> = {}): MailOrder => ({
   totalCents: 2_700_000,
   trackingNumber: null,
   note: null,
+  gift: false,
+  giftAnonymous: false,
+  giftMessage: "",
+  giftNoPrices: false,
+  senderName: "",
+  senderPhone: "",
   items: [{ name: "Tasse en grès Vato", quantity: 2, priceCents: 1_200_000 }],
   ...extra,
 });
@@ -376,5 +382,64 @@ describe("article créé dans L'établi", () => {
     expect(flat(client.text)).toContain("Personalised: front embroidered, “<b>Soa</b>”");
     expect(client.html).not.toContain("<b>Soa</b>");
     expect(flat(newOrderVendorMail(order({ locale: "en", items }), settings(), ctx).text)).toContain("Personnalisé : devant brodé, « <b>Soa</b> »");
+  });
+});
+
+describe("cadeau", () => {
+  const cadeau = (extra: Partial<MailOrder> = {}) => order({ gift: true, fullName: "Neny Soa", senderName: "Hery Rabe", senderPhone: "032 55 666 77", ...extra });
+
+  it("la personne qui offre est saluée, et sait chez qui va le colis", () => {
+    const text = flat(orderReceivedMail(cadeau(), settings(), ctx).text);
+    expect(text).toContain("Bonjour Hery Rabe,");
+    expect(text).toContain("C'est un cadeau : le colis va chez Neny Soa.");
+    expect(text).not.toContain("de qui il vient");
+    expect(flat(orderReceivedMail(cadeau({ giftAnonymous: true }), settings(), ctx).text)).toContain("On ne dira pas de qui il vient.");
+  });
+
+  it("aucune mention de cadeau pour une commande ordinaire", () => {
+    expect(flat(orderReceivedMail(order(), settings(), ctx).text)).not.toContain("cadeau");
+    expect(flat(newOrderVendorMail(order(), settings(), ctx).text)).not.toContain("cadeau");
+  });
+
+  it("vendeur : qui offre, avec quel téléphone, qui reçoit, et s'il faut se taire", () => {
+    const text = flat(newOrderVendorMail(cadeau(), settings(), ctx).text);
+    expect(text).toContain("Client : Hery Rabe, 032 55 666 77");
+    expect(text).toContain("C'est un cadeau. À livrer à : Neny Soa, 034 11 222 33");
+    expect(text).not.toContain("Ne pas dire");
+    expect(flat(newOrderVendorMail(cadeau({ giftAnonymous: true }), settings(), ctx).text)).toContain("Ne pas dire de qui il vient.");
+  });
+
+  it("le mot à écrire et le colis sans prix sont dits aux deux, seulement s'ils sont demandés", () => {
+    const demande = cadeau({ giftMessage: "Tratry ny taona !", giftNoPrices: true });
+    const client = flat(orderReceivedMail(demande, settings(), ctx).text);
+    expect(client).toContain("Aucun prix ne sera dans le colis.");
+    expect(client).toContain("Le mot écrit à la main : « Tratry ny taona ! »");
+    const vendeur = flat(newOrderVendorMail(demande, settings(), ctx).text);
+    expect(vendeur).toContain("Ne mettre aucun prix dans le colis.");
+    expect(vendeur).toContain("Mot à recopier à la main sur une carte : « Tratry ny taona ! »");
+    for (const mail of [orderReceivedMail(cadeau(), settings(), ctx), newOrderVendorMail(cadeau(), settings(), ctx)]) expect(flat(mail.text)).not.toMatch(/aucun prix|à la main/i);
+  });
+
+  it("livrée : remis à la personne qui reçoit, dans les trois langues", () => {
+    for (const locale of LOCALES) {
+      const text = statusMail(cadeau({ status: "DELIVERED", locale }), { from: "SHIPPED", to: "DELIVERED" }, settings(), ctx)!.text;
+      expect(text).toContain("Neny Soa");
+      expect(text).toContain("Hery Rabe");
+    }
+    expect(flat(statusMail(order({ status: "DELIVERED" }), { from: "SHIPPED", to: "DELIVERED" }, settings(), ctx)!.text)).toContain("vous a été remis");
+  });
+});
+
+describe("client sans e-mail", () => {
+  it("aucun message de statut", () => {
+    expect(statusMail(order({ email: "" }), { from: "PENDING", to: "PAID" }, settings(), ctx)).toBeNull();
+  });
+
+  it("avis au vendeur : pas de Reply-To, et le pied dit comment lui écrire", () => {
+    for (const mail of [newOrderVendorMail(order({ email: "" }), settings(), ctx), paymentDeclaredVendorMail(order({ email: "", paymentReference: "PP1234" }), settings(), ctx)]) {
+      expect(mail.replyTo).toBeUndefined();
+      expect(flat(mail.text)).toContain("n'a pas laissé d'e-mail");
+      expect(flat(mail.text)).not.toContain("écrit directement au client");
+    }
   });
 });

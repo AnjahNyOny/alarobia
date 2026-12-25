@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import type { Prisma } from "@prisma/client";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Printer } from "lucide-react";
+import { Gift, Printer } from "lucide-react";
 import { Card, EmptyState, PageHeader, Pagination, SearchForm, Tabs, td, th } from "@/components/admin/ui";
 import { OrderStatus } from "@/components/order-status";
+import { nomClient, telephoneClient } from "@/lib/commande";
 import { ORDER_STATUSES } from "@/lib/constants";
 import { isPrinted, readOrderDesign } from "@/lib/customization";
 import { db } from "@/lib/db";
@@ -28,7 +29,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
   const q = sp.q?.trim() ?? "";
   const page = Math.max(1, Number.parseInt(sp.page ?? "1") || 1);
   const text: Prisma.StringFilter = { contains: q, mode: "insensitive" }; // « al-1042 » trouve AL-1042
-  const search: Prisma.OrderWhereInput = q ? { OR: [{ number: text }, { email: text }, { fullName: text }] } : {};
+  const search: Prisma.OrderWhereInput = q ? { OR: [{ number: text }, { email: text }, { fullName: text }, { senderName: text }, { phone: text }, { senderPhone: text }] } : {};
   const where: Prisma.OrderWhereInput = { ...search, ...(status && { status }) };
 
   const [{ currency }, orders, total, counts, t, ts, tp, locale] = await Promise.all([
@@ -99,8 +100,14 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                       </td>
                       <td className={cn(td, "whitespace-nowrap text-muted-foreground")}>{formatDateTime(o.createdAt, locale)}</td>
                       <td className={td}>
-                        {o.fullName}
-                        <p className="text-xs text-muted-foreground">{o.email}</p>
+                        {nomClient(o)}
+                        <p className="text-xs text-muted-foreground">{o.email || telephoneClient(o)}</p>
+                        {o.gift && (
+                          <p className="mt-0.5 flex items-center gap-1 text-xs font-medium">
+                            <Gift className="size-3.5 shrink-0" aria-hidden />
+                            {t("gift")}
+                          </p>
+                        )}
                       </td>
                       <td className={cn(td, "text-muted-foreground")}>
                         {methodName(o.paymentMethod)}

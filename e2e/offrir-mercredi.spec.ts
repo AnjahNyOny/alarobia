@@ -39,6 +39,8 @@ test("offrir : choisir un harona y mène, changer le nom change tous les liens",
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Un harona rempli, à son nom.");
   await expect(objets(page)).toHaveCount(3);
   await expect(atelier(page).getByText("76 000 Ar", { exact: true })).toBeVisible();
+  // Le mot et le colis sans prix, demandés à la commande.
+  await expect(atelier(page).getByRole("heading", { name: "Un mot de vous, pas de prix" })).toBeVisible();
 
   await page.getByRole("region", { name: "Idées de haronas à offrir" }).getByRole("link", { name: "Pour Dada" }).click();
   await expect(atelier(page)).toBeFocused();

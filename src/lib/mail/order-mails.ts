@@ -2,6 +2,7 @@ import { defaultLocale, isLocale, type Locale } from "@/i18n/routing";
 import { addressLines, type AddressParts } from "../address";
 import { lireCreationCommandee } from "../etabli/commande";
 import { phrasesResume, resumer } from "../etabli/resume";
+import { nomClient, telephoneClient } from "../commande";
 import { calendarDayKey, formatDate, formatPrice } from "../format";
 import { isMobileMoney, merchantNumber, OPERATOR_NAME, paymentState, type MerchantNumbers } from "../payment";
 import { madagascarTime } from "../shipping";
@@ -25,7 +26,16 @@ export type MailOrder = AddressParts & {
   phone: string;
   id: string;
   number: string;
+  /** Vide si le client n'en a pas donné : aucun message ne lui est envoyé, le vendeur lui écrit par WhatsApp ou SMS. */
   email: string;
+  /** Cadeau : `fullName`, `phone` et l'adresse sont ceux de la personne qui reçoit, `sender*` ceux du client. */
+  gift: boolean;
+  giftAnonymous: boolean;
+  /** Mot à recopier à la main ; vide s'il n'y en a pas. */
+  giftMessage: string;
+  giftNoPrices: boolean;
+  senderName: string;
+  senderPhone: string;
   locale: string;
   status: string;
   paymentMethod: string;
@@ -123,6 +133,8 @@ const customerLink = (order: MailOrder, locale: Locale, ctx: MailContext) => `${
 const vendorLink = (order: MailOrder, ctx: MailContext) => `${ctx.base}/fr/admin/orders/${order.id}`;
 const lines = (...parts: (string | null | false | undefined)[]) => parts.filter((part): part is string => !!part).join("\n");
 
+const vendorFooter = (order: MailOrder, t: MailT) => t(order.email ? "mail.vendor.footer" : "mail.vendor.footerNoEmail");
+
 /** Réduction, livraison, total : le passage du prix des articles au total, dans les deux e-mails de commande. */
 function totalLines(order: MailOrder, t: MailT, price: (cents: number) => string) {
   return lines(
@@ -132,7 +144,7 @@ function totalLines(order: MailOrder, t: MailT, price: (cents: number) => string
   );
 }
 
-/** Commande enregistrée (client) : le détail, puis comment payer. */
+/** Commande enregistrée (client) : le détail, puis comment payer. À n'appeler que si le client a donné un e-mail. */
 export function orderReceivedMail(order: MailOrder, settings: MailSettings, ctx: MailContext): MailMessage {
   const locale = orderLocale(order);
   const { t, price } = tools(locale, settings, ctx);
@@ -167,12 +179,13 @@ export function orderReceivedMail(order: MailOrder, settings: MailSettings, ctx:
     {
       title: t("mail.received.title"),
       paragraphs: [
-        t("mail.greeting", { name: order.fullName }),
+        t("mail.greeting", { name: nomClient(order) }),
         t("mail.received.intro", { number: order.number }),
         itemLines(order, t, price),
         totals,
         lines(t("mail.zone", { zone: order.shippingZone }), expectedLine(order, locale, t, ctx.now ?? new Date())),
         lines(t("mail.addressTitle"), ...addressLines(order)),
+        ...(order.gift ? [lines(t("mail.gift", { name: order.fullName }), order.giftAnonymous && t("mail.giftAnonymous"), order.giftNoPrices && t("mail.giftNoPrices"), order.giftMessage && t("mail.giftMessage", { message: order.giftMessage }))] : []),
         ...payment,
         t("mail.received.notify"),
       ],
@@ -193,12 +206,13 @@ export function newOrderVendorMail(order: MailOrder, settings: MailSettings, ctx
     paragraphs: [
       itemLines(order, t, price),
       lines(totalLines(order, t, price), payment),
-      lines(t("mail.vendor.customer", { name: order.fullName, phone: order.phone }), t("mail.vendor.zone", { zone: order.shippingZone })),
+      lines(t("mail.vendor.customer", { name: nomClient(order), phone: telephoneClient(order) }), t("mail.vendor.zone", { zone: order.shippingZone })),
+      ...(order.gift ? [lines(t("mail.vendor.gift", { name: order.fullName, phone: order.phone }), order.giftAnonymous && t("mail.vendor.giftAnonymous"), order.giftNoPrices && t("mail.vendor.giftNoPrices"), order.giftMessage && t("mail.vendor.giftMessage", { message: order.giftMessage }))] : []),
       ...(order.note?.trim() ? [t("mail.vendor.note", { note: order.note.trim() })] : []),
     ],
     button: { label: t("mail.vendor.open"), url: vendorLink(order, ctx) },
-    footer: t("mail.vendor.footer"),
-  }, order.email); // Reply-To : répondre à l'avis écrit directement au client.
+    footer: vendorFooter(order, t),
+  }, order.email); // Reply-To : répondre à l'avis écrit directement au client, s'il a laissé un e-mail.
 }
 
 /** Le client a indiqué la référence de son paiement Mobile Money (vendeur, en français) : à vérifier avant de préparer. */
@@ -214,22 +228,22 @@ export function paymentDeclaredVendorMail(order: MailOrder, settings: MailSettin
       t("mail.vendor.declared.check"),
     ],
     button: { label: t("mail.vendor.open"), url: vendorLink(order, ctx) },
-    footer: t("mail.vendor.footer"),
-  }, order.email); // Reply-To : répondre à l'avis écrit directement au client.
+    footer: vendorFooter(order, t),
+  }, order.email); // Reply-To : répondre à l'avis écrit directement au client, s'il a laissé un e-mail.
 }
 
 /**
- * Changement de statut (client), ou null s'il n'y a rien à annoncer (`statusToNotify`). `change.from` est le statut
+ * Changement de statut (client), ou null s'il n'y a rien à annoncer (`statusToNotify`) ou pas d'e-mail. `change.from` est le statut
  * d'avant : une annulation ne promet un remboursement que si le paiement Mobile Money avait été confirmé, même règle
  * que la boîte de confirmation du back-office (`paymentState` de la commande telle qu'elle était).
  */
 export function statusMail(order: MailOrder, change: { from: string; to: string }, settings: MailSettings, ctx: MailContext): MailMessage | null {
   const status = statusToNotify(change.from, change.to);
-  if (!status) return null;
+  if (!status || !order.email) return null;
   const locale = orderLocale(order);
   const { t, price } = tools(locale, settings, ctx);
   const key = (name: string) => `mail.status.${status}.${name}`;
-  const values = { number: order.number, amount: price(order.totalCents) };
+  const values = { number: order.number, amount: price(order.totalCents), gift: order.gift ? "yes" : "no", name: order.fullName };
 
   const extra: (string | null)[] = [];
   if (status === "SHIPPED") {
@@ -253,7 +267,7 @@ export function statusMail(order: MailOrder, change: { from: string; to: string 
     locale,
     {
       title: t(key("title")),
-      paragraphs: [t("mail.greeting", { name: order.fullName }), t(key("body"), values), ...extra.filter((p): p is string => !!p)],
+      paragraphs: [t("mail.greeting", { name: nomClient(order) }), t(key("body"), values), ...extra.filter((p): p is string => !!p)],
       button: { label: t("mail.viewOrder"), url: customerLink(order, locale, ctx) },
       footer: t("mail.footer"),
     },

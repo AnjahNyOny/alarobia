@@ -58,9 +58,9 @@ async function deliver(db: Db, orderId: string, what: string, build: (order: Mai
   }
 }
 
-/** Commande passée : récapitulatif au client, avis au vendeur. */
+/** Commande passée : récapitulatif au client s'il a donné un e-mail, avis au vendeur. */
 export function notifyOrderPlaced(db: Db, orderId: string): Promise<void> {
-  return deliver(db, orderId, "commande passée", (order, settings, ctx) => [orderReceivedMail(order, settings, ctx), newOrderVendorMail(order, settings, ctx)]);
+  return deliver(db, orderId, "commande passée", (order, settings, ctx) => [order.email ? orderReceivedMail(order, settings, ctx) : null, newOrderVendorMail(order, settings, ctx)]);
 }
 
 /** Le client a indiqué la référence de son paiement Mobile Money : avis au vendeur, qui doit vérifier. */

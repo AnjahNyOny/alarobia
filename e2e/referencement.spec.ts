@@ -184,7 +184,7 @@ test.describe("référencement multilingue", () => {
   });
 
   test("les pages privées, la recherche et la page 404 restent hors index, sans adresse canonique", async ({ page }) => {
-    for (const path of ["/fr/cart", "/fr/login", "/en/register", "/fr/products?q=tasse", "/mg/page-qui-n-existe-pas"]) {
+    for (const path of ["/fr/cart", "/fr/order", "/fr/login", "/en/register", "/fr/products?q=tasse", "/mg/page-qui-n-existe-pas"]) {
       await page.goto(path);
       const head = await readHead(page);
       expect(head.robots, path).toContain("noindex");

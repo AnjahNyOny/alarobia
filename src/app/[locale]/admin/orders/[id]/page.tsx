@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Download, MessageCircle, MessageSquareText } from "lucide-react";
+import { CalendarClock, Download, Gift, MessageCircle, MessageSquareText } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
@@ -13,6 +13,7 @@ import { OrderStatus } from "@/components/order-status";
 import { TotalsRows } from "@/components/store/summary";
 import { buttonVariants } from "@/components/ui/button";
 import { addressLines } from "@/lib/address";
+import { nomClient, telephoneClient } from "@/lib/commande";
 import { countImages, fontLabel, isColor, isPrinted, readOrderDesign, resolveColor, sideHasContent } from "@/lib/customization";
 import { PRINT_ZONES, printPixels } from "@/lib/customizer/layout";
 import { db } from "@/lib/db";
@@ -32,6 +33,10 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin.order");
   return { title: t("metaTitle") };
 }
+
+const Phone = ({ number }: { number: string }) => (
+  <a href={`tel:${number.replace(/\s/g, "")}`} className="underline-offset-4 hover:underline">{number}</a>
+);
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
@@ -56,11 +61,13 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const method = isMobileMoney(order.paymentMethod) ? OPERATOR_NAME[order.paymentMethod] : order.paymentMethod === "COD" ? tp("cod") : order.paymentMethod;
   const reference = (chunks: React.ReactNode) => <span className="font-mono text-foreground">{chunks}</span>;
   const download = (itemId: string, kind: ItemFile) => `/api/admin/orders/${order.id}/items/${itemId}/${kind}`;
+  // Pour un cadeau, on écrit à la personne qui offre, jamais à celle qui reçoit.
+  const phone = telephoneClient(order);
   // Message au client pour WhatsApp ou SMS : dans la langue de la commande, pas dans celle du back-office.
   const notifyText = customerMessage(order, { translate: translateMail, base: siteBase(), currency });
   const messageLocale = notifyLocale(order);
-  const whatsapp = notifyText && whatsappLink(order.phone, notifyText);
-  const sms = notifyText && smsLink(order.phone, notifyText);
+  const whatsapp = notifyText && whatsappLink(phone, notifyText);
+  const sms = notifyText && smsLink(phone, notifyText);
 
   return (
     <>
@@ -70,6 +77,23 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <OrderStatus status={order.status} />
         </span>
       </PageHeader>
+      {order.gift && (
+        <div className="mb-4 flex items-start gap-3 rounded-lg border-2 border-foreground bg-jaune px-4 py-3 text-sm text-foreground">
+          <Gift className="mt-0.5 size-5 shrink-0" aria-hidden />
+          <div className="min-w-0 break-words">
+            <p className="text-base font-bold">{t("gift")}</p>
+            <p>{t("giftText", { sender: nomClient(order), recipient: order.fullName })}</p>
+            {order.giftAnonymous && <p className="font-bold">{t("giftSecret")}</p>}
+            {order.giftNoPrices && <p className="font-bold">{t("giftNoPrices")}</p>}
+            {order.giftMessage && (
+              <figure className="mt-2">
+                <figcaption className="font-bold">{t("giftMessage")}</figcaption>
+                <blockquote className="mt-1 rounded-md bg-white px-3 py-2 text-base whitespace-pre-line">{order.giftMessage}</blockquote>
+              </figure>
+            )}
+          </div>
+        </div>
+      )}
       <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
         <div className="grid min-w-0 content-start gap-4">
           <Card title={t("items", { count: order.items.reduce((s, i) => s + i.quantity, 0) })} flush>
@@ -80,7 +104,17 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 ) : (
                   <p className="text-sm font-medium">{item.name}</p>
                 );
-                const quantity = <p className="text-[0.8125rem] text-muted-foreground tabular-nums">{item.quantity} × {price(item.priceCents)}</p>;
+                const quantity = (
+                  <>
+                    <p className="text-[0.8125rem] text-muted-foreground tabular-nums">{item.quantity} × {price(item.priceCents)}</p>
+                    {item.makeBy && (
+                      <p className="mt-1 flex items-center gap-1.5 text-[0.8125rem] font-medium">
+                        <CalendarClock className="size-4 shrink-0" aria-hidden />
+                        {t("makeBy", { date: formatDate(item.makeBy, locale, "weekday") })}
+                      </p>
+                    )}
+                  </>
+                );
                 const total = <p className="text-sm font-medium tabular-nums">{price(item.quantity * item.priceCents)}</p>;
                 const commandee = lireCreationCommandee(item.customization);
                 if (commandee)
@@ -241,6 +275,13 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <div className="grid min-w-0 content-start gap-4">
           <Card title={t("processing")}>
             <OrderForm id={order.id} status={order.status} trackingNumber={order.trackingNumber} unpaid={payment === "awaiting" || payment === "declared"} />
+            {(order.readyAt || order.shippedAt || order.deliveredAt) && (
+              <ul className="mt-4 grid gap-1 text-sm text-muted-foreground">
+                {order.readyAt && <li>{t("readyOn", { date: formatDateTime(order.readyAt, locale) })}</li>}
+                {order.shippedAt && <li>{t("shippedOn", { date: formatDateTime(order.shippedAt, locale) })}</li>}
+                {order.deliveredAt && <li>{t("deliveredOn", { date: formatDateTime(order.deliveredAt, locale) })}</li>}
+              </ul>
+            )}
             {canCancel(order.status) && (
               // Chemin direct pour annuler, séparé du formulaire : même règle et même remise en stock que la liste « Statut ».
               <div className="-mx-5 mt-5 border-t px-5 pt-4">
@@ -315,17 +356,29 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 {order.user ? (
                   <Link href={`/admin/customers/${order.user.id}`} className="font-medium underline-offset-4 hover:underline">{order.user.name}</Link>
                 ) : (
-                  <p className="font-medium">{order.fullName} <span className="font-normal text-muted-foreground">{t("guest")}</span></p>
+                  <p className="font-medium">{nomClient(order)} <span className="font-normal text-muted-foreground">{t("guest")}</span></p>
                 )}
-                <p><a href={`mailto:${order.email}`} className="text-muted-foreground underline-offset-4 break-all hover:underline">{order.email}</a></p>
+                {order.email ? (
+                  <p><a href={`mailto:${order.email}`} className="text-muted-foreground underline-offset-4 break-all hover:underline">{order.email}</a></p>
+                ) : (
+                  <p className="text-muted-foreground">{t("noEmail")}</p>
+                )}
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">{t("writeTo")}</p>
+                <p className="mt-1"><Phone number={phone} /></p>
               </div>
               <div>
                 <p className="text-xs font-medium text-muted-foreground">{t("address")}</p>
                 <address className="mt-1 leading-relaxed not-italic">
-                  {addressLines(order).map((line) => (
+                  {addressLines({ ...order, phone: null }).map((line) => (
                     <span key={line} className="block">{line}</span>
                   ))}
                 </address>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-muted-foreground">{t("callTo")}</p>
+                <p className="mt-1"><Phone number={order.phone} /></p>
               </div>
               <div>
                 <p className="text-xs font-medium text-muted-foreground">{t("zone")}</p>

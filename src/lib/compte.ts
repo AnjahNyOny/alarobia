@@ -1,4 +1,4 @@
-import { describeDesign } from "./customization";
+import { decrireArticle } from "./etabli/commande";
 import { formatDate, formatMoment } from "./format";
 import { chasse } from "./creations/mot";
 import { madagascarTime } from "./shipping";
@@ -16,6 +16,8 @@ export type CreationClient = {
   /** Nom de l'objet, ou `null` quand il sert déjà de titre. */
   objet: string | null;
   image: string | null;
+  /** Aperçu détouré, dessiné par L'établi : montré entier, sans cadre. */
+  detoure: boolean;
   productId: string | null;
 };
 
@@ -26,10 +28,11 @@ export function creationsDuClient(commandes: { items: Article[] }[]): CreationCl
   for (const article of commandes.flatMap((c) => c.items)) {
     if (creations.length === CREATIONS_MAX) break;
     if (!article.customization || vues.has(article.customization)) continue;
-    const dessin = describeDesign(article.customization);
+    const dessin = decrireArticle(article.customization);
     if (!dessin) continue;
     vues.add(article.customization);
-    creations.push({ id: article.id, titre: dessin.text || article.name, objet: dessin.text ? article.name : null, image: article.imageUrl, productId: article.productId });
+    const [texte] = "textes" in dessin ? dessin.textes : dessin.texts;
+    creations.push({ id: article.id, titre: texte || article.name, objet: texte ? article.name : null, image: article.imageUrl, detoure: "textes" in dessin, productId: article.productId });
   }
   return creations;
 }

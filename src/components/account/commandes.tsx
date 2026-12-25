@@ -42,7 +42,7 @@ export function Commandes({ commandes, currency }: { commandes: Commande[]; curr
           {commandes.map((c) => (
             <li key={c.id} className="lg:col-span-full lg:grid lg:grid-cols-subgrid">
               <Link
-                href={`/account/orders/${c.id}`}
+                href={`/order/${c.id}`}
                 className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3.5 gap-y-1.5 rounded-2xl py-4 text-lg lg:col-span-full lg:grid-cols-subgrid"
               >
                 <span className="col-span-full flex items-center lg:col-span-1">
