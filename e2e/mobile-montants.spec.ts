@@ -62,7 +62,7 @@ test("gros montants en ariary à 320 px : catalogue, fiche, panier et commande d
   // Deux canapés à 2 850 000 Ar : sous-total de 5 700 000 Ar, prix barré de 3 200 000 Ar sur la carte.
   await page.goto("/fr/products/canape-dune-en-lin");
   await page.getByRole("button", { name: "Augmenter la quantité" }).click();
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await page.getByRole("button", { name: /^Mettre dans mon harona/ }).click();
   await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await expectAmountsFit(page, "le panneau du panier");
 

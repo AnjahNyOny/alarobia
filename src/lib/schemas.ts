@@ -2,6 +2,7 @@ import { z } from "zod";
 import { normalizePhone, PROVINCES } from "./address";
 import { MAX_ORDER_CENTS } from "./constants";
 import { parseAmountToCents } from "./format";
+import { estMercredi, lireJour } from "./wednesday";
 
 /** Traducteur de l'espace de noms "errors" (getTranslations côté serveur). */
 export type ErrorT = (key: string, values?: Record<string, string | number>) => string;
@@ -47,6 +48,25 @@ export function zoneSchema(t: ErrorT) {
     })
     .refine((zone) => zone.maxDays >= zone.minDays, { path: ["maxDays"], message: t("daysOrder") })
     .transform(({ price, active, ...zone }) => ({ ...zone, priceCents: price, active: active === "on" }));
+}
+
+export const WEDNESDAY_TITLE_MAX = 60;
+
+/** Choix d'un mercredi (page « Ce mercredi »). `t` : traducteur de « admin ». La date sort à minuit UTC, comme la base la range. */
+export function wednesdaySchema(t: ErrorT) {
+  const title = z.string().trim().max(WEDNESDAY_TITLE_MAX, t("errors.tooLong", { max: WEDNESDAY_TITLE_MAX })).default("");
+  return z.object({
+    date: z.string().transform((iso, ctx) => {
+      const date = lireJour(iso);
+      if (date && estMercredi(date)) return date;
+      ctx.addIssue({ code: "custom", message: date ? t("wednesday.errors.notWednesday") : t("errors.dateInvalid") });
+      return z.NEVER;
+    }),
+    productId: z.string(t("wednesday.errors.productRequired")).min(1, t("wednesday.errors.productRequired")),
+    title,
+    titleEn: title,
+    titleMg: title,
+  });
 }
 
 export const ISSUE_SUBJECT_MAX = 150;

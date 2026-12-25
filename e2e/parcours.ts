@@ -266,6 +266,10 @@ async function checkoutTotals(page: Page, t: Translate) {
 
 // ── Parcours A : client sans compte, Mobile Money, puis le vendeur ───────────────────────────────────────────
 
+/** Bouton d'achat d'une fiche : celui d'un produit simple écrit le total, celui d'un produit personnalisable non. */
+const addButton = (page: Page, t: Translate, item: CatalogEntry, locale: Locale) =>
+  page.getByRole("button", { name: item.custom ? t("product.add") : t("fiche.achat.ajouter", { prix: price(item.priceAr, locale) }), exact: true });
+
 /** Un mot de la langue pour trouver le café par la recherche de l'en-tête. */
 const COFFEE_WORD: Record<Locale, string> = { fr: "café", en: "coffee", mg: "kafe" };
 const FIRST_NAME: Record<Locale, string> = { fr: "Anjah", en: "Tiana", mg: "Fanja" };
@@ -308,7 +312,7 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(coffee.name);
     await expect(page.getByText(price(coffee.priceAr, locale), { exact: true }).first()).toBeVisible();
     await checkScreen(client, "fiche du café");
-    await page.getByRole("button", { name: t("product.add"), exact: true }).click();
+    await addButton(page, t, coffee, locale).click();
     const drawer = page.getByRole("dialog", { name: t("cart.title") });
     await expect(drawer.getByRole("link", { name: coffee.name, exact: true })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
     await checkScreen(client, "tiroir du panier, café ajouté");
@@ -341,7 +345,7 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
     await expect(page.getByText(t("customizer.noReturn"), { exact: true })).toBeVisible();
     await checkScreen(client, "onglet Personnaliser, prénom saisi");
 
-    await page.getByRole("button", { name: t("product.add"), exact: true }).click();
+    await addButton(page, t, mug, locale).click();
     const drawer = page.getByRole("dialog", { name: t("cart.title") });
     await expect(drawer.getByText(t("customizer.summary.label", { details: design }), { exact: true })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
     await expect(drawer.getByRole("listitem")).toHaveCount(2);
@@ -517,7 +521,7 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
   await test.step("favori depuis le catalogue", async () => {
     await (await storeNav(client, t)).getByRole("link", { name: t("nav.customize"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/products$`));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("catalog.all"));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("boutique.titre"));
     await checkScreen(client, "catalogue");
     const heart = page.getByRole("button", { name: t("card.addWish", { name: favorite.name }), exact: true });
     // On attend la réponse de l'action : le cœur se remplit avant que la base ne soit écrite.
@@ -538,7 +542,7 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(favorite.name);
     await checkScreen(client, "fiche du favori");
     if (favorite.variants?.length) await page.getByRole("radio", { name: favorite.variants[0].label, exact: true }).check();
-    await page.getByRole("button", { name: t("product.add"), exact: true }).click();
+    await addButton(page, t, favorite, locale).click();
     const drawer = page.getByRole("dialog", { name: t("cart.title") });
     await expect(drawer.getByRole("link", { name: favorite.name, exact: true })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
     await drawer.getByRole("link", { name: t("cart.checkout"), exact: true }).click();

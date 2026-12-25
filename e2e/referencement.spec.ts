@@ -116,7 +116,7 @@ test.describe("référencement multilingue", () => {
 
   for (const locale of ["fr", "mg"] as const) {
     test(`fiche produit (${locale}) : photo en partage, Product en MGA et fil d'Ariane`, async ({ page, request }) => {
-      await page.goto(`/${locale}/products`);
+      await page.goto(`/${locale}/products?sort=featured`);
       const href = await page.locator('main a[href*="/products/"]').first().getAttribute("href");
       const path = href!.replace(`/${locale}`, "");
       await page.goto(href!);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeSchemas, zoneSchema as makeZoneSchema } from "../schemas";
+import { makeSchemas, wednesdaySchema as makeWednesdaySchema, zoneSchema as makeZoneSchema } from "../schemas";
 
 // Le traducteur renvoie la clé : on vérifie quel message est choisi, pas sa formulation.
 const { address } = makeSchemas((key) => key);
@@ -54,5 +54,27 @@ describe("schéma d'une zone de livraison (back-office)", () => {
     expect(zoneErrors({ ...zone, price: "gratuit" })).toEqual(["price"]);
     expect(zoneErrors({ ...zone, price: "25 000 000" })).toEqual(["price"]);
     expect(zoneErrors({ ...zone, minDays: "-1" })).toEqual(["minDays"]);
+  });
+});
+
+describe("schéma d'un choix du mercredi (back-office)", () => {
+  const wednesdaySchema = makeWednesdaySchema((key) => key);
+  const pick = { date: "2026-12-23", productId: "p1", title: " Elle tient debout. ", titleEn: "", titleMg: "" };
+  const pickErrors = (input: Record<string, unknown>) => {
+    const result = wednesdaySchema.safeParse(input);
+    return result.success ? {} : Object.fromEntries(result.error.issues.map((i) => [i.path.join("."), i.message]));
+  };
+  it("lit la date à minuit UTC, comme la base, et nettoie la phrase", () => {
+    expect(wednesdaySchema.parse(pick)).toEqual({ date: new Date("2026-12-23T00:00:00Z"), productId: "p1", title: "Elle tient debout.", titleEn: "", titleMg: "" });
+  });
+  it("refuse un autre jour que le mercredi et une date illisible", () => {
+    expect(pickErrors({ ...pick, date: "2026-12-22" })).toEqual({ date: "wednesday.errors.notWednesday" });
+    expect(pickErrors({ ...pick, date: "" })).toEqual({ date: "errors.dateInvalid" });
+    expect(pickErrors({ ...pick, date: "2026-02-30" })).toEqual({ date: "errors.dateInvalid" });
+  });
+  it("exige un produit et limite chaque phrase à 60 caractères", () => {
+    expect(pickErrors({ ...pick, productId: "" })).toEqual({ productId: "wednesday.errors.productRequired" });
+    expect(pickErrors({ ...pick, title: "a".repeat(60) })).toEqual({});
+    expect(pickErrors({ ...pick, title: "a".repeat(61), titleMg: "a".repeat(61) })).toEqual({ title: "errors.tooLong", titleMg: "errors.tooLong" });
   });
 });

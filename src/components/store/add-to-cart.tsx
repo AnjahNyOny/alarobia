@@ -2,11 +2,12 @@
 
 import { useId, useRef, useState, useTransition, type RefObject } from "react";
 import { Loader2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { addToCart } from "@/actions/cart";
 import { Button } from "@/components/ui/button";
 import { LOW_STOCK_THRESHOLD } from "@/lib/constants";
+import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { VariantOption } from "@/lib/variants";
 import { useCartUI } from "./cart-context";
@@ -96,6 +97,9 @@ export function AddToCart({
   variants = [],
   variantId: controlledVariantId,
   onVariantChange,
+  priceCents,
+  currency,
+  className,
   children,
 }: {
   productId: string;
@@ -103,13 +107,20 @@ export function AddToCart({
   variants?: VariantOption[];
   variantId?: string;
   onVariantChange?: (id: string) => void;
+  /** Prix d'un article : le bouton écrit alors le total de la quantité choisie, et prend la grande forme. */
+  priceCents?: number;
+  currency?: string;
+  className?: string;
   children?: React.ReactNode;
 }) {
   const t = useTranslations("product");
+  const tf = useTranslations("fiche.achat");
+  const locale = useLocale();
   const [internalVariantId, setInternalVariantId] = useState("");
   const variantId = controlledVariantId ?? internalVariantId;
   const [sizeError, setSizeError] = useState(false);
   const [quantity, setQuantity] = useState(1);
+  const total = priceCents === undefined ? null : formatPrice(priceCents * quantity, currency, locale);
   const [pending, start] = useTransition();
   const { setOpen } = useCartUI();
   const firstRadioRef = useRef<HTMLInputElement>(null);
@@ -144,7 +155,7 @@ export function AddToCart({
   };
 
   return (
-    <div className="grid gap-4">
+    <div className={cn("grid gap-4", className)}>
       {variants.length > 0 && <VariantPicker variants={variants} value={variantId} onChange={selectVariant} error={sizeError} firstRadioRef={firstRadioRef} />}
       <StockStatus stock={activeStock} />
       {activeStock === 0 ? (
@@ -157,17 +168,17 @@ export function AddToCart({
       ) : (
         // À 320 px, le sélecteur de quantité, le bouton et le favori ne tiennent pas sur une ligne : le bouton passe dessous.
         <div className="flex flex-wrap gap-3">
-          <Stepper value={quantity} max={max} onChange={setQuantity} disabled={pending} label={t("quantity")} />
+          <Stepper size={total ? "lg" : "md"} value={quantity} max={max} onChange={setQuantity} disabled={pending} label={t("quantity")} />
           <Button
-            size="xl"
-            className="flex-1"
+            size={total ? "2xl" : "xl"}
+            className={cn("flex-1", total && "h-auto min-h-13.5 py-2 text-center whitespace-normal sm:flex-none max-sm:basis-full")}
             disabled={pending}
             // Le bouton garde le focus pendant l'ajout : le tiroir le lui rend en se fermant, et en cas d'erreur il reste dessus.
             focusableWhenDisabled
             onClick={handleAdd}
           >
             {pending && <Loader2 className="animate-spin" aria-hidden />}
-            {t("add")}
+            {total ? tf("ajouter", { prix: total }) : t("add")}
           </Button>
           {children}
         </div>

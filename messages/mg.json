@@ -1133,6 +1133,7 @@
       "products": "Entana",
       "categories": "Sokajy",
       "reviews": "Hevitra",
+      "wednesday": "Ity alarobia ity",
       "shipping": "Fanaterana",
       "promotions": "Kaody fihenam-bidy",
       "settings": "Fandrindrana",
@@ -1334,6 +1335,54 @@
       "editTitle": "Hanova ny « {name} »",
       "newTitle": "Sokajy vaovao"
     },
+    "wednesday": {
+      "metaTitle": "Ity alarobia ity",
+      "title": "Ity alarobia ity",
+      "description": "Ny entana asongadina ao amin'ny pejy « Ity alarobia ity », manomboka amin'ny alarobia ka hatramin'ny talata manaraka. Raha tsy misy voafidy dia ny entana vaovao farany no aseho.",
+      "emptyTitle": "Tsy misy alarobia voaomana",
+      "emptyText": "Ny entana vaovao farany misy tahiry no asehon'ny pejy « Ity alarobia ity ». Mifidiana entana ho an'ny alarobia iray.",
+      "colDate": "Alarobia",
+      "colProduct": "Entana",
+      "colTitle": "Fehezanteny",
+      "colState": "Toe-javatra",
+      "defaultTitle": "Fehezanteny efa misy",
+      "withdrawn": "Nesorina tamin'ny fivarotana: tsy asehon'ny pejy",
+      "soldOut": "Lany tahiry: tsy asehon'ny pejy",
+      "productSoldOut": "{name} (lany)",
+      "states": {
+        "aVenir": "Ho avy",
+        "enCours": "Ankehitriny",
+        "passe": "Lasa"
+      },
+      "edit": "Hanova ny {date}",
+      "delete": "Hamafa ny {date}",
+      "confirmTitle": "Hamafa ny safidy tamin'ny {date} ?",
+      "confirmDescription": "Mijanona ao amin'ny fivarotana ny entana, ny pejy « Ity alarobia ity » ihany no tsy ahitana azy intsony.",
+      "editTitle": "Hanova ny {date}",
+      "newTitle": "Alarobia vaovao",
+      "created": "Voampy ny alarobia.",
+      "updated": "Voaova ny alarobia.",
+      "deleted": "Voafafa ny alarobia.",
+      "form": {
+        "date": "Daty",
+        "dateHint": "Alarobia. Miseho hatramin'ny talata manaraka ny safidy.",
+        "product": "Entana",
+        "productHint": "Ny entana hita ao amin'ny fivarotana ihany no aseho.",
+        "productNone": "Mifidiana entana",
+        "title": "Fehezanteny amin'ny teny frantsay",
+        "titleHint": "Aseho amin'ny soratra lehibe, {max} litera farafahabetsany. Ampiasaina raha tsy misy dikanteny.",
+        "titleEn": "Fehezanteny amin'ny teny anglisy",
+        "titleMg": "Fehezanteny amin'ny teny malagasy",
+        "save": "Tehirizo",
+        "create": "Ampio ity alarobia ity"
+      },
+      "errors": {
+        "notWednesday": "Tsy alarobia io daty io.",
+        "dateTaken": "Efa misy entana voafidy ho an'io alarobia io.",
+        "productRequired": "Mifidiana entana hita ao amin'ny fivarotana.",
+        "notFound": "Tsy misy intsony io safidy io."
+      }
+    },
     "promotions": {
       "metaTitle": "Kaody fihenam-bidy",
       "title": "Kaody fihenam-bidy",
@@ -1477,8 +1526,82 @@
       "unsubscribe": "Hiala"
     }
   },
-  "boutique": {},
-  "fiche": {},
-  "gifts": {},
-  "wednesday": {}
+  "boutique": {
+    "titre": "Inona no hamboarina?",
+    "prenom": "Anarana iray, hijerena azy",
+    "filtres": "Sivano ny entana",
+    "tout": "Ny rehetra",
+    "groupes": {
+      "porter": "Hanaovana",
+      "maison": "Ho an’ny trano",
+      "bebe": "Zazakely",
+      "petits": "Zavatra madinika"
+    },
+    "avecCreation": "miaraka amin’ny sarinao",
+    "occasions": "Ho an’ny fotoana manokana",
+    "occasion": {
+      "naissance": "Fahaterahana",
+      "mariage": "Mariazy",
+      "equipe": "Ekipa",
+      "anniversaire": "Tsingerintaona"
+    },
+    "reste": "Ny ambiny eny an-tsena",
+    "toutVoir": "Hijery ny tsena manontolo"
+  },
+  "fiche": {
+    "achat": {
+      "ajouter": "Ampidiro ao anaty haronako, {prix}"
+    },
+    "chezVous": "Ho tonga any aminao {jour} eo ho eo",
+    "livraison": "Fanaterana: {prix}",
+    "offerte": "Maimaim-poana ny fanaterana",
+    "ou": "Aiza?",
+    "tasse": {
+      "titre": "Asiana kaopy misy ny anarany?",
+      "texte": "Miaraka ao anaty harona iray izy roa.",
+      "bouton": "Amboary ny kaopy",
+      "alt": "Kaopy fotsy misy ny anarana hoe Dada, soratra mena"
+    }
+  },
+  "gifts": {
+    "metaTitle": "Hanome fanomezana",
+    "metaDescription": "Hevitra harona homena, misy ny anarany: misafidiana iray, soraty ny anarana ary amboary ny entana tsirairay. Aterina manerana an'i Madagasikara.",
+    "titre": "Harona feno, misy ny anarany.",
+    "texte": "Hevitra harona, foronina entana iray isaky ny mandeha. Ovay ny anarana sy ny sary, mbola azo ovaina daholo.",
+    "rangee": "Hevitra harona homena",
+    "boutique": "Hijery ny entana rehetra",
+    "accueil": "Hamorona harona homena",
+    "nom": {
+      "titre": "Amin'ny anarany",
+      "champ": "Ny anarana eo amin'ny harona",
+      "ecrire": "Manorata anarana",
+      "objets": "Ny entana ao amin'ity harona ity",
+      "personnaliser": "Amboary",
+      "total": "Fitambarany",
+      "conseil": "Amboary tsirairay izy ireo: miara-mandeha ao anaty fonosana iray ny rehetra."
+    },
+    "livraison": {
+      "titre": "Aterina any aminy, fa tsy aty aminao",
+      "texte": "Lavitra ve ianao? Manafatra avy any amin'ny misy anao, dia aterinay eo am-baravaran'ireo malalanao, manerana ny nosy. Miantso ny mpanatitra alohan'ny handalovany.",
+      "lien": "Hijery ny fe-potoana sy ny saran'ny fanaterana"
+    }
+  },
+  "wednesday": {
+    "metaTitle": "Ity alarobia ity",
+    "metaDescription": "Ny entana nofidinay tamin'ity alarobia ity eny an-tsena Alarobia, sy ireo tamin'ny alarobia teo aloha. Aterina manerana an'i Madagasikara.",
+    "phrase": "Ity alarobia ity, eny an-tsena.",
+    "nouveautes": "Ny vaovao eny an-tsena.",
+    "avecCreation": "miaraka amin'ny sary noforoninao",
+    "prenom": "Asio anarana eo aminy",
+    "voir": "Hijery ny entana",
+    "toutes": "Hijery ny vaovao rehetra",
+    "vide": "Tsy misy entana aloha izao. Avelao eto ambany ny mailakao mba hahafantaranao raha misy vaovao.",
+    "avant": "Ny alarobia teo aloha",
+    "lettre": {
+      "titre": "Ampahafantaro ahy ny alarobia",
+      "champ": "Ny mailakao",
+      "bouton": "Hisoratra aho",
+      "texte": "Mailaka iray rehefa misy vaovao eny an-tsena. Azo ajanona amin'ny fotoana rehetra."
+    }
+  }
 }

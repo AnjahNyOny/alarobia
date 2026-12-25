@@ -18,6 +18,7 @@ const BUDGETS: { name: string; path: string; cart?: boolean; total: number; js: 
   { name: "accueil", path: "/fr", total: 463 * KO, js: 238 * KO },
   { name: "accueil en malgache", path: "/mg", total: 463 * KO, js: 238 * KO },
   { name: "catalogue", path: "/fr/products", total: 476 * KO, js: 235 * KO },
+  { name: "catalogue, liste", path: "/fr/products?sort=newest", total: 476 * KO, js: 235 * KO },
   { name: "fiche produit", path: "/fr/products/casque-studio-one", total: 383 * KO, js: 238 * KO },
   { name: "fiche personnalisable", path: "/fr/products/tasse-en-gres-vato", total: 379 * KO, js: 249 * KO },
   { name: "panier", path: "/fr/cart", cart: true, total: 365 * KO, js: 235 * KO },
@@ -52,7 +53,7 @@ async function weigh(page: Page, path: string) {
 async function fillCart(page: Page) {
   for (const product of ["/fr/products/casque-studio-one", "/fr/products/tasse-en-gres-vato"]) {
     await page.goto(product);
-    await page.getByRole("button", { name: "Ajouter au panier" }).click();
+    await page.getByRole("button", { name: /^(Mettre dans mon harona|Ajouter au panier)/ }).click();
     await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   }
 }

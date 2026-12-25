@@ -6,7 +6,7 @@ test.describe.configure({ mode: "serial" });
 /** Commande invitée d'un Clavier Frappe (2 en stock au départ) avec le moyen de paiement donné. Renvoie l'adresse de la confirmation. */
 async function order(page: Page, email: string, payment: RegExp) {
   await page.goto("/fr/products/clavier-frappe");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await page.getByRole("button", { name: /^Mettre dans mon harona/ }).click();
   await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.goto("/fr/checkout");
   await page.getByLabel("Adresse e-mail").fill(email);
