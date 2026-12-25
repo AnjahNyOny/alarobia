@@ -87,7 +87,7 @@ export function Panier({ haut, bande, lignes, montants, promo, bloque }: { haut:
                         <div className="max-lg:row-span-2">{l.visuel}</div>
                         <div className="min-w-0">
                           {l.details}
-                          <button type="button" onClick={() => retirer(l.cle)} className={cn(lien, "min-w-11 cursor-pointer")}>
+                          <button type="button" onClick={() => retirer(l.cle)} className={cn(lien, "flex w-fit min-w-11 cursor-pointer")}>
                             {t("remove")}
                             <span className="sr-only"> {l.nom}</span>
                           </button>
