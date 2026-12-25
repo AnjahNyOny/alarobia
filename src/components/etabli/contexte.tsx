@@ -6,7 +6,7 @@ import { useRouter } from "@/i18n/navigation";
 import { techniquesEmployees } from "@/lib/creations/faces";
 import type { CreationClient } from "@/lib/creations/format";
 import type { ClePolice } from "@/lib/creations/polices";
-import { alerte, demarrer, produitCourant, reduire, relireEtat, soucis, tailleDe, versCreation, type Action, type Alerte, type CalqueAtelier, type Contexte, type Etat, type Mesurer, type Souci } from "@/lib/etabli/atelier";
+import { alerte, demarrer, produitCourant, reduire, relireEtat, reprendreCreation, soucis, tailleDe, versCreation, type Action, type Alerte, type CalqueAtelier, type Contexte, type Etat, type Mesurer, type Reprise, type Souci } from "@/lib/etabli/atelier";
 import { chargerGlyphes, glyphesPrets } from "@/lib/etabli/fil";
 import { devis, type Devis } from "@/lib/etabli/prix";
 import type { ProduitEtabli } from "@/lib/etabli/produit";
@@ -36,6 +36,8 @@ type Valeur = {
   groupe: string;
   /** Clé du brouillon de la création en cours. */
   cle: string;
+  /** Ligne du panier que cette création remplacera. */
+  remplace: string | undefined;
   creation: CreationClient;
   /** Prix sans les textes tant que `calcul` est vrai : le fil d'un texte se mesure avec sa police, qui se charge. */
   devis: Devis;
@@ -69,15 +71,34 @@ type Props = {
   produits: readonly ProduitEtabli[];
   /** Produit de la page. */
   produitId: string;
-  depart: { perso: string; idee: string };
+  /** Ce que l'adresse demande ; `creation` : personnalisation du panier à rouvrir. */
+  depart: { perso: string; idee: string; creation: string };
+  /** Son contenu ; null si elle n'est plus dans le panier. */
+  reprise: Reprise | null;
   currency: string;
   livraison: Livraison;
   groupe: string;
   children: ReactNode;
 };
 
+/** Dimensions réelles des photos d'une création ; une photo illisible est laissée de côté. */
+async function mesurerPhotos(creation: CreationClient): Promise<Record<string, [number, number]>> {
+  const sources = [...new Set([creation.devant, creation.dos].flatMap((f) => f.calques.flatMap((c) => (c.type === "photo" ? [c.source] : []))))];
+  const mesures = await Promise.all(
+    sources.map(async (source): Promise<[string, [number, number]][]> => {
+      const image = new Image();
+      image.src = `/uploads/${source}`;
+      return image.decode().then(
+        () => [[source, [image.naturalWidth, image.naturalHeight]]],
+        () => [],
+      );
+    }),
+  );
+  return Object.fromEntries(mesures.flat());
+}
+
 /** La création en cours, partagée par l'écran de L'établi et par « Le même dessin sur… ». */
-export function EtabliProvider({ produits, produitId, depart, currency, livraison, groupe, children }: Props) {
+export function EtabliProvider({ produits, produitId, depart, reprise, currency, livraison, groupe, children }: Props) {
   const t = useTranslations("etabli");
   const router = useRouter();
   const [prenom, exemple] = [t("prenomRepli"), t("exemple")];
@@ -97,7 +118,13 @@ export function EtabliProvider({ produits, produitId, depart, currency, livraiso
   useEffect(() => {
     if (enMemoire(cleDuDepart)) return;
     const brouillon = relireEtat(relire(cleDuDepart), ctx);
-    if (brouillon?.dessin.produitId === produitId) agir({ type: "reprendre", etat: brouillon });
+    if (brouillon?.dessin.produitId === produitId) return agir({ type: "reprendre", etat: brouillon });
+    if (!reprise) return;
+    let parti = false;
+    mesurerPhotos(reprise.creation).then((pixels) => !parti && agir({ type: "reprendre", etat: reprendreCreation(ctx, produitId, reprise, pixels) }));
+    return () => {
+      parti = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- à l'arrivée seulement
   }, []);
   useEffect(() => {
@@ -210,7 +237,7 @@ export function EtabliProvider({ produits, produitId, depart, currency, livraiso
   return (
     <Etabli
       value={{
-        ctx, etat, agir, produit, taille, currency, groupe, cle, creation, devis: prix, calcul, livreLe, zone: livraison.zone?.nom ?? null,
+        ctx, etat, agir, produit, taille, currency, groupe, cle, creation, remplace: (produit.id === produitId && depart.creation) || undefined, devis: prix, calcul, livreLe, zone: livraison.zone?.nom ?? null,
         moteur, echec, signalerEchec, reessayer, essai, noterPolices, mesurer, alerteDe, soucis: tousLesSoucis,
         photo: { ...photo, choisir, detourer },
       }}

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { formatDate, formatPrice, weekdayName } from "@/lib/format";
+import type { Reprise } from "@/lib/etabli/atelier";
 import type { ProduitEtabli } from "@/lib/etabli/produit";
 import { estimateDelivery, zoneName, type DeliveryDelay } from "@/lib/shipping";
 import { TECHNIQUES, type Days } from "@/lib/techniques";
@@ -14,12 +15,15 @@ import { MemeDessin } from "./meme-dessin";
 type Zone = DeliveryDelay & { name: string; nameEn: string; nameMg: string };
 
 /** Le haut de la fiche d'un produit personnalisable : L'établi, le même dessin sur d'autres objets, la description et la date. */
-export async function FicheEtabli({ produit, produits, perso, idee, currency, aujourdhui, zone, fraisCents, contact, description, children }: {
+export async function FicheEtabli({ produit, produits, perso, idee, creation, reprise, currency, aujourdhui, zone, fraisCents, contact, description, children }: {
   produit: ProduitEtabli;
   /** Tous les objets personnalisables en vente, celui-ci compris, avec leur nom dans la langue de la page. */
   produits: ProduitEtabli[];
   perso: string;
   idee: string;
+  /** Personnalisation du panier à rouvrir, et son contenu si elle y est toujours. */
+  creation: string;
+  reprise: Reprise | null;
   currency: string;
   /** Date du calendrier malgache. */
   aujourdhui: Date;
@@ -52,7 +56,8 @@ export async function FicheEtabli({ produit, produits, perso, idee, currency, au
       <EtabliProvider
         produits={produits}
         produitId={produit.id}
-        depart={{ perso, idee }}
+        depart={{ perso, idee, creation }}
+        reprise={reprise}
         currency={currency}
         livraison={{ aujourdhui: [aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate()], zone: zone && nomZone ? { nom: nomZone, minDays: zone.minDays, maxDays: zone.maxDays } : null }}
         groupe={`mailto:${contact}?subject=${encodeURIComponent(accueil("sujet"))}`}

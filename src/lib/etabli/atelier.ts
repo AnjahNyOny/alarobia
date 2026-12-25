@@ -693,6 +693,29 @@ export function soucis(e: Etat, ctx: Contexte, mesurer: Mesurer): Souci[] {
   );
 }
 
+// ---------------------------------------------------------------- Reprise d'une création du panier
+
+export type Reprise = { creation: CreationClient; taille: string; quantite: number };
+/** `pixels` : dimensions réelles de chaque photo, que la création ne garde pas. */
+export function reprendreCreation(ctx: Contexte, produitId: string, { creation, taille, quantite }: Reprise, pixels: Readonly<Record<string, [number, number]>>): Etat {
+  const vide = demarrer(ctx, produitId);
+  const [avecDevant, devant] = numeroter(vide, creation.devant.calques);
+  const [e, dos] = numeroter(avecDevant, creation.dos.calques);
+  const mesurees = (calques: CalqueAtelier[]) => calques.map((c): CalqueAtelier => (c.type === "photo" ? { ...c, pixels: pixels[c.source] ?? [0, 0] } : c));
+  const faces = { devant: mesurees(devant), dos: mesurees(dos) };
+  const face: Face = faces.devant.length === 0 && faces.dos.length > 0 ? "dos" : "devant";
+  const dernier = faces[face].at(-1);
+  return {
+    ...e,
+    dessin: { ...e.dessin, faces, couleur: isColor(creation.couleur) ? creation.couleur : "", brode: creation.devant.broderie || creation.dos.broderie, tressage: creation.tressage },
+    face,
+    choisi: dernier?.id ?? null,
+    onglet: dernier?.type ?? (creation.tressage ? "tressage" : e.onglet),
+    taille,
+    quantite: Math.max(1, Math.min(MAX_PIECES, quantite)),
+  };
+}
+
 // ---------------------------------------------------------------- Brouillon
 
 const TABLES = { texte: ["police", POLICES], forme: ["forme", FORMES], dessin: ["dessin", DESSINS] } as const;

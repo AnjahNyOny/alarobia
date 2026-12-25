@@ -8,6 +8,7 @@ import { HautSimple } from "@/components/fiche/haut-simple";
 import { Suite } from "@/components/fiche/suite";
 import { WishlistButton } from "@/components/store/wishlist-button";
 import { getUser } from "@/lib/auth";
+import { creationDuPanier } from "@/lib/cart";
 import { cardInclude, ratingOf, visibleProductWhere, wishedIds } from "@/lib/catalog";
 import { REVENUE_STATUSES } from "@/lib/constants";
 import { db } from "@/lib/db";
@@ -54,7 +55,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string; locale: string }>; searchParams: Promise<{ perso?: string | string[]; idee?: string | string[] }> }) {
+export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string; locale: string }>; searchParams: Promise<{ perso?: string | string[]; idee?: string | string[]; creation?: string | string[] }> }) {
   const { slug, locale } = await params;
   const raw = await getProduct(slug);
   if (!raw) notFound();
@@ -84,7 +85,10 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   const { currency } = settings;
   const rating = ratingOf(product.reviews);
   const average = new Intl.NumberFormat(locale === "en" ? "en-GB" : "fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rating.average);
-  const { perso, idee } = await searchParams;
+  const demande = await searchParams;
+  const [perso, idee, creation] = [demande.perso, demande.idee, demande.creation].map((v) => (typeof v === "string" ? v : ""));
+  // « Modifier », dans le panier : la création se rouvre dans L'établi.
+  const reprise = etabli && creation ? await creationDuPanier(creation, etabli.id) : null;
   const haut = {
     product,
     category,
@@ -133,7 +137,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   return (
     <>
       {etabli ? (
-        <HautPersonnalisable {...haut} etabli={etabli} produits={objets.some((o) => o.id === etabli.id) ? objets : [etabli, ...objets]} perso={typeof perso === "string" ? perso : ""} idee={typeof idee === "string" ? idee : ""} />
+        <HautPersonnalisable {...haut} etabli={etabli} produits={objets.some((o) => o.id === etabli.id) ? objets : [etabli, ...objets]} perso={perso} idee={idee} creation={reprise ? creation : ""} reprise={reprise} />
       ) : (
         <HautSimple {...haut} />
       )}

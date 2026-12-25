@@ -3,7 +3,7 @@ import type { Db } from "../db";
 import { createTestDatabase } from "@/test/database";
 import { ajouterCreation } from "@/actions/etabli";
 import { placeOrder } from "@/actions/checkout";
-import { getCart } from "../cart";
+import { creationDuPanier, getCart } from "../cart";
 import { MAX_ORDER_CENTS } from "../constants";
 import { lireCreationCommandee } from "../etabli/commande";
 import { devis } from "../etabli/prix";
@@ -178,6 +178,29 @@ describe("ajouterCreation", () => {
     await ajouter({ variantId: cell("M", "jaune"), fichiers: DEUX });
     expect((await getCart()).lines).toHaveLength(2);
     expect(await db.customization.count()).toBe(2);
+  });
+
+  it("rouvre une création du panier, puis remplace sa ligne", async () => {
+    await ajouter({ quantity: 2 });
+    const [avant] = (await getCart()).lines;
+    const id = avant.customization!.id;
+    expect(await creationDuPanier(id, productId)).toMatchObject({ taille: "S", quantite: 2, creation: { couleur: "jaune", devant: { calques: [{ texte: "Anjah" }] } } });
+    // Rien à changer : la ligne prend la quantité demandée, elle ne s'additionne pas.
+    await ajouter({ remplace: id });
+    expect((await getCart()).lines.map((l) => l.quantity)).toEqual([1]);
+    const autre = creation({ devant: { calques: [{ ...texte, texte: "Miora" }], broderie: false } });
+    expect((await ajouter({ creation: autre, remplace: id, fichiers: DEUX })).ok).toBe(true);
+    const { lines } = await getCart();
+    expect(lines).toHaveLength(1);
+    expect(lines[0].etabli?.creation.devant.calques[0]).toMatchObject({ texte: "Miora" });
+  });
+
+  it("ne rouvre pas la création d'un autre panier", async () => {
+    await ajouter();
+    const id = (await getCart()).lines[0].customization!.id;
+    expect(await creationDuPanier(id, tasseId)).toBeNull();
+    test.cookies.clear();
+    expect(await creationDuPanier(id, productId)).toBeNull();
   });
 
   it("limite le débit par adresse", async () => {

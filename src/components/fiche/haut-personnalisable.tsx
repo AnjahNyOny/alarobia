@@ -5,6 +5,7 @@ import { FicheEtabli } from "@/components/etabli/fiche";
 import { Stars } from "@/components/store/stars";
 import { Link } from "@/i18n/navigation";
 import { ratingOf } from "@/lib/catalog";
+import type { Reprise } from "@/lib/etabli/atelier";
 import type { ProduitEtabli } from "@/lib/etabli/produit";
 import type { ProduitFiche } from "@/lib/fiche";
 import { shippingCost } from "@/lib/pricing";
@@ -16,9 +17,12 @@ type Props = {
   etabli: ProduitEtabli;
   /** Tous les objets personnalisables en vente, celui-ci compris. */
   produits: ProduitEtabli[];
-  /** Prénom et création reçus dans l'adresse. */
+  /** Prénom et idée reçus dans l'adresse. */
   perso: string;
   idee: string;
+  /** Personnalisation du panier à rouvrir, et son contenu si elle y est toujours. */
+  creation: string;
+  reprise: Reprise | null;
   settings: StoreSettings;
   zones: ShippingZone[];
   note: string;
@@ -26,7 +30,7 @@ type Props = {
 };
 
 /** Haut de la fiche d'un produit personnalisable : L'établi, puis la description et la date dans la bande jaune. */
-export function HautPersonnalisable({ product, category, etabli, produits, perso, idee, settings, zones, note, favori }: Props) {
+export function HautPersonnalisable({ product, category, etabli, produits, perso, idee, creation, reprise, settings, zones, note, favori }: Props) {
   const t = useTranslations("product");
   const details = product.details.split("\n").filter(Boolean);
   const rating = ratingOf(product.reviews);
@@ -37,6 +41,8 @@ export function HautPersonnalisable({ product, category, etabli, produits, perso
       produits={produits}
       perso={perso}
       idee={idee}
+      creation={creation}
+      reprise={reprise}
       currency={settings.currency}
       aujourdhui={madagascarTime()}
       zone={zone}

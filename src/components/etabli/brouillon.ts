@@ -2,12 +2,13 @@ import type { Etat } from "@/lib/etabli/atelier";
 
 /**
  * Travail en cours, gardé pour l'onglet : en mémoire, pour passer d'une fiche à l'autre sans rien perdre ni clignoter ;
- * dans `sessionStorage`, pour le retrouver après un rechargement. Une clé par fiche et par lien (prénom, idée).
+ * dans `sessionStorage`, pour le retrouver après un rechargement. Une clé par fiche et par lien (prénom, idée, création du panier).
  */
 const PREFIXE = "etabli:";
 let memoire: { cle: string; etat: Etat } | null = null;
 
-export const cleBrouillon = (slug: string, depart: { perso: string; idee: string } | null) => `${slug}?${depart ? `${depart.perso}&${depart.idee}` : "&"}`;
+export const cleBrouillon = (slug: string, depart: { perso: string; idee: string; creation: string } | null) =>
+  `${slug}?${depart ? `${depart.perso}&${depart.idee}${depart.creation && `&${depart.creation}`}` : "&"}`;
 
 /** Toujours vide au premier affichage de la page : le HTML du serveur et celui du navigateur restent les mêmes. */
 export const enMemoire = (cle: string) => (memoire?.cle === cle ? memoire.etat : null);

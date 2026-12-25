@@ -234,7 +234,7 @@ function Suite() {
   const locale = useLocale();
   const router = useRouter();
   const { setOpen } = useCartUI();
-  const { etat, ctx, agir, produit, taille, currency, creation, devis, calcul, livreLe, moteur, cle, soucis: tousLesSoucis, zone } = useEtabli();
+  const { etat, ctx, agir, produit, taille, currency, creation, devis, calcul, livreLe, moteur, cle, remplace, soucis: tousLesSoucis, zone } = useEtabli();
   const [occupe, start] = useTransition();
   const [erreur, setErreur] = useState("");
   const upload = useTranslations("customizer.upload");
@@ -280,7 +280,7 @@ function Suite() {
       const variantId = caseDe(etat, ctx)?.id;
       let reponse;
       try {
-        reponse = await ajouterCreation({ productId: produit.id, ...(variantId && { variantId }), quantity: n, creation, prixVu, fichiers: fabriques.current.fichiers });
+        reponse = await ajouterCreation({ productId: produit.id, ...(variantId && { variantId }), quantity: n, creation, prixVu, ...(remplace && { remplace }), fichiers: fabriques.current.fichiers });
       } catch {
         return setErreur(upload("network"));
       }

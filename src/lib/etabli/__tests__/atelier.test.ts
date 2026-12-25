@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { lireCreation } from "@/lib/creations/format";
 import type { CalqueTexte } from "@/lib/creations/creations";
 import type { Boite } from "@/lib/creations/moteur";
-import { alerte, couleurDe, demarrer, encreDuFond, estBrode, garnie, ideesPour, quantiteMax, reduire, relireEtat, soucis, tailleDe, versCreation, vueAdaptee, type Action, type Contexte, type Etat, type Mesurer } from "../atelier";
+import { alerte, couleurDe, demarrer, encreDuFond, estBrode, garnie, ideesPour, quantiteMax, reduire, relireEtat, reprendreCreation, soucis, tailleDe, versCreation, vueAdaptee, type Action, type Contexte, type Etat, type Mesurer } from "../atelier";
 import type { ProduitEtabli } from "../produit";
 
 const jours = { minDays: 1, maxDays: 1 };
@@ -338,6 +338,17 @@ describe("ce qui part à la commande", () => {
     const creation = versCreation(e, ctx);
     expect(creation.devant.calques).toEqual([{ type: "photo", source: nom(2), decoupe: "libre", taille: 64, x: 50, y: 42 }]);
     expect(lireCreation(creation, tshirt).ok).toBe(true);
+  });
+});
+
+describe("reprise d'une création du panier", () => {
+  it("rend la même création, sa taille et sa quantité", () => {
+    const e = reduire(depart("tshirt", { idee: "taxi", perso: "Miora" }), { type: "face", face: "dos" }, ctx);
+    const creation = versCreation(reduire(e, { type: "ajouterForme", forme: "coeur" }, ctx), ctx);
+    const repris = reprendreCreation(ctx, "tshirt", { creation, taille: "M", quantite: 3 }, {});
+    expect(versCreation(repris, ctx)).toEqual(creation);
+    expect(repris).toMatchObject({ taille: "M", quantite: 3, face: "devant" });
+    expect(relireEtat(JSON.parse(JSON.stringify(repris)), ctx)).not.toBeNull();
   });
 });
 

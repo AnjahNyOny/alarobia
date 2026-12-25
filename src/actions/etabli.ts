@@ -39,6 +39,8 @@ export async function ajouterCreation(input: {
   creation: unknown;
   /** Prix unitaire affiché au client, en unités mineures. */
   prixVu: number;
+  /** Personnalisation rouverte depuis le panier : sa ligne est remplacée par celle-ci. */
+  remplace?: string;
   /** Une face sans calque n'a pas d'entrée ; un objet seulement tressé n'a que l'aperçu du devant (`impression` vide). */
   fichiers: { devant?: { apercu: string; impression: string }; dos?: { apercu: string; impression: string } };
 }): Promise<FormState & { prixCents?: number }> {
@@ -69,12 +71,13 @@ export async function ajouterCreation(input: {
   if (unitaireCents > MAX_ORDER_CENTS) return { error: t("plafond", { montant: await prix(MAX_ORDER_CENTS) }) };
   if (unitaireCents !== input.prixVu) return { error: t("prix", { prix: await prix(unitaireCents) }), prixCents: unitaireCents };
 
+  const remplace = typeof input.remplace === "string" ? input.remplace : undefined;
   const cible = { id: produit.id, ...(variant && { v: variant.id }) };
   const data = JSON.stringify(creation);
   // La même création dans la même case : sa ligne augmente. Une autre taille a sa propre surface, donc ses propres fichiers.
   const auPanier = (await readCartEntries()).flatMap((e) => (e.id === produit.id && e.v === variant?.id && e.c ? [e.c] : []));
   const existante = auPanier.length ? await db.customization.findFirst({ where: { id: { in: auPanier }, productId: produit.id, format: FORMAT_CREATION, data }, select: { id: true } }) : null;
-  if (existante) return addResultState(await addCartLine({ ...cible, c: existante.id }, input.quantity));
+  if (existante) return addResultState(await addCartLine({ ...cible, c: existante.id }, input.quantity, remplace));
 
   const dessinees = FACES.filter((f) => creation[f].calques.length > 0);
   const vues = dessinees.length > 0 ? dessinees : (["devant"] as const);
@@ -95,7 +98,7 @@ export async function ajouterCreation(input: {
       printBack: seconde?.impression ?? null,
     },
   });
-  const ajout = await addCartLine({ ...cible, c: id }, input.quantity);
+  const ajout = await addCartLine({ ...cible, c: id }, input.quantity, remplace);
   if (!ajout.ok) await db.customization.delete({ where: { id } });
   return addResultState(ajout);
 }

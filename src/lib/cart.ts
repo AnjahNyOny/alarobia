@@ -9,6 +9,7 @@ import { visibleProductWhere } from "./catalog";
 import { COLOR_KEYS, customizedUnitPrice, customizerOptions, describeDesign, parseDesign, type Design } from "./customization";
 import { db } from "./db";
 import { FORMAT_CREATION } from "./creations/format";
+import type { Reprise } from "./etabli/atelier";
 import { devisServeur } from "./etabli/prix-serveur";
 import { produitEtabli, surfaceDe, type LigneProduit } from "./etabli/produit";
 import { relireCreation } from "./etabli/relire";
@@ -46,8 +47,9 @@ export type AddResult = { ok: true; name: string } | { ok: false; reason: "quant
 /**
  * Ajoute une ligne au panier. N'est pas une action serveur : l'identifiant de personnalisation
  * ne vient jamais directement du navigateur, c'est `actions/etabli.ts` qui le crée et le passe ici.
+ * `remplace` : personnalisation dont la ligne laisse sa place à celle-ci ; ignorée si elle n'est pas dans ce panier.
  */
-export async function addCartLine(target: Pick<CartEntry, "id" | "v" | "c">, quantity: number): Promise<AddResult> {
+export async function addCartLine(target: Pick<CartEntry, "id" | "v" | "c">, quantity: number, remplace?: string): Promise<AddResult> {
   if (!Number.isInteger(quantity) || quantity < 1) return { ok: false, reason: "quantity" };
   const product = await db.product.findFirst({
     where: { AND: [visibleProductWhere(), { id: target.id }] },
@@ -70,7 +72,7 @@ export async function addCartLine(target: Pick<CartEntry, "id" | "v" | "c">, qua
     return { ok: false, reason: "unavailable" };
   }
 
-  const { entries, added } = addEntry(await readCartEntries(), cleanTarget, quantity, available);
+  const { entries, added } = addEntry((await readCartEntries()).filter((e) => !remplace || e.c !== remplace), cleanTarget, quantity, available);
   if (added === 0) return { ok: false, reason: available === 0 ? "outOfStock" : "max" };
   await writeCartEntries(entries);
   revalidatePath("/", "layout");
@@ -143,6 +145,18 @@ function lireLigneEtabli(product: LigneProduit, data: string | null, taille: str
   if (!lue.ok) return null;
   const { unitaireCents, fil } = devisServeur(produit, lue.creation, taille);
   return { creation: lue.creation, surface: surfaceDe(produit, taille), fil, unitaireCents };
+}
+
+/** Création de L'établi à rouvrir, seulement si elle est dans le panier de ce visiteur ; null sinon. */
+export async function creationDuPanier(id: string, productId: string): Promise<Reprise | null> {
+  const ligne = (await readCartEntries()).find((e) => e.c === id && e.id === productId);
+  if (!ligne) return null;
+  const [personnalisation, taille] = await Promise.all([
+    db.customization.findFirst({ where: { id, productId, format: FORMAT_CREATION }, select: { data: true, product: { include: { variants: true, printAreas: true } } } }),
+    ligne.v ? db.productVariant.findUnique({ where: { id: ligne.v }, select: { label: true } }) : null,
+  ]);
+  const lue = personnalisation && lireLigneEtabli(personnalisation.product, personnalisation.data, taille?.label ?? "");
+  return lue ? { creation: lue.creation, taille: taille?.label ?? "", quantite: ligne.q } : null;
 }
 
 /** Panier résolu contre la base : prix et stocks viennent toujours du serveur, jamais du cookie. */
