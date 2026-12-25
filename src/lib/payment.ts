@@ -10,8 +10,11 @@ export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export const OPERATOR_NAME: Record<MobileMoney, string> = { MVOLA: "MVola", ORANGE_MONEY: "Orange Money", AIRTEL_MONEY: "Airtel Money" };
 
 export type MerchantNumbers = { mvolaNumber: string; orangeMoneyNumber: string; airtelMoneyNumber: string };
+/** Interrupteurs des réglages : un moyen éteint n'est plus proposé, son numéro reste enregistré. */
+export type PaymentSettings = MerchantNumbers & { mvolaOpen: boolean; orangeMoneyOpen: boolean; airtelMoneyOpen: boolean; codOpen: boolean };
 
 const NUMBER_FIELD: Record<MobileMoney, keyof MerchantNumbers> = { MVOLA: "mvolaNumber", ORANGE_MONEY: "orangeMoneyNumber", AIRTEL_MONEY: "airtelMoneyNumber" };
+const OPEN_FIELD = { MVOLA: "mvolaOpen", ORANGE_MONEY: "orangeMoneyOpen", AIRTEL_MONEY: "airtelMoneyOpen", COD: "codOpen" } as const satisfies Record<PaymentMethod, keyof PaymentSettings>;
 
 export function isMobileMoney(method: string): method is MobileMoney {
   return (MOBILE_MONEY as readonly string[]).includes(method);
@@ -22,14 +25,14 @@ export function merchantNumber(method: string, numbers: MerchantNumbers) {
   return isMobileMoney(method) ? numbers[NUMBER_FIELD[method]].trim() : "";
 }
 
-/** Un opérateur n'est proposé que si le vendeur a renseigné son numéro ; le paiement à la livraison l'est toujours. */
-export function availablePaymentMethods(numbers: MerchantNumbers): PaymentMethod[] {
-  return PAYMENT_METHODS.filter((method) => method === "COD" || merchantNumber(method, numbers) !== "");
+/** Moyens proposés à la commande : ceux que le vendeur a allumés ; un opérateur demande en plus son numéro. */
+export function availablePaymentMethods(settings: PaymentSettings): PaymentMethod[] {
+  return PAYMENT_METHODS.filter((method) => settings[OPEN_FIELD[method]] && (method === "COD" || merchantNumber(method, settings) !== ""));
 }
 
-/** Opérateurs Mobile Money proposés à la commande (même règle), dans le même ordre ; aucun : seul le paiement à la livraison reste. */
-export function openOperators(numbers: MerchantNumbers): MobileMoney[] {
-  return availablePaymentMethods(numbers).filter(isMobileMoney);
+/** Opérateurs Mobile Money proposés à la commande (même règle), dans le même ordre. */
+export function openOperators(settings: PaymentSettings): MobileMoney[] {
+  return availablePaymentMethods(settings).filter(isMobileMoney);
 }
 
 /**

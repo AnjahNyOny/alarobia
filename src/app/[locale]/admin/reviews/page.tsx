@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Link } from "@/i18n/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Trash2 } from "lucide-react";
-import { deleteReview, setReviewStatus } from "@/actions/admin/misc";
+import { deleteReview, setReviewStatus } from "@/actions/admin/reviews";
 import { ConfirmAction, ToggleAction } from "@/components/admin/actions";
 import { Card, EmptyState, PageHeader, Tabs } from "@/components/admin/ui";
 import { Stars } from "@/components/store/stars";

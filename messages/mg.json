@@ -1421,6 +1421,12 @@
       "areas": {
         "areaIncomplete": "Tsy ampy ny sakany na ny haavo: fenoy izy roa, na avelao samy foana.",
         "areaInvalid": "Soraty amin'ny santimetatra ny halavany, toy ny 28 na 28,5, ary 300 farafahabetsany."
+      },
+      "restoreFailed": "Tsy azo naverina: efa lany ny fotoana, na efa misy mitovy aminy.",
+      "atelier": {
+        "introuvable": "Tsy mila hamboarina intsony io zavatra io. Avereno sokafana ny pejy.",
+        "partie": "Efa lasa, nofoanana na mbola tsy voaloa io komandy io. Avereno sokafana ny pejy.",
+        "incomplete": "Mariho aloha ny zavatra rehetra ao amin'ny komandy."
       }
     },
     "notices": {
@@ -1441,7 +1447,8 @@
       "reviewDeleted": "Voafafa ny hevitra.",
       "newsletterRemoved": "Nesorina tamin'ny taratasim-baovao ny adiresy.",
       "issueUpdated": "Voaova ny taratasim-baovao.",
-      "testSent": "Nalefa tany amin'i {email} ny andrana."
+      "testSent": "Nalefa tany amin'i {email} ny andrana.",
+      "restored": "Naverina."
     },
     "order": {
       "metaTitle": "Komandy",
@@ -1688,18 +1695,18 @@
       "page": "Pejy {page} amin'ny {pages}",
       "previous": "Teo aloha",
       "next": "Manaraka",
-      "toTranslate": "Mbola hadikana: {languages}"
+      "toTranslate": "Mbola hadikana: {languages}",
+      "keep": "Tazony",
+      "restore": "Avereno",
+      "pagination": "Pejy"
     },
     "nav": {
       "label": "Fitantanana",
-      "badge": "Admin",
-      "activity": "Raharaha",
       "catalog": "Katalaogy",
       "store": "Fivarotana",
-      "dashboard": "Topimaso",
       "orders": "Komandy",
       "customers": "Mpanjifa",
-      "newsletter": "Taratasim-baovao",
+      "newsletter": "Taratasy",
       "products": "Entana",
       "categories": "Sokajy",
       "reviews": "Hevitra",
@@ -1713,7 +1720,14 @@
       "signedInAs": "Tafiditra: {name}",
       "openMenu": "Sokafy ny menio",
       "menuTitle": "Menion'ny fitantanana",
-      "menuDescription": "Lisitry ny pejy"
+      "menuDescription": "Lisitry ny pejy",
+      "sales": "Varotra",
+      "tell": "Fampahafantarana",
+      "today": "Androany",
+      "make": "Hamboarina",
+      "objects": "{count, plural, one {zavatra #} other {zavatra #}}",
+      "ordersPill": "{count, plural, =0 {Komandy} one {komandy #} other {komandy #}}",
+      "closeMenu": "Hidio ny menio"
     },
     "dashboard": {
       "metaTitle": "Topimaso",

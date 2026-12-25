@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Trash2 } from "lucide-react";
-import { deletePromo, togglePromo } from "@/actions/admin/misc";
+import { deletePromo, togglePromo } from "@/actions/admin/promotions";
 import { ConfirmAction, ToggleAction } from "@/components/admin/actions";
 import { PromoForm } from "@/components/admin/small-forms";
 import { Card, EmptyState, PageHeader, td, th } from "@/components/admin/ui";

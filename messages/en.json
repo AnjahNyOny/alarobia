@@ -1421,6 +1421,12 @@
       "areas": {
         "areaIncomplete": "The width or height is missing: fill in both, or neither.",
         "areaInvalid": "Enter a length in centimetres, such as 28 or 28.5, 300 at most."
+      },
+      "restoreFailed": "Could not restore: too much time has passed, or the spot is already taken.",
+      "atelier": {
+        "introuvable": "This item no longer needs making. Reload the page.",
+        "partie": "This order has already left, is cancelled or is not paid yet. Reload the page.",
+        "incomplete": "Tick every item in the order first."
       }
     },
     "notices": {
@@ -1441,7 +1447,8 @@
       "reviewDeleted": "Review deleted.",
       "newsletterRemoved": "Address removed from the newsletter.",
       "issueUpdated": "Newsletter updated.",
-      "testSent": "Test sent to {email}."
+      "testSent": "Test sent to {email}.",
+      "restored": "Restored."
     },
     "order": {
       "metaTitle": "Order",
@@ -1688,20 +1695,20 @@
       "page": "Page {page} of {pages}",
       "previous": "Previous",
       "next": "Next",
-      "toTranslate": "To translate: {languages}"
+      "toTranslate": "To translate: {languages}",
+      "keep": "Keep",
+      "restore": "Restore",
+      "pagination": "Pages"
     },
     "nav": {
       "label": "Administration",
-      "badge": "Admin",
-      "activity": "Activity",
       "catalog": "Catalogue",
       "store": "Shop",
-      "dashboard": "Dashboard",
       "orders": "Orders",
       "customers": "Customers",
       "newsletter": "Newsletter",
       "products": "Products",
-      "categories": "Categories",
+      "categories": "Aisles",
       "reviews": "Reviews",
       "wednesday": "This Wednesday",
       "shipping": "Delivery",
@@ -1713,7 +1720,14 @@
       "signedInAs": "Signed in as {name}",
       "openMenu": "Open the menu",
       "menuTitle": "Admin menu",
-      "menuDescription": "Navigation"
+      "menuDescription": "Navigation",
+      "sales": "Sales",
+      "tell": "Spread the word",
+      "today": "Today",
+      "make": "To make",
+      "objects": "{count, plural, one {# item} other {# items}}",
+      "ordersPill": "{count, plural, =0 {Orders} one {# order} other {# orders}}",
+      "closeMenu": "Close menu"
     },
     "dashboard": {
       "metaTitle": "Dashboard",

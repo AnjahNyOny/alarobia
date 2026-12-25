@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
+import { mettreALaCorbeille, type ActionResult } from "@/lib/corbeille";
 import { invalid, type FormState } from "@/lib/form";
 import { zoneSchema } from "@/lib/schemas";
 
@@ -27,7 +28,7 @@ export async function saveZone(id: string | null, _: FormState, formData: FormDa
   return { ok: true, message: id ? tn("zoneUpdated") : tn("zoneCreated") };
 }
 
-export async function deleteZone(id: string): Promise<FormState> {
+export async function deleteZone(id: string): Promise<ActionResult> {
   await requireAdmin();
   const [t, tn] = await Promise.all([getTranslations("admin.errors"), getTranslations("admin.notices")]);
   const zone = await db.shippingZone.findUnique({ where: { id } });
@@ -36,5 +37,5 @@ export async function deleteZone(id: string): Promise<FormState> {
   // Les commandes gardent le nom de la zone en copie : la suppression ne touche pas l'historique.
   await db.shippingZone.delete({ where: { id } });
   revalidatePath("/", "layout");
-  return { ok: true, message: tn("zoneDeleted") };
+  return { ok: true, message: tn("zoneDeleted"), jeton: await mettreALaCorbeille("zone", zone) };
 }

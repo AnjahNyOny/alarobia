@@ -1,9 +1,9 @@
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
-import { openOperators, operatorList, type MerchantNumbers } from "@/lib/payment";
+import { openOperators, operatorList, type PaymentSettings } from "@/lib/payment";
 
 /** Seuil de livraison offerte, moyens de paiement réellement ouverts, retours. `seuil` : montant écrit, ou `null` s'il n'y a rien à annoncer. */
-export function Conditions({ settings, seuil }: { settings: MerchantNumbers; seuil: string | null }) {
+export function Conditions({ settings, seuil }: { settings: PaymentSettings; seuil: string | null }) {
   const t = useTranslations("product");
   const tp = useTranslations("payment");
   const operators = openOperators(settings);

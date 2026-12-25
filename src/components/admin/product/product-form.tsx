@@ -1,17 +1,16 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ChevronLeft } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { deleteProduct, saveProduct } from "@/actions/admin/products";
 import { Form, FormAlert, SubmitButton } from "@/components/form";
-import { buttonVariants } from "@/components/ui/button";
 import { currencyLabel } from "@/lib/format";
 import { PRODUCT_FIELDS, untranslatedFields } from "@/lib/localize";
 import { mmToCm } from "@/lib/print-areas";
 import { ConfirmAction } from "../actions";
+import { Bande, boutonBord } from "../kit";
 import { ImageUploader } from "../image-uploader";
 import { FrenchReference, LanguageTabs } from "../language-tabs";
 import { BigField, focusSoon, hintText, moneyInput, SectionTitle, Toggle } from "./fields";
@@ -150,31 +149,19 @@ export function ProductForm({ product, categories, currency, storeHref }: { prod
 
   return (
     <Form action={action}>
-      {/*
-        Bande rose d'un bord à l'autre du contenu : la mise en page du back-office a des marges, l'ombre couvre ce qui
-        reste au-delà de sa largeur maximale (une ombre n'élargit pas la page).
-      */}
-      <header className="-mx-4 -mt-6 bg-rose px-4 pt-3 pb-6.5 shadow-[0_0_0_100vmax_var(--rose)] [clip-path:inset(0_-100vmax)] md:-mx-8 md:-mt-8 md:px-11 md:pt-5.5 md:pb-8.5">
-        <Link href="/admin/products" className="-ml-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-full pr-2 font-semibold">
-          <ChevronLeft className="size-5" aria-hidden /> {ts("title")}
-        </Link>
-        <div className="flex flex-col gap-4.5 md:flex-row md:items-end md:justify-between md:gap-10">
-          <h1 className="display min-w-0 text-[3.125rem] wrap-anywhere md:text-[4rem] xl:text-[5rem]">{name || product?.name || ts("newTitle")}</h1>
-          <div className="flex shrink-0 flex-wrap gap-2.5">
-            {storeHref && (
-              <Link href={storeHref} target="_blank" className={buttonVariants({ variant: "outline", size: "xl", className: "border-2 border-foreground bg-transparent text-base font-semibold hover:bg-foreground hover:text-background" })}>
-                {ts("viewInStore")}
-              </Link>
-            )}
-            <SubmitButton size="xl" className="text-base font-semibold">
-              {saveLabel}
-            </SubmitButton>
-          </div>
-        </div>
-      </header>
+      <Bande fond="rose" titre={name || product?.name || ts("newTitle")} retour={{ href: "/admin/products", label: ts("title") }}>
+        {storeHref && (
+          <Link href={storeHref} target="_blank" className={boutonBord}>
+            {ts("viewInStore")}
+          </Link>
+        )}
+        <SubmitButton size="xl" className="text-base font-semibold">
+          {saveLabel}
+        </SubmitButton>
+      </Bande>
 
       {/* Sur une colonne, dans l'ordre du DOM : aperçu, réglages, publication. Sur deux, l'aperçu et la publication passent à droite. */}
-      <div className="grid gap-x-16 gap-y-11 pt-6.5 pb-5 md:px-3 md:pt-11 md:pb-9 xl:grid-cols-[minmax(0,1fr)_21.25rem] xl:grid-rows-[auto_1fr] xl:gap-y-9">
+      <div className="grid gap-x-16 gap-y-11 pt-6.5 pb-5 md:pt-11 md:pb-9 xl:grid-cols-[minmax(0,1fr)_21.25rem] xl:grid-rows-[auto_1fr] xl:gap-y-9">
         <div className="min-w-0 xl:col-start-2">
           <Preview name={name} photo={images[0]} price={price} printPrice={print.on ? print.price : null} template={template} area={area} currency={currency} />
         </div>

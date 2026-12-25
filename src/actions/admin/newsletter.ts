@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { redirectTo } from "@/i18n/server";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { mettreALaCorbeille, type ActionResult } from "@/lib/corbeille";
 import { invalid, type FormState } from "@/lib/form";
 import { letterPreview, newsletterIssueMail } from "@/lib/mail/newsletter-mails";
 import { vendorAddress } from "@/lib/mail/order-mails";
@@ -21,11 +22,12 @@ const revalidateNewsletter = () => revalidatePath("/[locale]/admin/newsletter", 
  * Retire une adresse de la lettre d'information, à la demande d'une personne qui écrit à la boutique plutôt que de
  * suivre le lien de désinscription de la lettre. `deleteMany` : une adresse déjà retirée (deux onglets ouverts) n'est pas une erreur.
  */
-export async function removeNewsletterSubscriber(id: string): Promise<FormState> {
+export async function removeNewsletterSubscriber(id: string): Promise<ActionResult> {
   await requireAdmin();
+  const inscrit = await db.newsletterSubscriber.findUnique({ where: { id }, include: { deliveries: true } });
   await db.newsletterSubscriber.deleteMany({ where: { id } });
   revalidatePath("/admin/newsletter");
-  return { ok: true, message: (await getTranslations("admin.notices"))("newsletterRemoved") };
+  return { ok: true, message: (await getTranslations("admin.notices"))("newsletterRemoved"), jeton: inscrit ? await mettreALaCorbeille("inscrit", inscrit) : undefined };
 }
 
 /** Enregistre une nouvelle lettre (PLAN.md 7.14), puis mène à sa page : aperçu, essai, envoi. */

@@ -1421,6 +1421,12 @@
       "areas": {
         "areaIncomplete": "Il manque la largeur ou la hauteur : remplissez les deux, ou aucune.",
         "areaInvalid": "Écrivez une longueur en centimètres, comme 28 ou 28,5, et 300 au plus."
+      },
+      "restoreFailed": "Impossible de rétablir : trop de temps a passé, ou la place est déjà prise.",
+      "atelier": {
+        "introuvable": "Cet objet n'est plus à fabriquer. Rechargez la page.",
+        "partie": "Cette commande est déjà partie, annulée ou pas encore payée. Rechargez la page.",
+        "incomplete": "Cochez d'abord tous les objets de la commande."
       }
     },
     "notices": {
@@ -1441,7 +1447,8 @@
       "reviewDeleted": "Avis supprimé.",
       "newsletterRemoved": "Adresse retirée de la lettre d'information.",
       "issueUpdated": "Lettre modifiée.",
-      "testSent": "Essai envoyé à {email}."
+      "testSent": "Essai envoyé à {email}.",
+      "restored": "Rétabli."
     },
     "order": {
       "metaTitle": "Commande",
@@ -1688,20 +1695,20 @@
       "page": "Page {page} sur {pages}",
       "previous": "Précédent",
       "next": "Suivant",
-      "toTranslate": "À traduire : {languages}"
+      "toTranslate": "À traduire : {languages}",
+      "keep": "Garder",
+      "restore": "Rétablir",
+      "pagination": "Pages"
     },
     "nav": {
       "label": "Administration",
-      "badge": "Admin",
-      "activity": "Activité",
       "catalog": "Catalogue",
       "store": "Boutique",
-      "dashboard": "Tableau de bord",
       "orders": "Commandes",
       "customers": "Clients",
-      "newsletter": "Lettre d'information",
+      "newsletter": "Lettre",
       "products": "Produits",
-      "categories": "Catégories",
+      "categories": "Rayons",
       "reviews": "Avis",
       "wednesday": "Ce mercredi",
       "shipping": "Livraison",
@@ -1713,7 +1720,14 @@
       "signedInAs": "Connecté : {name}",
       "openMenu": "Ouvrir le menu",
       "menuTitle": "Menu d'administration",
-      "menuDescription": "Navigation"
+      "menuDescription": "Navigation",
+      "sales": "Ventes",
+      "tell": "Faire savoir",
+      "today": "Aujourd'hui",
+      "make": "À fabriquer",
+      "objects": "{count, plural, one {# objet} other {# objets}}",
+      "ordersPill": "{count, plural, =0 {Commandes} one {# commande} other {# commandes}}",
+      "closeMenu": "Fermer le menu"
     },
     "dashboard": {
       "metaTitle": "Tableau de bord",

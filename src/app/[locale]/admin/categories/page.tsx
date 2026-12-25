@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Pencil, Trash2 } from "lucide-react";
-import { deleteCategory } from "@/actions/admin/products";
+import { deleteCategory } from "@/actions/admin/categories";
 import { ConfirmAction } from "@/components/admin/actions";
 import { CategoryForm } from "@/components/admin/small-forms";
 import { Card, EmptyState, PageHeader, td, th } from "@/components/admin/ui";

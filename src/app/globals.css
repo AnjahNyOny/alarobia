@@ -121,6 +121,7 @@
   --color-vert: var(--vert);
   --color-lilas: var(--lilas);
   --color-jaune: var(--jaune);
+  --color-ciel: var(--ciel);
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -169,6 +170,7 @@
   --vert: #0b7f50;
   --lilas: #b9a8f6;
   --jaune: #ffc933;
+  --ciel: #8fd3f4;
   --background: #ffffff;
   --foreground: #111111;
   --card: #ffffff;
@@ -347,8 +349,9 @@ body:has([data-entete]) .pied {
   margin-top: 0;
 }
 
-/* Sur le pied noir, l'anneau de focus s'inverse : blanc, avec un liseré noir qui le détache des boutons blancs. */
-.pied :focus-visible {
+/* Sur le noir (pied de page, menu du back-office), l'anneau de focus s'inverse : blanc, avec un liseré noir qui le détache des boutons blancs. */
+.pied :focus-visible,
+.sur-noir :focus-visible {
   outline-color: #ffffff;
   box-shadow: 0 0 0 3px var(--primary);
 }
