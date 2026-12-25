@@ -15,7 +15,7 @@ export function PromoForm({ applied }: { applied: { code: string; label: string 
     return (
       <div className="flex items-center justify-between gap-3 text-sm">
         <span className="flex flex-wrap items-center gap-2">
-          <strong className="tag bg-brand font-semibold text-brand-foreground">{applied.code}</strong>
+          <strong className="tag bg-sale font-semibold text-white">{applied.code}</strong>
           <span className="text-muted-foreground">{applied.label}</span>
         </span>
         <button type="button" disabled={pending} onClick={() => start(() => removePromo())} className="grid size-8 shrink-0 place-items-center rounded-md hover:bg-muted" aria-label={t("promoRemove", { code: applied.code })}>
@@ -25,7 +25,7 @@ export function PromoForm({ applied }: { applied: { code: string; label: string 
     );
 
   return (
-    <Form action={action} className="grid gap-1.5">
+    <Form action={action} className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
       <label htmlFor="promo-code" className="text-sm font-medium">
         {t("promoLabel")}
       </label>

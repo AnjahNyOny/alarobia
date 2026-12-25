@@ -87,6 +87,15 @@ describe("renderMail", () => {
     for (const style of styles) expect(style, style).toMatch(/^(\s*[a-z-]+:[^;]+;)+$/);
   });
 
+  it("n'emploie que des couleurs du site (globals.css), dont le lilas et le jaune de la marque", async () => {
+    const css = await readFile(path.resolve(__dirname, "../../app/globals.css"), "utf8");
+    const root = css.match(/^:root\s*\{([^}]*)\}/m)![1];
+    const tokens = Object.fromEntries([...root.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/g)].map((m) => [m[1], m[2]]));
+    const used = new Set(renderMail("fr", { ...content, links: true, footerLink: { label: "Se désinscrire", url: "https://exemple.mg/u" } }).html.match(/#[0-9a-f]{6}\b/gi));
+    expect([...used].filter((color) => !Object.values(tokens).includes(color))).toEqual([]);
+    expect([...used]).toEqual(expect.arrayContaining([tokens.foreground, tokens.lilas, tokens.jaune]));
+  });
+
   it("sans bouton ni pied, n'en laisse aucune trace", () => {
     const { html, text } = renderMail("fr", { title: "Bonjour", paragraphs: ["Un", "Deux"] });
     expect(html).not.toContain("<a ");

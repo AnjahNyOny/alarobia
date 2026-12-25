@@ -28,7 +28,7 @@ export function TotalsRows({
           <dd>{price(subtotalCents)}</dd>
         </div>
         {discountCents > 0 && (
-          <div className="flex justify-between gap-4 text-brand">
+          <div className="flex justify-between gap-4 text-sale">
             <dt>{promoCode ? t("discountCode", { code: promoCode }) : t("discount")}</dt>
             <dd>−{price(discountCents)}</dd>
           </div>

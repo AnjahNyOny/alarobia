@@ -128,12 +128,17 @@ test.describe("personnalisation sur la fiche produit", () => {
   test("un prénom écrit sur l'accueil suit jusqu'à la fiche, ouverte sur la personnalisation", async ({ page }) => {
     const check = watchErrors(page);
     await page.goto("/");
-    // Au repos, la page ne montre qu'une photo : rien de la personnalisation n'est chargé.
-    await expect(page.getByRole("img", { name: "Tasse blanche portant le prénom Anjah" })).toBeVisible();
+    const hero = page.locator('section[data-entete="orange"]');
+    const mug = hero.getByRole("img", { name: "Tasse personnalisée" });
+    // Au repos, la page ne montre qu'une image fabriquée à l'avance : rien de la personnalisation n'est chargé, rien n'est peint.
+    await expect(mug).toHaveAttribute("src", /tasse-photo-miora/);
     await expect(page.locator("[data-view]")).toHaveCount(0);
-    await page.getByLabel("Écrivez votre prénom").fill("Tsiky");
-    await expect(page.getByRole("img", { name: /Devant, « Tsiky »/ })).toBeVisible();
-    await page.getByRole("link", { name: "Personnaliser cette tasse" }).click();
+    await page.getByLabel("Votre prénom, ou celui de quelqu'un").fill("Tsiky");
+    // Le mot du harona, puis la tasse elle-même, repeinte au nom de Tsiky dans son canevas.
+    await expect(hero.getByText("Tsiky", { exact: true })).toBeVisible();
+    await expect(hero.locator('canvas[aria-label="Tasse personnalisée"]')).toBeVisible({ timeout: 15_000 });
+    await expect(mug).toHaveCount(1);
+    await page.getByRole("link", { name: "Commencer par la tasse" }).click();
     await page.waitForURL("**/products/tasse-en-gres-vato?perso=Tsiky");
     await expect(page.getByRole("tab", { name: "Personnaliser" })).toHaveAttribute("aria-selected", "true");
     await expect(page.getByLabel("Votre texte")).toHaveValue("Tsiky");

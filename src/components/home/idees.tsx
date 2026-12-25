@@ -8,7 +8,7 @@ export type Idee = { cle: string; titre: string; nom: string; prix: string; slug
 
 /**
  * Des créations à reprendre. Sur téléphone, une rangée qui défile au doigt. Sur grand écran, le désordre de la maquette
- * quand toutes les idées sont là (`eparpillees`) ; s'il en manque, elles s'alignent simplement.
+ * quand toutes les idées sont là (`eparpillees`) et que l'écran est assez large ; sinon, des rangées de quatre.
  */
 export function Idees({ titre, bouton, idees, eparpillees }: { titre: string; bouton: string; idees: Idee[]; eparpillees: boolean }) {
   return (
@@ -26,15 +26,15 @@ export function Idees({ titre, bouton, idees, eparpillees }: { titre: string; bo
           !eparpillees && "relative",
         )}
       >
-        <ul className={cn("flex items-end gap-5 lg:flex-wrap lg:gap-x-10 lg:gap-y-14", eparpillees && "xl:block")}>
+        <ul className={cn("flex items-end gap-5 lg:grid lg:grid-cols-4 lg:gap-x-8 lg:gap-y-14", eparpillees && "xl:block")}>
           {idees.map((i) => (
             <li
               key={i.cle}
-              className={cn("w-59 shrink-0 lg:w-(--largeur)", eparpillees && "xl:absolute xl:top-(--y) xl:left-(--x)")}
+              className={cn("w-59 shrink-0 lg:w-auto", eparpillees && "xl:absolute xl:top-(--y) xl:left-(--x) xl:w-(--largeur)")}
               style={{ "--x": cqw(i.x), "--y": cqw(i.y), "--largeur": cqw(i.largeur), "--part": Math.min(1, i.largeur / 320) } as CSSProperties}
             >
               <LienPrenom slug={i.slug} textMax={i.textMax} className="group block">
-                <span className="block w-[calc(var(--part)*100%)] lg:w-full">{i.image}</span>
+                <span className={cn("block w-[calc(var(--part)*100%)]", eparpillees && "xl:w-full")}>{i.image}</span>
                 <span className="mt-3.5 block text-[1.0625rem] leading-[1.3]">
                   <b className="block font-bold underline-offset-4 group-hover:underline">{i.titre}</b>
                   {i.nom}, <span className="whitespace-nowrap">{i.prix}</span>

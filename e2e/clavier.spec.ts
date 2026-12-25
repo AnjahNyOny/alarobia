@@ -269,7 +269,7 @@ test("personnalisation de la tasse au clavier", async ({ page }) => {
   await page.keyboard.type("Fara");
 
   // Écriture : groupe radio, flèches.
-  const fonts = page.getByRole("group", { name: "Écriture" }).getByRole("radio");
+  const fonts = page.getByRole("group", { name: "Polices" }).getByRole("radio");
   await tabTo(page, fonts.first(), { step: "écriture" });
   await page.keyboard.press("ArrowRight");
   await expect(fonts.nth(1)).toBeChecked();

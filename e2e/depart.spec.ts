@@ -25,7 +25,7 @@ async function withNumbers(numbers: Numbers, run: () => Promise<void>) {
   }
 }
 
-/** « Commander en trois temps », sur l'accueil, dans toutes les langues. */
+/** « En trois gestes », sur l'accueil, dans toutes les langues. */
 const steps = (page: Page) => page.locator('section[aria-labelledby="etapes-titre"]');
 /** Réponse de la question fréquente sur les moyens de paiement. */
 const paymentAnswer = (page: Page) => page.locator("dt", { hasText: "Quels moyens de paiement acceptez-vous ?" }).locator("xpath=following-sibling::dd[1]");
@@ -153,7 +153,7 @@ test("sans article à prix réduit, la page Promotions le dit ; avec un autre fi
 
 test("un catalogue sans article en ligne le dit, sans lien vers lui-même", async ({ page }) => {
   const check = watchErrors(page);
-  // SQL brut : `updatedAt` ne bouge pas, l'accueil (trié par mise à jour) retrouve exactement son ordre.
+  // SQL brut : `updatedAt` ne bouge pas, le reste de la suite retrouve la base telle quelle.
   const online = await db.$queryRaw<{ id: string }[]>`SELECT id FROM "Product" WHERE status = 'ACTIVE'`;
   await db.$executeRaw`UPDATE "Product" SET status = 'DRAFT' WHERE status = 'ACTIVE'`;
   try {
@@ -163,6 +163,17 @@ test("un catalogue sans article en ligne le dit, sans lien vers lui-même", asyn
     await expect(main.getByText("Le catalogue est en préparation. Revenez bientôt.", { exact: true })).toBeVisible();
     await expect(main.getByText("Aucun article ne correspond")).toHaveCount(0);
     await expect(main.getByRole("link", { name: "Voir tous les produits" })).toHaveCount(0);
+
+    // L'accueil garde sa promesse et son harona, avec le mot du visiteur ; tout ce qui montre un objet à vendre disparaît.
+    await page.goto("/fr");
+    await expect(page.getByRole("heading", { level: 1, name: "Remplissez votre harona." })).toBeVisible();
+    await main.getByLabel("Votre prénom, ou celui de quelqu'un").fill("Tsiky");
+    await expect(main.getByText("Tsiky", { exact: true })).toBeVisible();
+    await expect(main.getByRole("link", { name: "Voir tous les produits" })).toHaveAttribute("href", "/fr/products");
+    await expect(main.getByRole("heading", { level: 2 })).toHaveText(["Du fil, pas de l’encre.", "Mercredi, jour de marché.", "En trois gestes", "Partout sur l’île"]);
+    await expect(main.locator('a[href*="/products/"]')).toHaveCount(0);
+    await expect(main.getByRole("button")).toHaveCount(0);
+    await expect(main.getByText(/Un T-shirt imprimé commandé aujourd'hui/)).toHaveCount(0);
   } finally {
     const ids = online.map((p) => p.id);
     await db.$executeRaw`UPDATE "Product" SET status = 'ACTIVE' WHERE id = ANY(${ids})`;

@@ -14,12 +14,13 @@ const EQUIPE = [
 
 export function Groupe({ titre, texte, bouton, href, alts }: { titre: string; texte: string; bouton: string; href: string; alts: Record<string, string> }) {
   return (
-    <Section fond="bg-lilas" aria-labelledby="groupe-titre" className="flex flex-col pb-11 lg:block lg:min-h-[55.6cqw] lg:pb-0">
-      <h2 id="groupe-titre" className={cn(TITRE, "lg:max-w-[60cqw]")}>
+    <Section fond="bg-lilas" aria-labelledby="groupe-titre" className="flex flex-col pb-11 lg:block lg:pb-0">
+      <h2 id="groupe-titre" className={cn(TITRE, "lg:mb-[5.5cqw] lg:min-h-42 lg:max-w-[60cqw]")}>
         {titre}
       </h2>
       <p className="mt-4 max-w-md text-[1.0625rem] lg:absolute lg:top-23 lg:right-10 lg:mt-0 lg:w-82.5 lg:text-[1.1875rem]">{texte}</p>
-      <div className="relative mx-auto my-5 aspect-[350/430] w-full max-w-120 lg:absolute lg:top-[25.8cqw] lg:left-[2.8cqw] lg:m-0 lg:aspect-auto lg:max-w-none">
+      {/* Dans le flux : un titre de trois lignes (malgache) pousse les maillots. */}
+      <div className="relative mx-auto my-5 aspect-[350/430] w-full max-w-120 lg:left-[2.8cqw] lg:m-0 lg:-ml-10 lg:aspect-auto lg:h-[29.8cqw] lg:max-w-none">
         {EQUIPE.map((m, i) => (
           <div
             key={m.nom}

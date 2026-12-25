@@ -85,11 +85,11 @@ test("une erreur dans un onglet fermé ouvre cet onglet", async ({ page }) => {
 
 test("rendre un produit personnalisable : validation, puis options proposées sur la fiche", async ({ page }) => {
   const check = watchErrors(page);
-  await page.goto("/products/portefeuille-marius");
+  await page.goto("/products/lampadaire-atelier");
   await expect(page.getByRole("tab", { name: "Personnaliser" })).toHaveCount(0);
 
-  await page.goto("/admin/products?q=Portefeuille Marius");
-  await page.getByRole("link", { name: "Portefeuille Marius", exact: true }).click();
+  await page.goto("/admin/products?q=Lampadaire Atelier");
+  await page.getByRole("link", { name: "Lampadaire Atelier", exact: true }).click();
   await expect(page.getByLabel("Longueur maximale du texte")).toBeHidden();
   await page.getByLabel("Gabarit").selectOption({ label: "T-shirt" });
   await page.getByLabel("Longueur maximale du texte").fill("0");
@@ -107,7 +107,7 @@ test("rendre un produit personnalisable : validation, puis options proposées su
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await page.waitForURL(/\/admin\/products(\?|$)/);
 
-  await page.goto("/products/portefeuille-marius");
+  await page.goto("/products/lampadaire-atelier");
   await page.getByRole("tab", { name: "Personnaliser" }).click();
   await expect(page.locator("input[name=face]")).toHaveCount(2);
   await expect(page.locator("input[name=couleur]")).toHaveCount(0);

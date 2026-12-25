@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { Logo } from "@/components/logo";
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -8,6 +9,9 @@ import { Link } from "@/i18n/navigation";
 import { SearchForm } from "./header-search";
 import { CloseIcon, iconButton, MenuIcon } from "./icons";
 import { LanguageSwitcher } from "./language-switcher";
+
+// Décor : téléchargé à la première ouverture du menu, rien au chargement des pages.
+const MenuHarona = dynamic(() => import("./menu-harona").then((m) => m.MenuHarona), { ssr: false });
 
 /** Menu du téléphone : un écran entier, les liens en grand, puis les langues et la recherche. */
 export function MobileNav({ links, storeName, signedIn }: { links: { href: string; label: string }[]; storeName: string; signedIn: boolean }) {
@@ -45,6 +49,7 @@ export function MobileNav({ links, storeName, signedIn }: { links: { href: strin
         </nav>
         <LanguageSwitcher underlined className="px-4 pt-5 font-[650] sm:px-6" linkClassName="flex min-h-11 items-center text-base" />
         <SearchForm onSubmit={close} className="px-4 pt-3 pb-8 sm:max-w-md sm:px-6" />
+        <MenuHarona />
       </SheetContent>
     </Sheet>
   );

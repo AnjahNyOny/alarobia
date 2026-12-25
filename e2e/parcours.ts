@@ -318,7 +318,10 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
 
   await test.step("tasse personnalisable : un prénom, ajout au panier", async () => {
     const kitchen = aisle("cuisine", locale);
-    await (await storeNav(client, t)).getByRole("link", { name: kitchen, exact: true }).click();
+    // Les rayons sont dans le catalogue, où mène la navigation de l'en-tête.
+    await (await storeNav(client, t)).getByRole("link", { name: t("nav.customize"), exact: true }).click();
+    await page.waitForURL(new RegExp(`/${locale}/products$`));
+    await page.getByRole("navigation", { name: t("catalog.aisles") }).getByRole("link", { name: kitchen, exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/products\\?category=cuisine$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(kitchen);
     await checkScreen(client, "rayon Cuisine");
@@ -329,7 +332,7 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
 
     await page.getByRole("tab", { name: t("customizer.tabs.custom"), exact: true }).click();
     await expect(page.locator("[data-view]")).toBeVisible();
-    await page.getByLabel(t("customizer.text"), { exact: true }).fill(firstName);
+    await page.getByLabel(`${t("customizer.text")} (${side})`, { exact: true }).fill(firstName);
     await expect(page.getByRole("img", { name: `${t("customizer.alt", { name: mug.name, side })}, ${t("customizer.summary.text", { text: firstName })}`, exact: true })).toBeVisible();
     // Le supplément d'impression et le prix final de la tasse, sur la même ligne.
     const surcharge = page.getByText(t("customizer.surcharge", { surcharge: `+ ${price(mug.custom!.surchargeAr, locale)}` }), { exact: true });
@@ -487,8 +490,8 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
  * l'un d'eux s'arrête avant de le retirer. Produits mis en avant (première page du catalogue), vendus tels quels.
  */
 const FAVORITE: Record<Device, Record<Locale, string>> = {
-  ordinateur: { fr: "T-shirt Essentiel blanc", en: "Écouteurs Pulse", mg: "Bougie Veillée" },
-  mobile: { fr: "Panier tressé Soa", en: "Canapé Alba en velours", mg: "Café en grains des Hautes Terres" },
+  ordinateur: { fr: "Carnet rigide Boky", en: "Écouteurs Pulse", mg: "Coque de téléphone Finday" },
+  mobile: { fr: "Casquette en coton Masoandro", en: "Coffret duo deux mugs", mg: "Polo en coton piqué Vohitra" },
 };
 
 export async function accountCashOnDelivery({ browser, page, locale, device }: { browser: Browser; page: Page; locale: Locale; device: Device }) {
@@ -559,7 +562,8 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
   });
 
   await test.step("l'espace client montre la commande en attente", async () => {
-    await page.getByRole("link", { name: t("order.track"), exact: true }).click();
+    // Le pied de page a un lien du même nom.
+    await page.getByRole("main").getByRole("link", { name: t("order.track"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/account$`));
     const row = page.getByRole("link", { name: new RegExp(number) });
     await expect(row).toContainText(t("status.PENDING"));

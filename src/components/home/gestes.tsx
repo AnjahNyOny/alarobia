@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { Section, TITRE } from "./section";
+import { TITRE } from "./section";
 
 const SOUS_TITRE = "lg:text-[6.1cqw]";
 

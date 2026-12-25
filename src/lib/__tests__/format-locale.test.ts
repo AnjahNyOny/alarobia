@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { formatDate, formatPrice, weekdayName } from "../format";
 
-// Intl insère des espaces insécables (fines ou non) : on les ramène à des espaces simples pour comparer.
-const plain = (s: string) => s.replace(/[  ]/g, " ");
+// formatPrice écrit des espaces insécables : on les ramène à des espaces simples pour comparer.
+const plain = (s: string) => s.replace(/\u00a0/g, " ");
 
 describe("formatPrice", () => {
   it("affiche l'ariary sans décimales, avec le symbole Ar", () => {
@@ -23,6 +23,13 @@ describe("formatPrice", () => {
   });
   it("ne casse pas le montant et son symbole sur deux lignes", () => {
     expect(formatPrice(2500000, "MGA", "fr")).not.toContain(" ");
+  });
+  it.each([
+    ["MGA", "fr", "1\u00a0250\u00a0000\u00a0Ar"],
+    ["MGA", "mg", "1\u00a0250\u00a0000\u00a0Ar"],
+    ["EUR", "fr", "1\u00a0250\u00a0000\u00a0€"],
+  ])("sépare les milliers par une espace insécable de largeur normale (%s, %s) : la fine ne se voit pas en Archivo", (currency, locale, expected) => {
+    expect(formatPrice(125000000, currency, locale)).toBe(expected);
   });
 });
 

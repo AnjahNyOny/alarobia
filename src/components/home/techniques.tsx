@@ -33,7 +33,7 @@ export function Techniques({ titre, bouton, techniques }: { titre: string; bouto
                 aria-disabled={ouvert}
                 onClick={() => setOuverte(x.cle)}
                 className={cn(
-                  "min-h-11 py-[3px] text-left text-[clamp(2rem,10.25cqw,3.875rem)] leading-none font-extrabold tracking-[-0.04em] [font-stretch:88%] lg:py-1 lg:text-[4.3cqw] lg:focus-visible:outline-offset-0",
+                  "min-h-11 py-[3px] text-left text-[clamp(2rem,10.25cqw,3.875rem)] leading-none font-extrabold tracking-[-0.04em] [word-spacing:0.07em] [font-stretch:88%] lg:py-1 lg:text-[4.3cqw] lg:focus-visible:outline-offset-0",
                   ouvert ? "text-white" : "cursor-pointer text-white/62 hover:text-white",
                 )}
               >
