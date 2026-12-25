@@ -188,7 +188,7 @@ test.describe("référencement multilingue", () => {
   });
 
   test("les pages privées, la recherche et la page 404 restent hors index, sans adresse canonique", async ({ page }) => {
-    for (const path of ["/fr/cart", "/fr/order", "/fr/login", "/en/register", "/fr/products?q=tasse", "/mg/page-qui-n-existe-pas"]) {
+    for (const path of ["/fr/cart", "/fr/order", "/fr/login", "/en/register", "/fr/password/forgot", "/mg/password/reset", "/fr/products?q=tasse", "/mg/page-qui-n-existe-pas"]) {
       await page.goto(path);
       const head = await readHead(page);
       expect(head.robots, path).toContain("noindex");
@@ -210,6 +210,6 @@ test.describe("référencement multilingue", () => {
 
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toContain(`Sitemap: ${BASE}/sitemap.xml`);
-    for (const path of ["/*/admin", "/*/account", "/*/cart", "/*/checkout"]) expect(robots).toContain(`Disallow: ${path}`);
+    for (const path of ["/*/admin", "/*/account", "/*/password", "/*/cart", "/*/checkout"]) expect(robots).toContain(`Disallow: ${path}`);
   });
 });

@@ -58,7 +58,9 @@
     "contactInvalid": "Indiquez un e-mail, ou un numéro malgache comme 034 12 345 67.",
     "messageTooLong": "{max} caractères au plus.",
     "contactNotSent": "Votre message n'est pas parti. Réessayez dans un moment, ou écrivez directement à {email}.",
-    "orderOtherAccount": "Cette commande a été passée depuis un autre compte. Déconnectez-vous, puis connectez-vous avec le bon."
+    "orderOtherAccount": "Cette commande a été passée depuis un autre compte. Déconnectez-vous, puis connectez-vous avec le bon.",
+    "resetLinkInvalid": "Ce lien est périmé, incomplet ou déjà utilisé. Un lien est valable une heure et ne sert qu'une fois : demandez-en un nouveau.",
+    "resetNoScript": "Activez JavaScript dans votre navigateur pour choisir un nouveau mot de passe."
   },
   "notices": {
     "addedToCart": "{name} ajouté au panier.",
@@ -71,7 +73,9 @@
     "reviewPublished": "Merci, votre avis est publié.",
     "newsletterDone": "Vérifiez votre boîte : un e-mail de confirmation vient de partir. S'il n'arrive pas, regardez dans vos indésirables.",
     "referenceSaved": "Référence enregistrée. Nous vérifions votre paiement.",
-    "contactSent": "Message envoyé, merci. On vous répond vite."
+    "contactSent": "Message envoyé, merci. On vous répond vite.",
+    "passwordLinkSent": "Si un compte existe à cette adresse, le lien vient de partir. Il est valable une heure. Pensez à regarder dans les indésirables.",
+    "passwordReset": "Votre mot de passe est changé. Connectez-vous avec le nouveau."
   },
   "address": {
     "fullName": "Nom complet",
@@ -585,7 +589,11 @@
     "haveAccount": "J'en ai un",
     "firstName": "Votre prénom",
     "forgot": "Mot de passe oublié ?",
-    "guest": "Commander sans compte"
+    "guest": "Commander sans compte",
+    "sendLink": "Recevoir le lien",
+    "backToLogin": "Retour à la connexion",
+    "resetTitle": "Choisissez un nouveau mot de passe.",
+    "newLink": "Demander un nouveau lien"
   },
   "account": {
     "metaTitle": "Mon compte",
@@ -2109,7 +2117,14 @@
     "gift": "C'est un cadeau : le colis va chez {name}.",
     "giftAnonymous": "On ne dira pas de qui il vient.",
     "giftNoPrices": "Aucun prix ne sera dans le colis.",
-    "giftMessage": "Le mot écrit à la main : « {message} »"
+    "giftMessage": "Le mot écrit à la main : « {message} »",
+    "password": {
+      "subject": "Votre mot de passe {shop}",
+      "title": "Choisissez un nouveau mot de passe",
+      "body": "Un nouveau mot de passe a été demandé pour le compte {email}. Le lien ci-dessous est valable une heure et ne sert qu'une fois.",
+      "button": "Choisir un nouveau mot de passe",
+      "ignore": "Si vous n'avez rien demandé, ignorez ce message : votre mot de passe ne change pas."
+    }
   },
   "boutique": {
     "titre": "Qu’est-ce qu’on personnalise ?",
