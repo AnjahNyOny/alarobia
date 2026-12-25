@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, CLIENT, expectAccessible, login, CART_ADD_TIMEOUT } from "./helpers";
+import { ADMIN, CLIENT, confirmedOrderId, expectAccessible, fillOrder, login, orderEmail, CART_ADD_TIMEOUT } from "./helpers";
 
 // Analyse axe (WCAG 2.0 et 2.1, A et AA) de chaque page, au repos et dans les états où se cachent les défauts :
 // tiroir ouvert, personnalisation, formulaire refusé, onglet de langue. Les adresses portent toujours leur langue
@@ -8,17 +8,6 @@ import { ADMIN, CLIENT, expectAccessible, login, CART_ADD_TIMEOUT } from "./help
 
 const SAC = "/fr/products/sac-a-dos-transit";
 const TASSE = "/fr/products/tasse-en-gres-vato";
-
-/** Remplit l'adresse de livraison (par sélecteurs : ce fichier vérifie le rendu, pas la saisie au clavier). */
-async function fillAddress(page: Page, email: string) {
-  await page.getByLabel("Adresse e-mail").fill(email);
-  await page.getByLabel("Nom complet").fill("Voahangy Rasoa");
-  await page.getByLabel("Téléphone", { exact: true }).fill("034 22 333 44");
-  await page.getByLabel("Adresse ou lot").fill("Lot IVG 8");
-  await page.getByLabel("Quartier").fill("Isotry");
-  await page.getByLabel("Ville", { exact: true }).fill("Antananarivo");
-  await page.getByLabel("Province", { exact: true }).selectOption("Antananarivo");
-}
 
 test("boutique sans session : chaque page au repos", async ({ page }) => {
   const pages: [string, string][] = [
@@ -31,6 +20,7 @@ test("boutique sans session : chaque page au repos", async ({ page }) => {
     ["fiche produit", SAC],
     ["fiche personnalisable", TASSE],
     ["panier vide", "/fr/cart"],
+    ["recherche d'une commande", "/fr/order"],
     ["connexion", "/fr/login"],
     ["inscription", "/fr/register"],
     ["aide", "/fr/help"],
@@ -70,7 +60,7 @@ test("connexion refusée : le message d'erreur est accessible", async ({ page })
 test("panier, commande refusée puis acceptée, confirmation Mobile Money", async ({ page }) => {
   await page.goto(SAC);
   await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await expectAccessible(page, "tiroir du panier ouvert");
   await page.keyboard.press("Escape");
 
@@ -81,22 +71,23 @@ test("panier, commande refusée puis acceptée, confirmation Mobile Money", asyn
   await expectAccessible(page, "commande");
 
   // Le navigateur bloquerait l'envoi (champs requis) : on le laisse passer pour voir les erreurs du serveur sur chaque champ.
-  await page.locator("form", { has: page.getByRole("button", { name: "Valider la commande" }) }).evaluate((form: HTMLFormElement) => (form.noValidate = true));
-  await page.getByRole("button", { name: "Valider la commande" }).click();
-  await expect(page.getByLabel("Nom complet")).toHaveAttribute("aria-invalid", "true");
+  await page.locator("form", { has: page.getByLabel("Prénom et nom") }).evaluate((form: HTMLFormElement) => (form.noValidate = true));
+  // L'e-mail est facultatif : seul un e-mail mal écrit est refusé.
+  await orderEmail(page).fill("pas-un-e-mail");
+  await page.getByRole("button", { name: /^Commander/ }).click();
+  await expect(page.getByLabel("Prénom et nom")).toHaveAttribute("aria-invalid", "true");
   // Chaque erreur est reliée à son champ.
-  for (const label of ["Adresse e-mail", "Nom complet", "Adresse ou lot", "Quartier"]) {
-    const field = page.getByLabel(label, { exact: true });
-    await expect(field, label).toHaveAttribute("aria-invalid", "true");
-    await expect(field, label).toHaveAccessibleDescription(/.+/);
+  for (const field of [orderEmail(page), page.getByLabel("Prénom et nom", { exact: true }), page.getByLabel("Téléphone", { exact: true }), page.getByLabel("Quartier ou ville", { exact: true })]) {
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription(/.+/);
   }
   await expectAccessible(page, "commande refusée");
 
-  await fillAddress(page, "voahangy.a11y@example.com");
+  await fillOrder(page, { name: "Voahangy Rasoa", phone: "034 22 333 44", district: "Isotry", landmark: "Lot IVG 8", email: "voahangy.a11y@example.com" });
   await page.getByRole("radio", { name: /MVola/ }).check();
-  await page.getByRole("button", { name: "Valider la commande" }).click();
-  await page.waitForURL(/\/fr\/order\/c/);
-  await expect(page.getByRole("region", { name: "Paiement MVola" })).toBeVisible();
+  await page.getByRole("button", { name: "Commander et payer par MVola" }).click();
+  await confirmedOrderId(page);
+  await expect(page.getByRole("region", { name: /^Il reste à payer/ })).toBeVisible();
   await expectAccessible(page, "confirmation de commande");
 });
 
@@ -117,7 +108,7 @@ test("espace client", async ({ page }) => {
   await login(page, CLIENT.email, CLIENT.password);
   await page.waitForURL("**/account");
   await expectAccessible(page, "compte");
-  const order = await page.locator('a[href*="/account/orders/"]').first().getAttribute("href");
+  const order = await page.locator('a[href*="/order/c"]').first().getAttribute("href");
   expect(order).toBeTruthy();
   await page.goto(order!);
   await expectAccessible(page, "commande du client");
@@ -193,7 +184,7 @@ test("anglais et malgache : accueil, fiche personnalisable, commande", async ({ 
   // Un article dans le panier, sans quoi la commande renvoie au panier.
   await page.goto(SAC);
   await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   try {
     for (const locale of ["en", "mg"] as const) {
       for (const path of ["", "/products/tasse-en-gres-vato", "/checkout"]) {

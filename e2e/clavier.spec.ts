@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { ADMIN, CART_ADD_TIMEOUT, expectFocusShown, tabTo } from "./helpers";
+import { ADMIN, CART_ADD_TIMEOUT, confirmedOrderId, expectFocusShown, orderEmail, tabTo } from "./helpers";
 
 // Parcours au clavier seul : Tab, Maj+Tab, Entrée, Espace, flèches, Échap et la frappe de texte.
 // Les sélecteurs ne servent qu'à vérifier où est le focus ; aucun click() ni fill() pour agir.
@@ -99,30 +99,34 @@ test("achat complet au clavier : recherche, fiche, panier, commande, confirmatio
   await tabTo(page, add, { step: "fiche produit" });
   await page.keyboard.press("Enter");
   const drawer = page.getByRole("dialog");
-  await expect(drawer.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await expect(drawer.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await expectFocusInside(drawer, "le focus entre dans le tiroir");
-  await tabTo(page, drawer.getByRole("link", { name: "Voir le panier" }), { step: "tiroir" });
+  await tabTo(page, drawer.getByRole("link", { name: "Voir le harona" }), { step: "tiroir" });
   await page.keyboard.press("Enter");
   await page.waitForURL("**/fr/cart");
 
-  await tabTo(page, page.getByRole("link", { name: "Passer la commande" }), { step: "panier" });
+  await tabTo(page, page.getByRole("link", { name: "Commander", exact: true }), { step: "panier" });
   await page.keyboard.press("Enter");
   await page.waitForURL("**/fr/checkout");
 
-  const type = async (label: string, text: string) => {
-    await tabTo(page, page.getByLabel(label, { exact: true }), { step: `commande, ${label}` });
+  const type = async (field: Locator, text: string) => {
+    await tabTo(page, field, { step: `commande, ${field}` });
     await page.keyboard.type(text);
   };
-  await type("Adresse e-mail", "rindra.clavier@example.com");
-  await type("Nom complet", "Rindra Clavier");
+  await type(page.getByLabel("Prénom et nom", { exact: true }), "Rindra Clavier");
   // Un numéro français : refusé par le serveur, le focus doit aller sur le champ fautif.
-  await type("Téléphone", "06 11 22 33 44");
-  await type("Adresse ou lot", "Lot III A 7");
-  await type("Quartier", "Ampefiloha");
-  await type("Ville", "Antananarivo");
-  // Liste de provinces : la frappe choisit l'option sans ouvrir la liste.
-  await type("Province", "Antananarivo");
-  await expect(page.getByLabel("Province", { exact: true })).toHaveValue("Antananarivo");
+  await type(page.getByLabel("Téléphone", { exact: true }), "06 11 22 33 44");
+  // La case cadeau se coche à la barre d'espace ; ses champs suivent dans l'ordre de tabulation, puis repartent avec elle.
+  const gift = page.getByRole("checkbox", { name: /C'est un cadeau/ });
+  await tabTo(page, gift, { step: "commande, cadeau" });
+  await page.keyboard.press("Space");
+  await expect(gift).toBeChecked();
+  await page.keyboard.press("Tab");
+  await focused(page.getByLabel("Votre prénom"));
+  await tabTo(page, gift, { step: "retour à la case cadeau", back: true });
+  await page.keyboard.press("Space");
+  await expect(page.getByLabel("Votre prénom")).toBeHidden();
+  await type(orderEmail(page), "rindra.clavier@example.com");
 
   // Zones et moyens de paiement : un groupe de boutons radio, on entre par Tab et on choisit aux flèches.
   // Les zones sont prises telles qu'elles sont : dans la suite complète, admin.spec.ts a supprimé toutes celles
@@ -138,14 +142,17 @@ test("achat complet au clavier : recherche, fiche, panier, commande, confirmatio
     await expect(zones.first()).toBeChecked();
   }
 
-  const cod = page.getByRole("radio", { name: /Paiement à la livraison/ });
+  await type(page.getByLabel("Quartier ou ville"), "Ampefiloha");
+  await type(page.getByLabel(/^Un repère pour le livreur/), "Lot III A 7");
+
+  const cod = page.getByRole("radio", { name: "En espèces, à la livraison" });
   await page.keyboard.press("Tab");
   await expectFocusShown(page, "moyen de paiement");
   for (let i = 0; i < 5 && !(await cod.isChecked()); i++) await page.keyboard.press("ArrowDown");
   await expect(cod).toBeChecked();
   await focused(cod);
 
-  await tabTo(page, page.getByRole("button", { name: "Valider la commande" }), { step: "envoi" });
+  await tabTo(page, page.getByRole("button", { name: "Commander, payer à la livraison" }), { step: "envoi" });
   await page.keyboard.press("Enter");
   const phone = page.getByLabel("Téléphone", { exact: true });
   await expect(page.getByText("Indiquez un numéro malgache, par exemple 034 12 345 67.")).toBeVisible();
@@ -155,10 +162,10 @@ test("achat complet au clavier : recherche, fiche, panier, commande, confirmatio
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.type("034 11 222 33");
 
-  await tabTo(page, page.getByRole("button", { name: "Valider la commande" }), { step: "nouvel envoi" });
+  await tabTo(page, page.getByRole("button", { name: "Commander, payer à la livraison" }), { step: "nouvel envoi" });
   await page.keyboard.press("Enter");
-  await page.waitForURL(/\/fr\/order\/c/);
-  await expect(page.getByRole("heading", { level: 1, name: /votre commande est enregistrée/ })).toBeVisible();
+  await confirmedOrderId(page);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Misaotra, Rindra !");
   await tabTo(page, page.getByRole("main").getByRole("link").first(), { step: "confirmation" });
 });
 
@@ -181,7 +188,7 @@ test.describe("tiroir et menus", () => {
     const add = page.getByRole("button", { name: "Ajouter au panier" });
     await tabTo(page, add, { step: "ajout au panier" });
     await page.keyboard.press("Enter");
-    await expect(drawer.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+    await expect(drawer.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
     expect(await dialogOnOpen(page), "le tiroir s'ouvre sur le panier à jour, pas sur le panier vide").toContain("Sac à dos Transit");
     await expectFocusInside(drawer, "le focus entre dans le tiroir");
     await expectTrapped(page, drawer);

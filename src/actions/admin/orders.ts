@@ -9,7 +9,7 @@ import { requireAdmin } from "@/lib/auth";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/constants";
 import type { FormState } from "@/lib/form";
 import { notifyStatusChange } from "@/lib/mail/notify";
-import { cancelOrder as cancel, changeOrderStatus, type StatusChange } from "@/lib/order-status";
+import { transitionOrder, cancelOrder as cancel, changeOrderStatus, type StatusChange } from "@/lib/order-status";
 
 /**
  * E-mail au client après un changement de statut, envoyé après la réponse (`after()`). Appelé par `changeOrderStatus`
@@ -51,9 +51,10 @@ export async function cancelOrder(id: string): Promise<FormState> {
 export async function markPaid(id: string): Promise<FormState> {
   await requireAdmin();
   const [t, n] = await Promise.all([getTranslations("admin.errors"), getTranslations("admin.notices")]);
-  // Condition sur le statut dans l'écriture : sans effet sur une commande déjà traitée ou annulée entre-temps.
-  const { count } = await db.order.updateMany({ where: { id, status: "PENDING" }, data: { status: "PAID", paidAt: new Date() } });
-  if (count === 0) return { error: t("orderNotPending") };
+  // Sans effet sur une commande déjà traitée ou annulée entre-temps ; un paiement arrivé plus tard repousse les dates promises.
+  const order = await db.order.findUnique({ where: { id }, include: { items: true } });
+  const paid = order?.status === "PENDING" && (await db.$transaction((tx) => transitionOrder(tx, order, { status: "PAID", trackingNumber: order.trackingNumber })));
+  if (!paid) return { error: t("orderNotPending") };
   after(() => notifyStatusChange(db, id, { from: "PENDING", to: "PAID" }));
   revalidatePath("/", "layout");
   return { ok: true, message: n("paymentConfirmed") };

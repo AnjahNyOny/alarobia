@@ -8,7 +8,7 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 
 **Redesign (phase 8, sur `preview`, commencée le 09/12/2026)** : audit fait (`docs/redesign/audit.md`), brief créatif fait (`docs/redesign/brief.md`). **Ne plus fusionner `preview` dans `main` avant la fin de la phase 8.**
 
-**Prochaine action** : partie A de la suite (schéma commun et fiche produit) faite le 25/12/2026, les parties B et C sont en cours ; ensuite D, E et F, dans l'ordre donné par « Suite de la phase 8 » dans `PLAN.md`. Les maquettes validées (https://claude.ai/artifact/SwCARMN6Ahnowz2J7HmTRM) font référence pour toute page.
+**Prochaine action** : parties A, B, C et E de la suite faites le 25/12/2026 ; restent D (L'établi, en cours) et F (administration), dans l'ordre donné par « Suite de la phase 8 » dans `PLAN.md`. Les maquettes validées (https://claude.ai/artifact/SwCARMN6Ahnowz2J7HmTRM) font référence pour toute page.
 
 ## Décisions en attente
 
@@ -64,6 +64,8 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 | 09/12/2026 | Redesign de la boutique et de la marque (phase 8) sur `preview` (la branche `redesign` créée le même jour a été rabattue sur `preview`, dont les déploiements ne coûtent rien). Positionnement : spécialiste de l'objet personnalisé, le reste du catalogue en complément. Ambition : moderne et attirant, minimaliste mais original, oser (le site actuel « fait design de 2012 »). On garde le nom Alarobia et l'idée du marché. Images générées par le propriétaire dans Google Flow (Nano Banana 3, gratuit), sur consignes de Claude. Périmètre : la boutique, pas le back-office. Diaspora : cible secondaire. Ton : « vous » principalement. Référence : concept « Velour » (Dribbble), pas de cases carrées partout. |
 | 24/12/2026 | Direction « le harona qu'on remplit » et toutes les maquettes validées, boutique et administration (le back-office entre donc dans la phase 8). Outil de personnalisation : « L'établi ». Alarobia fabrique tout elle-même : impression, broderie (textiles seulement, dès 5 000 Ar), tressage. |
 | 25/12/2026 | Budget de poids de l'accueil relevé de 371 à 463 ko (441 mesurés) par Claude, à confirmer par le propriétaire : la page validée montre sept objets dès le premier écran. Le JavaScript garde son budget (228 ko sur 238). |
+| 25/12/2026 | Option cadeau de la commande : un mot écrit à la main et un colis sans prix, demandés par le propriétaire. Proposés gratuitement (hypothèse de Claude, à confirmer). |
+| 25/12/2026 | Un cadeau se paie seulement par Mobile Money (Claude) : payé au livreur, il le serait par la personne qui le reçoit. Sans numéro Mobile Money dans les réglages, l'option n'est donc proposée nulle part. |
 
 ## Avancement
 
@@ -175,6 +177,7 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
   - [x] 8.8b Accueil
   - [x] 8.8c (partie B) Catalogue, fiche sans personnalisation, Offrir, Ce mercredi
   - [x] 8.8c Partie C : connexion, compte, aide, « Qui sommes-nous », mentions, page introuvable
+  - [x] 8.8e (partie E) Panier, commande, confirmation, suivi, option cadeau
   - [x] Suite, partie A : schéma commun et fiche produit de l'administration
   - [ ] Suite : voir « Suite de la phase 8 » dans `PLAN.md`
 - [ ] 8.9 Photos produit Nano Banana 3
@@ -844,3 +847,16 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Réponses du propriétaire (25/12/2026)** : mot écrit à la main et colis sans prix, oui, à faire avec la commande (partie E) ; pas d'engagement d'un nouvel objet chaque mercredi, les textes de l'accueil et de Ce mercredi ne le promettent plus ; pas d'autre photo du « Panier tressé Soa », le sac de marque est remplacé par un dessin neutre (`public/products/sac-2.jpg`, même nom de fichier pour les bases déjà remplies) et le produit n'est plus mis en avant.
 - **Réunion avec la partie C** : tests navigateur en deux moitiés parallèles, 202 sur 204 ; les 2 échecs étaient des dépassements de poids de 0,2 ko, réglés ensuite (JavaScript de la fiche personnalisable : budget 249 → 252 ko, à revoir avec L'établi ; catalogue : 476 → 500 ko pour 476,1 mesurés).
 - **Malgache à relire** : `boutique`, `fiche`, `gifts`, `wednesday`, `admin.wednesday`, `admin.nav.wednesday`, `home.objets.{portecles,magique}.alt`.
+
+### 25/12/2026 : partie E, panier, commande, confirmation et suivi (8.8e)
+
+- **Panier** (`/cart`, `src/components/panier/`) : le harona se remplit des objets, quantité mise à jour tout de suite, code promo replié, bande « Il reste de la place », barre avec le total sur téléphone. Une création de L'établi (`format` 2) a un lien « Modifier » vers `/products/<slug>?creation=<id>` ; il ne rouvre la création qu'une fois la partie D fusionnée.
+- **Commande** (`/checkout`) : nom, téléphone, quartier ou ville, repère ; e-mail facultatif. La date promise compte la fabrication (`src/lib/fabrication.ts`), `OrderItem.makeBy` est rempli, un paiement tardif repousse les deux. Numéro court : « AL- » et 6 chiffres.
+- **Cadeau** : prénom et téléphone de la personne qui offre, mot écrit à la main (200 caractères), colis sans prix, « ne pas dire de qui ça vient ». Repris dans le suivi, les e-mails et un encart jaune de la commande dans l'administration ; annoncé sur la page Offrir si un Mobile Money est ouvert.
+- **Confirmation** (`/order/<id>/thanks`) et **suivi** (`/order/<id>`, retrouvé par numéro et téléphone sur `/order`) : quatre étapes, boutons Copier. `order-view` et `payment-panel` supprimés ; `/account/orders/<id>` redirige vers le suivi. Pour un cadeau, seul le téléphone de la personne qui offre retrouve la commande.
+- **Migration** `9b_commande_cadeau` : colonnes de `Order` avec valeur par défaut (`gift*`, `sender*`, `shippedAt`, `deliveredAt`). La suivante est `9c_…`.
+- **Écarts avec les maquettes** : prénom ajouté à la personne qui offre ; note au livreur retirée ; « Il reste de la place » montre des créations prêtes à recevoir un nom, pas celles du client ; date « si vous payez aujourd'hui » tant que rien n'est payé ; référence de transaction gardée sous « J'ai envoyé l'argent » ; livreur non nommé ; pied de page gardé.
+- **Poids** (téléphone) : le coussin tressé, trois fois plus lourd, passe en dernier choix dans la bande (439 → 417 ko). Budgets relevés de 5 % au-dessus des mesures, à confirmer par le propriétaire : panier 365 → 438 ko, commande 355 → 374 ko (356 mesurés). JavaScript inchangé.
+- **Vérifié** sur le code réuni avec les parties B, C et le mot de passe oublié : lint et types propres, 1 178 tests unitaires, 217 parcours navigateur sur 217. Captures relues à 390 et 1440 px. Pas vérifié : envoi réel d'e-mails, `mesure-telephone.mjs`, le lien « Modifier » sur une vraie création (attend D).
+- **À savoir** : entre 1024 et 1400 px, le menu chevauche le bord du panneau blanc du panier. Les erreurs de la personne qui offre ne s'affichent qu'une fois les autres champs corrects. `errors.cartEmpty` et quelques avis disent encore « panier ».
+- **Malgache à relire** : `checkout`, `order`, nouvelles clés de `cart`, `gifts.mot`, `payment.{legend,mobileMoneyHint,cod*,submit}`, `errors.{giftPayment,giftMessageLong,orderNotFound,orderNumberInvalid,orderOtherAccount}`, `mail.{gift*,status.DELIVERED.body}`, `mail.vendor.{gift*,footerNoEmail}`, `admin.order.{gift*,writeTo,callTo,noEmail,makeBy,readyOn,shippedOn,deliveredOn}`, `admin.orders.{gift,searchPlaceholder}`.

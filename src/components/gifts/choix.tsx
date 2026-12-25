@@ -25,9 +25,10 @@ type Textes = { rangee: string; titre: string; champ: string; ecrire: string; ob
 
 /**
  * Les haronas à offrir, puis celui qu'on a choisi, à composer objet par objet. Sans JavaScript, chaque harona est un lien
- * vers cette même page, qui le montre choisi (`?pour=`). `haronas` et `cartes` : mêmes haronas, dans le même ordre.
+ * vers cette même page, qui le montre choisi (`?pour=`). `mot` : la carte écrite à la main et le colis sans prix, demandés à la commande.
+ * `haronas` et `cartes` : mêmes haronas, dans le même ordre.
  */
-export function Choix({ cartes, haronas, depart, textes }: { cartes: HaronaCadeau[]; haronas: HaronaAComposer[]; depart: number; textes: Textes }) {
+export function Choix({ cartes, haronas, depart, mot, textes }: { cartes: HaronaCadeau[]; haronas: HaronaAComposer[]; depart: number; mot: { titre: string; texte: string } | null; textes: Textes }) {
   const { saisie, nom, ecrire } = usePrenom();
   const [rang, setRang] = useState(depart);
   const section = useRef<HTMLElement>(null);
@@ -97,7 +98,6 @@ export function Choix({ cartes, haronas, depart, textes }: { cartes: HaronaCadea
                   className="mt-2 block h-13.5 w-full rounded-full border-2 border-foreground bg-white px-5.5 text-[1.0625rem] font-medium placeholder:text-muted-foreground"
                 />
               </div>
-              {/* Le mot à glisser dans le harona, quand le service existera, se placera ici. */}
               <ul aria-label={textes.objets} className="flex flex-col gap-4">
                 {objets.map((o) => (
                   <li key={`${rang}-${o.cle}`} className="flex items-center gap-4">
@@ -119,6 +119,12 @@ export function Choix({ cartes, haronas, depart, textes }: { cartes: HaronaCadea
                 <b className="text-[2.125rem] leading-none font-extrabold tracking-[-0.04em] tabular-nums">{total}</b>
               </p>
               {objets.length > 1 && <p className="text-[1.0625rem]">{textes.conseil}</p>}
+              {mot && (
+                <div className="border-t-2 border-foreground pt-5 text-[1.0625rem]">
+                  <h3 className="text-xl font-bold">{mot.titre}</h3>
+                  <p className="mt-1">{mot.texte}</p>
+                </div>
+              )}
             </div>
           </div>
         </div>

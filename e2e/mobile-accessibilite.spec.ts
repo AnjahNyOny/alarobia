@@ -37,7 +37,7 @@ test("boutique sur téléphone : écrans principaux et menu ouvert", async ({ pa
 
   await page.goto("/fr/products/sac-a-dos-transit");
   await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.goto("/fr/cart");
   await check(page, "panier rempli");
   await page.goto("/fr/checkout");

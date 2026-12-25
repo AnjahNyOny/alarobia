@@ -23,3 +23,6 @@ export const LOW_STOCK_THRESHOLD = 5;
 export const STOCK_COLORS = ["blanc", "jaune", "orange", "rose", "vert", "bleu", "lilas", "vanille", "bordeaux", "noir"] as const;
 export type StockColor = (typeof STOCK_COLORS)[number];
 export const isStockColor = (value: unknown): value is StockColor => STOCK_COLORS.some((c) => c === value);
+
+/** Mot recopié à la main sur la carte d'un cadeau, en caractères : il doit tenir sur la carte. */
+export const GIFT_MESSAGE_MAX = 200;

@@ -19,6 +19,10 @@ import { CART_ADD_TIMEOUT } from "./helpers";
  * tasse proposée sous le produit (18 ko), et la fiche personnalisable de 379 à 402 ko (383 mesurés), pour la feuille de
  * style du catalogue validé, écrite dans le HTML. Son JavaScript passe de 249 à 252 ko (249,2 mesurés) une fois réunies
  * les parties B et C, qui tenaient chacune dans le budget. À revoir avec L'établi, qui remplace l'ancien outil.
+ *
+ * Panier relevé de 365 à 438 ko et commande de 355 à 374 ko à la tâche 8.8e, 5 % au-dessus des mesures (417 et 356). Le
+ * panier validé finit par une bande de quatre objets à ajouter (55 ko d'images), et les deux pages portent dans leur HTML
+ * la feuille de style commune du nouveau site. Leur JavaScript garde son budget (223 ko).
  */
 const KO = 1024;
 const BUDGETS: { name: string; path: string; cart?: boolean; total: number; js: number }[] = [
@@ -28,8 +32,8 @@ const BUDGETS: { name: string; path: string; cart?: boolean; total: number; js: 
   { name: "catalogue, liste", path: "/fr/products?sort=newest", total: 500 * KO, js: 235 * KO },
   { name: "fiche produit", path: "/fr/products/casque-studio-one", total: 416 * KO, js: 238 * KO },
   { name: "fiche personnalisable", path: "/fr/products/tasse-en-gres-vato", total: 402 * KO, js: 252 * KO },
-  { name: "panier", path: "/fr/cart", cart: true, total: 365 * KO, js: 235 * KO },
-  { name: "commande", path: "/fr/checkout", cart: true, total: 355 * KO, js: 237 * KO },
+  { name: "panier", path: "/fr/cart", cart: true, total: 438 * KO, js: 235 * KO },
+  { name: "commande", path: "/fr/checkout", cart: true, total: 374 * KO, js: 237 * KO },
 ];
 /** La police du site, réduite aux graisses et largeurs utilisées (`scripts/police-archivo.py`). */
 const FONT_BUDGET = 64 * KO;
@@ -61,7 +65,7 @@ async function fillCart(page: Page) {
   for (const product of ["/fr/products/casque-studio-one", "/fr/products/tasse-en-gres-vato"]) {
     await page.goto(product);
     await page.getByRole("button", { name: /^(Mettre dans mon harona|Ajouter au panier)/ }).click();
-    await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+    await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   }
 }
 

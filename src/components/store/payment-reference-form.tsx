@@ -9,12 +9,12 @@ export function PaymentReferenceForm({ orderId, current }: { orderId: string; cu
   const t = useTranslations("payment");
   const [state, action] = useActionState(declarePayment.bind(null, orderId), {});
   return (
-    <Form action={action} className="grid gap-3 sm:max-w-md">
-      <Field label={t("referenceLabel")} name="reference" defaultValue={current ?? ""} key={current ?? "vide"} error={state.fieldErrors?.reference} required autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={40} />
+    <Form action={action} noValidate className="grid grid-cols-[minmax(0,1fr)] gap-3">
+      <Field taille="grande" label={t("referenceLabel")} name="reference" defaultValue={current ?? ""} key={current ?? "vide"} error={state.fieldErrors?.reference} required autoComplete="off" autoCapitalize="characters" spellCheck={false} maxLength={40} />
       <FormAlert state={state} />
-      <div>
-        <SubmitButton variant={current ? "outline" : undefined}>{current ? t("referenceUpdate") : t("referenceSubmit")}</SubmitButton>
-      </div>
+      <SubmitButton size="2xl" className="h-auto min-h-13.5 w-full py-2 whitespace-normal">
+        {current ? t("referenceUpdate") : t("referenceSubmit")}
+      </SubmitButton>
     </Form>
   );
 }
