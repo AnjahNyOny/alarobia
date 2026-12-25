@@ -38,11 +38,11 @@ async function Bascule({ page, next }: { page: "login" | "register"; next?: stri
 }
 
 /**
- * Connexion et inscription : le harona au nom du visiteur à gauche (dessus sur téléphone), le formulaire dans un panneau
- * blanc. Sur ordinateur, le panneau va jusqu'au bord de l'écran, même au-delà de 1440 px.
+ * Cadre commun de la connexion, de l'inscription et du mot de passe oublié : le harona au nom du visiteur à gauche (dessus
+ * sur téléphone), le contenu dans un panneau blanc. Sur ordinateur, le panneau va jusqu'au bord de l'écran, même au-delà
+ * de 1440 px.
  */
-export async function Connexion({ page, next, children }: { page: "login" | "register"; next?: string; children: ReactNode }) {
-  const [t, cart] = await Promise.all([getTranslations("auth"), getCart()]);
+function CadreCompte({ titre, children }: { titre: string; children: ReactNode }) {
   // Images muettes : le harona illustre le champ, il n'ajoute rien à lire.
   return (
     <PrenomProvider repli={PRENOM_DEFAUT} defaut="">
@@ -51,7 +51,7 @@ export async function Connexion({ page, next, children }: { page: "login" | "reg
         <div className="@container mx-auto w-full max-w-[1440px]">
           <div className="lg:grid lg:min-h-[max(62.5cqw,46rem)] lg:grid-cols-[minmax(0,1fr)_max(43.05cqw,28rem)]">
             <div className="flex flex-col">
-              <h1 className="display px-4 pt-20 text-[clamp(2.5rem,13.85cqw,5.5rem)] sm:px-6 lg:max-w-[47cqw] lg:px-9 lg:pt-29 lg:text-[6.39cqw]">{t("title")}</h1>
+              <h1 className="display px-4 pt-20 text-[clamp(2.5rem,13.85cqw,5.5rem)] sm:px-6 lg:max-w-[47cqw] lg:px-9 lg:pt-29 lg:text-[6.39cqw]">{titre}</h1>
               <HaronaAuNom
                 coussin={<Creation objet="coussin" creation="tresse" alt="" priority sizes={tailles(208, "29vw")} />}
                 gourde={<Creation objet="gourde" creation="debout" alt="" priority sizes={tailles(83, "12vw")} />}
@@ -60,15 +60,38 @@ export async function Connexion({ page, next, children }: { page: "login" | "reg
             </div>
             <div className="relative z-9 flex flex-col gap-4.5 rounded-t-[34px] bg-white px-4 pt-7 pb-12 sm:px-6 lg:justify-center lg:gap-6 lg:rounded-t-none lg:rounded-l-[56px] lg:px-[4.45cqw] lg:pt-30 lg:pb-16">
               <div aria-hidden className="absolute inset-y-0 left-full hidden w-screen bg-white lg:block" />
-              <Bascule page={page} next={next} />
               {children}
-              <Link href={cart.lines.length > 0 ? "/checkout" : "/products"} className={cn(lien, "self-start")}>
-                {t("guest")}
-              </Link>
             </div>
           </div>
         </div>
       </section>
     </PrenomProvider>
+  );
+}
+
+/** Connexion et inscription. */
+export async function Connexion({ page, next, children }: { page: "login" | "register"; next?: string; children: ReactNode }) {
+  const [t, cart] = await Promise.all([getTranslations("auth"), getCart()]);
+  return (
+    <CadreCompte titre={t("title")}>
+      <Bascule page={page} next={next} />
+      {children}
+      <Link href={cart.lines.length > 0 ? "/checkout" : "/products"} className={cn(lien, "self-start")}>
+        {t("guest")}
+      </Link>
+    </CadreCompte>
+  );
+}
+
+/** Mot de passe oublié : le même cadre, sans la bascule, avec le retour à la connexion. */
+export async function MotDePasse({ titre, children }: { titre: string; children: ReactNode }) {
+  const t = await getTranslations("auth");
+  return (
+    <CadreCompte titre={titre}>
+      {children}
+      <Link href="/login" className={cn(lien, "self-start")}>
+        {t("backToLogin")}
+      </Link>
+    </CadreCompte>
   );
 }
