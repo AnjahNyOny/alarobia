@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import type { FormState } from "@/lib/form";
 import { clientIp, createRateLimiter } from "@/lib/rate-limit";
 import { uploadExists } from "@/lib/storage";
+import { requiredError, sameColor } from "@/lib/variant-choice";
 
 // Trente ajouts personnalisés par adresse et par dizaine de minutes (une adresse peut être partagée par plusieurs clients mobiles).
 const allow = createRateLimiter({ limit: 30, windowMs: 10 * 60_000 });
@@ -46,12 +47,14 @@ export async function addCustomized(input: {
   if (!product || !options) return addResultState({ ok: false, reason: "unavailable" });
 
   let variantId: string | undefined;
+  let stockColor = "";
   if (product.variants.length > 0) {
-    if (!input.variantId) return addResultState({ ok: false, reason: "variantRequired" });
+    if (!input.variantId) return addResultState({ ok: false, reason: requiredError(product.variants) });
     const variant = product.variants.find((v) => v.id === input.variantId);
     if (!variant) return addResultState({ ok: false, reason: "unavailable" });
     if (variant.stock === 0) return addResultState({ ok: false, reason: "outOfStock" });
     variantId = variant.id;
+    stockColor = variant.color;
   } else if (input.variantId) {
     return addResultState({ ok: false, reason: "unavailable" });
   }
@@ -59,6 +62,8 @@ export async function addCustomized(input: {
   const parsed = parseDesign(input.design, options);
   if (!parsed.ok) return { error: t(parsed.error) };
   const { design } = parsed;
+  // L'objet imprimé sort de cette case : sa couleur est celle du dessin.
+  if (!sameColor(design.color, stockColor)) return { error: t("colorMismatch") };
   if (!isPrinted(design)) return { error: t("empty") };
 
   // Chaque image référencée (devant et arrière) doit réellement exister dans le stockage

@@ -12,7 +12,8 @@ import { calendarDayKey, formatDate, formatDateTime, formatPrice, madagascarDayK
 import { getSettings } from "@/lib/settings";
 import { madagascarInstant, madagascarTime } from "@/lib/shipping";
 import { cn } from "@/lib/utils";
-import { itemDisplayName } from "@/lib/variants";
+import { stockColorName } from "@/lib/variant-choice";
+import { variantText } from "@/lib/variants";
 import { requireAdmin } from "@/lib/auth";
 
 const PERIODS = [7, 30, 90];
@@ -46,7 +47,7 @@ function Kpi({ label, value, current, previous, days, t }: { label: string; valu
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   await requireAdmin();
   const days = PERIODS.includes(Number((await searchParams).p)) ? Number((await searchParams).p) : 30;
-  const [{ currency }, locale, t, tc, to] = await Promise.all([getSettings(), getLocale(), getTranslations("admin.dashboard"), getTranslations("admin.common"), getTranslations("admin.orders")]);
+  const [{ currency }, locale, t, tc, to, colorName] = await Promise.all([getSettings(), getLocale(), getTranslations("admin.dashboard"), getTranslations("admin.common"), getTranslations("admin.orders"), getTranslations("customizer.colors")]);
   const price = (cents: number) => formatPrice(cents, currency, locale);
   // Les jours sont ceux de Madagascar, quel que soit le fuseau du serveur (UTC en production) : `today`, `firstDay` et
   // `prevFirstDay` sont des dates du calendrier malgache, `start` et `prevStart` les instants de leur minuit à Antananarivo.
@@ -113,8 +114,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const lowStockAlerts = lowStock
     .flatMap((p) =>
       p.variants.length > 0
-        ? p.variants.map((v) => ({ id: `${p.id}-${v.id}`, productId: p.id, name: itemDisplayName(p.name, v.label), image: p.images[0]?.url, stock: v.stock }))
-        : [{ id: p.id, productId: p.id, name: p.name, image: p.images[0]?.url, stock: p.stock }],
+        ? p.variants.map((v) => ({ id: `${p.id}-${v.id}`, productId: p.id, name: p.name, variant: variantText(v.label, stockColorName(v.color, colorName)), image: p.images[0]?.url, stock: v.stock }))
+        : [{ id: p.id, productId: p.id, name: p.name, variant: "", image: p.images[0]?.url, stock: p.stock }],
     )
     .sort((a, b) => a.stock - b.stock)
     .slice(0, 6);
@@ -224,7 +225,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <li key={p.id}>
                   <Link href={`/admin/products/${p.productId}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-muted/40">
                     <div className="relative size-9 shrink-0 overflow-hidden rounded-md bg-muted">{p.image && <Image src={p.image} alt="" fill sizes="36px" className="object-cover" />}</div>
-                    <span className="min-w-0 flex-1 truncate text-sm">{p.name}</span>
+                    <span className="min-w-0 flex-1 text-sm">
+                      <span className="block truncate">{p.name}</span>
+                      {/* Sur sa ligne : au bout du nom, la taille et la couleur étaient coupées sur téléphone. */}
+                      {p.variant && <span className="block text-[0.8125rem] text-muted-foreground">{p.variant}</span>}
+                    </span>
                     <span className={cn("text-sm font-medium tabular-nums", p.stock === 0 ? "text-destructive" : "text-warning")}>{p.stock === 0 ? t("outOfStock") : t("left", { count: p.stock })}</span>
                   </Link>
                 </li>

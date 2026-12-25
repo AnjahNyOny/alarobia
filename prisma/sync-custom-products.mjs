@@ -17,6 +17,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { baseProducts } from "./catalog.mjs";
 import { newCustomProducts, upgradedCustomProducts } from "./catalog-custom.mjs";
+import { EMBROIDERED } from "./write-catalog.mjs";
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
@@ -203,6 +204,8 @@ async function main() {
             featured: p.featured ?? false,
             categoryId: cat.id,
             ...customFields,
+            // Seulement à la création : ensuite, le vendeur règle la broderie sur la fiche.
+            customEmbroidery: EMBROIDERED.includes(p.custom.template),
             images: { create: p.images.map((n, position) => ({ url: img(n), position })) },
             ...(p.variants?.length && {
               variants: { create: p.variants.map((v, position) => ({ label: v.label, stock: v.stock, position })) },

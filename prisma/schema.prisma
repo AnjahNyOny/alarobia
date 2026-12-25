@@ -101,6 +101,24 @@ model Product {
   customImage               Boolean              @default(false) // le client peut envoyer une image
   customSurchargeCents      Int                  @default(0) // ajouté par face imprimée (devant et/ou arrière)
   customImageSurchargeCents Int                  @default(0) // ajouté par image supplémentaire au-delà de la première
+  // Techniques de fabrication, réglées sur la fiche produit (lecture et calculs : src/lib/techniques.ts).
+  // Le prix de l'impression est `customSurchargeCents`. Jours de fabrication : un minimum et un maximum (« 2 à 3 »).
+  customPrint               Boolean              @default(true)
+  customPrintMinDays        Int                  @default(1)
+  customPrintMaxDays        Int                  @default(1)
+  customEmbroidery          Boolean              @default(false) // textiles seulement
+  customEmbroideryCents     Int                  @default(500000) // prix minimum, par face brodée
+  customEmbroideryMinDays   Int                  @default(2)
+  customEmbroideryMaxDays   Int                  @default(3)
+  customThreadAreaCm2       Int                  @default(100) // surface de fil comprise dans le prix minimum
+  customThreadColors        Int                  @default(3) // couleurs de fil comprises
+  customThreadAreaCents     Int                  @default(200000) // par tranche de 100 cm² commencée au-delà
+  customThreadColorCents    Int                  @default(100000) // par couleur de fil en plus
+  customWeaving             Boolean              @default(false) // motif tressé sur tout l'objet
+  customWeavingCents        Int?                 // null : au prix d'une impression
+  customWeavingMinDays      Int                  @default(2)
+  customWeavingMaxDays      Int                  @default(2)
+  printAreas                PrintArea[]
   customizations            Customization[]
   createdAt            DateTime             @default(now())
   updatedAt            DateTime             @updatedAt
@@ -130,6 +148,9 @@ model Customization {
   imageX      Int       @default(50)
   imageY      Int       @default(50)
   data        String? // dessin complet multi-faces et multi-calques (JSON)
+  // Format de `data` : 1, le dessin de la personnalisation actuelle (src/lib/customization.ts) ; 2, une création de
+  // L'établi (src/lib/creations/format.ts).
+  format      Int       @default(1)
   preview     String? // aperçu principal de l'objet, montré dans le panier et la commande
   previewBack String? // aperçu de l'autre face si les deux sont imprimées
   print       String? // fichier d'impression principal (devant, ou seule face imprimée)
@@ -164,17 +185,32 @@ model ProductImage {
   @@index([productId])
 }
 
+// Une case du stock : une taille dans une couleur. `label` vide : objet sans taille ; `color` vide : stock qui n'est pas
+// suivi par couleur. `Product.stock` vaut la somme des cases dès qu'il y en a une. Aides : src/lib/variants.ts.
 model ProductVariant {
   id         String      @id @default(cuid())
   productId  String
   product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
   label      String
+  color      String      @default("") // clé de STOCK_COLORS (src/lib/customization.ts)
   stock      Int         @default(0)
   position   Int         @default(0)
   orderItems OrderItem[]
 
-  @@unique([productId, label])
+  @@unique([productId, label, color])
   @@index([productId])
+}
+
+// Surface imprimable d'un objet dans une taille (`label` vide : objet sans taille), la même devant et derrière.
+// Sans ligne, elle n'a pas encore été saisie par le vendeur.
+model PrintArea {
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label     String  @default("")
+  widthMm   Int
+  heightMm  Int
+
+  @@id([productId, label])
 }
 
 model Review {
@@ -212,6 +248,7 @@ model Order {
   paymentReference  String? // référence de transaction Mobile Money déclarée par le client
   paymentDeclaredAt DateTime?
   paidAt            DateTime? // paiement confirmé par le vendeur
+  readyAt           DateTime? // tous les objets fabriqués et commande validée par l'atelier
   // Nom de la zone de livraison au moment de la commande (copie figée : la zone peut changer ou disparaître).
   shippingZone      String
   estimatedDelivery DateTime? // date promise à la commande
@@ -251,6 +288,7 @@ model OrderItem {
   variantId     String?
   variant       ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
   variantLabel  String?
+  variantColor  String? // clé de couleur de la case de stock vendue
   name          String
   imageUrl      String? // photo du produit, ou aperçu de l'objet personnalisé
   priceCents    Int // prix unitaire payé, supplément de personnalisation compris
@@ -259,6 +297,8 @@ model OrderItem {
   // Elle ne dépend plus de la table Customization ni du produit, qui peuvent changer ou disparaître.
   customization String?
   printUrl      String? // fichier d'impression à télécharger par le vendeur
+  makeBy        DateTime? // date de fin de fabrication prévue, fixée à la commande
+  madeAt        DateTime? // étape « Fabriquée », cochée objet par objet dans le back-office
 
   @@index([orderId])
 }

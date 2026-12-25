@@ -1,0 +1,6 @@
+/*
+ * Feuille du back-office, chargée après `boutique.css` par sa mise en page. Elle reprend toutes les classes du site, pas
+ * seulement les siennes : une feuille partielle, chargée en second, passerait devant des classes de la première (`h-9`
+ * l'emporterait sur `md:h-10`).
+ */
+@import "./globals.css";

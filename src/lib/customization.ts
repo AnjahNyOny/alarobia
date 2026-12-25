@@ -6,6 +6,7 @@
  * `parseDesign` avant de l'enregistrer.
  */
 
+import { COLORS } from "./colors";
 import { MAX_ORDER_CENTS } from "./constants";
 import { parseAmountToCents } from "./format";
 
@@ -37,20 +38,7 @@ export type Template = (typeof TEMPLATES)[number];
 export const SIDES = ["front", "back"] as const;
 export type Side = (typeof SIDES)[number];
 
-/**
- * Couleurs nommées d'origine (clés enregistrées dans les commandes historiques).
- * La palette complète accepte aussi n'importe quelle couleur hexadécimale « #rrggbb ».
- */
-export const COLORS = {
-  blanc: "#f7f5f0",
-  vanille: "#eadfc4",
-  raphia: "#ebc45a",
-  laterite: "#b4401f",
-  lagon: "#2b8a96",
-  foret: "#2f5d46",
-  indigo: "#1f2547",
-  charbon: "#26262b",
-} as const;
+export { COLORS };
 export type ColorKey = keyof typeof COLORS;
 export const COLOR_KEYS = Object.keys(COLORS) as ColorKey[];
 export const isColor = (value: unknown): value is ColorKey => typeof value === "string" && Object.hasOwn(COLORS, value);
@@ -195,12 +183,16 @@ type ProductCustomFields = {
   customImage: boolean;
   customSurchargeCents: number;
   customImageSurchargeCents?: number;
+  customPrint?: boolean;
 };
 
-/** Réglages de personnalisation d'un produit, ou null s'il n'est pas personnalisable. */
+/**
+ * Réglages de personnalisation d'un produit, ou null s'il n'est pas personnalisable. L'outil actuel ne sait
+ * qu'imprimer : un objet dont l'impression est coupée ne se personnalise pas tant que L'établi ne l'a pas remplacé.
+ */
 export function customizerOptions(product: ProductCustomFields): CustomizerOptions | null {
   const template = TEMPLATES.find((t) => t === product.customTemplate);
-  if (!template) return null;
+  if (!template || product.customPrint === false) return null;
   const colors = [...new Set(product.customColors.split(",").map((c) => c.trim()))].filter(isColor);
   return {
     template,

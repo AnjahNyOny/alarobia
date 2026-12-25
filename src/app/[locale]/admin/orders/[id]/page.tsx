@@ -23,6 +23,7 @@ import { canCancel } from "@/lib/order-status";
 import { isMobileMoney, OPERATOR_NAME, paymentState } from "@/lib/payment";
 import { siteBase } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
+import { stockColorName, variantLine } from "@/lib/variant-choice";
 import { requireAdmin } from "@/lib/auth";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -43,7 +44,7 @@ function Swatch({ color, name }: { color: string; name: string }) {
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdmin();
   const { id } = await params;
-  const [order, { currency }, locale, t, tc, tp, colorName, fontName, sideName, tn] = await Promise.all([
+  const [order, { currency }, locale, t, tc, tp, colorName, fontName, sideName, tn, tk] = await Promise.all([
     // Articles triés par identifiant : la route de téléchargement numérote les fichiers dans le même ordre.
     db.order.findUnique({ where: { id }, include: { items: { orderBy: { id: "asc" } }, user: { select: { id: true, name: true } } } }),
     getSettings(),
@@ -55,6 +56,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
     getTranslations("customizer.fonts"),
     getTranslations("customizer.sides"),
     getTranslations("admin.notify"),
+    getTranslations("cart"),
   ]);
   if (!order) notFound();
   const payment = paymentState(order);
@@ -89,6 +91,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 const quantity = <p className="text-[0.8125rem] text-muted-foreground tabular-nums">{item.quantity} × {price(item.priceCents)}</p>;
                 const total = <p className="text-sm font-medium tabular-nums">{price(item.quantity * item.priceCents)}</p>;
                 const custom = readOrderDesign(item.customization);
+                const variantText = variantLine(tk, item.variantLabel, stockColorName(item.variantColor, colorName));
 
                 if (!custom)
                   return (
@@ -96,7 +99,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                       <div className="relative size-12 shrink-0 overflow-hidden rounded-md bg-muted">{item.imageUrl && <Image src={item.imageUrl} alt="" fill sizes="48px" className="object-cover" />}</div>
                       <div className="min-w-0 flex-1">
                         {name}
-                        {item.variantLabel && <p className="text-[0.8125rem] text-muted-foreground">{t("size", { size: item.variantLabel })}</p>}
+                        {variantText && <p className="text-[0.8125rem] text-muted-foreground">{variantText}</p>}
                         {quantity}
                       </div>
                       {total}

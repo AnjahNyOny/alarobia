@@ -33,9 +33,10 @@ function Choice({
   aside?: string;
 }) {
   return (
-    <label className={cn("flex cursor-pointer items-start gap-3.5 rounded-sm border p-4 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring", checked ? "border-foreground bg-highlight/25 shadow-[inset_0_0_0_1px_var(--foreground)]" : "border-input hover:border-foreground/50")}>
+    <label className={cn("flex cursor-pointer items-start gap-2.5 rounded-sm border p-3 min-[360px]:gap-3.5 min-[360px]:p-4 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring", checked ? "border-foreground bg-highlight/25 shadow-[inset_0_0_0_1px_var(--foreground)]" : "border-input hover:border-foreground/50")}>
       <input type="radio" name={name} value={value} checked={checked} onChange={() => onChange(value)} className="mt-1 size-4 accent-[var(--primary)]" />
-      <span className="min-w-0 flex-1">
+      {/* À 320 px, un long mot malgache à côté d'un gros montant élargissait la page. */}
+      <span className="min-w-0 flex-1 wrap-anywhere">
         <span className="block font-medium">{title}</span>
         <span className="mt-0.5 block text-[0.8125rem] text-muted-foreground">{description}</span>
       </span>

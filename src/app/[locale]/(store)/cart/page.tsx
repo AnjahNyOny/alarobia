@@ -12,7 +12,6 @@ import { formatPrice } from "@/lib/format";
 import { promoLabel } from "@/lib/pricing";
 import { getSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
-import { itemDisplayName } from "@/lib/variants";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("cart");
@@ -54,7 +53,7 @@ export default async function CartPage() {
                     <Link href={`/products/${line.product.slug}`} className="font-medium hover:underline hover:underline-offset-4">
                       {line.displayName}
                     </Link>
-                    {line.variantLabel && <p className="mt-0.5 text-sm text-muted-foreground">{t("size", { size: line.variantLabel })}</p>}
+                    {line.variantText && <p className="mt-0.5 text-sm text-muted-foreground">{line.variantText}</p>}
                     {line.custom && <CustomSummary custom={line.custom} className="mt-0.5" />}
                     <p className="mt-0.5 text-sm text-muted-foreground">{t("unit", { price: price(line.unitCents) })}</p>
                     {line.insufficientStock && (
@@ -65,7 +64,7 @@ export default async function CartPage() {
                   </div>
                   <p className="display-sm text-xl whitespace-nowrap tabular-nums">{price(line.lineTotalCents)}</p>
                 </div>
-                <CartLineControls lineKey={line.key} quantity={line.quantity} max={Math.max(line.maxQuantity, 1)} name={itemDisplayName(line.displayName, line.variantLabel)} />
+                <CartLineControls lineKey={line.key} quantity={line.quantity} max={Math.max(line.maxQuantity, 1)} name={line.fullName} />
               </div>
             </li>
           ))}
