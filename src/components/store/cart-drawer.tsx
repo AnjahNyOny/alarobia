@@ -27,7 +27,7 @@ export function CartButton({ count, label }: { count: number; label: string }) {
     >
       <BagIcon />
       {count > 0 && (
-        <span className="absolute top-px right-px grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground tabular-nums">
+        <span className="pastille absolute top-px right-px grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground tabular-nums">
           {count}
         </span>
       )}
