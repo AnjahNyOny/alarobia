@@ -30,12 +30,13 @@ export function formatPrice(cents: number, currency = "MGA", locale: string = "f
 const MG_WEEKDAYS = ["Alahady", "Alatsinainy", "Talata", "Alarobia", "Alakamisy", "Zoma", "Sabotsy"];
 const MG_MONTHS = ["Janoary", "Febroary", "Martsa", "Aprily", "Mey", "Jona", "Jolay", "Aogositra", "Septambra", "Oktobra", "Novambra", "Desambra"];
 
-export type DateStyle = "long" | "medium" | "short" | "weekday";
+export type DateStyle = "long" | "medium" | "short" | "day" | "weekday";
 
 const STYLES: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   long: { day: "numeric", month: "long", year: "numeric" },
   medium: { day: "numeric", month: "short", year: "numeric" },
   short: { day: "numeric", month: "short" },
+  day: { day: "numeric", month: "long" },
   weekday: { weekday: "long", day: "numeric", month: "long" },
 };
 
@@ -60,6 +61,7 @@ export function formatDate(date: Date, locale: string = "fr", style: DateStyle =
     const month = MG_MONTHS[date.getMonth()];
     const day = date.getDate();
     if (style === "weekday") return `${MG_WEEKDAYS[date.getDay()]} ${day} ${month}`;
+    if (style === "day") return `${day} ${month}`;
     if (style === "short") return `${day} ${month.slice(0, 3)}`;
     return `${day} ${style === "medium" ? month.slice(0, 3) : month} ${date.getFullYear()}`;
   }

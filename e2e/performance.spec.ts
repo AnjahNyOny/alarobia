@@ -12,6 +12,8 @@ import { CART_ADD_TIMEOUT } from "./helpers";
  *
  * Accueil relevé de 371 à 463 ko à la tâche 8.8b (441 mesurés, 5 % de marge) : la page validée montre sept objets dès
  * le premier écran et neuf sections, au lieu d'une démonstration. Le JavaScript garde son budget.
+ * Fiche personnalisable relevée de 379 à 392 ko à la tâche 8.8c (382 mesurés, 377 avant) : la feuille de style, commune à
+ * tout le site et écrite deux fois dans le HTML par `inlineCss`, porte les nouvelles pages (3 ko). JavaScript inchangé.
  */
 const KO = 1024;
 const BUDGETS: { name: string; path: string; cart?: boolean; total: number; js: number }[] = [
@@ -19,7 +21,7 @@ const BUDGETS: { name: string; path: string; cart?: boolean; total: number; js: 
   { name: "accueil en malgache", path: "/mg", total: 463 * KO, js: 238 * KO },
   { name: "catalogue", path: "/fr/products", total: 476 * KO, js: 235 * KO },
   { name: "fiche produit", path: "/fr/products/casque-studio-one", total: 383 * KO, js: 238 * KO },
-  { name: "fiche personnalisable", path: "/fr/products/tasse-en-gres-vato", total: 379 * KO, js: 249 * KO },
+  { name: "fiche personnalisable", path: "/fr/products/tasse-en-gres-vato", total: 392 * KO, js: 249 * KO },
   { name: "panier", path: "/fr/cart", cart: true, total: 365 * KO, js: 235 * KO },
   { name: "commande", path: "/fr/checkout", cart: true, total: 355 * KO, js: 237 * KO },
 ];

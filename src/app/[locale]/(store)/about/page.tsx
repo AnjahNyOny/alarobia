@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import { LogoMark } from "@/components/logo";
-import { buttonVariants } from "@/components/ui/button";
+import { Creation } from "@/components/creations/creation";
+import { Harona, HaronaFormes } from "@/components/creations/harona";
+import { grandBouton, Section, tailles } from "@/components/home/section";
 import { Link } from "@/i18n/navigation";
 import { weekdayName } from "@/lib/format";
 import { openOperators, operatorList } from "@/lib/payment";
@@ -17,51 +18,71 @@ export async function generateMetadata(): Promise<Metadata> {
 // Une semaine quelconque commençant un lundi : seuls les noms des jours servent.
 const WEEK = Array.from({ length: 7 }, (_, i) => new Date(2026, 10, 16 + i));
 
+const TITRE = "display text-[clamp(2.5rem,11.8cqw,4.75rem)] break-words lg:text-[5.55cqw]";
+const DEUX = "grid grid-cols-[minmax(0,1fr)] items-center gap-8.5 py-12 lg:grid-cols-2 lg:gap-20";
+
 export default async function AboutPage() {
   const [settings, locale, t, tp] = await Promise.all([getSettings(), getLocale(), getTranslations("about"), getTranslations("payment")]);
-  const { storeName } = settings;
   // Les moyens de paiement réellement ouverts, comme à la commande.
   const operators = openOperators(settings);
-  const points = [
-    [t("p1"), t("p1text")],
-    [t("p2"), t("p2text")],
-    [t("p3"), operators.length > 0 ? t("p3text", { operators: tp("operators", operatorList(operators)) }) : t("p3textCod")],
-  ];
   return (
-    <div className="container-page pt-10 md:pt-16">
-      <h1 className="display max-w-[16ch] text-[3.25rem] sm:text-7xl">{t("title")}</h1>
+    <>
+      <HaronaFormes />
+      {/* Même remontée sous l'en-tête que PageHaut, dont le titre serait trop grand ici : c'est la semaine qu'on lit. */}
+      <section data-entete="lilas" className="relative -mt-16 overflow-hidden bg-lilas lg:-mt-21">
+        <div className="@container mx-auto w-full max-w-[1440px]">
+          <div className="px-4 pt-21.5 pb-10 sm:px-6 lg:px-10 lg:pt-31.5 lg:pb-17.5">
+            <h1 className="text-lg font-bold lg:text-2xl">{t("title")}</h1>
+            <ol aria-label={t("week")} className="mt-4.5 -ml-[0.03em] lg:mt-6.5">
+              {WEEK.map((day) => (
+                <li key={day.getDay()} className="flex items-baseline gap-3 lg:gap-5">
+                  <span lang="mg" className={cn("display leading-[0.98]! lowercase", day.getDay() === 3 ? "text-[19.7cqw] lg:text-[13.6cqw]" : "text-[8.7cqw] text-foreground/72 lg:text-[5.15cqw]")}>
+                    {weekdayName(day, "mg")}
+                  </span>
+                  {locale !== "mg" && <span className="lg:text-lg">{weekdayName(day, locale)}</span>}
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
 
-      {/* La semaine en malgache : le mercredi, qui donne son nom à la boutique, porte l'étiquette de la marque. */}
-      <ol aria-label={t("week")} lang="mg" className="mt-10 grid border-y sm:grid-cols-7">
-        {WEEK.map((day) => {
-          const brandDay = day.getDay() === 3;
-          return (
-            <li key={day.getDay()} className={cn("flex items-center justify-between gap-2 border-b px-3 py-2.5 last:border-b-0 sm:block sm:border-b-0 sm:border-l sm:py-4 sm:first:border-l-0", brandDay ? "bg-primary text-primary-foreground" : day.getDay() === 0 && "text-muted-foreground")}>
-              <span className="display-sm text-xl lg:text-2xl">{weekdayName(day, "mg")}</span>
-              {locale !== "mg" && (
-                <span lang={locale} className={cn("text-sm capitalize sm:mt-1 sm:block", brandDay ? "text-primary-foreground/75" : "text-muted-foreground")}>
-                  {weekdayName(day, locale)}
-                </span>
-              )}
-              {brandDay && <LogoMark variant="couleur-fond-sombre" className="hidden h-8 sm:mt-3 sm:block" />}
-            </li>
-          );
-        })}
-      </ol>
+      <Section fond="bg-white" className={DEUX} aria-labelledby="marche-titre">
+        <div>
+          <h2 id="marche-titre" className={TITRE}>
+            {t("market")}
+          </h2>
+          <p className="mt-6 max-w-130 text-lg lg:text-[1.1875rem]">{t("marketText")}</p>
+        </div>
+        <Harona mot="alarobia" className="mx-auto w-67.5 max-w-full lg:w-[29.9cqw]" />
+      </Section>
 
-      <p className="mt-10 max-w-[60ch] text-xl leading-relaxed">{t("lead", { name: storeName })}</p>
+      <Section fond="bg-orange" className={DEUX} aria-labelledby="fait-titre">
+        <div className="flex items-end justify-center gap-5">
+          <div className="w-[46cqw] max-w-75 lg:w-[20.8cqw] lg:max-w-none">
+            <Creation objet="tasse" creation="debout" nom="Hery" alt={t("cupAlt")} sizes={tailles(300, "46vw")} />
+          </div>
+          <div className="w-[38cqw] max-w-65 lg:w-[18cqw] lg:max-w-none">
+            <Creation objet="casquette" creation="harona" couleur="#FFC933" nom="Soa" alt={t("capAlt")} sizes={tailles(260, "38vw")} />
+          </div>
+        </div>
+        <div>
+          <h2 id="fait-titre" className={TITRE}>
+            {t("made")}
+          </h2>
+          <p className="mt-6 max-w-120 text-lg lg:text-[1.1875rem]">{t("madeText")}</p>
+          <p className="mt-3 max-w-120 text-lg lg:text-[1.1875rem]">{operators.length > 0 ? t("pay", { operators: tp("operators", operatorList(operators)) }) : t("payCod")}</p>
+        </div>
+      </Section>
 
-      <ul className="mt-12 grid gap-8 border-t pt-10 md:grid-cols-3 md:gap-10">
-        {points.map(([title, text]) => (
-          <li key={title}>
-            <h2 className="display text-3xl">{title}</h2>
-            <p className="mt-3 leading-relaxed text-muted-foreground">{text}</p>
-          </li>
-        ))}
-      </ul>
-      <Link href="/products" className={`${buttonVariants({ size: "xl" })} mt-12`}>
-        {t("cta")}
-      </Link>
-    </div>
+      <Section fond="bg-jaune" className="flex flex-col items-start gap-7 py-12" aria-labelledby="votre-titre">
+        <h2 id="votre-titre" className="display text-[clamp(2.75rem,13.85cqw,5.5rem)] break-words lg:text-[7.65cqw]">
+          {t("yours")}
+        </h2>
+        <Link href="/products" className={grandBouton(undefined, "lg:min-w-67.5")}>
+          {t("cta")}
+        </Link>
+      </Section>
+    </>
   );
 }

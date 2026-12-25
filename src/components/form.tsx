@@ -15,38 +15,45 @@ type FieldProps = {
   optional?: boolean | string;
   className?: string;
   as?: "input" | "textarea" | "select";
+  /** `grande` : champs des pages colorées de la boutique (54 px de haut, bord noir de 2 px). Les autres gardent la taille normale. */
+  taille?: "normale" | "grande";
   children?: React.ReactNode;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement> & React.TextareaHTMLAttributes<HTMLTextAreaElement>, "className">;
 
 const control =
   "w-full rounded-lg border border-input bg-card px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground/70 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-destructive aria-invalid:ring-destructive/20 disabled:opacity-60";
 
+// Sans `outline-none` : l'anneau de focus du site (globals.css) reste visible sur un fond de couleur.
+const grand =
+  "w-full min-w-0 rounded-[27px] border-2 border-foreground bg-white px-5.5 text-[1.0625rem] font-medium text-foreground placeholder:text-muted-foreground aria-invalid:border-destructive disabled:border-input disabled:bg-muted disabled:text-muted-foreground";
+
 /** Champ de formulaire complet : libellé visible, aide, erreur reliée par aria-describedby. */
-export function Field({ label, name, error, hint, optional, className, as = "input", children, ...props }: FieldProps) {
+export function Field({ label, name, error, hint, optional, className, as = "input", taille = "normale", children, ...props }: FieldProps) {
   const id = useId();
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   const shared = { id, name, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy };
+  const grande = taille === "grande";
   return (
-    <div className={cn("grid content-start gap-1.5", className)}>
-      <label htmlFor={id} className="text-sm font-medium">
+    <div className={cn("grid content-start", grande ? "grid-cols-[minmax(0,1fr)] gap-2" : "gap-1.5", className)}>
+      <label htmlFor={id} className={grande ? "font-bold" : "text-sm font-medium"}>
         {label}
         {optional && <span className="ml-1.5 font-normal text-muted-foreground">{optional === true ? "facultatif" : optional}</span>}
       </label>
       {as === "textarea" ? (
-        <textarea {...shared} {...props} className={cn(control, "min-h-24 py-2.5 leading-relaxed")} />
+        <textarea {...shared} {...props} className={grande ? cn(grand, "min-h-24 py-3.5 leading-normal") : cn(control, "min-h-24 py-2.5 leading-relaxed")} />
       ) : as === "select" ? (
-        <select {...shared} {...(props as React.SelectHTMLAttributes<HTMLSelectElement>)} className="field-select">
+        <select {...shared} {...(props as React.SelectHTMLAttributes<HTMLSelectElement>)} className={cn("field-select", grande && cn(grand, "h-13.5 pr-11"))}>
           {children}
         </select>
       ) : (
-        <input {...shared} {...props} className={cn(control, "h-10")} />
+        <input {...shared} {...props} className={grande ? cn(grand, "h-13.5") : cn(control, "h-10")} />
       )}
       {error ? (
-        <p id={`${id}-error`} className="text-sm text-destructive">
+        <p id={`${id}-error`} className={cn("text-destructive", grande ? "font-medium" : "text-sm")}>
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-[0.8125rem] text-muted-foreground">
+        <p id={`${id}-hint`} className={grande ? "text-[0.9375rem]" : "text-[0.8125rem] text-muted-foreground"}>
           {hint}
         </p>
       ) : null}

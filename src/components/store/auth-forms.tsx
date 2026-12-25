@@ -1,22 +1,33 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { login, register } from "@/actions/auth";
 import { changePassword, updateAddress, updateProfile } from "@/actions/account";
 import { useTranslations } from "next-intl";
+import { lien } from "@/components/account/styles";
+import { usePrenom } from "@/components/creations/prenom";
 import { Field, Form, FormAlert, SubmitButton } from "@/components/form";
+import { Link } from "@/i18n/navigation";
+import { cn } from "@/lib/utils";
 import { AddressFields, type AddressDefaults } from "./address-fields";
+
+const envoyer = "mt-1 h-auto min-h-14.5 w-full py-2 whitespace-normal";
 
 export function LoginForm({ next }: { next?: string }) {
   const t = useTranslations("auth");
   const [state, action] = useActionState(login, {});
   return (
-    <Form action={action} className="grid gap-4">
+    <Form action={action} className="grid grid-cols-[minmax(0,1fr)] gap-4.5 lg:gap-6">
       {next && <input type="hidden" name="next" value={next} />}
-      <Field label={t("email")} name="email" type="email" autoComplete="email" required />
-      <Field label={t("password")} name="password" type="password" autoComplete="current-password" required />
+      <Field taille="grande" label={t("email")} name="email" type="email" autoComplete="email" required />
+      <div className="grid gap-1">
+        <Field taille="grande" label={t("password")} name="password" type="password" autoComplete="current-password" required />
+        <Link href="/help#ecrire" className={cn(lien, "justify-self-start")}>
+          {t("forgot")}
+        </Link>
+      </div>
       <FormAlert state={state} />
-      <SubmitButton size="xl" className="mt-1 w-full">
+      <SubmitButton size="2xl" className={envoyer}>
         {t("signIn")}
       </SubmitButton>
     </Form>
@@ -25,16 +36,26 @@ export function LoginForm({ next }: { next?: string }) {
 
 export function RegisterForm({ next }: { next?: string }) {
   const t = useTranslations("auth");
+  const { ecrire } = usePrenom();
+  const formulaire = useRef<HTMLFormElement>(null);
   const [state, action] = useActionState(register, {});
   const e = state.fieldErrors ?? {};
+
+  // Prénom écrit avant l'arrivée du JavaScript, ou remis par le navigateur au retour sur la page.
+  useEffect(() => {
+    const champ = formulaire.current?.elements.namedItem("name");
+    if (champ instanceof HTMLInputElement && champ.value) ecrire(champ.value);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- une seule fois, à l'arrivée
+  }, []);
+
   return (
-    <Form action={action} className="grid gap-4">
+    <Form ref={formulaire} action={action} className="grid grid-cols-[minmax(0,1fr)] gap-4.5 lg:gap-6">
       {next && <input type="hidden" name="next" value={next} />}
-      <Field label={t("fullName")} name="name" autoComplete="name" error={e.name} required />
-      <Field label={t("email")} name="email" type="email" autoComplete="email" error={e.email} required />
-      <Field label={t("password")} name="password" type="password" autoComplete="new-password" error={e.password} hint={t("passwordHint")} required minLength={8} />
+      <Field taille="grande" label={t("firstName")} name="name" autoComplete="given-name" error={e.name} required onChange={(event) => ecrire(event.currentTarget.value)} />
+      <Field taille="grande" label={t("email")} name="email" type="email" autoComplete="email" error={e.email} required />
+      <Field taille="grande" label={t("password")} name="password" type="password" autoComplete="new-password" error={e.password} hint={t("passwordHint")} required minLength={8} />
       <FormAlert state={state} />
-      <SubmitButton size="xl" className="mt-1 w-full">
+      <SubmitButton size="2xl" className={envoyer}>
         {t("createAccount")}
       </SubmitButton>
     </Form>
@@ -48,13 +69,13 @@ export function ProfileForm({ name, phone, email }: { name: string; phone: strin
   const [state, action] = useActionState(updateProfile, {});
   const e = state.fieldErrors ?? {};
   return (
-    <Form action={action} className="grid gap-4">
-      <Field label={tu("email")} name="email-display" defaultValue={email} disabled hint={t("emailHint")} />
-      <Field label={tu("fullName")} name="name" autoComplete="name" defaultValue={name} error={e.name} required />
-      <Field label={t("phone")} name="phone" type="tel" autoComplete="tel" defaultValue={phone ?? ""} error={e.phone} optional={ta("optional")} />
+    <Form action={action} className="grid grid-cols-[minmax(0,1fr)] gap-4.5">
+      <Field taille="grande" label={tu("email")} name="email-display" defaultValue={email} disabled hint={t("emailHint")} />
+      <Field taille="grande" label={tu("fullName")} name="name" autoComplete="name" defaultValue={name} error={e.name} required />
+      <Field taille="grande" label={t("phone")} name="phone" type="tel" autoComplete="tel" defaultValue={phone ?? ""} error={e.phone} optional={ta("optional")} />
       <FormAlert state={state} />
       <div>
-        <SubmitButton>{t("save")}</SubmitButton>
+        <SubmitButton size="2xl" className="h-auto min-h-13.5 py-2 whitespace-normal max-sm:w-full">{t("save")}</SubmitButton>
       </div>
     </Form>
   );
@@ -64,12 +85,12 @@ export function AddressForm({ defaults }: { defaults: AddressDefaults }) {
   const t = useTranslations("address");
   const [state, action] = useActionState(updateAddress, {});
   return (
-    <Form action={action} className="grid gap-4 sm:grid-cols-2">
-      <AddressFields defaults={defaults} errors={state.fieldErrors ?? {}} />
+    <Form action={action} className="grid grid-cols-[minmax(0,1fr)] gap-4.5 sm:grid-cols-2">
+      <AddressFields taille="grande" defaults={defaults} errors={state.fieldErrors ?? {}} />
       <div className="grid gap-3 sm:col-span-2">
         <FormAlert state={state} />
         <div>
-          <SubmitButton>{t("save")}</SubmitButton>
+          <SubmitButton size="2xl" className="h-auto min-h-13.5 py-2 whitespace-normal max-sm:w-full">{t("save")}</SubmitButton>
         </div>
       </div>
     </Form>
@@ -82,12 +103,12 @@ export function PasswordForm() {
   const [state, action] = useActionState(changePassword, {});
   const e = state.fieldErrors ?? {};
   return (
-    <Form action={action} className="grid gap-4" key={state.ok ? "done" : "form"}>
-      <Field label={t("currentPassword")} name="current" type="password" autoComplete="current-password" error={e.current} required />
-      <Field label={t("newPassword")} name="password" type="password" autoComplete="new-password" error={e.password} hint={tu("passwordHint")} required minLength={8} />
+    <Form action={action} className="grid grid-cols-[minmax(0,1fr)] gap-4.5" key={state.ok ? "done" : "form"}>
+      <Field taille="grande" label={t("currentPassword")} name="current" type="password" autoComplete="current-password" error={e.current} required />
+      <Field taille="grande" label={t("newPassword")} name="password" type="password" autoComplete="new-password" error={e.password} hint={tu("passwordHint")} required minLength={8} />
       <FormAlert state={state} />
       <div>
-        <SubmitButton>{t("changePassword")}</SubmitButton>
+        <SubmitButton size="2xl" className="h-auto min-h-13.5 py-2 whitespace-normal max-sm:w-full">{t("changePassword")}</SubmitButton>
       </div>
     </Form>
   );
