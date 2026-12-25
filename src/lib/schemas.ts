@@ -12,10 +12,11 @@ export function makeSchemas(t: ErrorT) {
   const email = z.string().trim().toLowerCase().pipe(z.email(t("emailInvalid")));
   const password = z.string().min(8, t("passwordMin")).max(100);
   const name = z.string().trim().min(2, t("nameRequired")).max(80);
+  // Tout numéro malgache est accepté, puis ramené à la forme « 034 12 345 67 ».
+  const phone = z.preprocess((v) => normalizePhone(typeof v === "string" ? v : ""), z.string(t("phoneInvalid")));
   const address = z.object({
     fullName: required(),
-    // Tout numéro malgache est accepté, puis ramené à la forme « 034 12 345 67 ».
-    phone: z.preprocess((v) => normalizePhone(typeof v === "string" ? v : ""), z.string(t("phoneInvalid"))),
+    phone,
     line1: required(200),
     district: required(80),
     city: required(),
@@ -24,7 +25,36 @@ export function makeSchemas(t: ErrorT) {
     /** Repère pour le livreur. */
     line2: z.string().trim().max(200).default(""),
   });
-  return { required, email, password, name, address };
+  const coche = z.preprocess((v) => v === "on", z.boolean());
+  /** La commande : qui reçoit, où, et pour un cadeau qui l'offre. Les champs du cadeau ne sont lus que si la case est cochée. */
+  const order = z
+    .object({
+      fullName: required(),
+      phone,
+      /** Quartier ou ville. */
+      district: required(120),
+      /** Repère pour le livreur. */
+      line2: z.string().trim().max(200).default(""),
+      /** Facultatif : c'est le téléphone qui sert à joindre le client. */
+      email: z
+        .string()
+        .trim()
+        .toLowerCase()
+        .refine((v) => v === "" || z.email().safeParse(v).success, t("emailInvalid"))
+        .default(""),
+      gift: coche,
+      senderName: z.string().trim().max(120).default(""),
+      senderPhone: z.string().trim().max(40).default(""),
+      giftAnonymous: coche,
+    })
+    .transform((o, ctx) => {
+      if (!o.gift) return { ...o, senderName: "", senderPhone: "", giftAnonymous: false };
+      const senderPhone = normalizePhone(o.senderPhone);
+      if (!o.senderName) ctx.addIssue({ code: "custom", path: ["senderName"], message: t("required") });
+      if (!senderPhone) ctx.addIssue({ code: "custom", path: ["senderPhone"], message: t("phoneInvalid") });
+      return { ...o, senderPhone: senderPhone ?? "" };
+    });
+  return { required, email, password, name, phone, address, order };
 }
 
 const days = (msg: string) => z.coerce.number(msg).int(msg).min(0, msg).max(60, msg);

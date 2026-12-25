@@ -50,7 +50,10 @@
     "paymentClosed": "Cette commande n'attend plus de paiement.",
     "variantRequired": "Choisissez une taille.",
     "colorRequired": "Choisissez une couleur.",
-    "colorSizeRequired": "Choisissez une couleur et une taille."
+    "colorSizeRequired": "Choisissez une couleur et une taille.",
+    "giftPayment": "Un cadeau se paie par Mobile Money : sinon, c'est la personne qui le reçoit qui paierait le livreur.",
+    "orderNotFound": "Aucune commande ne correspond à ce numéro et à ce téléphone. Vérifiez les deux.",
+    "orderNumberInvalid": "Écrivez le numéro de la commande, par exemple AL-482913."
   },
   "notices": {
     "addedToCart": "{name} ajouté au panier.",

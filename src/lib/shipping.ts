@@ -6,7 +6,8 @@ export function sameDay(a: Date, b: Date) {
 
 export type DeliveryDelay = { minDays: number; maxDays: number };
 
-function addBusinessDays(from: Date, businessDays: number): Date {
+/** `businessDays` jours ouvrés après `from` : tous les jours sauf le dimanche. */
+export function addBusinessDays(from: Date, businessDays: number): Date {
   const date = startOfDay(from);
   let remaining = businessDays;
   while (remaining > 0) {
@@ -14,6 +15,18 @@ function addBusinessDays(from: Date, businessDays: number): Date {
     if (date.getDay() !== 0) remaining--;
   }
   return date;
+}
+
+/** Jours ouvrés passés entre deux dates du calendrier : l'inverse d'`addBusinessDays`. Zéro si `to` n'est pas après `from`. */
+export function businessDaysBetween(from: Date, to: Date): number {
+  const date = startOfDay(from);
+  const end = startOfDay(to);
+  let count = 0;
+  while (date < end) {
+    date.setDate(date.getDate() + 1);
+    if (date.getDay() !== 0) count++;
+  }
+  return count;
 }
 
 /** Première et dernière dates de livraison possibles pour une zone : jours ouvrés, sans livraison le dimanche. */

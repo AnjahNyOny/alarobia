@@ -50,7 +50,10 @@
     "paymentClosed": "Tsy miandry fandoavam-bola intsony ity komandy ity.",
     "variantRequired": "Mifidiana habe.",
     "colorRequired": "Mifidiana loko.",
-    "colorSizeRequired": "Mifidiana loko sy habe."
+    "colorSizeRequired": "Mifidiana loko sy habe.",
+    "giftPayment": "Amin'ny Mobile Money no andoavana ny fanomezana: raha tsy izany, izay mandray azy no handoa vola amin'ny mpanatitra.",
+    "orderNotFound": "Tsy misy komandy mifanaraka amin'io laharana sy finday io. Hamarino izy roa.",
+    "orderNumberInvalid": "Soraty ny laharan'ny komandy, ohatra AL-482913."
   },
   "notices": {
     "addedToCart": "Tafiditra ao anaty harona ny {name}.",

@@ -50,7 +50,10 @@
     "paymentClosed": "This order is no longer waiting for a payment.",
     "variantRequired": "Choose a size.",
     "colorRequired": "Choose a colour.",
-    "colorSizeRequired": "Choose a colour and a size."
+    "colorSizeRequired": "Choose a colour and a size.",
+    "giftPayment": "A gift is paid by mobile money: otherwise the person receiving it would have to pay the courier.",
+    "orderNotFound": "No order matches this number and phone. Please check both.",
+    "orderNumberInvalid": "Enter the order number, for example AL-482913."
   },
   "notices": {
     "addedToCart": "{name} added to cart.",
