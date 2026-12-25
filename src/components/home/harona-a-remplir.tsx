@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Harona } from "@/components/creations/harona";
 import { usePrenom } from "@/components/creations/prenom";
 import { Link } from "@/i18n/navigation";
+import type { CleCreation } from "@/lib/creations/creations";
 import type { CleObjet } from "@/lib/creations/objets";
 import { PRENOM_MAX } from "@/lib/creations/prenom";
 import { formatPrice } from "@/lib/format";
@@ -17,6 +18,8 @@ export type ObjetHeros = {
   cle: CleObjet;
   slug: string;
   textMax: number;
+  /** Création montrée dans le harona. */
+  creation: CleCreation;
   prixCents: number;
   /** « Tasse, 15 000 Ar » */
   puce: string;
@@ -125,7 +128,7 @@ export function HaronaARemplir({ titre, objets, depart, currency, tousLesProduit
               {tousLesProduits}
             </Link>
           ) : premier ? (
-            <LienPrenom slug={premier.slug} textMax={premier.textMax} className={bouton}>
+            <LienPrenom slug={premier.slug} textMax={premier.textMax} idee={premier.creation} className={bouton}>
               {dedans.length === 1 ? premier.seul : premier.commencer}
             </LienPrenom>
           ) : (

@@ -99,22 +99,21 @@ test("le stock a baissé et l'administrateur expédie la commande", async ({ pag
 
 test("sous le seuil de gratuité, le total change avec la zone de livraison", async ({ page }) => {
   const check = watchErrors(page);
-  await page.goto("/products/tasse-en-gres-vato");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await page.goto("/products/cafe-en-grains-des-hautes-terres");
+  await page.getByRole("button", { name: /^Mettre dans mon harona/ }).click();
   await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.goto("/cart");
   // Dans le panier, la livraison n'est pas encore connue : il annonce le total avec la zone la moins chère.
   await expect(page.getByText("Avec la livraison")).toBeVisible();
-  await expect(page.getByText("dès 15 000 Ar")).toBeVisible();
+  await expect(page.getByText("dès 21 000 Ar")).toBeVisible();
   await page.goto("/checkout");
-  // 12 000 Ar + 3 000 Ar pour Antananarivo ville, proposée par défaut.
+  // 18 000 Ar + 3 000 Ar pour Antananarivo ville, proposée par défaut.
   const total = page.locator("dd[aria-live]");
-  await expect(total).toHaveText("15 000 Ar");
+  await expect(total).toHaveText("21 000 Ar");
   await page.getByRole("radio", { name: /Autres localités/ }).check();
-  await expect(total).toHaveText("27 000 Ar");
-  // Chaque zone annonce sa date promise.
-  const zones = page.getByRole("group", { name: "Zone de livraison" }).locator("label");
-  expect(await zones.count()).toBeGreaterThan(1);
-  for (const zone of await zones.all()) await expect(zone).toContainText(/Vers le \S+ \d+ \S+/);
+  await expect(total).toHaveText("33 000 Ar");
+  // Chaque zone annonce sa date et son tarif.
+  const zones = page.getByRole("group", { name: "Zone de livraison" }).getByRole("radio");
+  for (const zone of await zones.all()) await expect(zone).toHaveAccessibleName(/\sVers le\s\p{L}+\s\d+(er)?\s\p{L}+\s[\d\s]+Ar$/u);
   check();
 });

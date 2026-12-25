@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getTranslations } from "next-intl/server";
@@ -8,21 +8,34 @@ import { HautSimple } from "@/components/fiche/haut-simple";
 import { Suite } from "@/components/fiche/suite";
 import { WishlistButton } from "@/components/store/wishlist-button";
 import { getUser } from "@/lib/auth";
+import { creationDuPanier } from "@/lib/cart";
 import { cardInclude, ratingOf, visibleProductWhere, wishedIds } from "@/lib/catalog";
 import { REVENUE_STATUSES } from "@/lib/constants";
-import { customizerOptions } from "@/lib/customization";
 import { db } from "@/lib/db";
+import { produitEtabli } from "@/lib/etabli/produit";
 import { ficheInclude } from "@/lib/fiche";
 import { produitsParObjet } from "@/lib/home";
 import { CATEGORY_FIELDS, localize, PRODUCT_FIELDS } from "@/lib/localize";
 import { catalogPath, jsonLdScript, openGraphBase, pageAlternates, schemaPrice, siteBase } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
-import { withStockColors } from "@/lib/variant-choice";
 
 const getProduct = cache((slug: string) => db.product.findFirst({ where: { AND: [visibleProductWhere(), { slug }] }, include: ficheInclude }));
 
 /** La tasse à personnaliser en vente, s'il y en a une. */
 const tasseEnVente = async () => produitsParObjet(await db.product.findMany({ where: { AND: [visibleProductWhere(), { customTemplate: "mug", stock: { gt: 0 } }] } })).tasse;
+
+/** Autres objets de L'établi : une entrée par produit en vente, pour passer de l'un à l'autre sans rien recharger. */
+const objetsPersonnalisables = (locale: string) =>
+  db.product
+    .findMany({
+      where: { AND: [visibleProductWhere(), { customTemplate: { not: "" } }] },
+      include: { translations: true, printAreas: true, variants: { orderBy: { position: "asc" }, select: { id: true, label: true, color: true, stock: true } } },
+      orderBy: [{ featured: "desc" }, { createdAt: "asc" }, { id: "asc" }],
+    })
+    .then((lignes) => lignes.flatMap((p) => produitEtabli(localize(p, locale, PRODUCT_FIELDS)) ?? []));
+
+/** Le clavier d'un téléphone réduit la page au lieu de la recouvrir : le prix et le bouton de L'établi restent visibles. */
+export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; locale: string }> }): Promise<Metadata> {
   const { slug, locale } = await params;
@@ -42,22 +55,23 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string; locale: string }>; searchParams: Promise<{ perso?: string | string[] }> }) {
+export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string; locale: string }>; searchParams: Promise<{ perso?: string | string[]; idee?: string | string[]; creation?: string | string[] }> }) {
   const { slug, locale } = await params;
   const raw = await getProduct(slug);
   if (!raw) notFound();
   // Un champ non traduit reste en français : jamais de trou sur la fiche.
   const product = localize(raw, locale, PRODUCT_FIELDS);
   const category = localize(raw.category, locale, CATEGORY_FIELDS);
-  const custom = withStockColors(customizerOptions(product), product.variants);
+  const etabli = produitEtabli(product);
 
-  const [settings, user, zones, t, tasse] = await Promise.all([
+  const [settings, user, zones, t, tasse, objets] = await Promise.all([
     getSettings(),
     getUser(),
     db.shippingZone.findMany({ where: { active: true }, orderBy: [{ position: "asc" }, { name: "asc" }] }),
     getTranslations("product"),
     // Un article épuisé ne partira pas avec la tasse.
-    custom || product.stock === 0 ? undefined : tasseEnVente(),
+    etabli || product.stock === 0 ? undefined : tasseEnVente(),
+    etabli ? objetsPersonnalisables(locale) : [],
   ]);
   const [related, wished, purchased] = await Promise.all([
     db.product.findMany({ where: { AND: [visibleProductWhere(), { categoryId: product.categoryId, id: { not: product.id } }] }, include: cardInclude, take: 4, orderBy: { featured: "desc" } }),
@@ -71,7 +85,10 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   const { currency } = settings;
   const rating = ratingOf(product.reviews);
   const average = new Intl.NumberFormat(locale === "en" ? "en-GB" : "fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rating.average);
-  const { perso } = await searchParams;
+  const demande = await searchParams;
+  const [perso, idee, creation] = [demande.perso, demande.idee, demande.creation].map((v) => (typeof v === "string" ? v : ""));
+  // « Modifier », dans le panier : la création se rouvre dans L'établi.
+  const reprise = etabli && creation ? await creationDuPanier(creation, etabli.id) : null;
   const haut = {
     product,
     category,
@@ -119,11 +136,16 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
 
   return (
     <>
-      {custom ? <HautPersonnalisable {...haut} custom={custom} perso={typeof perso === "string" ? perso : ""} /> : <HautSimple {...haut} />}
+      {etabli ? (
+        <HautPersonnalisable {...haut} etabli={etabli} produits={objets.some((o) => o.id === etabli.id) ? objets : [etabli, ...objets]} perso={perso} idee={idee} creation={reprise ? creation : ""} reprise={reprise} />
+      ) : (
+        <HautSimple {...haut} />
+      )}
       {tasse && <AvecUneTasse tasse={tasse} />}
       <Suite
         // Même largeur que le haut de la page.
-        cadre={custom ? "container-page" : "mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10"}
+        cadre="mx-auto w-full max-w-[1440px] px-4 sm:px-6 lg:px-10"
+        descriptif={!etabli}
         product={product}
         average={average}
         related={related}

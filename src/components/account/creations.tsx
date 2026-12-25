@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { creationsDe } from "./donnees";
 import { useTranslations } from "next-intl";
 import { Section, tailles } from "@/components/home/section";
@@ -10,7 +11,11 @@ type CreationAffichee = Awaited<ReturnType<typeof creationsDe>>[number];
 function Carte({ creation: c }: { creation: CreationAffichee }) {
   return (
     <>
-      <Photo src={c.image} sizes={tailles(250, "200px")} className="rounded-[28px]" />
+      {c.image && c.detoure ? (
+        <Image src={c.image} alt="" width={600} height={600} sizes={tailles(250, "200px")} className="aspect-square w-full object-contain object-bottom" />
+      ) : (
+        <Photo src={c.image} sizes={tailles(250, "200px")} className="rounded-[28px]" />
+      )}
       <b className="mt-3 block text-[1.0625rem] leading-snug font-bold break-words underline-offset-4 group-hover:underline">{c.titre}</b>
       {c.objet && <span className="mt-0.5 block leading-snug break-words">{c.objet}</span>}
     </>

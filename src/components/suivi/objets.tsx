@@ -3,7 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Photo } from "@/components/account/photo";
 import { tailles } from "@/components/home/section";
 import { CustomSummary } from "@/components/store/custom-summary";
-import { describeDesign } from "@/lib/customization";
+import { decrireArticle } from "@/lib/etabli/commande";
 import { formatPrice } from "@/lib/format";
 import type { CommandeVisible } from "@/lib/order-access";
 import { formatDe } from "@/lib/suivi";
@@ -22,7 +22,7 @@ export function Objets({ order, currency }: { order: CommandeVisible; currency: 
     <div role="region" aria-label={t("items")} tabIndex={0} className="relative -mx-4 overflow-x-auto px-4 py-1.5 focus-visible:outline-offset-[-3px] focus-visible:shadow-none sm:-mx-6 sm:px-6 lg:mx-0 lg:overflow-visible lg:px-0">
       <ul className="flex w-max gap-6.5 lg:w-auto lg:flex-wrap lg:gap-x-[3.4cqw] lg:gap-y-12">
         {order.items.map((item) => {
-          const custom = describeDesign(item.customization);
+          const custom = decrireArticle(item.customization);
           const variante = variantLine(tk, item.variantLabel, stockColorName(item.variantColor, colorName));
           return (
             <li key={item.id} className="w-56 shrink-0 text-center leading-snug lg:w-[19.44cqw]">

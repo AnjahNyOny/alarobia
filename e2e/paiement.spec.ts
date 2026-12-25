@@ -123,8 +123,8 @@ test("réglages : un numéro du mauvais réseau est refusé, un opérateur sans 
   await expect(page.getByLabel("Numéro MVola")).toHaveValue("038 11 222 33");
   await expect(page.getByLabel("Numéro Airtel Money")).toHaveValue("");
 
-  await page.goto("/fr/products/tasse-en-gres-vato");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await page.goto("/fr/products/cafe-en-grains-des-hautes-terres");
+  await page.getByRole("button", { name: /^Mettre dans mon harona/ }).click();
   await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.goto("/fr/checkout");
   await expect(page.getByRole("radio", { name: /MVola/ })).toBeVisible();

@@ -42,7 +42,7 @@ export default async function CartPage() {
   ]);
   const prix = (cents: number) => formatPrice(cents, settings.currency, locale);
   const vide = cart.lines.length === 0;
-  const mot = motDuPanier(user?.name, cart.lines.flatMap((l) => l.custom?.texts ?? []));
+  const mot = motDuPanier(user?.name, cart.lines.flatMap((l) => (l.custom ? ("textes" in l.custom ? l.custom.textes : l.custom.texts) : [])));
   const aPayer = cart.subtotalCents - cart.discountCents;
   const livraison = zones.length > 0 ? Math.min(...zones.map((z) => shippingCost(z, aPayer, settings.freeShippingThresholdCents))) : null;
   const objets = aProposer(produits, cart.lines.map((l) => l.product.customTemplate));

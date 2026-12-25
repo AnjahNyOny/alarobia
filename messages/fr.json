@@ -780,56 +780,10 @@
       "image": "avec image",
       "images": "{count} images"
     },
-    "tabs": {
-      "label": "Voir le produit",
-      "photos": "Photos",
-      "custom": "Personnaliser"
-    },
-    "alt": "Aperçu de votre {name}, {side}",
-    "dragHint": "Faites glisser un texte ou une image directement sur l'objet pour le placer.",
-    "emptyHint": "Écrivez un texte ou ajoutez une image pour personnaliser cet article.",
-    "zoneGuide": "Zone",
-    "expandPreview": "Agrandir l'aperçu",
-    "collapsePreview": "Réduire l'aperçu",
-    "tools": {
-      "label": "Outils de personnalisation",
-      "text": "Texte",
-      "images": "Images",
-      "color": "Couleur"
-    },
-    "invite": {
-      "title": "Mettez-y votre nom",
-      "text": "Devant, arrière, textes, images, couleurs : personnalisez cet article en direct. {surcharge} par face imprimée.",
-      "textFree": "Devant, arrière, textes, images, couleurs : personnalisez cet article en direct."
-    },
-    "side": "Face à personnaliser",
-    "sideIndependent": "Devant et arrière indépendants",
     "sides": {
       "front": "Devant",
       "back": "Arrière",
       "both": "Devant et arrière"
-    },
-    "objectColor": "Couleur de l'objet",
-    "customColor": "Palette libre",
-    "resetColor": "Blanc d'origine",
-    "text": "Votre texte",
-    "textAdd": "Ajouter un texte",
-    "textLayerN": "Texte {n}",
-    "textRemove": "Retirer ce texte",
-    "textPlaceholder": "Un prénom, un mot…",
-    "counter": "{count} / {max}",
-    "font": "Polices",
-    "fontSample": "Alarobia",
-    "fontSearch": "Chercher une police…",
-    "fontCategories": {
-      "all": "Toutes",
-      "classic": "Classiques",
-      "calligraphy": "Calligraphie",
-      "exotic": "Exotiques",
-      "street": "Street",
-      "gothic": "Gothique",
-      "retro": "Rétro",
-      "futuristic": "Futuriste"
     },
     "fonts": {
       "enseigne": "Enseigne",
@@ -837,44 +791,6 @@
       "classique": "Classique",
       "manuscrite": "Manuscrite"
     },
-    "ink": "Couleur du texte",
-    "lowContrastHint": "Cette couleur est proche de celle de l'objet : pensez à ajouter un contour pour la rendre bien lisible.",
-    "stroke": "Contour du texte",
-    "strokeNone": "Aucun",
-    "strokeWidth": "Épaisseur",
-    "textSize": "Taille du texte",
-    "textX": "Gauche, droite",
-    "textY": "Haut, bas",
-    "rotation": "Rotation",
-    "resetRotation": "Remettre à 0°",
-    "image": "Vos images",
-    "imageAdd": "Ajouter une image",
-    "imageAddMore": "Ajouter une autre image",
-    "imageCount": "{count} / {max}",
-    "imageLayerN": "Image {n}",
-    "extraImageRate": "+ {amount} / image suppl.",
-    "imageReplace": "Changer d'image",
-    "imageRemove": "Retirer",
-    "imageSending": "Envoi en cours…",
-    "imageYours": "Votre image",
-    "imageHint": "Ajoutez une ou plusieurs photos ou logos (JPG, PNG, WebP). Vous pouvez ensuite enlever l'arrière-plan en un clic.",
-    "imageSize": "Taille de l'image",
-    "imageX": "Gauche, droite",
-    "imageY": "Haut, bas",
-    "bgTitle": "Supprimer l'arrière-plan",
-    "bgSolid": "Fond uni (instantané)",
-    "bgAi": "Détourage IA",
-    "bgAiWorking": "Détourage IA… {percent} %",
-    "bgRestore": "Original",
-    "bgTolerance": "Tolérance",
-    "bgHint": "« Fond uni » efface un fond blanc ou uni instantanément. « Détourage IA » découpe automatiquement toute photo.",
-    "bgRemoved": "Arrière-plan supprimé.",
-    "bgError": "Impossible de retirer l'arrière-plan de cette image. Essayez l'autre mode ou une autre tolérance.",
-    "surcharge": "Avec l'impression ({surcharge})",
-    "surchargeTwoSides": "Impression devant + arrière ({surcharge})",
-    "surchargeExtraImages": "{count, plural, one {# image supplémentaire} other {# images supplémentaires}} ({amount})",
-    "noReturn": "Un article imprimé à votre demande n'est ni repris ni échangé. Vérifiez l'orthographe avant de commander.",
-    "backToPhotos": "Revenir aux photos",
     "upload": {
       "missing": "Aucune image reçue. Choisissez un fichier et réessayez.",
       "tooLarge": "Cette image dépasse 4 Mo. Choisissez-en une plus légère.",
@@ -883,16 +799,396 @@
       "dimensions": "Cette image est trop grande. Elle ne doit pas dépasser 4096 pixels de côté.",
       "rate": "Trop d'envois en peu de temps. Réessayez dans quelques minutes.",
       "network": "L'envoi n'a pas abouti. Vérifiez votre connexion et réessayez."
+    }
+  },
+  "creation": {
+    "resume": {
+      "label": "Personnalisé : {details}",
+      "devant": {
+        "impression": "devant imprimé",
+        "broderie": "devant brodé",
+        "mixte": "devant brodé avec photo imprimée"
+      },
+      "dos": {
+        "impression": "dos imprimé",
+        "broderie": "dos brodé",
+        "mixte": "dos brodé avec photo imprimée"
+      },
+      "tressage": {
+        "rose": "tressage rose",
+        "bleu": "tressage bleu",
+        "vert": "tressage vert",
+        "lilas": "tressage lilas",
+        "feu": "tressage feu"
+      },
+      "texte": "« {texte} »",
+      "photos": "{nombre, plural, one {# photo} other {# photos}}",
+      "dessins": "{nombre, plural, one {# dessin} other {# dessins}}"
     },
-    "errors": {
-      "rate": "Trop d'ajouts en peu de temps. Réessayez dans quelques minutes.",
-      "color": "Cette couleur n'est pas valide.",
-      "colorMismatch": "Cette couleur ne correspond pas à l'article choisi. Choisissez à nouveau la couleur.",
-      "textTooLong": "Le texte est trop long pour cet article.",
-      "image": "L'image n'a pas été retrouvée. Envoyez-la de nouveau.",
-      "tooManyImages": "Trop d'images sur cet article.",
-      "empty": "Ajoutez un texte ou une image avant de mettre au panier.",
-      "files": "L'aperçu n'a pas pu être enregistré. Réessayez."
+    "erreurs": {
+      "debit": "Trop d'ajouts en peu de temps. Réessayez dans quelques minutes.",
+      "illisible": "Votre création n'a pas pu être lue. Rechargez la page et réessayez.",
+      "vide": "Ajoutez un texte, une photo, un dessin ou un tressage avant de mettre au panier.",
+      "technique": "Cette technique n'est plus proposée sur cet objet. Choisissez-en une autre.",
+      "texte": "Cet objet ne prend pas de texte. Retirez-le pour continuer.",
+      "texteTropLong": "Un texte est trop long pour cet objet. Raccourcissez-le.",
+      "photo": "Cet objet ne prend pas de photo. Retirez-la pour continuer.",
+      "tropDeTextes": "Il y a trop de textes sur une face. Retirez-en un.",
+      "tropDePhotos": "Il y a trop de photos sur cet objet. Retirez-en une.",
+      "couleur": "Cette couleur n'est plus proposée. Choisissez-en une autre.",
+      "couleurCase": "Cette couleur ne correspond pas à l'article choisi. Choisissez à nouveau la couleur.",
+      "dos": "Cet objet n'a qu'une face. Retirez ce qui est au dos.",
+      "photoPerdue": "Une photo n'a pas été retrouvée. Envoyez-la de nouveau.",
+      "fichiers": "L'aperçu n'a pas pu être enregistré. Réessayez.",
+      "prix": "Le prix a changé : cet objet coûte maintenant {prix}. Vérifiez, puis ajoutez-le de nouveau.",
+      "plafond": "Cet objet dépasse {montant}, le maximum pour une commande en ligne. Réduisez la broderie ou contactez-nous."
+    },
+    "formes": {
+      "coeur": "Cœur",
+      "etoile": "Étoile",
+      "cercle": "Cercle",
+      "fleur": "Fleur",
+      "soleil": "Soleil",
+      "eclair": "Éclair",
+      "nuage": "Nuage",
+      "losange": "Losange",
+      "bulle": "Bulle",
+      "couronne": "Couronne",
+      "carre": "Carré",
+      "arche": "Arche",
+      "badge": "Badge",
+      "vague": "Vague"
+    },
+    "dessins": {
+      "harona": "Harona",
+      "taxi": "Taxi-be",
+      "zebu": "Zébu",
+      "gateau": "Gâteau",
+      "anneaux": "Alliances",
+      "ballon": "Ballon",
+      "papillon": "Papillon",
+      "orchidee": "Orchidée",
+      "couchant": "Coucher de soleil",
+      "letchi": "Letchis"
+    }
+  },
+  "etabli": {
+    "exemple": "Votre texte",
+    "prenomRepli": "Prénom",
+    "onglets": {
+      "label": "Outils",
+      "idees": "Idées",
+      "texte": "Texte",
+      "photo": "Photo",
+      "dessin": "Dessin",
+      "forme": "Forme",
+      "tressage": "Tressage",
+      "objet": "Objet",
+      "taille": "Taille",
+      "combien": "Combien"
+    },
+    "scene": {
+      "vue": "{nom}, {face, select, dos {le dos} other {le devant}}, comme il sera",
+      "cadre": "{nom} : flèches pour le déplacer, plus et moins pour sa taille",
+      "zone": "Votre dessin se pose ici",
+      "zoneCm": "Votre dessin se pose ici, sur {l} × {h} cm",
+      "zoneDos": "Rien au dos pour l’instant",
+      "echec": "L’aperçu n’a pas pu se charger. Vérifiez votre connexion.",
+      "reessayer": "Réessayer"
+    },
+    "faces": {
+      "label": "Côté",
+      "devant": "Devant",
+      "dos": "Dos",
+      "une": "Une seule face à personnaliser",
+      "uneCourt": "Une seule face"
+    },
+    "technique": {
+      "label": "Fabrication",
+      "impression": "Imprimé",
+      "broderie": "Brodé",
+      "tressage": "Tressé"
+    },
+    "gestes": {
+      "annuler": "Annuler",
+      "annulerLong": "Annuler le dernier changement",
+      "plusPetit": "Plus petit",
+      "plusGrand": "Plus grand",
+      "copier": "Copier",
+      "retirer": "Retirer",
+      "avancer": "Passer devant",
+      "policePrecedente": "Police précédente",
+      "policeSuivante": "Police suivante"
+    },
+    "calques": {
+      "label": "Ce qu’il y a sur l’objet",
+      "photo": "Photo",
+      "vide": "Texte vide",
+      "aRevoir": "{nom}, à revoir"
+    },
+    "idees": {
+      "pourQui": "C’est pour qui ?",
+      "champ": "Un prénom",
+      "lead": "Touchez une idée, puis changez les mots, les couleurs, les dessins.",
+      "dada": "Dada cool",
+      "royal": "Couronne",
+      "taxi": "Taxi-be",
+      "equipe": "Équipe",
+      "mariage": "Mariage",
+      "gateau": "Anniversaire",
+      "letchi": "Letchis",
+      "zebu": "Zébu",
+      "tiako": "Tiako ianao",
+      "nosybe": "Nosy Be",
+      "joueur": "Joueur 1",
+      "orchidee": "Orchidée",
+      "harona": "Harona",
+      "papillon": "Papillon",
+      "foot": "Ballon",
+      "tresse": "Tressage rose",
+      "tresseb": "Tressage bleu"
+    },
+    "dos": {
+      "titre": "Le dos est libre",
+      "texte": "Un dessin au dos ajoute {prix}.",
+      "texteDes": "Un dessin au dos ajoute au moins {prix}.",
+      "copier": "Copier le devant"
+    },
+    "texte": {
+      "lead": "Un prénom, une date, une blague de famille.",
+      "ajouter": "Ajouter un texte",
+      "champ": "Votre texte",
+      "reste": "{reste, plural, =0 {(c’est le maximum)} one {(encore # signe)} other {(encore # signes)}}",
+      "police": "Police"
+    },
+    "polices": {
+      "enseigne": "Enseigne",
+      "groovy": "Groovy",
+      "tropical": "Tropicale",
+      "festival": "Festival",
+      "calligraphie": "Calligraphie",
+      "manuscrite": "Manuscrite",
+      "bd": "Bande dessinée",
+      "marqueur": "Marqueur",
+      "western": "Western",
+      "bulles": "Bulles",
+      "disco": "Disco",
+      "pixel": "Pixel",
+      "gothique": "Gothique",
+      "affiche": "Affiche",
+      "ronde": "Ronde",
+      "cyber": "Futur"
+    },
+    "photo": {
+      "choisir": "Choisir une photo",
+      "changer": "Changer de photo",
+      "envoi": "Envoi de la photo…",
+      "lead": "Un visage, un animal, un dessin d’enfant.",
+      "decoupe": "Découpe",
+      "sansFond": "Sans le fond",
+      "detourage": "On retire le fond…",
+      "detourageEchec": "Le fond n’a pas pu être retiré. Essayez avec une autre photo."
+    },
+    "dessin": {
+      "choisir": "Choisissez, il se pose sur l’objet",
+      "autre": "Touchez pour en ajouter un autre",
+      "uneCouleur": "Une seule couleur"
+    },
+    "reglages": {
+      "couleur": "Couleur",
+      "contour": "Contour",
+      "taille": "Taille",
+      "rotation": "Rotation",
+      "arrondi": "Arrondi",
+      "aucun": "Aucun",
+      "libre": "Couleur libre",
+      "cm": "{n} cm"
+    },
+    "encres": {
+      "noir": "Noir",
+      "blanc": "Blanc",
+      "orange": "Orange",
+      "rose": "Rose vif",
+      "jaune": "Jaune",
+      "vert": "Vert",
+      "bleu": "Bleu",
+      "violet": "Violet",
+      "brun": "Brun",
+      "ciel": "Bleu ciel"
+    },
+    "tressage": {
+      "lead": "Le tressage du harona, sur tout l’objet. Il passe sous vos textes et vos dessins.",
+      "sans": "Sans tressage",
+      "rose": "Rose",
+      "bleu": "Bleu",
+      "vert": "Vert",
+      "lilas": "Lilas",
+      "feu": "Rouge feu"
+    },
+    "objet": {
+      "titre": "Objet",
+      "couleur": "Couleur de l’objet",
+      "epuisee": "{couleur}, épuisé",
+      "pasBrode": "Imprimé, pas brodé",
+      "pasBrodeTexte": "Cet objet ne se brode pas. Votre dessin sera imprimé ici.",
+      "uneFace": "{objet, select, tasse {La tasse} casquette {La casquette} gourde {La gourde} coque {La coque} tablier {Le tablier} tapis {Le tapis} sacDos {Le sac à dos} carnet {Le carnet} bougie {La bougie} plaque {La plaque} portefeuille {Le portefeuille} cleUsb {La clé USB} other {Cet objet}} n’a qu’une face",
+      "uneFaceTexte": "Votre dessin du dos ne peut pas suivre. Il reste gardé si vous revenez {objet, select, tshirt {au T-shirt} tote {au sac} coussin {au coussin} body {au body} short {au short} sweat {au sweat} polo {au polo} sacCordons {au sac à cordons} porteCles {au porte-clés} other {à l’objet d’avant}}.",
+      "garder": "Garder le devant",
+      "dosDevant": "Mettre le dos devant",
+      "revenir": "Revenir {objet, select, tshirt {au T-shirt} tote {au sac} coussin {au coussin} body {au body} short {au short} sweat {au sweat} polo {au polo} sacCordons {au sac à cordons} porteCles {au porte-clés} other {à l’objet d’avant}}"
+    },
+    "taille": {
+      "label": "Taille",
+      "epuise": "Épuisé",
+      "manque": "Il manque la taille",
+      "manqueTexte": "Choisissez-la pour continuer.",
+      "guide": "Largeur {l} cm, longueur {h} cm",
+      "large": "<b>{n} cm</b> de large",
+      "long": "<b>{n} cm</b> de long",
+      "mesurer": "Posez à plat un T-shirt qui vous va, mesurez-le, et comparez.",
+      "surface": "Surface à personnaliser : <b>{l} sur {h} cm</b>",
+      "surfaceTaille": "Surface à personnaliser en {taille} : <b>{l} sur {h} cm</b>",
+      "combien": "Combien ?",
+      "combienTaille": "Combien, dans cette taille ?",
+      "moins": "Un de moins",
+      "plus": "Un de plus",
+      "reste": "Il en reste {n}.",
+      "groupe": "Pour une équipe, une famille, une classe",
+      "groupeTexte": "Le même dessin, avec un nom et une taille pour chacun. Écrivez-nous, on vous répond avec le prix.",
+      "groupeTexteSans": "Le même dessin, avec un nom pour chacun. Écrivez-nous, on vous répond avec le prix.",
+      "groupeBouton": "Nous écrire pour un groupe"
+    },
+    "alertes": {
+      "photoPetite": {
+        "titre": "Photo trop petite",
+        "texte": "Elle fait {px} pixels de {cote, select, haut {haut} other {large}}. Elle reste nette jusqu’à {net} cm, et vous la demandez à {voulu} cm."
+      },
+      "photoImprimee": {
+        "titre": "La photo sera imprimée",
+        "texte": "Une photo ne se brode pas. Le reste de votre dessin, lui, sera brodé."
+      },
+      "texteLong": {
+        "titre": "Texte trop long",
+        "texte": "Les lettres feraient {mm} mm de haut. Il en faut {min} pour {fait, select, brode {bien les broder} other {qu’on les lise}}.{court, select, oui { Raccourcissez-le un peu.} other {}}"
+      },
+      "lettresPetites": {
+        "titre": "Lettres trop petites",
+        "texte": "Les lettres feraient {mm} mm de haut. Il en faut {min} pour {fait, select, brode {bien les broder} other {qu’on les lise}}."
+      },
+      "depasse": {
+        "titre": "Le texte dépasse",
+        "texte": "Ce qui sort de la zone sera coupé."
+      },
+      "surTressage": {
+        "titre": "On le lira mal",
+        "texte": "Le tressage passe derrière les lettres. Un contour les détache."
+      },
+      "illisible": {
+        "titre": "On le lira mal",
+        "texte": "Les lettres ont presque la couleur de l’objet."
+      },
+      "exemple": {
+        "titre": "Il reste un texte d’exemple",
+        "texte": "« Votre texte » ne sera pas fabriqué. Écrivez le vôtre, ou retirez-le."
+      },
+      "prenom": {
+        "titre": "Il manque le prénom",
+        "texte": "Votre dessin attend un prénom. Écrivez-le, ou retirez ce texte."
+      },
+      "tropDeSignes": {
+        "titre": "Texte trop long",
+        "texte": "Cet objet prend {max} signes au plus. Raccourcissez-le."
+      },
+      "refuse": {
+        "titre": "{genre, select, photo {Pas de photo ici} texte {Pas de texte ici} other {Pas de dessin ici}}",
+        "texte": "Cet objet ne le prend pas. Retirez-le pour continuer."
+      }
+    },
+    "remedes": {
+      "reduire": "Réduire à {net} cm",
+      "autrePhoto": "Choisir une autre photo",
+      "deuxLignes": "Mettre sur deux lignes",
+      "imprimer": "Imprimer au lieu de broder",
+      "agrandir": "Agrandir juste assez",
+      "recentrer": "Recentrer",
+      "cerner": "Ajouter un contour",
+      "enNoir": "Mettre en noir",
+      "enBlanc": "Mettre en blanc"
+    },
+    "relire": {
+      "titre": "Relisez bien",
+      "lead": "On {fait, select, brode {brode} tresse {tresse} other {imprime}} exactement ce qui est écrit ici, accents compris.",
+      "leadSans": "Regardez bien l’objet : on le fabrique comme il est montré ici.",
+      "corriger": "Corriger",
+      "objet": "Objet",
+      "tressage": "Tressage",
+      "tressageValeur": "{nom}, sur tout l’objet",
+      "fabrication": "Fabrication",
+      "deuxFaces": "{fait}, devant et dos",
+      "devantSeul": "{fait}, devant seulement",
+      "dosSeul": "{fait}, dos seulement",
+      "taille": "Taille",
+      "tailleValeur": "{taille}, {n, plural, one {# pièce} other {# pièces}}",
+      "quantite": "Quantité",
+      "chezVous": "Chez vous",
+      "vers": "Vers le {date}",
+      "changer": "Changer",
+      "changerQuoi": "Changer : {quoi}",
+      "nonRepris": "Fait à votre nom, il ne peut être ni repris ni échangé, sauf défaut de notre part."
+    },
+    "prix": {
+      "titre": "Le prix",
+      "titrePiece": "Le prix d’une pièce",
+      "tressage": "Tressage",
+      "impression": "Impression{face, select, devant { devant} dos { au dos} other {}}",
+      "photo": "Photo imprimée{face, select, devant { devant} dos { au dos} other {}}",
+      "broderie": "Broderie{face, select, devant { devant} dos { au dos} other {}}",
+      "fil": "{cm2} cm² de fil",
+      "couleursFil": "{n, plural, one {# couleur de fil} other {# couleurs de fil}}",
+      "photos": "{n, plural, one {Une photo de plus} other {# photos de plus}}",
+      "enPlus": "+ {prix}",
+      "pieces": "{n} pièces",
+      "comprend": "La broderie comprend {cm2} cm² de fil et {n, plural, one {# couleur} other {# couleurs}}.",
+      "detail": "{nom} {prix}",
+      "detailPlus": "{nom} {prix}, {quoi, select, broderie {broderie} tressage {tressage} mixte {tressage et broderie} tressageImpression {tressage et impression} impressionBroderie {impression et broderie} tout {tressage, impression et broderie} other {impression}}{faces, select, deux { devant et dos} other {}} {plus}",
+      "detailNombre": "{n} × {prix}",
+      "detailFil": "{cm2} cm² de fil, {n, plural, one {# couleur} other {# couleurs}}",
+      "calcul": "Calcul du prix…",
+      "jour": "Chez vous vers le {date}, à {zone}",
+      "jourCourt": "À {zone} vers le {date}"
+    },
+    "suite": {
+      "vide": "Posez d’abord un dessin",
+      "texte": "Écrivez d’abord votre texte",
+      "face": "Choisissez la face à garder",
+      "taille": "Choisir la taille",
+      "relire": "Relire ma création",
+      "modifier": "Modifier",
+      "telQuel": "Commander tel quel",
+      "telQuelCourt": "Tel quel",
+      "mettre": "Mettre dans mon harona",
+      "mettreCourt": "Dans mon harona",
+      "envoi": "On prépare votre dessin…",
+      "epuise": "Épuisé"
+    },
+    "erreurs": {
+      "titre": "Ce n’est pas encore dans votre harona",
+      "apercu": "Votre dessin n’a pas pu être préparé. Vérifiez votre connexion et réessayez."
+    },
+    "meme": {
+      "titre": "Le même dessin sur…",
+      "lead": "Il vous suit d’un objet à l’autre. Changez-le là-haut, il change ici.",
+      "passer": "Passer à l’objet : {nom}"
+    },
+    "bande": {
+      "chezVous": "Chez vous {jour}",
+      "fait": "{technique, select, broderie {Brodé} tressage {Tressé} other {Imprimé}} en {jours}, il arrive vers le {date} à {zone}, pour {prix}.",
+      "faitOffert": "{technique, select, broderie {Brodé} tressage {Tressé} other {Imprimé}} en {jours}, il arrive vers le {date} à {zone}, livraison offerte.",
+      "autre": "{technique, select, broderie {Brodé} tressage {Tressé} other {Imprimé}}, comptez {jours} de fabrication, donc vers le {date}.",
+      "jours": "{max, plural, one {# jour} other {# jours}}",
+      "joursEntre": "{min} à {max} jours",
+      "refait": "Si le prénom est mal écrit de notre fait, on le refait.",
+      "ailleurs": "Voir la livraison partout ailleurs"
     }
   },
   "admin": {
@@ -1032,14 +1328,13 @@
       "threadColorPrice": "Par couleur en plus",
       "threadExample": "Un grand dessin, 250 cm² de fil en 5 couleurs, coûte <b>{price}</b> au client.",
       "threadIncomplete": "Remplissez ces montants pour voir un exemple de prix.",
-      "later": "Aujourd'hui, vos clients ne peuvent choisir que l'impression. La broderie et le tressage leur seront proposés avec le nouvel outil de personnalisation ; vous pouvez déjà les régler.",
-      "laterNoPrint": "Sans impression, l'objet se vend tel quel en attendant.",
+      "embroideryArea": "La broderie n'est proposée à vos clients que si la surface imprimable de chaque taille est saisie : son prix en dépend.",
       "image": "Photos du client",
       "imageHint": "Une comprise, puis par photo",
       "text": "Textes",
       "textHint": "Prénom, message, numéro",
       "textMax": "Caractères",
-      "daysNote": "Les jours de fabrication s'ajouteront à ceux de la livraison dans la date promise au client, avec le nouvel outil."
+      "daysNote": "La date montrée pendant la personnalisation compte ces jours de fabrication. Celle de la commande ne les compte pas encore."
     },
     "category": {
       "name": "Nom",
@@ -1206,6 +1501,29 @@
         "downloadImage": "Image du client",
         "downloadImageN": "Image {n} ({side})"
       },
+      "creation": {
+        "surface": "Surface imprimable",
+        "surfaceTaille": "{largeur} × {hauteur} cm",
+        "surfaceInconnue": "Non mesurée au moment de la commande",
+        "tressage": "Tressage",
+        "technique": "Technique",
+        "techniques": {
+          "impression": "Impression",
+          "broderie": "Broderie",
+          "mixte": "Broderie, photos imprimées"
+        },
+        "texte": "Texte",
+        "contour": "Contour",
+        "formes": "Formes et dessins",
+        "sesCouleurs": "ses couleurs",
+        "photos": "Photos",
+        "photoForme": "Photo {n}, découpée : {forme}",
+        "photoLibre": "Photo {n}, entière",
+        "large": "{largeur} cm de large",
+        "fil": "Fil",
+        "filDetail": "{cm2} cm² en {couleurs, plural, one {# couleur} other {# couleurs}}",
+        "sansFichier": "Tressage seul : aucun fichier à imprimer."
+      },
       "gift": "Cadeau",
       "giftSecret": "Ne pas dire de qui ça vient.",
       "giftNoPrices": "Aucun prix dans le colis : ni facture, ni étiquette.",
@@ -1252,7 +1570,7 @@
       "save": "Enregistrer"
     },
     "orders": {
-      "toPrint": "{count, plural, one {# article à imprimer} other {# articles à imprimer}}",
+      "toPrint": "{count, plural, one {# article à fabriquer} other {# articles à fabriquer}}",
       "metaTitle": "Commandes",
       "title": "Commandes",
       "description": "Suivez, expédiez et remboursez les commandes.",

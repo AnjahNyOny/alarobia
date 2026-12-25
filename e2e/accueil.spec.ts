@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { createDb } from "../src/lib/db";
 import { formatPrice } from "../src/lib/format";
 import { E2E_DATABASE_URL } from "./database";
+import { attendrePeint, champTexte, etabli, onglet } from "./etabli";
 import { expectFocusShown, tabTo, watchErrors } from "./helpers";
 
 // L'accueil : le harona qu'on remplit, les techniques, les idées, et tout ce qui vient de la base.
@@ -28,7 +29,7 @@ test("harona : cocher et décocher un objet change ce qu'il contient, le total e
   await expect(shirt).toHaveCount(0);
   const total = hero(page).locator("[aria-live=polite]");
   await expect(total).toHaveText("5 objets avec votre création : 151 000 Ar");
-  await expect(hero(page).getByRole("link", { name: "Commencer par la tasse" })).toHaveAttribute("href", "/fr/products/tasse-en-gres-vato?perso=Miora");
+  await expect(hero(page).getByRole("link", { name: "Commencer par la tasse" })).toHaveAttribute("href", "/fr/products/tasse-en-gres-vato?perso=Miora&idee=photo");
 
   await chip(page, "T-shirt").click();
   await expect(chip(page, "T-shirt")).toHaveAttribute("aria-pressed", "true");
@@ -39,11 +40,11 @@ test("harona : cocher et décocher un objet change ce qu'il contient, le total e
   await chip(page, "Tasse").click();
   await expect(hero(page).getByRole("img", { name: "Tasse personnalisée" })).toHaveCount(0);
   await expect(total).toHaveText("5 objets avec votre création : 166 000 Ar");
-  await expect(hero(page).getByRole("link", { name: "Commencer par le T-shirt" })).toHaveAttribute("href", "/fr/products/t-shirt-essentiel-blanc?perso=Miora");
+  await expect(hero(page).getByRole("link", { name: "Commencer par le T-shirt" })).toHaveAttribute("href", "/fr/products/t-shirt-essentiel-blanc?perso=Miora&idee=dada");
 
   for (const name of ["T-shirt", "Tote bag", "Casquette", "Coussin"]) await chip(page, name).click();
   await expect(total).toHaveText("1 objet avec votre création : 49 000 Ar");
-  await expect(hero(page).getByRole("link", { name: "Personnaliser la gourde, 49 000 Ar" })).toHaveAttribute("href", "/fr/products/gourde-isotherme-foret?perso=Miora");
+  await expect(hero(page).getByRole("link", { name: "Personnaliser la gourde, 49 000 Ar" })).toHaveAttribute("href", "/fr/products/gourde-isotherme-foret?perso=Miora&idee=debout2");
 
   // Plus rien : le bouton ne mène nulle part, il ramène aux puces.
   await chip(page, "Gourde").click();
@@ -74,20 +75,23 @@ test("le prénom suit jusqu'aux fiches : bouton, techniques et idées qui le por
   await page.getByLabel(FIELD).fill("  Zoé d'Ivato ");
   const perso = (href: string | null) => new URL(href!, "http://localhost").searchParams.get("perso");
   for (const link of [start, workshop, idea("Doux comme un letchi")]) await expect.poll(async () => perso(await link.getAttribute("href"))).toBe("Zoé d'Ivato");
-  // Une création sans prénom ouvre la fiche sans texte.
-  await expect(idea("Pour un papa qui assume")).toHaveAttribute("href", "/fr/products/t-shirt-essentiel-blanc");
+  // Une création sans prénom ouvre la fiche avec cette idée, sans prénom.
+  await expect(idea("Pour un papa qui assume")).toHaveAttribute("href", "/fr/products/t-shirt-essentiel-blanc?idee=dada");
 
-  // Champ vidé : le harona invite à écrire, les liens n'ont plus de texte.
+  // Champ vidé : le harona invite à écrire, les liens n'ont plus de prénom.
   await page.getByLabel(FIELD).fill("");
   await expect(hero(page).getByText("Votre nom", { exact: true })).toBeVisible();
-  await expect(start).toHaveAttribute("href", "/fr/products/tasse-en-gres-vato");
-  await expect(idea("Doux comme un letchi")).toHaveAttribute("href", "/fr/products/body-bebe-soa");
+  await expect(start).toHaveAttribute("href", "/fr/products/tasse-en-gres-vato?idee=photo");
+  await expect(idea("Doux comme un letchi")).toHaveAttribute("href", "/fr/products/body-bebe-soa?idee=letchi");
 
   await page.getByLabel(FIELD).fill("Fara");
   await idea("Doux comme un letchi").click();
-  await page.waitForURL("**/fr/products/body-bebe-soa?perso=Fara");
-  await expect(page.getByRole("tab", { name: "Personnaliser" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByLabel("Votre texte")).toHaveValue("Fara");
+  await page.waitForURL("**/fr/products/body-bebe-soa?perso=Fara&idee=letchi");
+  // L'idée est posée sur le body, avec ce prénom.
+  await attendrePeint(page);
+  await onglet(page, "Texte");
+  await expect(champTexte(page)).toHaveValue("Fara");
+  await expect(etabli(page).locator('[data-calque="dessin"]')).toHaveCount(4);
   check();
 });
 
@@ -103,12 +107,12 @@ test("techniques au clavier : une seule ouverte à la fois, l'exemple change, la
   const before = await height();
 
   await tabTo(page, words, { step: "techniques" });
-  for (const [name, key, detail, picture, slug] of [
-    ["Vos photos", "Enter", "Découpées en cœur", "Tasse personnalisée", "tasse-en-gres-vato"],
-    ["Des dessins", "Space", "Taxi-be, zébu, letchis", "Tote bag personnalisé", "tote-bag-en-coton-lamba"],
-    ["Des formes", "Enter", "Cœurs, éclairs", "Coussin personnalisé", "coussin-personnalise-fialana"],
-    ["De la broderie", "Space", "À partir de 5 000 Ar.", "Casquette personnalisée", "casquette-en-coton-masoandro"],
-    ["Un tressage", "Enter", "Le motif du harona", "Coussin personnalisé", "coussin-personnalise-fialana"],
+  for (const [name, key, detail, picture, slug, idee] of [
+    ["Vos photos", "Enter", "Découpées en cœur", "Tasse personnalisée", "tasse-en-gres-vato", "photo"],
+    ["Des dessins", "Space", "Taxi-be, zébu, letchis", "Tote bag personnalisé", "tote-bag-en-coton-lamba", "letchi"],
+    ["Des formes", "Enter", "Cœurs, éclairs", "Coussin personnalisé", "coussin-personnalise-fialana", "tiako"],
+    ["De la broderie", "Space", "À partir de 5 000 Ar.", "Casquette personnalisée", "casquette-en-coton-masoandro", "harona"],
+    ["Un tressage", "Enter", "Le motif du harona", "Coussin personnalisé", "coussin-personnalise-fialana", "tresse"],
   ]) {
     await page.keyboard.press("Tab");
     const button = techniques.getByRole("button", { name });
@@ -122,7 +126,7 @@ test("techniques au clavier : une seule ouverte à la fois, l'exemple change, la
     await expect(panel.locator("p:not([aria-hidden])")).toContainText(detail);
     await expect(panel.locator("p:not([aria-hidden])")).toBeVisible();
     await expect(techniques.getByRole("img")).toHaveAccessibleName(picture);
-    await expect(techniques.getByRole("link", { name: "Ouvrir l'atelier" })).toHaveAttribute("href", `/fr/products/${slug}?perso=Miora`);
+    await expect(techniques.getByRole("link", { name: "Ouvrir l'atelier" })).toHaveAttribute("href", `/fr/products/${slug}?perso=Miora&idee=${idee}`);
     expect(Math.abs((await height()) - before), `hauteur de la section, « ${name} » ouvert`).toBeLessThanOrEqual(1);
   }
 });
@@ -193,7 +197,7 @@ test("cadeaux, broderie, groupe et mercredi mènent où ils le disent", async ({
   const gifts = section(page, "offrir");
   await expect(gifts.getByRole("listitem")).toHaveCount(4);
   // Le prénom du cadeau, pas celui du champ.
-  await expect(gifts.getByRole("link", { name: "Pour Neny" })).toHaveAttribute("href", /\/fr\/products\/[a-z0-9-]+\?perso=Neny$/);
+  await expect(gifts.getByRole("link", { name: "Pour Neny" })).toHaveAttribute("href", /\/fr\/products\/[a-z0-9-]+\?perso=Neny&idee=tresse$/);
   // La page Offrir : depuis la section, et depuis l'en-tête (offrir-mercredi.spec.ts pour ce qu'elle contient).
   await expect(gifts.getByRole("link", { name: "Composer un harona à offrir" })).toHaveAttribute("href", "/fr/gifts");
   await expect(page.getByRole("banner").getByRole("link", { name: "Offrir", exact: true })).toHaveAttribute("href", "/fr/gifts");

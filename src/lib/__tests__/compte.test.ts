@@ -7,7 +7,12 @@ const article = (id: string, plus: Partial<{ name: string; imageUrl: string | nu
 
 describe("creationsDuClient", () => {
   it("prend le premier texte pour titre, et le nom de l'objet dessous", () => {
-    expect(creationsDuClient([{ items: [article("Miora")] }])).toEqual([{ id: "Miora", titre: "Miora", objet: "Tasse", image: "/uploads/Miora.jpg", productId: "p1" }]);
+    expect(creationsDuClient([{ items: [article("Miora")] }])).toEqual([{ id: "Miora", titre: "Miora", objet: "Tasse", image: "/uploads/Miora.jpg", detoure: false, productId: "p1" }]);
+  });
+  it("reconnaît une création de L'établi : son texte, et son aperçu détouré", () => {
+    const texte = { type: "texte", texte: "Soa", police: "groovy", couleur: "#ff5a36", taille: 30, x: 50, y: 50 };
+    const customization = JSON.stringify({ template: "mug", format: 2, couleur: "blanc", tressage: null, devant: { calques: [texte], broderie: false }, dos: { calques: [], broderie: false }, surface: null, fil: {}, printFront: null, printBack: null, previewBack: null });
+    expect(creationsDuClient([{ items: [{ ...article("Miora"), customization }] }])[0]).toMatchObject({ titre: "Soa", detoure: true });
   });
   it("prend le nom de l'objet pour titre quand la création n'a pas de texte", () => {
     expect(creationsDuClient([{ items: [article("a", { customization: dessin() })] }])[0]).toMatchObject({ titre: "Tasse", objet: null });

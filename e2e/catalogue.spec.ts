@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { attendrePeint, champTexte, onglet } from "./etabli";
 import { createDb } from "../src/lib/db";
 import { E2E_DATABASE_URL } from "./database";
 import { expectFocusShown, tabTo, watchErrors } from "./helpers";
@@ -30,7 +31,9 @@ test("vitrine : le prénom écrit suit jusqu'à la fiche, sauf pour une créatio
 
   await shirt.click();
   await page.waitForURL("**/fr/products/t-shirt-essentiel-blanc?perso=Tsiky");
-  await expect(page.getByLabel(/^Votre texte/).first()).toHaveValue("Tsiky");
+  await attendrePeint(page);
+  await onglet(page, "Texte");
+  await expect(champTexte(page)).toHaveValue("Tsiky");
   check();
 });
 

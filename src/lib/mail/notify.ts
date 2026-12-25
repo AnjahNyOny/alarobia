@@ -24,7 +24,7 @@ import { translateMail } from "./translate";
  */
 
 async function load(db: Db, orderId: string): Promise<{ order: MailOrder; settings: MailSettings } | null> {
-  const order = await db.order.findUnique({ where: { id: orderId }, include: { items: { select: { name: true, variantLabel: true, variantColor: true, quantity: true, priceCents: true } } } });
+  const order = await db.order.findUnique({ where: { id: orderId }, include: { items: { select: { name: true, variantLabel: true, variantColor: true, quantity: true, priceCents: true, customization: true } } } });
   if (!order) return null;
   return { order, settings: await loadSettings(db) };
 }

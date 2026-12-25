@@ -45,7 +45,7 @@ test("seuls les opérateurs dont le numéro est saisi sont annoncés", async ({ 
     await page.goto("/fr/about");
     await expect(page.getByText("Vous payez par MVola ou Airtel Money, ou en espèces quand le colis arrive.")).toBeVisible();
 
-    await page.goto("/fr/products/tasse-en-gres-vato");
+    await page.goto("/fr/products/cafe-en-grains-des-hautes-terres");
     await expect(page.getByText("Paiement par MVola ou Airtel Money, ou à la livraison.")).toBeVisible();
 
     // La liste se forme dans chaque langue.
@@ -74,8 +74,11 @@ test("sans numéro Mobile Money, seul le paiement à la livraison est annoncé",
     await expect(page.getByText("Vous payez en espèces, quand le colis arrive.")).toBeVisible();
     await expect(page.getByRole("main")).not.toContainText(operators);
 
-    await page.goto("/fr/products/tasse-en-gres-vato");
+    await page.goto("/fr/products/cafe-en-grains-des-hautes-terres");
     await expect(page.getByText("Paiement à la livraison.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("main")).not.toContainText(operators);
+    // L'établi ne parle pas du paiement.
+    await page.goto("/fr/products/tasse-en-gres-vato");
     await expect(page.getByRole("main")).not.toContainText(operators);
 
     await page.goto("/en");

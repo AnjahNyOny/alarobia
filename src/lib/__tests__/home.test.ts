@@ -100,6 +100,11 @@ describe("lienFiche", () => {
     expect(lienFiche("tasse", 3, "Miora")).toBe("/products/tasse?perso=Mio");
     expect(lienFiche("tasse", 2, "a👩‍👧b")).toBe(`/products/tasse?perso=${encodeURIComponent("a👩‍👧")}`);
   });
+
+  it("ouvre sur une idée précise, avec ou sans prénom", () => {
+    expect(lienFiche("tshirt", 20, "Miora", "taxi")).toBe("/products/tshirt?perso=Miora&idee=taxi");
+    expect(lienFiche("tshirt", 20, " ", "taxi")).toBe("/products/tshirt?idee=taxi");
+  });
 });
 
 describe("dateSiCommandeAujourdhui", () => {

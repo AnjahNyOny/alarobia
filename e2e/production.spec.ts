@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { attendrePeint, etabli, onglet, panneau } from "./etabli";
 import { expectSecurityHeaders, watchErrors } from "./helpers";
 
 /*
@@ -97,11 +98,12 @@ test("envoi d'une image sur la fiche de la tasse, puis relecture par /uploads/�
   });
   const check = watchErrors(page);
   await page.goto(`/fr${PRODUCT}`);
-  await page.getByRole("tab", { name: "Personnaliser" }).click();
+  await attendrePeint(page);
+  await onglet(page, "Photo");
   const png = await smallPng(page);
 
   const answered = page.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith("/api/customizer/upload"));
-  await page.getByLabel("Ajouter une image").setInputFiles({ name: "controle-en-ligne.png", mimeType: "image/png", buffer: png });
+  await panneau(page).getByLabel("Choisir une photo").setInputFiles({ name: "controle-en-ligne.png", mimeType: "image/png", buffer: png });
   const response = await answered;
   expect(response.status(), "envoi de l'image").toBe(200);
   const body = (await response.json()) as { name: string; url: string; width: number; height: number };
@@ -117,7 +119,9 @@ test("envoi d'une image sur la fiche de la tasse, puis relecture par /uploads/�
   expect(bytes.equals(sent), `${body.url} : mêmes octets que l'image envoyée (${sent.length} octets envoyés, ${bytes.length} servis)`).toBe(true);
   // En-tête PNG : largeur et hauteur aux octets 16 et 20, celles que la réponse de l'envoi annonce.
   expect({ width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }).toEqual({ width: body.width, height: body.height });
-  await expect(page.getByRole("img", { name: "Votre image" })).toHaveAttribute("src", body.url);
+  // La photo est posée sur la tasse, et ses découpes proposées avec elle.
+  await expect(etabli(page).locator('[data-calque="photo"]')).toHaveCount(1);
+  await expect(panneau(page).locator("image").first()).toHaveAttribute("href", body.url);
   check();
 });
 

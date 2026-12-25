@@ -177,6 +177,7 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
   - [x] 8.8b Accueil
   - [x] 8.8c (partie B) Catalogue, fiche sans personnalisation, Offrir, Ce mercredi
   - [x] 8.8c Partie C : connexion, compte, aide, « Qui sommes-nous », mentions, page introuvable
+  - [x] 8.8d (partie D) L'établi, l'outil de personnalisation
   - [x] 8.8e (partie E) Panier, commande, confirmation, suivi, option cadeau
   - [x] Suite, partie A : schéma commun et fiche produit de l'administration
   - [ ] Suite : voir « Suite de la phase 8 » dans `PLAN.md`
@@ -185,9 +186,9 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
 
 ## Points de vigilance (voir PLAN.md)
 
-- [x] 1. Téléphone sans WebGL : aperçu à plat et commande possible (test `e2e/personnalisation.spec.ts`, « téléphone sans WebGL »)
+- [x] 1. Téléphone sans WebGL : sans objet depuis L'établi, qui n'en a pas besoin
 - [x] 2. Image envoyée inadaptée : refus expliqué, par le serveur et sous le bouton d'envoi (tests `e2e/personnalisation.spec.ts` et `src/lib/__tests__/upload.test.ts`)
-- [x] 3. Texte de personnalisation inattendu : 200 caractères, mot trop long, émoji composé, apostrophes, espaces seuls, caractères invisibles (tests `src/lib/customizer/__tests__/layout.test.ts` et `src/lib/__tests__/customization.test.ts`)
+- [x] 3. Texte de personnalisation inattendu : 200 caractères, mot trop long, émoji composé, apostrophes, espaces seuls, caractères invisibles (tests `src/lib/etabli/__tests__/atelier.test.ts` et `src/lib/__tests__/customization.test.ts`)
 - [x] 4. Changement de langue en cours de commande : panier, code promo et saisie conservés (test `e2e/langues.spec.ts`)
 - [x] 5. Traduction de produit manquante : repli sur le français (test `e2e/langues.spec.ts`, fiche en malgache)
 - [x] 6. Gros montants en ariary à 320 px : cartes, fiche, panier, commande (3 langues) et tableaux du back-office (test `e2e/mobile-montants.spec.ts`)
@@ -860,3 +861,15 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Vérifié** sur le code réuni avec les parties B, C et le mot de passe oublié : lint et types propres, 1 178 tests unitaires, 217 parcours navigateur sur 217. Captures relues à 390 et 1440 px. Pas vérifié : envoi réel d'e-mails, `mesure-telephone.mjs`, le lien « Modifier » sur une vraie création (attend D).
 - **À savoir** : entre 1024 et 1400 px, le menu chevauche le bord du panneau blanc du panier. Les erreurs de la personne qui offre ne s'affichent qu'une fois les autres champs corrects. `errors.cartEmpty` et quelques avis disent encore « panier ».
 - **Malgache à relire** : `checkout`, `order`, nouvelles clés de `cart`, `gifts.mot`, `payment.{legend,mobileMoneyHint,cod*,submit}`, `errors.{giftPayment,giftMessageLong,orderNotFound,orderNumberInvalid,orderOtherAccount}`, `mail.{gift*,status.DELIVERED.body}`, `mail.vendor.{gift*,footerNoEmail}`, `admin.order.{gift*,writeTo,callTo,noEmail,makeBy,readyOn,shippedOn,deliveredOn}`, `admin.orders.{gift,searchPlaceholder}`.
+
+### 25/12/2026 : partie D, L'établi (8.8d)
+
+- **Écran** (`src/components/etabli/`) : il remplace l'ancien outil sur la fiche d'un produit personnalisable, d'après les maquettes. Idées, textes, photos, dessins, formes, tressage, devant et dos, imprimé ou brodé, taille, relecture, puis « Le même dessin sur… » les autres objets. L'ancien outil et ses photos (`public/mockups`) sont supprimés ; les commandes passées avec lui restent lisibles.
+- **Objets** : 13 photos détourées de plus, une par gabarit, et un dos pour le T-shirt, le short, le sweat et le polo.
+- **Prix** : la broderie se calcule sur la vraie surface de fil, avec le même calcul dans le navigateur et sur le serveur (écart avec le dessin : 1 % au plus sur les idées). Si le prix a changé entre-temps, l'ajout est refusé et le nouveau prix s'affiche. Tressage et impression d'une face : on paie le plus cher des deux ; la seconde face et la broderie s'ajoutent.
+- **Panier, commande, administration** : la création est enregistrée au format 2, figée dans la commande avec sa surface et son fil. Le vendeur voit chaque face, les textes exacts, les tailles réelles et télécharge les fichiers. Le nettoyage garde les photos des créations (test dédié). « Modifier » dans le panier rouvre la création et remplace sa ligne.
+- **À saisir par le propriétaire** : la surface imprimable de chaque taille. Sans elle, l'objet s'imprime mais ne se brode pas, et aucune alerte en centimètres ne s'affiche.
+- **Écarts avec les maquettes** : pas de liste de noms pour un groupe (l'encart ouvre un e-mail, comme sur l'accueil) ; pas de photo d'exemple ; les photos du vendeur ne sont plus montrées sur la fiche personnalisable.
+- **Poids** (téléphone) : fiche personnalisable 402 → 532 ko, dont 95 ko de polices Google (celles des idées affichées, attribution à confirmer) ; budgets à la mesure plus 5 %. Des vignettes fabriquées à l'avance pourraient l'alléger. Fiche simple inchangée.
+- **Vérifié** sur le code réuni avec les parties B, C, E et le mot de passe oublié : types, lint, 1 242 tests unitaires et 227 parcours navigateur (226 au premier passage ; le dernier visait deux lignes à la fois, test corrigé et repassé). Captures relues à 390 et 1440 px, et par le sous-agent de 320 à 1920 px. Pas vérifié : vrai téléphone, Safari et Firefox, `mesure-telephone.mjs`, détourage d'une photo au fond complexe.
+- **Malgache à relire** : tout l'espace `etabli`, `creation.*`, `admin.order.creation.*`, `admin.customization.{embroideryArea,daysNote}`, `admin.orders.toPrint`.

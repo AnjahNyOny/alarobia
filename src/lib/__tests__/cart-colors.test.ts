@@ -3,12 +3,10 @@ import type { Db } from "../db";
 import { createTestDatabase } from "@/test/database";
 import { addToCart } from "@/actions/cart";
 import { placeOrder } from "@/actions/checkout";
-import { addCustomized } from "@/actions/customizer";
 import { translateMail } from "../mail/translate";
 
 /*
- * Couleur en stock, de l'ajout au panier à la commande, contre une vraie base (schéma temporaire) : case refusée quand
- * sa couleur n'est pas celle du dessin, messages selon ce qui manque, couleur traduite et enregistrée.
+ * Couleur en stock, de l'ajout au panier à la commande, contre une vraie base (schéma temporaire) : messages selon ce qui manque, couleur traduite et enregistrée.
  */
 const test = vi.hoisted(() => ({ db: null as Db | null, locale: "fr", cookies: new Map<string, string>() }));
 
@@ -42,7 +40,6 @@ let database: ReturnType<typeof createTestDatabase>;
 let db: Db;
 let productId: string;
 let cell: (label: string, color: string) => string;
-const file = (n: number) => `perso-00000000-0000-4000-8000-00000000000${n}.png`;
 
 beforeAll(async () => {
   database = createTestDatabase("couleurs");
@@ -74,16 +71,6 @@ beforeEach(() => {
   test.locale = "fr";
 });
 
-const personalise = (variantId: string, color: string) =>
-  addCustomized({
-    productId,
-    variantId,
-    quantity: 1,
-    design: { side: "front", color, front: { texts: [{ id: "t", text: "Anjah" }], images: [] }, back: { texts: [], images: [] } },
-    preview: file(1),
-    print: file(2),
-  });
-
 describe("couleur en stock", () => {
   it("ajout sans case : dit qu'il manque la couleur et la taille", async () => {
     expect(await addToCart(productId, 1)).toEqual({ error: "Choisissez une couleur et une taille." });
@@ -93,21 +80,6 @@ describe("couleur en stock", () => {
     expect((await addToCart(productId, 1, cell("S", "jaune"))).message).toContain("T-shirt (S, Jaune)");
     test.locale = "en";
     expect((await addToCart(productId, 1, cell("S", "jaune"))).message).toContain("T-shirt (S, Yellow)");
-  });
-
-  it("refuse une case dont la couleur n'est pas celle du dessin", async () => {
-    expect(await personalise(cell("S", "jaune"), "noir")).toEqual({ error: translateMail("fr")("customizer.errors.colorMismatch") });
-    expect(await db.customization.count()).toBe(0);
-    expect((await personalise(cell("S", "jaune"), "jaune")).ok).toBe(true);
-  });
-
-  it("la ligne personnalisée tombe si sa case a changé de couleur", async () => {
-    const { getCart } = await import("../cart");
-    await personalise(cell("S", "noir"), "noir");
-    expect((await getCart()).lines).toHaveLength(1);
-    await db.productVariant.update({ where: { id: cell("S", "noir") }, data: { color: "bleu" } });
-    expect((await getCart()).lines).toHaveLength(0);
-    await db.productVariant.update({ where: { id: cell("S", "noir") }, data: { color: "noir" } });
   });
 
   it("la commande enregistre la clé de la couleur, et une rupture nomme la case", async () => {

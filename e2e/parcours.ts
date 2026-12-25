@@ -21,6 +21,7 @@ import frMessages from "../messages/fr.json";
 import mgMessages from "../messages/mg.json";
 import { createDb } from "../src/lib/db";
 import { E2E_DATABASE_URL } from "./database";
+import { attendrePeint, etabli, panneau, prix } from "./etabli";
 import { ADMIN, CLIENT, CART_ADD_TIMEOUT, paymentCard } from "./helpers";
 
 /** Base du serveur de test, pour ce que l'écran ne montre pas (la langue enregistrée avec une commande). */
@@ -62,11 +63,11 @@ function pattern(t: Translate, key: string, groups: Record<string, string>) {
 const ariary = (text: string) => Number(text.replace(/\D/g, "") || "0");
 const price = (ar: number, locale: Locale) => formatPrice(ar * 100, "MGA", locale);
 
-type CatalogEntry = { name: string; priceAr: number; variants?: { label: string; stock: number }[]; custom?: { colors: string[]; surchargeAr: number }; en?: { name?: string }; mg?: { name?: string } };
+type CatalogEntry = { name: string; priceAr: number; custom?: { colors: string[]; surchargeAr: number }; en?: { name?: string }; mg?: { name?: string } };
 function product(frenchName: string, locale: Locale) {
   const p = (products as unknown as CatalogEntry[]).find((candidate) => candidate.name === frenchName);
   if (!p) throw new Error(`produit absent du catalogue : ${frenchName}`);
-  return { name: (locale !== "fr" && p[locale]?.name) || p.name, slug: slugify(p.name), priceAr: p.priceAr, variants: p.variants, custom: p.custom };
+  return { name: (locale !== "fr" && p[locale]?.name) || p.name, slug: slugify(p.name), priceAr: p.priceAr, custom: p.custom };
 }
 function aisle(slug: string, locale: Locale) {
   const c = categories.find((candidate) => candidate.slug === slug)!;
@@ -286,9 +287,8 @@ async function checkoutTotals(page: Page, t: Translate) {
 
 // ── Parcours A : client sans compte, Mobile Money, puis le vendeur ───────────────────────────────────────────
 
-/** Bouton d'achat d'une fiche : celui d'un produit simple écrit le total, celui d'un produit personnalisable non. */
-const addButton = (page: Page, t: Translate, item: CatalogEntry, locale: Locale) =>
-  page.getByRole("button", { name: item.custom ? t("product.add") : t("fiche.achat.ajouter", { prix: price(item.priceAr, locale) }), exact: true });
+/** Bouton d'achat d'un produit vendu tel quel : il écrit le total. */
+const addButton = (page: Page, t: Translate, item: { priceAr: number }, locale: Locale) => page.getByRole("button", { name: t("fiche.achat.ajouter", { prix: price(item.priceAr, locale) }), exact: true });
 
 /** Un mot de la langue pour trouver le café par la recherche de l'en-tête. */
 const COFFEE_WORD: Record<Locale, string> = { fr: "café", en: "coffee", mg: "kafe" };
@@ -303,7 +303,7 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
   const mugUnitAr = mug.priceAr + mug.custom!.surchargeAr;
   const subtotalAr = coffee.priceAr + mugUnitAr;
   const side = t("customizer.sides.front");
-  const design = `${side}, ${t("customizer.summary.text", { text: firstName })}`;
+  const design = space(t("creation.resume.label", { details: `${t("creation.resume.devant.impression")}, ${t("creation.resume.texte", { texte: firstName })}` }));
   let number = "";
   let totalAr = 0;
   let merchantNumber = "";
@@ -354,20 +354,24 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(mug.name);
     await checkScreen(client, "fiche de la tasse");
 
-    await page.getByRole("tab", { name: t("customizer.tabs.custom"), exact: true }).click();
-    await expect(page.locator("[data-view]")).toBeVisible();
-    await page.getByLabel(`${t("customizer.text")} (${side})`, { exact: true }).fill(firstName);
-    await expect(page.getByRole("img", { name: `${t("customizer.alt", { name: mug.name, side })}, ${t("customizer.summary.text", { text: firstName })}`, exact: true })).toBeVisible();
-    // Le supplément d'impression et le prix final de la tasse, sur la même ligne.
-    const surcharge = page.getByText(t("customizer.surcharge", { surcharge: `+ ${price(mug.custom!.surchargeAr, locale)}` }), { exact: true });
-    await expect(surcharge).toBeVisible();
-    await expect(surcharge.locator("xpath=..")).toContainText(space(price(mugUnitAr, locale)));
-    await expect(page.getByText(t("customizer.noReturn"), { exact: true })).toBeVisible();
-    await checkScreen(client, "onglet Personnaliser, prénom saisi");
-
-    await addButton(page, t, mug, locale).click();
+    await attendrePeint(page);
+    const workbench = etabli(page);
+    await workbench.getByRole("tab", { name: t("etabli.onglets.texte"), exact: true }).click();
+    await panneau(page).getByRole("button", { name: t("etabli.texte.ajouter"), exact: true }).click();
+    await panneau(page).getByLabel(new RegExp(`^${escape(t("etabli.texte.champ"))}`)).fill(firstName);
+    // La tasse et son impression : le prix final, avant d'aller plus loin.
+    await expect(prix(page)).toHaveText(space(price(mugUnitAr, locale)));
+    await checkScreen(client, "L'établi, prénom écrit");
+    await workbench.getByRole("button", { name: t("etabli.suite.relire"), exact: true }).click();
+    const review = page.getByRole("region", { name: t("etabli.relire.titre"), exact: true });
+    await expect(review.getByText(firstName, { exact: true })).toBeVisible();
+    await expect(review.getByText(price(mug.custom!.surchargeAr, locale))).toBeVisible();
+    await expect(review.getByText(t("etabli.relire.nonRepris"), { exact: true })).toBeVisible();
+    await checkScreen(client, "L'établi, relecture");
+    // Le bouton est plus court sur un écran étroit.
+    await workbench.getByRole("button", { name: t(device === "mobile" ? "etabli.suite.mettreCourt" : "etabli.suite.mettre"), exact: true }).click();
     const drawer = page.getByRole("dialog", { name: t("cart.title") });
-    await expect(drawer.getByText(t("customizer.summary.label", { details: design }), { exact: true })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+    await expect(drawer.getByText(design, { exact: true })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
     await expect(drawer.getByRole("listitem")).toHaveCount(2);
     // L'aperçu dessiné remplace la photo du produit dans la ligne personnalisée.
     await expect(drawer.locator('img[src*="perso-"]')).toHaveCount(1);
@@ -382,7 +386,7 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
     const lines = page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("link", { name: new RegExp(`^(${escape(coffee.name)}|${escape(mug.name)})$`) }) });
     await expect(lines).toHaveCount(2);
     const mugLine = lines.filter({ hasText: mug.name });
-    await expect(mugLine.getByText(t("customizer.summary.label", { details: design }), { exact: true })).toBeVisible();
+    await expect(mugLine.getByText(design, { exact: true })).toBeVisible();
     await expect(mugLine.locator('img[src*="perso-"]')).toBeVisible();
     await expect(mugLine.getByText(price(mugUnitAr, locale), { exact: true })).toBeVisible();
     await expect(lines.filter({ hasText: coffee.name }).getByText(price(coffee.priceAr, locale), { exact: true })).toBeVisible();
@@ -443,7 +447,7 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
     await page.waitForURL(orderUrl);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("order.moment.aVerifier"));
     await expect(page.getByText(email)).toHaveCount(0);
-    await expect(page.getByText(t("customizer.summary.label", { details: design }), { exact: true })).toBeVisible();
+    await expect(page.getByText(design, { exact: true })).toBeVisible();
     await checkScreen(client, "suivi, paiement à vérifier");
   });
 
@@ -471,7 +475,7 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
       await expect(custom.getByRole("img", { name: t("admin.order.custom.preview", { template, side }), exact: true })).toBeVisible();
       await expect(custom.locator("[data-print-text]")).toHaveText(firstName);
       await expect(custom.getByText(template, { exact: true })).toBeVisible();
-      await expect(custom.getByText(t("customizer.fonts.enseigne"), { exact: true })).toBeVisible();
+      await expect(custom.getByRole("region", { name: side, exact: true }).getByText(t("admin.order.creation.techniques.impression"), { exact: true })).toBeVisible();
       await expect(custom.getByText(price(mugUnitAr, locale), { exact: true })).toBeVisible();
       const download = custom.getByRole("link", { name: t("admin.order.custom.downloadPrint"), exact: true });
       const printed = await vendorPage.request.get((await download.getAttribute("href"))!);
@@ -524,11 +528,11 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
 
 /**
  * Un favori différent par langue et par appareil : aucun parcours ne trouve le cœur déjà rempli par un autre, même si
- * l'un d'eux s'arrête avant de le retirer. Produits mis en avant (première page du catalogue), vendus tels quels.
+ * l'un d'eux s'arrête avant de le retirer. Produits vendus tels quels, sans taille : un objet à personnaliser passe par L'établi.
  */
 const FAVORITE: Record<Device, Record<Locale, string>> = {
-  ordinateur: { fr: "Carnet rigide Boky", en: "Écouteurs Pulse", mg: "Coque de téléphone Finday" },
-  mobile: { fr: "Casquette en coton Masoandro", en: "Coffret duo deux mugs", mg: "Polo en coton piqué Vohitra" },
+  ordinateur: { fr: "Casque Mono filaire", en: "Écouteurs Pulse", mg: "Lunettes de soleil Sorrente" },
+  mobile: { fr: "Montre Lisière 36", en: "Panier tressé Soa", mg: "Sérum Éclat à la vitamine C" },
 };
 
 export async function accountCashOnDelivery({ browser, page, locale, device }: { browser: Browser; page: Page; locale: Locale; device: Device }) {
@@ -557,6 +561,11 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
     await page.waitForURL(new RegExp(`/${locale}/products$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("boutique.titre"));
     await checkScreen(client, "catalogue");
+    // La vitrine ne montre que quelques objets vendus tels quels : on cherche celui-ci par son nom.
+    const search = await storeSearch(client, t);
+    await search.fill(favorite.name);
+    await search.press("Enter");
+    await page.waitForURL(new RegExp(`/${locale}/products\\?q=`));
     const heart = page.getByRole("button", { name: t("card.addWish", { name: favorite.name }), exact: true });
     // On attend la réponse de l'action : le cœur se remplit avant que la base ne soit écrite.
     await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && r.ok()), heart.click()]);
@@ -575,7 +584,6 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
     await page.waitForURL(new RegExp(`/${locale}/products/${favorite.slug}$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(favorite.name);
     await checkScreen(client, "fiche du favori");
-    if (favorite.variants?.length) await page.getByRole("radio", { name: favorite.variants[0].label, exact: true }).check();
     await addButton(page, t, favorite, locale).click();
     const drawer = page.getByRole("dialog", { name: t("cart.title") });
     await expect(drawer.getByRole("link", { name: favorite.name, exact: true })).toBeVisible({ timeout: CART_ADD_TIMEOUT });

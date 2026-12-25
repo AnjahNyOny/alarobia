@@ -97,7 +97,7 @@ export function CreationVivante({ objet, creation, couleur, nom: fixe, alt, size
         onLoad={() => setChargee(source)}
         onError={() => setEnEchec(source)}
       />
-      <canvas ref={canevas} role="img" aria-label={alt} className={cn("absolute inset-0 h-full w-full", !montreCanevas && "invisible")} />
+      <canvas ref={canevas} {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })} className={cn("absolute inset-0 h-full w-full", !montreCanevas && "invisible")} />
     </span>
   );
 }

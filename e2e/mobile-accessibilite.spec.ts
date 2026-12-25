@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, expectAccessible, login, CART_ADD_TIMEOUT } from "./helpers";
+import { adressePropre, ajouterCreation, etabli, onglet, ouvrirEtabli, relire } from "./etabli";
+import { ADMIN, expectAccessible, login } from "./helpers";
 
 // Même analyse axe qu'en `accessibilite.spec.ts`, sur téléphone (Pixel 7), plus la taille des cibles tactiles :
 // la règle `target-size` d'axe (WCAG 2.2, critère 2.5.8 : 24 × 24 px CSS, ou assez d'espace autour) n'est pas
@@ -31,17 +32,25 @@ test("boutique sur téléphone : écrans principaux et menu ouvert", async ({ pa
 
   await page.goto("/fr/products/tasse-en-gres-vato");
   await check(page, "fiche personnalisable");
-  await page.getByRole("tab", { name: "Personnaliser" }).click();
-  await expect(page.locator('[data-view="mockup"]')).toBeVisible();
-  await check(page, "fiche personnalisable, onglet Personnaliser");
 
-  await page.goto("/fr/products/sac-a-dos-transit");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await ajouterCreation(page, "sac-a-dos-transit");
   await page.goto("/fr/cart");
   await check(page, "panier rempli");
   await page.goto("/fr/checkout");
   await check(page, "commande");
+});
+
+test("L'établi sur téléphone : chaque onglet, le dos vide et la relecture", async ({ page }) => {
+  await adressePropre(page);
+  await ouvrirEtabli(page, "/fr/products/tote-bag-en-coton-lamba?perso=Anjah&idee=orchidee");
+  for (const nom of ["Idées", "Texte", "Photo", "Dessin", "Forme", "Objet", "Combien"]) {
+    await onglet(page, nom);
+    await check(page, `L'établi, onglet ${nom}`);
+  }
+  await etabli(page).getByRole("group", { name: "Côté" }).getByRole("button", { name: "Dos" }).click();
+  await check(page, "L'établi, dos vide");
+  await relire(page);
+  await check(page, "L'établi, relecture");
 });
 
 test("back-office sur téléphone : tableau de bord et menu ouvert", async ({ page }) => {

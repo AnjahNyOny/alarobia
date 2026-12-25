@@ -9,6 +9,7 @@ import { nomClient, telephoneClient } from "@/lib/commande";
 import { ORDER_STATUSES } from "@/lib/constants";
 import { isPrinted, readOrderDesign } from "@/lib/customization";
 import { db } from "@/lib/db";
+import { lireCreationCommandee } from "@/lib/etabli/commande";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { isMobileMoney, OPERATOR_NAME, paymentState } from "@/lib/payment";
 import { getSettings } from "@/lib/settings";
@@ -42,11 +43,11 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
     getLocale(),
   ]);
   const methodName = (method: string) => (isMobileMoney(method) ? OPERATOR_NAME[method] : method === "COD" ? tp("cod") : method);
-  // Objets à fabriquer : articles personnalisés portant un texte ou une image (un simple choix de couleur ne demande rien).
+  // Objets à fabriquer : créations de L'établi, et dessins de l'ancien outil portant un texte ou une image (un simple choix de couleur ne demande rien).
   const toPrint = (o: (typeof orders)[number]) =>
     o.items.reduce((sum, item) => {
       const custom = readOrderDesign(item.customization);
-      return custom && isPrinted(custom.design) ? sum + item.quantity : sum;
+      return lireCreationCommandee(item.customization) || (custom && isPrinted(custom.design)) ? sum + item.quantity : sum;
     }, 0);
   const countOf = (s: string) => counts.find((c) => c.status === s)?._count ?? 0;
   const href = (patch: Record<string, string | undefined>) => {

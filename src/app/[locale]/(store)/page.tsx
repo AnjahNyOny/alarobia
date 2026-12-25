@@ -122,6 +122,7 @@ export default async function HomePage() {
               cle: o.objet,
               slug: o.produit.slug,
               textMax: o.produit.customTextMax,
+              creation: o.creation,
               prixCents: o.prixCents,
               puce: `${t(`objets.${o.objet}.puce`)}, ${prix(o.prixCents)}`,
               commencer: t(`objets.${o.objet}.commencer`),
@@ -155,7 +156,7 @@ export default async function HomePage() {
                 cle: x.cle,
                 titre: t(`techniques.${x.cle}`),
                 detail: x.cle === "brode" ? t("techniques.brodeDetail", { prix: prixBroderie }) : t(`techniques.${x.cle}Detail`),
-                fiche: produit ? { slug: produit.slug, textMax: produit.customTextMax } : null,
+                fiche: produit ? { slug: produit.slug, textMax: produit.customTextMax, idee: x.creation } : null,
                 image: (
                   <div className="w-(--tel) lg:w-(--pc)" style={{ "--tel": `${telephone}px`, "--pc": `${(ordinateur / 14.4).toFixed(2)}cqw` } as React.CSSProperties}>
                     <Creation objet={x.objet} creation={x.creation} couleur={"couleur" in x ? x.couleur : undefined} alt={t(`objets.${x.objet}.alt`)} sizes={tailles(ordinateur, `${telephone}px`)} />
@@ -180,6 +181,7 @@ export default async function HomePage() {
             slug: i.produit.slug,
             // Une création sans prénom ouvre la fiche sans texte.
             textMax: suitLePrenom(i.creation) ? i.produit.customTextMax : 0,
+            creation: i.creation,
             x: i.x,
             y: i.y,
             largeur: i.largeur,
@@ -193,7 +195,7 @@ export default async function HomePage() {
           titre={t("offrir.titre")}
           texte={t("offrir.texte")}
           lien={tg("accueil")}
-          cadeaux={cartesCadeaux(cadeaux, { t, prix, href: ({ nom, objets: [premier] }) => lienFiche(premier.produit.slug, premier.produit.customTextMax, nom) })}
+          cadeaux={cartesCadeaux(cadeaux, { t, prix, href: ({ nom, objets: [premier] }) => lienFiche(premier.produit.slug, premier.produit.customTextMax, nom, premier.creation) })}
         />
       )}
 

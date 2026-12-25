@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { fillOrder, watchErrors, CART_ADD_TIMEOUT } from "./helpers";
+import { ajouterCreation } from "./etabli";
+import { fillOrder, watchErrors } from "./helpers";
 
 test("la racine redirige vers la langue du navigateur", async ({ browser }) => {
   for (const [locale, expected] of [["fr-FR", "/fr"], ["en-GB", "/en"], ["mg-MG", "/mg"], ["de-DE", "/fr"]] as const) {
@@ -39,9 +40,7 @@ test("une adresse inconnue affiche la page 404 de la boutique", async ({ page })
 });
 
 test("changer de langue pendant la commande conserve le panier, le code promo et la saisie", async ({ page }) => {
-  await page.goto("/fr/products/gourde-isotherme-foret");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await ajouterCreation(page, "gourde-isotherme-foret");
   await page.goto("/fr/cart");
   await page.getByText("J'ai un code promo").click();
   await page.getByLabel("Code promo").fill("BIENVENUE10");
@@ -68,6 +67,9 @@ test("changer de langue pendant la commande conserve le panier, le code promo et
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Halefa aiza?");
   await expect(page.getByText("Tavoahangy mitahiry hafanana Forêt")).toBeVisible();
   await expect(page.getByText(/BIENVENUE10/)).toBeVisible();
+  // Le détail de la création se lit dans le panier.
+  await page.goto("/mg/cart");
+  await expect(page.getByText("Namboarina manokana: anoloana vita fanontana, « Fara »")).toBeVisible();
 });
 
 test("les messages d'erreur suivent la langue de l'adresse", async ({ page }) => {
@@ -129,10 +131,9 @@ test("la recherche ignore les majuscules, en français et dans les traductions",
 test("fiche produit en malgache : texte traduit, caractéristiques en français faute de traduction, livraison par zone", async ({ page }) => {
   await page.goto("/mg/products/tasse-en-gres-vato");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Kaopy tanimanga Vato");
-  await expect(page.getByRole("button", { name: "Ampidiro ao anaty harona" })).toBeVisible();
-  const details = page.getByRole("region", { name: "Toetoetra" });
-  await expect(details.getByRole("listitem").first()).toHaveText("Grès émaillé, 30 cl");
-  const delivery = page.getByRole("region", { name: "Fanaterana" });
-  await expect(delivery.getByRole("listitem").first()).toContainText("Antananarivo renivohitra");
-  await expect(delivery.getByRole("listitem").first()).toContainText("3 000 Ar");
+  await expect(page.getByRole("button", { name: "Asio sary aloha" })).toBeVisible();
+  // Bande sous la scène : la description, les caractéristiques, puis la date et le prix de la première zone.
+  const bande = page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name: "Kaopy tanimanga Vato" }) });
+  await expect(bande.getByRole("listitem").first()).toHaveText("Grès émaillé, 30 cl");
+  await expect(bande).toContainText(/Antananarivo renivohitra.*3\s000\sAr/);
 });

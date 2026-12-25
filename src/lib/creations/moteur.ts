@@ -1,6 +1,6 @@
 import { CREATIONS, type Calque, type CalqueTexte, type CleCreation, type Creation } from "./creations";
 import { DESSINS, FORMES, TRESSAGES, type CleTressage, type Couche } from "./dessins";
-import { hauteurPour, OBJETS, type CleObjet, type Objet } from "./objets";
+import { hauteurPour, TOUS_OBJETS, vueDe, zoneUtile, type CleToutObjet, type FaceObjet } from "./objets";
 import { chargerPolices, policeCanevas, policesDe } from "./polices";
 
 /**
@@ -17,10 +17,16 @@ type Images = ReadonlyMap<string, HTMLImageElement>;
 /** Taille du dessin : largeur en pixels CSS, et pixels réels par pixel CSS (1 par défaut). */
 export type Sortie = { largeur: number; densite?: number };
 export type Demande = {
-  objet: CleObjet;
+  objet: CleToutObjet;
+  face?: FaceObjet;
+  /** Hauteur sur largeur de la surface imprimable mesurée par le vendeur ; à défaut, celle de la photo. */
+  rapport?: number;
   /** Une création du site, ou une création composée par un client. */
   creation: CleCreation | Creation;
-  /** Prénom écrit à la place des « @ ». L'appelant fournit le texte de repli (« Votre nom ») : vide, rien n'est écrit. */
+  /**
+   * Prénom écrit à la place des « @ ». L'appelant fournit le texte de repli (« Votre nom ») : vide, rien n'est écrit.
+   * Absent : le texte est celui d'un client, un « @ » y est une lettre comme une autre.
+   */
   nom?: string;
   /** Couleur de l'objet, en hexadécimal ; blanc par défaut. */
   couleur?: string;
@@ -58,7 +64,7 @@ function chargerImage(source: string): Promise<HTMLImageElement> {
   return chargement;
 }
 
-async function preparer(creation: Creation, nom: string, autres: string[] = []): Promise<Images> {
+async function preparer(creation: Creation, nom: Nom, autres: string[] = []): Promise<Images> {
   const sources = [...new Set([...autres, ...creation.calques.flatMap((c) => (c.type === "photo" ? [c.source] : []))])];
   const textes = creation.calques.flatMap((c) => (c.type === "texte" ? [ecrit(c, nom)] : [])).join("");
   const [chargees] = await Promise.all([Promise.all(sources.map(chargerImage)), chargerPolices(policesDe(creation), textes)]);
@@ -89,15 +95,17 @@ function cheminCouche(couche: Couche): Path2D {
   return trace;
 }
 
-const ecrit = (calque: CalqueTexte, nom: string) => calque.texte.replaceAll("@", nom.trim()).trim();
+type Nom = string | undefined;
+// Une fonction : dans une chaîne de remplacement, « $& » écrit par un visiteur serait interprété.
+const ecrit = (calque: CalqueTexte, nom: Nom) => (nom === undefined ? calque.texte : calque.texte.replaceAll("@", () => nom.trim())).trim();
 
 let mesure: CanvasRenderingContext2D | undefined;
 
 /** Place d'un calque dans la zone d'impression : centre, taille et rotation, en pixels de la zone. */
-export type Boite = { cx: number; cy: number; largeur: number; hauteur: number; rotation: number };
+export type Boite = { cx: number; cy: number; largeur: number; hauteur: number; rotation: number; /** Corps d'un texte, une fois réduit à la place qu'il a. */ corps?: number };
 type BoiteTexte = Boite & { corps: number; mot: string; montee: number; descente: number };
 
-function boiteTexte(calque: CalqueTexte, L: number, H: number, nom: string): BoiteTexte {
+function boiteTexte(calque: CalqueTexte, L: number, H: number, nom: Nom): BoiteTexte {
   mesure ??= toile(1, 1).g;
   mesure.font = policeCanevas(calque.police, 100);
   const mot = ecrit(calque, nom);
@@ -115,7 +123,7 @@ function boiteTexte(calque: CalqueTexte, L: number, H: number, nom: string): Boi
 }
 
 /** Boîte d'un calque dans une zone `L` × `H`. `image` : celle d'une photo « libre », pour ses proportions. */
-export function boite(calque: Calque, L: number, H: number, nom: string, image?: HTMLImageElement): Boite {
+export function boite(calque: Calque, L: number, H: number, nom: Nom, image?: { width: number; height: number }): Boite {
   if (calque.type === "texte") return boiteTexte(calque, L, H, nom);
   const largeur = (L * calque.taille) / 100;
   const hauteur = calque.type === "photo" && calque.decoupe === "libre" && image ? (largeur * image.height) / image.width : largeur;
@@ -157,7 +165,7 @@ function dessinerTexte(g: CanvasRenderingContext2D, calque: CalqueTexte, b: Boit
   ecrire((t, x, y) => g.fillText(t, x, y));
 }
 
-function dessinerCalque(g: CanvasRenderingContext2D, calque: Calque, L: number, H: number, nom: string, chargees: Images) {
+function dessinerCalque(g: CanvasRenderingContext2D, calque: Calque, L: number, H: number, nom: Nom, chargees: Images) {
   const image = calque.type === "photo" ? chargees.get(calque.source) : undefined;
   const b = calque.type === "texte" ? boiteTexte(calque, L, H, nom) : boite(calque, L, H, nom, image);
   g.save();
@@ -295,11 +303,12 @@ function imprimer(source: HTMLCanvasElement, photo: HTMLImageElement): HTMLCanva
 
 // ---------------------------------------------------------------- Dessin complet
 
-function composer({ objet: cle, nom = "", couleur }: Demande, creation: Creation, L: number, chargees: Images): HTMLCanvasElement {
-  const objet: Objet = OBJETS[cle];
-  const photo = chargees.get(objet.image);
-  if (!photo) throw new Error(`Image introuvable : ${objet.image}`);
-  const { canvas, g } = toile(L, hauteurPour(cle, L));
+function composer({ objet: cle, face, rapport, nom, couleur }: Demande, creation: Creation, L: number, chargees: Images): HTMLCanvasElement {
+  const objet = TOUS_OBJETS[cle];
+  const { image: adresse } = vueDe(cle, face);
+  const photo = chargees.get(adresse);
+  if (!photo) throw new Error(`Image introuvable : ${adresse}`);
+  const { canvas, g } = toile(L, hauteurPour(cle, L, face));
   const H = canvas.height;
   g.drawImage(photo, 0, 0, L, H);
 
@@ -331,7 +340,7 @@ function composer({ objet: cle, nom = "", couleur }: Demande, creation: Creation
   const { tressage } = creation;
   if (tressage && !objet.fixe) teinter((t) => tresser(t, L, H, tressage, Math.max(4, L * (objet.maille ?? 0.024))));
 
-  const [zx, zy, zl, zh] = objet.zone;
+  const [zx, zy, zl, zh] = zoneUtile(cle, face, rapport);
   const zone = { x: zx * L, y: zy * H, l: zl * L, h: zh * H };
   const fil = Math.max(1.5, zone.l / (objet.fil ?? 120));
   const poser = (calques: readonly Calque[], brode: boolean) => {
@@ -372,7 +381,7 @@ const derniers = new WeakMap<HTMLCanvasElement, symbol>();
  * Prépare images et polices, puis pose le dessin d'un seul coup : jusque-là, le canevas garde le précédent.
  * Renvoie `false` si une demande plus récente sur le même canevas l'a remplacé.
  */
-async function poserSur(canvas: HTMLCanvasElement, creation: Creation, nom: string, autres: string[], composerImage: (chargees: Images) => HTMLCanvasElement) {
+async function poserSur(canvas: HTMLCanvasElement, creation: Creation, nom: Nom, autres: string[], composerImage: (chargees: Images) => HTMLCanvasElement) {
   const jeton = Symbol();
   derniers.set(canvas, jeton);
   const chargees = await preparer(creation, nom, autres);
@@ -390,11 +399,11 @@ const pixels = ({ largeur, densite = 1 }: Sortie) => Math.max(1, Math.round(larg
 /** Peint un objet avec sa création. Rejette si une image ou une police manque ; le canevas n'est alors pas touché. */
 export function peindre(canvas: HTMLCanvasElement, demande: Demande, sortie: Sortie): Promise<boolean> {
   const creation = resoudre(demande.creation);
-  return poserSur(canvas, creation, demande.nom ?? "", [OBJETS[demande.objet].image], (chargees) => composer(demande, creation, pixels(sortie), chargees));
+  return poserSur(canvas, creation, demande.nom, [vueDe(demande.objet, demande.face).image], (chargees) => composer(demande, creation, pixels(sortie), chargees));
 }
 
 /** Peint une création seule, sans objet, dans un carré (gros plan de broderie, vignette). */
-export function peindreSeule(canvas: HTMLCanvasElement, { creation: demandee, nom = "" }: Omit<Demande, "objet" | "couleur">, sortie: Sortie): Promise<boolean> {
+export function peindreSeule(canvas: HTMLCanvasElement, { creation: demandee, nom }: Pick<Demande, "creation" | "nom">, sortie: Sortie): Promise<boolean> {
   const creation = resoudre(demandee);
   return poserSur(canvas, creation, nom, [], (chargees) => {
     const c = pixels(sortie);
@@ -409,3 +418,18 @@ export function peindreSeule(canvas: HTMLCanvasElement, { creation: demandee, no
     return final.canvas;
   });
 }
+
+/**
+ * Le dessin d'une face seul, à plat et sur fond transparent : le fichier que le vendeur imprime ou donne à broder.
+ * Ni matière, ni fil, ni courbe : ce sont des effets de l'aperçu. `largeur` et `hauteur` en pixels.
+ */
+export function peindreImpression(canvas: HTMLCanvasElement, creation: Creation, { largeur, hauteur }: { largeur: number; hauteur: number }): Promise<boolean> {
+  return poserSur(canvas, creation, undefined, [], (chargees) => {
+    const t = toile(largeur, hauteur);
+    for (const calque of creation.calques) dessinerCalque(t.g, calque, t.canvas.width, t.canvas.height, undefined, chargees);
+    return t.canvas;
+  });
+}
+
+/** Prépare les polices et photos d'une création, pour mesurer ses calques avec `boite` avant de la peindre. */
+export const preparerCreation = (creation: Creation) => preparer(creation, undefined);

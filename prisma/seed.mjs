@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { customers as customerSeeds, promoCodes, settings, shippingZones } from "./catalog.mjs";
-import { writeCatalog, writeShippingZones } from "./write-catalog.mjs";
+import { demoAreas, writeCatalog, writeShippingZones } from "./write-catalog.mjs";
 
 const db = new PrismaClient();
 
@@ -155,7 +155,20 @@ async function main() {
     }
   }
 
+  await writeDemoSettings(created);
+
   console.log(`Base initialisée : ${created.length} produits, ${customers.length} clients, ${seq - 1000} commandes.`);
+}
+
+/** Ce que le vendeur règle lui-même en production : surfaces mesurées, et un stock par couleur sur la casquette. */
+async function writeDemoSettings(created) {
+  for (const p of created) {
+    const areas = demoAreas(p.customTemplate, p.variants.map((v) => v.label));
+    if (areas.length) await db.printArea.createMany({ data: areas.map((a) => ({ productId: p.id, ...a })) });
+  }
+  const cap = created.find((p) => p.customTemplate === "cap");
+  const cells = [["blanc", 8], ["jaune", 5], ["bleu", 0]].map(([color, stock], position) => ({ label: "", color, stock, position }));
+  await db.product.update({ where: { id: cap.id }, data: { stock: cells.reduce((sum, c) => sum + c.stock, 0), variants: { create: cells } } });
 }
 
 main().finally(() => db.$disconnect());

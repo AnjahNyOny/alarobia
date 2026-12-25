@@ -11,6 +11,7 @@ export const ficheInclude = {
   translations: true,
   images: { orderBy: { position: "asc" } },
   variants: { orderBy: { position: "asc" }, select: { id: true, label: true, color: true, stock: true } },
+  printAreas: true,
   reviews: { where: { status: "PUBLISHED" }, orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } },
 } satisfies Prisma.ProductInclude;
 

@@ -84,6 +84,23 @@
   size-adjust: 93.2%;
 }
 
+/* Hauteurs de L'établi : petit téléphone, clavier ouvert, clavier ouvert sur un petit téléphone. */
+@custom-variant bas {
+  @container etabli (max-height: 40rem) {
+    @slot;
+  }
+}
+@custom-variant court {
+  @container etabli (max-height: 31rem) {
+    @slot;
+  }
+}
+@custom-variant tres-court {
+  @container etabli (max-height: 27rem) {
+    @slot;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

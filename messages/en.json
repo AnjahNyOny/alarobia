@@ -780,56 +780,10 @@
       "image": "with image",
       "images": "{count} images"
     },
-    "tabs": {
-      "label": "View the product",
-      "photos": "Photos",
-      "custom": "Personalise"
-    },
-    "alt": "Preview of your {name}, {side}",
-    "dragHint": "Drag any text or image directly on the item to position it.",
-    "emptyHint": "Write some text or add an image to personalise this item.",
-    "zoneGuide": "Area",
-    "expandPreview": "Expand preview",
-    "collapsePreview": "Shrink preview",
-    "tools": {
-      "label": "Personalisation tools",
-      "text": "Text",
-      "images": "Images",
-      "color": "Colour"
-    },
-    "invite": {
-      "title": "Put your name on it",
-      "text": "Front, back, texts, images, colours: personalise this item live. {surcharge} per printed side.",
-      "textFree": "Front, back, texts, images, colours: personalise this item live."
-    },
-    "side": "Side to personalise",
-    "sideIndependent": "Independent front and back",
     "sides": {
       "front": "Front",
       "back": "Back",
       "both": "Front and back"
-    },
-    "objectColor": "Item colour",
-    "customColor": "Custom palette",
-    "resetColor": "Original white",
-    "text": "Your text",
-    "textAdd": "Add text",
-    "textLayerN": "Text {n}",
-    "textRemove": "Remove text",
-    "textPlaceholder": "A name, a word…",
-    "counter": "{count} / {max}",
-    "font": "Fonts",
-    "fontSample": "Alarobia",
-    "fontSearch": "Search fonts…",
-    "fontCategories": {
-      "all": "All",
-      "classic": "Classic",
-      "calligraphy": "Calligraphy",
-      "exotic": "Exotic",
-      "street": "Street",
-      "gothic": "Gothic",
-      "retro": "Retro",
-      "futuristic": "Futuristic"
     },
     "fonts": {
       "enseigne": "Sign",
@@ -837,44 +791,6 @@
       "classique": "Classic",
       "manuscrite": "Handwritten"
     },
-    "ink": "Text colour",
-    "lowContrastHint": "This colour is close to the item colour: consider adding an outline for better legibility.",
-    "stroke": "Text outline",
-    "strokeNone": "None",
-    "strokeWidth": "Thickness",
-    "textSize": "Text size",
-    "textX": "Left, right",
-    "textY": "Text height",
-    "rotation": "Rotation",
-    "resetRotation": "Reset to 0°",
-    "image": "Your images",
-    "imageAdd": "Add an image",
-    "imageAddMore": "Add another image",
-    "imageCount": "{count} / {max}",
-    "imageLayerN": "Image {n}",
-    "extraImageRate": "+ {amount} / extra image",
-    "imageReplace": "Change image",
-    "imageRemove": "Remove",
-    "imageSending": "Sending…",
-    "imageYours": "Your image",
-    "imageHint": "Add one or more photos or logos (JPG, PNG, WebP). You can remove the background in one click.",
-    "imageSize": "Image size",
-    "imageX": "Left, right",
-    "imageY": "Up, down",
-    "bgTitle": "Remove background",
-    "bgSolid": "Solid bg (instant)",
-    "bgAi": "AI cutout",
-    "bgAiWorking": "AI cutout… {percent}%",
-    "bgRestore": "Original",
-    "bgTolerance": "Tolerance",
-    "bgHint": "“Solid bg” removes a white or uniform background instantly. “AI cutout” cuts out any photo automatically.",
-    "bgRemoved": "Background removed.",
-    "bgError": "Could not remove the background from this image. Try the other mode or adjust tolerance.",
-    "surcharge": "With printing ({surcharge})",
-    "surchargeTwoSides": "Front + back printing ({surcharge})",
-    "surchargeExtraImages": "{count, plural, one {# extra image} other {# extra images}} ({amount})",
-    "noReturn": "An item printed to your order cannot be returned or exchanged. Check the spelling before ordering.",
-    "backToPhotos": "Back to photos",
     "upload": {
       "missing": "No image received. Choose a file and try again.",
       "tooLarge": "This image is over 4 MB. Choose a lighter one.",
@@ -883,16 +799,396 @@
       "dimensions": "This image is too large. It must not exceed 4096 pixels on a side.",
       "rate": "Too many uploads in a short time. Try again in a few minutes.",
       "network": "The upload did not go through. Check your connection and try again."
+    }
+  },
+  "creation": {
+    "resume": {
+      "label": "Personalised: {details}",
+      "devant": {
+        "impression": "front printed",
+        "broderie": "front embroidered",
+        "mixte": "front embroidered with printed photo"
+      },
+      "dos": {
+        "impression": "back printed",
+        "broderie": "back embroidered",
+        "mixte": "back embroidered with printed photo"
+      },
+      "tressage": {
+        "rose": "pink weave",
+        "bleu": "blue weave",
+        "vert": "green weave",
+        "lilas": "lilac weave",
+        "feu": "fire weave"
+      },
+      "texte": "“{texte}”",
+      "photos": "{nombre, plural, one {# photo} other {# photos}}",
+      "dessins": "{nombre, plural, one {# drawing} other {# drawings}}"
     },
-    "errors": {
-      "rate": "Too many additions in a short time. Try again in a few minutes.",
-      "color": "This colour is not valid.",
-      "colorMismatch": "This colour does not match the item you chose. Choose the colour again.",
-      "textTooLong": "The text is too long for this item.",
-      "image": "The image could not be found. Send it again.",
-      "tooManyImages": "Too many images on this item.",
-      "empty": "Add some text or an image before adding to the cart.",
-      "files": "The preview could not be saved. Try again."
+    "erreurs": {
+      "debit": "Too many additions in a short time. Try again in a few minutes.",
+      "illisible": "Your design could not be read. Reload the page and try again.",
+      "vide": "Add some text, a photo, a drawing or a weave before adding to the cart.",
+      "technique": "This technique is no longer available on this item. Choose another one.",
+      "texte": "This item does not take text. Remove it to continue.",
+      "texteTropLong": "A text is too long for this item. Shorten it.",
+      "photo": "This item does not take photos. Remove it to continue.",
+      "tropDeTextes": "There are too many texts on one side. Remove one.",
+      "tropDePhotos": "There are too many photos on this item. Remove one.",
+      "couleur": "This colour is no longer available. Choose another one.",
+      "couleurCase": "This colour does not match the item you chose. Choose the colour again.",
+      "dos": "This item has only one side. Remove what is on the back.",
+      "photoPerdue": "A photo could not be found. Send it again.",
+      "fichiers": "The preview could not be saved. Try again.",
+      "prix": "The price has changed: this item now costs {prix}. Check it, then add it again.",
+      "plafond": "This item is over {montant}, the maximum for an online order. Reduce the embroidery or contact us."
+    },
+    "formes": {
+      "coeur": "Heart",
+      "etoile": "Star",
+      "cercle": "Circle",
+      "fleur": "Flower",
+      "soleil": "Sun",
+      "eclair": "Lightning bolt",
+      "nuage": "Cloud",
+      "losange": "Diamond",
+      "bulle": "Speech bubble",
+      "couronne": "Crown",
+      "carre": "Square",
+      "arche": "Arch",
+      "badge": "Badge",
+      "vague": "Wave"
+    },
+    "dessins": {
+      "harona": "Harona",
+      "taxi": "Taxi-be",
+      "zebu": "Zebu",
+      "gateau": "Cake",
+      "anneaux": "Wedding rings",
+      "ballon": "Ball",
+      "papillon": "Butterfly",
+      "orchidee": "Orchid",
+      "couchant": "Sunset",
+      "letchi": "Lychees"
+    }
+  },
+  "etabli": {
+    "exemple": "Your text",
+    "prenomRepli": "Name",
+    "onglets": {
+      "label": "Tools",
+      "idees": "Ideas",
+      "texte": "Text",
+      "photo": "Photo",
+      "dessin": "Drawing",
+      "forme": "Shape",
+      "tressage": "Weave",
+      "objet": "Item",
+      "taille": "Size",
+      "combien": "How many"
+    },
+    "scene": {
+      "vue": "{nom}, the {face, select, dos {back} other {front}}, as it will be",
+      "cadre": "{nom}: arrow keys to move it, plus and minus for its size",
+      "zone": "Your design goes here",
+      "zoneCm": "Your design goes here, on {l} × {h} cm",
+      "zoneDos": "Nothing on the back yet",
+      "echec": "The preview could not load. Check your connection.",
+      "reessayer": "Try again"
+    },
+    "faces": {
+      "label": "Side",
+      "devant": "Front",
+      "dos": "Back",
+      "une": "Only one side to customize",
+      "uneCourt": "One side only"
+    },
+    "technique": {
+      "label": "Making",
+      "impression": "Printed",
+      "broderie": "Embroidered",
+      "tressage": "Woven"
+    },
+    "gestes": {
+      "annuler": "Undo",
+      "annulerLong": "Undo the last change",
+      "plusPetit": "Smaller",
+      "plusGrand": "Bigger",
+      "copier": "Copy",
+      "retirer": "Remove",
+      "avancer": "Bring forward",
+      "policePrecedente": "Previous font",
+      "policeSuivante": "Next font"
+    },
+    "calques": {
+      "label": "What is on the item",
+      "photo": "Photo",
+      "vide": "Empty text",
+      "aRevoir": "{nom}, needs a look"
+    },
+    "idees": {
+      "pourQui": "Who is it for?",
+      "champ": "A first name",
+      "lead": "Tap an idea, then change the words, the colours, the drawings.",
+      "dada": "Cool dad",
+      "royal": "Crown",
+      "taxi": "Taxi-be",
+      "equipe": "Team",
+      "mariage": "Wedding",
+      "gateau": "Birthday",
+      "letchi": "Lychees",
+      "zebu": "Zebu",
+      "tiako": "Tiako ianao",
+      "nosybe": "Nosy Be",
+      "joueur": "Player 1",
+      "orchidee": "Orchid",
+      "harona": "Harona",
+      "papillon": "Butterfly",
+      "foot": "Football",
+      "tresse": "Pink weave",
+      "tresseb": "Blue weave"
+    },
+    "dos": {
+      "titre": "The back is free",
+      "texte": "A design on the back adds {prix}.",
+      "texteDes": "A design on the back adds at least {prix}.",
+      "copier": "Copy the front"
+    },
+    "texte": {
+      "lead": "A name, a date, a family joke.",
+      "ajouter": "Add text",
+      "champ": "Your text",
+      "reste": "{reste, plural, =0 {(that is the maximum)} one {(# character left)} other {(# characters left)}}",
+      "police": "Font"
+    },
+    "polices": {
+      "enseigne": "Signboard",
+      "groovy": "Groovy",
+      "tropical": "Tropical",
+      "festival": "Festival",
+      "calligraphie": "Calligraphy",
+      "manuscrite": "Handwritten",
+      "bd": "Comic",
+      "marqueur": "Marker",
+      "western": "Western",
+      "bulles": "Bubbles",
+      "disco": "Disco",
+      "pixel": "Pixel",
+      "gothique": "Gothic",
+      "affiche": "Poster",
+      "ronde": "Round",
+      "cyber": "Future"
+    },
+    "photo": {
+      "choisir": "Choose a photo",
+      "changer": "Change photo",
+      "envoi": "Sending the photo…",
+      "lead": "A face, a pet, a child’s drawing.",
+      "decoupe": "Cut-out",
+      "sansFond": "No background",
+      "detourage": "Removing the background…",
+      "detourageEchec": "The background could not be removed. Try another photo."
+    },
+    "dessin": {
+      "choisir": "Choose one, it goes on the item",
+      "autre": "Tap to add another",
+      "uneCouleur": "A single colour"
+    },
+    "reglages": {
+      "couleur": "Colour",
+      "contour": "Outline",
+      "taille": "Size",
+      "rotation": "Rotation",
+      "arrondi": "Curve",
+      "aucun": "None",
+      "libre": "Any colour",
+      "cm": "{n} cm"
+    },
+    "encres": {
+      "noir": "Black",
+      "blanc": "White",
+      "orange": "Orange",
+      "rose": "Bright pink",
+      "jaune": "Yellow",
+      "vert": "Green",
+      "bleu": "Blue",
+      "violet": "Purple",
+      "brun": "Brown",
+      "ciel": "Sky blue"
+    },
+    "tressage": {
+      "lead": "The harona weave, all over the item. It goes under your text and drawings.",
+      "sans": "No weave",
+      "rose": "Pink",
+      "bleu": "Blue",
+      "vert": "Green",
+      "lilas": "Lilac",
+      "feu": "Fire red"
+    },
+    "objet": {
+      "titre": "Item",
+      "couleur": "Colour of the item",
+      "epuisee": "{couleur}, sold out",
+      "pasBrode": "Printed, not embroidered",
+      "pasBrodeTexte": "This item cannot be embroidered. Your design will be printed here.",
+      "uneFace": "{objet, select, tasse {The mug} casquette {The cap} gourde {The bottle} coque {The phone case} tablier {The apron} tapis {The mouse pad} sacDos {The backpack} carnet {The notebook} bougie {The candle} plaque {The plaque} portefeuille {The wallet} cleUsb {The USB stick} other {This item}} has only one side",
+      "uneFaceTexte": "Your back design cannot follow. It is kept if you go back to {objet, select, tshirt {the T-shirt} tote {the tote bag} coussin {the cushion} body {the bodysuit} short {the shorts} sweat {the hoodie} polo {the polo} sacCordons {the drawstring bag} porteCles {the key ring} other {the previous item}}.",
+      "garder": "Keep the front",
+      "dosDevant": "Put the back in front",
+      "revenir": "Go back to {objet, select, tshirt {the T-shirt} tote {the tote bag} coussin {the cushion} body {the bodysuit} short {the shorts} sweat {the hoodie} polo {the polo} sacCordons {the drawstring bag} porteCles {the key ring} other {the previous item}}"
+    },
+    "taille": {
+      "label": "Size",
+      "epuise": "Sold out",
+      "manque": "The size is missing",
+      "manqueTexte": "Choose it to go on.",
+      "guide": "Width {l} cm, length {h} cm",
+      "large": "<b>{n} cm</b> wide",
+      "long": "<b>{n} cm</b> long",
+      "mesurer": "Lay flat a T-shirt that fits you, measure it, and compare.",
+      "surface": "Area to customize: <b>{l} by {h} cm</b>",
+      "surfaceTaille": "Area to customize in {taille}: <b>{l} by {h} cm</b>",
+      "combien": "How many?",
+      "combienTaille": "How many, in this size?",
+      "moins": "One less",
+      "plus": "One more",
+      "reste": "{n} left.",
+      "groupe": "For a team, a family, a class",
+      "groupeTexte": "The same design, with a name and a size for each. Write to us, we will reply with the price.",
+      "groupeTexteSans": "The same design, with a name for each. Write to us, we will reply with the price.",
+      "groupeBouton": "Write to us for a group"
+    },
+    "alertes": {
+      "photoPetite": {
+        "titre": "Photo too small",
+        "texte": "It is {px} pixels {cote, select, haut {high} other {wide}}. It stays sharp up to {net} cm, and you are asking for {voulu} cm."
+      },
+      "photoImprimee": {
+        "titre": "The photo will be printed",
+        "texte": "A photo cannot be embroidered. The rest of your design will be."
+      },
+      "texteLong": {
+        "titre": "Text too long",
+        "texte": "The letters would be {mm} mm high. They need {min} {fait, select, brode {to embroider well} other {to be readable}}.{court, select, oui { Shorten it a little.} other {}}"
+      },
+      "lettresPetites": {
+        "titre": "Letters too small",
+        "texte": "The letters would be {mm} mm high. They need {min} {fait, select, brode {to embroider well} other {to be readable}}."
+      },
+      "depasse": {
+        "titre": "The text goes over the edge",
+        "texte": "Whatever leaves the area will be cut off."
+      },
+      "surTressage": {
+        "titre": "Hard to read",
+        "texte": "The weave runs behind the letters. An outline makes them stand out."
+      },
+      "illisible": {
+        "titre": "Hard to read",
+        "texte": "The letters are almost the colour of the item."
+      },
+      "exemple": {
+        "titre": "An example text is left",
+        "texte": "“Your text” will not be made. Write your own, or remove it."
+      },
+      "prenom": {
+        "titre": "The name is missing",
+        "texte": "Your design is waiting for a name. Write it, or remove this text."
+      },
+      "tropDeSignes": {
+        "titre": "Text too long",
+        "texte": "This item takes {max} characters at most. Shorten it."
+      },
+      "refuse": {
+        "titre": "{genre, select, photo {No photo here} texte {No text here} other {No drawing here}}",
+        "texte": "This item cannot take it. Remove it to go on."
+      }
+    },
+    "remedes": {
+      "reduire": "Reduce to {net} cm",
+      "autrePhoto": "Choose another photo",
+      "deuxLignes": "Put on two lines",
+      "imprimer": "Print instead of embroidering",
+      "agrandir": "Enlarge just enough",
+      "recentrer": "Recentre",
+      "cerner": "Add an outline",
+      "enNoir": "Make it black",
+      "enBlanc": "Make it white"
+    },
+    "relire": {
+      "titre": "Read it over",
+      "lead": "We {fait, select, brode {embroider} tresse {weave} other {print}} exactly what is written here, accents included.",
+      "leadSans": "Take a good look: we make it exactly as shown here.",
+      "corriger": "Fix it",
+      "objet": "Item",
+      "tressage": "Weave",
+      "tressageValeur": "{nom}, all over the item",
+      "fabrication": "Making",
+      "deuxFaces": "{fait}, front and back",
+      "devantSeul": "{fait}, front only",
+      "dosSeul": "{fait}, back only",
+      "taille": "Size",
+      "tailleValeur": "{taille}, {n, plural, one {# piece} other {# pieces}}",
+      "quantite": "Quantity",
+      "chezVous": "At your door",
+      "vers": "Around {date}",
+      "changer": "Change",
+      "changerQuoi": "Change: {quoi}",
+      "nonRepris": "Made in your name, it cannot be returned or exchanged, unless the fault is ours."
+    },
+    "prix": {
+      "titre": "The price",
+      "titrePiece": "The price of one piece",
+      "tressage": "Weave",
+      "impression": "Printing{face, select, devant {, front} dos {, back} other {}}",
+      "photo": "Printed photo{face, select, devant {, front} dos {, back} other {}}",
+      "broderie": "Embroidery{face, select, devant {, front} dos {, back} other {}}",
+      "fil": "{cm2} cm² of thread",
+      "couleursFil": "{n, plural, one {# thread colour} other {# thread colours}}",
+      "photos": "{n, plural, one {One more photo} other {# more photos}}",
+      "enPlus": "+ {prix}",
+      "pieces": "{n} pieces",
+      "comprend": "Embroidery includes {cm2} cm² of thread and {n, plural, one {# colour} other {# colours}}.",
+      "detail": "{nom} {prix}",
+      "detailPlus": "{nom} {prix}, {quoi, select, broderie {embroidery} tressage {weave} mixte {weave and embroidery} tressageImpression {weave and printing} impressionBroderie {printing and embroidery} tout {weave, printing and embroidery} other {printing}}{faces, select, deux { front and back} other {}} {plus}",
+      "detailNombre": "{n} × {prix}",
+      "detailFil": "{cm2} cm² of thread, {n, plural, one {# colour} other {# colours}}",
+      "calcul": "Working out the price…",
+      "jour": "At your door around {date}, in {zone}",
+      "jourCourt": "In {zone} around {date}"
+    },
+    "suite": {
+      "vide": "Add a design first",
+      "texte": "Write your text first",
+      "face": "Choose the side to keep",
+      "taille": "Choose the size",
+      "relire": "Review my creation",
+      "modifier": "Edit",
+      "telQuel": "Order as it is",
+      "telQuelCourt": "As it is",
+      "mettre": "Put in my harona",
+      "mettreCourt": "In my harona",
+      "envoi": "Preparing your design…",
+      "epuise": "Sold out"
+    },
+    "erreurs": {
+      "titre": "It is not in your harona yet",
+      "apercu": "Your design could not be prepared. Check your connection and try again."
+    },
+    "meme": {
+      "titre": "The same design on…",
+      "lead": "It follows you from one item to the next. Change it up there, it changes here.",
+      "passer": "Switch to: {nom}"
+    },
+    "bande": {
+      "chezVous": "At your door on {jour}",
+      "fait": "{technique, select, broderie {Embroidered} tressage {Woven} other {Printed}} in {jours}, it arrives around {date} in {zone}, for {prix}.",
+      "faitOffert": "{technique, select, broderie {Embroidered} tressage {Woven} other {Printed}} in {jours}, it arrives around {date} in {zone}, delivery free.",
+      "autre": "{technique, select, broderie {Embroidered} tressage {Woven} other {Printed}}, allow {jours} to make it, so around {date}.",
+      "jours": "{max, plural, one {# day} other {# days}}",
+      "joursEntre": "{min} to {max} days",
+      "refait": "If we misspell the name, we make it again.",
+      "ailleurs": "See delivery everywhere else"
     }
   },
   "admin": {
@@ -1032,14 +1328,13 @@
       "threadColorPrice": "Per extra colour",
       "threadExample": "A large design, 250 cm² of thread in 5 colours, costs the customer <b>{price}</b>.",
       "threadIncomplete": "Fill in these amounts to see an example price.",
-      "later": "For now, your customers can only choose printing. Embroidery and weaving will be offered with the new personalisation tool; you can already set them up.",
-      "laterNoPrint": "Without printing, the item sells as is in the meantime.",
+      "embroideryArea": "Embroidery is only offered to your customers once the print area of every size is filled in: its price depends on it.",
       "image": "Customer photos",
       "imageHint": "One included, then per photo",
       "text": "Text",
       "textHint": "Name, message, number",
       "textMax": "Characters",
-      "daysNote": "Making days will be added to delivery days in the date promised to the customer, with the new tool."
+      "daysNote": "The date shown while personalising includes these making days. The date on the order does not include them yet."
     },
     "category": {
       "name": "Name",
@@ -1206,6 +1501,29 @@
         "downloadImage": "Customer's image",
         "downloadImageN": "Image {n} ({side})"
       },
+      "creation": {
+        "surface": "Print area",
+        "surfaceTaille": "{largeur} × {hauteur} cm",
+        "surfaceInconnue": "Not measured when the order was placed",
+        "tressage": "Weave",
+        "technique": "Technique",
+        "techniques": {
+          "impression": "Printing",
+          "broderie": "Embroidery",
+          "mixte": "Embroidery, printed photos"
+        },
+        "texte": "Text",
+        "contour": "Outline",
+        "formes": "Shapes and drawings",
+        "sesCouleurs": "its own colours",
+        "photos": "Photos",
+        "photoForme": "Photo {n}, cut out: {forme}",
+        "photoLibre": "Photo {n}, whole",
+        "large": "{largeur} cm wide",
+        "fil": "Thread",
+        "filDetail": "{cm2} cm² in {couleurs, plural, one {# colour} other {# colours}}",
+        "sansFichier": "Weave only: no file to print."
+      },
       "gift": "Gift",
       "giftSecret": "Do not say who it is from.",
       "giftNoPrices": "No prices in the parcel: no invoice, no price tag.",
@@ -1252,7 +1570,7 @@
       "save": "Save"
     },
     "orders": {
-      "toPrint": "{count, plural, one {# item to print} other {# items to print}}",
+      "toPrint": "{count, plural, one {# item to make} other {# items to make}}",
       "metaTitle": "Orders",
       "title": "Orders",
       "description": "Track, ship and refund orders.",

@@ -38,8 +38,8 @@ const mailsOf = async (to: string) => (await readOutbox()).filter((m) => m.to ==
 
 test("commande Mobile Money en malgache : un e-mail au client, en malgache, et un avis au vendeur, en français", async ({ page }) => {
   const check = watchErrors(page);
-  await page.goto("/mg/products/tasse-en-gres-vato");
-  await page.getByRole("button", { name: mg("product.add"), exact: true }).click();
+  await page.goto("/mg/products/cafe-en-grains-des-hautes-terres");
+  await page.getByRole("button", { name: mg("fiche.achat.ajouter", { prix: formatPrice(1_800_000, "MGA", "mg") }), exact: true }).click();
   await expect(page.getByRole("heading", { name: mg("cart.title") })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.goto("/mg/checkout");
   const field = (key: string) => page.getByLabel(mg(key), { exact: true });

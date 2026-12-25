@@ -1,6 +1,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { POLICES } from "../src/lib/creations/polices";
+import { ajouterTexte, champTexte, etabli, ouvrirEtabli, prix } from "./etabli";
 import { ADMIN, heavyPhoto, login, naturalSize, sentBytes, UPLOAD_LIMIT, watchErrors } from "./helpers";
 
 // Produits et rayon choisis parce qu'aucune autre spec ne les vérifie (base partagée, rechargée une fois au début).
@@ -86,7 +88,8 @@ test("une erreur dans un onglet fermé ouvre cet onglet", async ({ page }) => {
 test("rendre un produit personnalisable : validation, puis options proposées sur la fiche", async ({ page }) => {
   const check = watchErrors(page);
   await page.goto("/products/lampadaire-atelier");
-  await expect(page.getByRole("tab", { name: "Personnaliser" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Lampadaire Atelier");
+  await expect(etabli(page)).toHaveCount(0);
 
   await page.goto("/admin/products?q=Lampadaire Atelier");
   await page.getByRole("link", { name: "Lampadaire Atelier", exact: true }).click();
@@ -113,13 +116,13 @@ test("rendre un produit personnalisable : validation, puis options proposées su
   await page.getByRole("button", { name: "Enregistrer" }).last().click();
   await page.waitForURL(/\/admin\/products(\?|$)/);
 
-  await page.goto("/products/lampadaire-atelier");
-  await page.getByRole("tab", { name: "Personnaliser" }).click();
-  await expect(page.locator("input[name=face]")).toHaveCount(2);
-  await expect(page.locator("input[name=couleur]")).toHaveCount(0);
-  // Texte autorisé (20 caractères) : le champ est proposé.
-  await expect(page.getByLabel("Votre texte")).toBeVisible();
-  await expect(page.getByText("0 / 20")).toBeVisible();
+  await ouvrirEtabli(page, "/fr/products/lampadaire-atelier");
+  await expect(etabli(page).getByRole("group", { name: "Côté" }).getByRole("button")).toHaveText(["Devant", "Dos"]);
+  await expect(etabli(page).getByRole("tab", { name: "Photo", exact: true })).toBeVisible();
+  // Texte autorisé, 20 signes au plus ; l'impression coûte le supplément saisi.
+  await ajouterTexte(page, "Vingt signes, pas un de plus");
+  await expect(champTexte(page)).toHaveValue("Vingt signes, pas un");
+  await expect(prix(page)).toHaveText("222 000 Ar");
   check();
 });
 
@@ -148,7 +151,7 @@ test("les textes du back-office ne sont envoyés qu'aux pages du back-office", a
     await page.goto(url);
     // Témoin : les messages de la boutique, eux, sont bien là.
     const html = await page.content();
-    expect(html, url).toContain("customizer");
+    expect(html, url).toContain("prenomRepli");
     expect(html, url).not.toContain(marker);
   }
 });
@@ -217,32 +220,17 @@ test.describe("photos de produits (point de vigilance 11)", () => {
   });
 });
 
-test("le back-office ne reçoit pas les polices de la personnalisation", async ({ page }) => {
-  const CUSTOMIZER_FONTS = /Baloo 2|Lora|Caveat/;
-  // Familles et fichiers des @font-face de toutes les feuilles de la page, écrites dans le HTML ou liées.
-  const faces = () =>
-    page.evaluate(() =>
-      [...document.styleSheets]
-        .flatMap((sheet) => [...sheet.cssRules])
-        .filter((rule): rule is CSSFontFaceRule => rule instanceof CSSFontFaceRule)
-        .map((rule) => ({ family: rule.style.getPropertyValue("font-family"), src: rule.style.getPropertyValue("src") })),
-    );
+test("le back-office ne reçoit pas les polices de L'établi", async ({ page }) => {
+  // Elles viennent de Google Fonts, à la demande ; celle du site est dans ses propres fichiers.
+  const google: string[] = [];
+  page.on("request", (r) => /^fonts\.(googleapis|gstatic)\.com$/.test(new URL(r.url()).hostname) && google.push(r.url()));
+  await page.goto("/admin/products/new", { waitUntil: "networkidle" });
+  expect(google).toEqual([]);
+  const families = Object.values(POLICES).map((p) => p.famille).filter((f) => f !== POLICES.enseigne.famille);
+  const declared = await page.evaluate(() => [...document.fonts].map((f) => f.family.replaceAll('"', "")));
+  expect(declared.filter((f) => families.some((name) => f.startsWith(name)))).toEqual([]);
 
-  // Témoin : la fiche d'un produit personnalisable déclare bien les trois polices.
-  await page.goto("/products/tasse-en-gres-vato");
-  const store = (await faces()).filter((f) => CUSTOMIZER_FONTS.test(f.family));
-  expect(new Set(store.map((f) => f.family.replaceAll('"', "")))).toEqual(new Set(["Baloo 2", "Baloo 2 Fallback", "Lora", "Lora Fallback", "Caveat", "Caveat Fallback"]));
-  const files = store.flatMap((f) => [...f.src.matchAll(/url\("?([^")]+)"?\)/g)].map((m) => new URL(m[1], page.url()).pathname));
-  expect(files.length).toBeGreaterThan(0);
-
-  const downloaded: string[] = [];
-  page.on("request", (r) => r.resourceType() === "font" && downloaded.push(new URL(r.url()).pathname));
-  await page.goto("/admin/products/new");
-  await page.waitForLoadState("networkidle");
-  const html = await (await page.request.get("/fr/admin/products/new")).text();
-  expect(html).toContain("@font-face");
-  const declared = new Set(html.match(/@font-face\s*\{[^}]*\}/g)?.map((rule) => rule.match(/font-family:([^;]+)/)?.[1].replace(/[\\"]/g, "")));
-  expect([...declared].filter((family) => family && CUSTOMIZER_FONTS.test(family))).toEqual([]);
-  expect((await faces()).filter((f) => CUSTOMIZER_FONTS.test(f.family))).toEqual([]);
-  expect(downloaded.filter((file) => files.includes(file))).toEqual([]);
+  // Témoin : L'établi, lui, les demande pour montrer ses idées.
+  await ouvrirEtabli(page, "/fr/products/tasse-en-gres-vato");
+  await expect.poll(() => google.length).toBeGreaterThan(0);
 });

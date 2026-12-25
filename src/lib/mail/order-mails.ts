@@ -1,5 +1,7 @@
 import { defaultLocale, isLocale, type Locale } from "@/i18n/routing";
 import { addressLines, type AddressParts } from "../address";
+import { lireCreationCommandee } from "../etabli/commande";
+import { phrasesResume, resumer } from "../etabli/resume";
 import { nomClient, telephoneClient } from "../commande";
 import { calendarDayKey, formatDate, formatPrice } from "../format";
 import { isMobileMoney, merchantNumber, OPERATOR_NAME, paymentState, type MerchantNumbers } from "../payment";
@@ -48,7 +50,7 @@ export type MailOrder = AddressParts & {
   totalCents: number;
   trackingNumber: string | null;
   note: string | null;
-  items: { name: string; variantLabel?: string | null; variantColor?: string | null; quantity: number; priceCents: number }[];
+  items: { name: string; variantLabel?: string | null; variantColor?: string | null; quantity: number; priceCents: number; customization?: string | null }[];
 };
 
 export type MailSettings = MerchantNumbers & { currency: string; mobileMoneyName: string; contactEmail: string };
@@ -103,12 +105,19 @@ function message(to: string, subject: string, locale: Locale, content: MailConte
   return { to, subject, ...renderMail(locale, content), ...(replyTo && { replyTo }) };
 }
 
-/** Articles, une ligne chacun : « 2 × Tasse en grès Vato : 24 000 Ar » ou « 2 × T-shirt Essentiel (M, Jaune) : 50 000 Ar ». */
+/**
+ * Articles, une ligne chacun : « 2 × Tasse en grès Vato : 24 000 Ar » ou « 2 × T-shirt Essentiel (M, Jaune) : 50 000 Ar ».
+ * Une création de L'établi ajoute son résumé à la ligne suivante.
+ */
 function itemLines(order: MailOrder, t: MailT, price: (cents: number) => string) {
   return order.items
     .map((item) => {
       const color = stockColorName(item.variantColor, (key) => t(`customizer.colors.${key}`));
-      return t("mail.item", { quantity: item.quantity, name: itemDisplayName(item.name, item.variantLabel, color), amount: price(item.priceCents * item.quantity) });
+      const article = t("mail.item", { quantity: item.quantity, name: itemDisplayName(item.name, item.variantLabel, color), amount: price(item.priceCents * item.quantity) });
+      const commandee = lireCreationCommandee(item.customization);
+      if (!commandee) return article;
+      const details = phrasesResume((cle, valeurs) => t(`creation.resume.${cle}`, valeurs), resumer(commandee.creation)).join(", ");
+      return `${article}\n${t("creation.resume.label", { details })}`;
     })
     .join("\n");
 }

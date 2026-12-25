@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Loader2, Plus, X } from "lucide-react";
 import { toast } from "sonner";
-import { reduceImage } from "@/components/customizer/send-image";
+import { reduceImage } from "@/components/etabli/send-image";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload";
 import { cn } from "@/lib/utils";
 

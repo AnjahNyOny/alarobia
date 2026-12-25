@@ -9,8 +9,7 @@
 //   node --env-file=.env.secrets.local prisma/sync-custom-products.mjs
 //
 // Sécurité :
-// - refuse de publier un produit dont la photo `public/products/<image>.jpg` ou le gabarit
-//   `public/mockups/<template>-front.jpg` n'existe pas encore sur disque ;
+// - refuse de publier un produit dont la photo `public/products/<image>.jpg` n'existe pas encore sur disque ;
 // - idempotent : relancer le script met à jour les réglages/traductions/images sans créer de doublon.
 
 import { existsSync } from "node:fs";
@@ -56,12 +55,6 @@ function verifyAssets(targets) {
     for (const image of p.images) {
       const full = path.join(process.cwd(), "public/products", `${image}.jpg`);
       if (!existsSync(full)) missing.push(`public/products/${image}.jpg (${p.name})`);
-    }
-    if (p.custom?.template) {
-      for (const side of ["front", "back"]) {
-        const full = path.join(process.cwd(), "public/mockups", `${p.custom.template}-${side}.jpg`);
-        if (!existsSync(full)) missing.push(`public/mockups/${p.custom.template}-${side}.jpg (${p.name})`);
-      }
     }
   }
   return missing;

@@ -21,7 +21,7 @@ export function staleFiles(files: { name: string; uploadedAt: Date }[], referenc
 
 const baseName = (url: string | null) => url?.split("/").pop() || null;
 
-/** Collecte tous les noms de fichiers `perso-…` présents dans un JSON de dessin (ancien ou multi-faces). */
+/** Collecte tous les noms de fichiers `perso-…` présents dans un JSON de dessin (ancien, multi-faces, ou création de L'établi). */
 function collectJsonFiles(raw: string | null | undefined, out: Set<string>) {
   if (!raw) return;
   let parsed: unknown;
@@ -44,6 +44,16 @@ function collectJsonFiles(raw: string | null | undefined, out: Set<string>) {
       if (typeof img === "object" && img !== null && typeof (img as { file?: unknown }).file === "string") {
         out.add((img as { file: string }).file);
       }
+    }
+  }
+  // Format 2 : une photo est un calque. Lecture tolérante, sans valider le reste : un fichier gardé à tort ne coûte rien,
+  // une photo effacée à tort est celle d'un client qui a commandé.
+  for (const face of ["devant", "dos"]) {
+    const calques = (r[face] as { calques?: unknown } | null | undefined)?.calques;
+    if (!Array.isArray(calques)) continue;
+    for (const calque of calques) {
+      const source = (calque as { source?: unknown } | null)?.source;
+      if (typeof source === "string") out.add(source);
     }
   }
 }

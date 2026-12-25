@@ -15,6 +15,8 @@ const TITRE = "display text-[2.5rem] lg:text-[3.5rem]";
 type Props = {
   /** Classes de largeur et de marges, pour s'aligner sur le haut de la page. */
   cadre: string;
+  /** Description et caractéristiques : L'établi les montre déjà dans sa bande jaune. */
+  descriptif?: boolean;
   product: ProduitFiche;
   /** Note moyenne, écrite dans la langue. */
   average: string;
@@ -29,7 +31,7 @@ type Props = {
 };
 
 /** Le reste de la fiche, le même pour tous les produits : description, caractéristiques, avis, même rayon. */
-export function Suite({ cadre, product, average, related, currency, wished, connecte, mine, purchased, buyers }: Props) {
+export function Suite({ cadre, descriptif = true, product, average, related, currency, wished, connecte, mine, purchased, buyers }: Props) {
   const locale = useLocale();
   const t = useTranslations("product");
   const tc = useTranslations("card");
@@ -38,6 +40,7 @@ export function Suite({ cadre, product, average, related, currency, wished, conn
   return (
     // `data-entete` vide : le pied noir touche la page (globals.css).
     <div data-entete="" className={cn(cadre, "grid grid-cols-[minmax(0,1fr)] gap-16 py-14 lg:gap-28 lg:py-24")}>
+      {descriptif && (
       <div className="grid gap-12 lg:grid-cols-2 lg:gap-15">
         <section aria-labelledby="description-titre" className="min-w-0">
           <h2 id="description-titre" className={TITRE}>
@@ -59,6 +62,7 @@ export function Suite({ cadre, product, average, related, currency, wished, conn
           </section>
         )}
       </div>
+      )}
 
       <section id="avis" aria-labelledby="avis-titre" className="grid scroll-mt-24 gap-12 lg:grid-cols-2 lg:gap-15">
         <div className="min-w-0 lg:max-w-110">

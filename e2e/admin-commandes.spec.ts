@@ -1,6 +1,8 @@
+import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { createDb } from "../src/lib/db";
 import { E2E_DATABASE_URL } from "./database";
+import { adressePropre, etabli, mettreAuPanier, onglet, ouvrirEtabli, panneau, relire } from "./etabli";
 import { ADMIN, CART_ADD_TIMEOUT, confirmedOrderId, fillOrder, login, watchErrors } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
@@ -8,16 +10,17 @@ test.describe.configure({ mode: "serial" });
 const db = createDb(E2E_DATABASE_URL);
 test.afterAll(() => db.$disconnect());
 
-// Un PNG d'un pixel, choisi par le client comme image à imprimer.
-const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64");
 const EMAIL = "atelier.miora@example.com";
 
 let orderPath = "";
 let orderNumber = "";
 let printUrl = "";
 let imageUrl = "";
-/** Fichier envoyé par la fiche produit (le navigateur le prépare avant l'envoi : ce n'est pas l'octet près du PNG choisi). */
+/** Fichier envoyé par la fiche produit (le navigateur le prépare avant l'envoi : ce n'est pas à l'octet près la photo choisie). */
 let sentImage = "";
+
+/** Largeur et hauteur écrites dans l'en-tête d'un PNG. */
+const pngSize = (bytes: Buffer) => ({ width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) });
 
 /** Ouvre, côté vendeur, la commande passée par ce parcours. */
 async function openOrder(page: Page) {
@@ -26,22 +29,22 @@ async function openOrder(page: Page) {
   await page.goto(orderPath);
 }
 
-test("un client commande une tasse à son nom, avec une image, et une tasse ordinaire", async ({ page }) => {
+test("un client commande une tasse à son nom, avec une photo, et un paquet de café", async ({ page }) => {
   const check = watchErrors(page);
+  await adressePropre(page);
   // La tasse Vato : 85 en stock, aucun autre parcours ne vérifie son stock ni ne compte les commandes.
-  await page.goto("/products/tasse-en-gres-vato");
-  await page.getByRole("tab", { name: "Personnaliser" }).click();
-  await page.getByRole("radio", { name: "Arrière" }).check();
-  await page.getByLabel("Votre texte").fill("Anjah");
-  await page.getByLabel("Ajouter une image").setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: PNG });
-  await expect(page.getByRole("img", { name: "Votre image" })).toHaveAttribute("src", /\/uploads\/perso-.*\.png$/);
-  sentImage = (await page.getByRole("img", { name: "Votre image" }).getAttribute("src")) ?? "";
-  await expect(page.getByRole("img", { name: /Arrière, « Anjah »/ })).toBeVisible();
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("dialog").getByText(/Personnalisé : Arrière, « Anjah »/)).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await ouvrirEtabli(page, "/fr/products/tasse-en-gres-vato?perso=Anjah");
+  await onglet(page, "Photo");
+  const answered = page.waitForResponse((r) => r.url().endsWith("/api/customizer/upload"));
+  await panneau(page).getByLabel("Choisir une photo").setInputFiles(path.join(process.cwd(), "public/products/bougie.jpg"));
+  sentImage = (await (await answered).json()).url;
+  await expect(etabli(page).locator('[data-calque="photo"]')).toHaveCount(1);
+  await relire(page);
+  const drawer = await mettreAuPanier(page);
+  await expect(drawer.getByText("Personnalisé : devant imprimé, « Anjah », 1 photo", { exact: true })).toBeVisible();
 
-  await page.goto("/products/tasse-en-gres-vato");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await page.goto("/products/cafe-en-grains-des-hautes-terres");
+  await page.getByRole("button", { name: /^Mettre dans mon harona/ }).click();
   await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
 
   await page.goto("/checkout");
@@ -58,7 +61,7 @@ test("le vendeur repère la commande à imprimer, puis y lit tout ce qu'il faut 
   await page.waitForURL("**/admin");
   await page.goto(`/admin/orders?q=${EMAIL}`);
   const row = page.getByRole("row", { name: /atelier\.miora/ });
-  await expect(row).toContainText("1 article à imprimer");
+  await expect(row).toContainText("1 article à fabriquer");
   await row.getByRole("link", { name: /^AL-/ }).click();
   await page.waitForURL(/\/admin\/orders\/c/);
   orderPath = new URL(page.url()).pathname;
@@ -67,15 +70,15 @@ test("le vendeur repère la commande à imprimer, puis y lit tout ce qu'il faut 
 
   const custom = page.locator("li[data-customized]");
   await expect(custom).toHaveCount(1);
-  await expect(custom.getByRole("img", { name: /Aperçu de l'objet personnalisé : Tasse, Arrière/ })).toBeVisible();
-  // Le texte exact, l'écriture, la face, la zone imprimable et la taille du fichier.
-  await expect(custom.locator("[data-print-text]")).toHaveText("Anjah");
+  await expect(custom.getByRole("img", { name: "Aperçu de l'objet personnalisé : Tasse, Devant" })).toBeVisible();
+  // Le texte exact, l'écriture, la technique, la surface et la photo, sur la face où ils vont.
   await expect(custom.getByText("Tasse", { exact: true })).toBeVisible();
-  await expect(custom.getByText("Arrière", { exact: true })).toBeVisible();
-  await expect(custom.getByText("Enseigne", { exact: true })).toBeVisible();
-  await expect(custom.getByText("Envoyée par le client")).toBeVisible();
-  await expect(custom.getByText("100 × 108 mm")).toBeVisible();
-  await expect(custom.getByText("1481 × 1600 px, fond transparent")).toBeVisible();
+  await expect(custom.getByText("8 × 8 cm")).toBeVisible();
+  const face = custom.getByRole("region", { name: "Devant" });
+  await expect(face.locator("[data-print-text]")).toHaveText("Anjah");
+  await expect(face.getByText("Impression", { exact: true })).toBeVisible();
+  await expect(face.getByText(/^Photo 1, /)).toBeVisible();
+  await expect(custom.getByRole("region")).toHaveCount(1);
 
   const print = custom.getByRole("link", { name: "Fichier d'impression" });
   const image = custom.getByRole("link", { name: "Image du client" });
@@ -94,10 +97,12 @@ test("le vendeur repère la commande à imprimer, puis y lit tout ce qu'il faut 
   expect(printed.headers()["content-disposition"]).toMatch(new RegExp(`^attachment; filename="${orderNumber}-\\d-impression\\.png"$`));
   expect(printed.headers()["cache-control"]).toBe("private, no-store");
   expect(printed.headers()["x-content-type-options"]).toBe("nosniff");
+  const { width, height } = pngSize(await printed.body());
+  expect(Math.min(width, height), "assez de pixels pour l'impression").toBeGreaterThan(900);
 
   const original = await page.request.get(imageUrl);
   expect(original.status()).toBe(200);
-  expect(original.headers()["content-type"]).toBe("image/png");
+  expect(original.headers()["content-type"]).toBe("image/jpeg");
   expect(original.headers()["content-disposition"]).toContain(`${orderNumber}-`);
   // C'est bien le fichier que le client a envoyé, octet pour octet.
   const sent = await page.request.get(sentImage);
@@ -148,9 +153,9 @@ test("un article ordinaire, de cette commande ou d'une autre, n'a aucun bloc de 
   await expect(items).toHaveCount(2);
   const plain = items.and(page.locator(":not([data-customized])"));
   await expect(plain).toHaveCount(1);
-  await expect(plain.getByText("Zone imprimable")).toHaveCount(0);
+  await expect(plain.getByText("Surface imprimable")).toHaveCount(0);
   await expect(plain.getByRole("link", { name: /Fichier d'impression|Image du client/ })).toHaveCount(0);
-  await expect(page.getByText("Zone imprimable")).toHaveCount(1);
+  await expect(page.getByText("Surface imprimable")).toHaveCount(1);
 
   // Commande de démonstration, sans personnalisation.
   await page.goto("/admin/orders?q=AL-10");
@@ -158,7 +163,7 @@ test("un article ordinaire, de cette commande ou d'une autre, n'a aucun bloc de 
   await page.waitForURL(/\/admin\/orders\/c/);
   await expect(page.locator("ul > li[data-item]").first()).toBeVisible();
   await expect(page.locator("li[data-customized]")).toHaveCount(0);
-  await expect(page.getByText("Zone imprimable")).toHaveCount(0);
+  await expect(page.getByText("Surface imprimable")).toHaveCount(0);
   check();
 });
 
@@ -225,7 +230,7 @@ test("le vendeur annule la commande depuis sa page : il peut renoncer, puis conf
   await expect(page.locator("#commande-statut")).toHaveText("Annulée");
   await expect(page.locator("#commande-statut")).toBeFocused();
   await expect(cancel).toHaveCount(0);
-  expect(await vatoStock(page)).toBe(before + 2);
+  expect(await vatoStock(page)).toBe(before + 1);
   check();
 });
 
