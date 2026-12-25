@@ -173,6 +173,7 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
 - [ ] 8.8 Construction page par page
   - [x] 8.8a En-tête, menu du téléphone, pied de page
   - [x] 8.8b Accueil
+  - [x] 8.8c (partie B) Catalogue, fiche sans personnalisation, Offrir, Ce mercredi
   - [x] Suite, partie A : schéma commun et fiche produit de l'administration
   - [ ] Suite : voir « Suite de la phase 8 » dans `PLAN.md`
 - [ ] 8.9 Photos produit Nano Banana 3
@@ -809,3 +810,14 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Corrigé en passant** : à 320 px, les zones de livraison en malgache débordaient de 8 px à la commande (échec déjà présent avant ces travaux).
 - **Malgache à relire** : `admin.product`, `admin.customization`, `admin.errors.areas`, `admin.errors.custom.{days,threadArea,threadColors,noTechnique}`, `admin.errors.variants.{colorInvalid,stockInvalid,stockNegative}`, `admin.products.soldOutIn`, `product.{color,colorOut,colorRequired}`, `cart.{color,sizeColor}`, `errors.{colorRequired,colorSizeRequired}`, `customizer.errors.colorMismatch`, et les huit nouvelles couleurs de `customizer.colors` (surtout lilas et bordeaux).
 - **Vérifié** : lint et types propres, 977 tests unitaires, 171 parcours navigateur au vert (trois tiers en parallèle, chacun sa base et son port). Captures relues : fiche produit à 320, 390, 1100 et 1440 px, liste des produits à 1440 px, tableau de bord et catégories à 1100 px, catalogue et fiche de la boutique à 1100 px, choix de la couleur à 390 px. Rapporté par les sous-agents : enregistrement réel des quatre cas de stock, fiche à 768 px et en anglais et malgache, axe sans violation. Pas mesuré : `mesure-telephone.mjs`. À surveiller : un avertissement d'hydratation vu une fois en développement sur `/admin/orders/[id]`, cause inconnue.
+
+### 25/12/2026 : partie B, catalogue, fiche simple, Offrir et Ce mercredi (8.8c)
+
+- **Catalogue** (`/products`) : une vitrine (à personnaliser, occasions, « Et le reste du marché ») sans recherche ni filtre ; une liste dès qu'on cherche, trie ou filtre. Chaque produit n'apparaît qu'une fois. Un produit sans objet détouré garde sa photo.
+- **Fiche d'un produit non personnalisable** (`src/components/fiche/haut-simple.tsx`) : photo en grande forme ronde, total écrit dans le bouton, jour de livraison selon la zone. Le choix de couleur et de taille de la partie A y est repris. La fiche personnalisable garde l'ancien outil : **L'établi n'a que `src/components/fiche/haut-personnalisable.tsx` à remplacer**.
+- **Offrir** (`/gifts`) et **Ce mercredi** (`/wednesday`) : nouvelles pages. L'objet du mercredi se choisit dans `/admin/wednesday`, écran absent des maquettes ; sans choix, la page montre la dernière nouveauté. Migration `9a_mercredi` (une table, rien d'autre).
+- **Écarts avec les maquettes** : Offrir n'annonce ni mot écrit à la main, ni colis sans prix, ni achat d'un harona en un clic, services qui n'existent pas encore ; Ce mercredi ne promet ni nouvel objet chaque semaine ni « jusqu'à mardi 20 h » ; photo de plante à la place du chat.
+- **Poids** (téléphone, premier chargement) : largeur d'image de 320 px ajoutée (`next.config.ts`), le catalogue repasse dans son budget. Budgets relevés, JavaScript inchangé : fiche simple 383 → 416 ko (tasse proposée sous le produit), fiche personnalisable 379 → 402 ko (feuille de style du catalogue).
+- **Vérifié** : lint et types propres, 1 064 tests unitaires, 194 parcours navigateur sur 197 au passage complet ; les 3 échecs étaient les budgets de poids, corrigés puis relancés avec les fichiers voisins (52 sur 52). Pages comparées aux maquettes sur ordinateur et téléphone, choix de couleur relu sur le fond jaune. Pas mesuré : `mesure-telephone.mjs`.
+- **À remplacer par le propriétaire** : la photo du « Panier tressé Soa » montre un sac de marque.
+- **Malgache à relire** : `boutique`, `fiche`, `gifts`, `wednesday`, `admin.wednesday`, `admin.nav.wednesday`, `home.objets.{portecles,magique}.alt`.
