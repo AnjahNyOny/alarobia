@@ -287,10 +287,14 @@
 
 /*
  * En-tête et pied de page de la boutique, selon la page. Un navigateur sans `:has()` garde l'en-tête blanc et collant.
- * - `data-entete="orange"` (ou lilas, rose, jaune) : la page commence par une section de cette couleur, elle
- *   remonte sous l'en-tête (`-mt-16 lg:-mt-21`), qui devient transparent et défile avec elle.
- * - `data-entete` : la page finit par une section de couleur ou de même fond, le pied noir la touche.
+ * - `data-entete="<couleur de la marque>"` : la page commence par une section de cette couleur, elle remonte sous l'en-tête
+ *   (`-mt-16 lg:-mt-21`, voir PageHaut), qui devient transparent et défile avec elle. Sur le bleu, il passe en blanc.
+ * - `data-entete` : la page finit par une section de couleur, le pied noir la touche.
  */
+body:has([data-entete]:not([data-entete=""])) .entete {
+  background-color: transparent;
+  position: relative;
+}
 body:has([data-entete="orange"]) .entete {
   --entete: var(--orange);
 }
@@ -303,9 +307,17 @@ body:has([data-entete="rose"]) .entete {
 body:has([data-entete="jaune"]) .entete {
   --entete: var(--jaune);
 }
-body:has([data-entete]:not([data-entete=""])) .entete {
-  background-color: transparent;
-  position: relative;
+body:has([data-entete="bleu"]) .entete {
+  --entete: var(--bleu);
+  color: #ffffff;
+}
+/* Logo noir sans fond : le filtre donne exactement la version pour fond sombre. */
+body:has([data-entete="bleu"]) .entete .logo {
+  filter: brightness(0) invert(1);
+}
+body:has([data-entete="bleu"]) .entete .pastille {
+  background-color: #ffffff;
+  color: var(--foreground);
 }
 body:has([data-entete]) .pied {
   margin-top: 0;

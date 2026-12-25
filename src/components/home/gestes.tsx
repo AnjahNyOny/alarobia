@@ -1,9 +1,8 @@
+import { Zones, type Zone } from "@/components/store/zones";
 import { cn } from "@/lib/utils";
 import { TITRE } from "./section";
 
 const SOUS_TITRE = "lg:text-[6.1cqw]";
-
-type Zone = { id: string; nom: string; delai: string; prix: string };
 
 /** Comment se passe une commande, puis où et quand elle arrive. */
 export function Gestes({
@@ -48,15 +47,7 @@ export function Gestes({
                 {ile.titre}
               </h2>
               <p className="mt-6 mb-2.5 max-w-130 lg:mt-10 lg:text-[1.1875rem]">{ile.fabrication}</p>
-              <dl>
-                {ile.zones.map((z) => (
-                  <div key={z.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-5 gap-y-1 py-3">
-                    <dt className="text-[1.375rem] font-bold tracking-[-0.02em] lg:text-[1.5625rem]">{z.nom}</dt>
-                    <dd className="text-[1.375rem] font-bold tracking-[-0.02em] whitespace-nowrap tabular-nums lg:text-[1.5625rem]">{z.prix}</dd>
-                    <dd className="col-span-full lg:text-[1.1875rem]">{z.delai}</dd>
-                  </div>
-                ))}
-              </dl>
+              <Zones zones={ile.zones} />
               {ile.notes.map((note) => (
                 <p key={note} className="mt-3 max-w-130 lg:text-lg">
                   {note}

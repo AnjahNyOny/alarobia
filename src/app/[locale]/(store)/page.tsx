@@ -12,6 +12,7 @@ import { Mercredi } from "@/components/home/mercredi";
 import { Offrir } from "@/components/home/offrir";
 import { Section, tailles } from "@/components/home/section";
 import { Techniques } from "@/components/home/techniques";
+import { zonesAffichees } from "@/components/store/zones";
 import { visibleProductWhere } from "@/lib/catalog";
 import { BRODERIE_DES_CENTS } from "@/lib/creations/broderie";
 import { afficheUnNom, CREATIONS, type CleCreation } from "@/lib/creations/creations";
@@ -106,12 +107,7 @@ export default async function HomePage() {
   const ile = {
     titre: t("ile.titre"),
     fabrication: t("ile.fabrication"),
-    zones: zones.map((z) => ({
-      id: z.id,
-      nom: zoneName(z, locale),
-      delai: z.minDays === z.maxDays ? td("delaySingle", { days: z.maxDays }) : td("delayRange", { min: z.minDays, max: z.maxDays }),
-      prix: z.priceCents === 0 ? td("free") : prix(z.priceCents),
-    })),
+    zones: zonesAffichees(zones, { locale, currency, td }),
     notes: [
       ...(settings.freeShippingThresholdCents > 0 ? [tf("freeFrom", { amount: prix(settings.freeShippingThresholdCents) })] : []),
       ...(zones[0] && enVente.tshirt ? [t("ile.exemple", { date: formatDate(dateSiCommandeAujourdhui(madagascarTime(), zones[0]), locale, "weekday"), zone: zoneName(zones[0], locale) })] : []),
