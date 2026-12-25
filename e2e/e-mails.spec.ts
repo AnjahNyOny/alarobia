@@ -6,7 +6,7 @@ import { mergeMessages } from "../src/i18n/messages";
 import { createDb } from "../src/lib/db";
 import { formatPrice } from "../src/lib/format";
 import { E2E_DATABASE_URL } from "./database";
-import { ADMIN, CART_ADD_TIMEOUT, confirmedOrderId, login, paymentCard, readOutbox, watchErrors } from "./helpers";
+import { ADMIN, CART_ADD_TIMEOUT, confirmedOrderId, login, orderState, paymentCard, readOutbox, watchErrors } from "./helpers";
 
 /*
  * E-mails de commande (PLAN.md 7.12), lus dans l'outbox du serveur de test (`MAIL_OUTBOX`) : une commande passée en
@@ -92,14 +92,13 @@ test("le client indique sa référence : un avis au vendeur, rien au client", as
   check();
 });
 
-test("« Paiement reçu » : un e-mail au client, dans la langue de sa commande", async ({ page }) => {
+test("« C'est arrivé » : un e-mail au client, dans la langue de sa commande", async ({ page }) => {
   const check = watchErrors(page);
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
   await page.goto(`/fr/admin/orders/${orderId}`);
-  await page.getByRole("button", { name: "Paiement reçu" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Paiement reçu" }).click();
-  await expect(page.getByText("Paiement confirmé : la commande est à préparer.")).toBeVisible();
+  await page.getByRole("button", { name: "C'est arrivé" }).click();
+  await expect(orderState(page)).toHaveText("À emballer");
 
   await expect.poll(async () => (await mailsOf(email)).length).toBe(2);
   const paid = (await mailsOf(email))[1];
@@ -110,22 +109,32 @@ test("« Paiement reçu » : un e-mail au client, dans la langue de sa commande"
   check();
 });
 
-test("numéro de suivi ajouté seul : pas d'e-mail ; passage à « expédiée » : un e-mail avec le numéro", async ({ page }) => {
+test("départ du colis : un e-mail avec le numéro de suivi ; numéro corrigé ensuite : pas d'e-mail, mais le client le voit", async ({ page }) => {
   const check = watchErrors(page);
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
   await page.goto(`/fr/admin/orders/${orderId}`);
-  await page.getByLabel("Numéro de suivi").fill(tracking);
-  await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByText("Commande mise à jour.")).toBeVisible();
-
-  await page.getByLabel("Statut").selectOption("SHIPPED");
-  await page.getByRole("button", { name: "Enregistrer" }).click();
+  const suivi = page.getByLabel("Numéro de suivi");
+  await suivi.fill(tracking);
+  await page.getByRole("button", { name: "Le livreur est passé" }).click();
+  await expect(orderState(page)).toHaveText("En route");
   const shippedSubject = mg("mail.status.SHIPPED.subject", { number });
   await expect.poll(async () => (await mailsOf(email)).map((m) => m.subject)).toContain(shippedSubject);
-  // Reçu, payé, expédié : l'enregistrement du seul numéro de suivi, fait avant, n'a rien envoyé.
+  const envoyes = [mg("mail.received.subject", { number }), mg("mail.status.PAID.subject", { number }), shippedSubject];
   const mails = await mailsOf(email);
-  expect(mails.map((m) => m.subject)).toEqual([mg("mail.received.subject", { number }), mg("mail.status.PAID.subject", { number }), shippedSubject]);
+  expect(mails.map((m) => m.subject)).toEqual(envoyes);
   expect(mails[2].text).toContain(tracking);
+
+  const corrige = tracking.replace("6A", "6Z");
+  await page.getByText(`Numéro de suivi : ${tracking}`, { exact: true }).click();
+  await suivi.fill(corrige);
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.getByText("Numéro de suivi enregistré.")).toBeVisible();
+  await expect(page.getByText(`Numéro de suivi : ${corrige}`, { exact: true })).toBeVisible();
+  // Rien à attendre à l'écran : on laisse à un message envoyé à tort le temps d'arriver.
+  await page.waitForTimeout(1500);
+  expect((await mailsOf(email)).map((m) => m.subject)).toEqual(envoyes);
+  await page.goto(`/mg/order/${orderId}`);
+  await expect(page.getByText(corrige)).toBeVisible();
   check();
 });

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, confirmedOrderId, fillOrder, login, watchErrors, CART_ADD_TIMEOUT } from "./helpers";
+import { ADMIN, confirmedOrderId, fillOrder, login, orderState, watchErrors, CART_ADD_TIMEOUT } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -66,12 +66,25 @@ test("le vendeur voit la référence, n'a rien reçu, annule : le stock est rend
   await row.getByRole("link", { name: "Noro Rasoa" }).click();
   await page.waitForURL(/\/admin\/orders\/c/);
   await expect(page.getByText("PP261114.1010.A00002")).toBeVisible();
-  await expect(page.getByText(/n'expédiez pas avant/)).toBeVisible();
+  await expect(orderState(page)).toHaveText("L'argent est arrivé ?");
+  await expect(page.getByText("Regardez sur votre téléphone que la somme est bien là avant de confirmer.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Le livreur est passé" })).toHaveCount(0);
 
-  await page.getByLabel("Statut").selectOption("CANCELLED");
-  await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByText("Commande mise à jour.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Paiement reçu" })).toHaveCount(0);
+  // « Pas reçu » ne change rien à la commande : il ouvre le message à envoyer au client.
+  await page.getByRole("button", { name: "Pas reçu" }).click();
+  await expect(page.getByText("Demandez à Noro de vérifier")).toBeFocused();
+  await expect(page.getByText(/nous ne voyons pas encore votre paiement de 123\s000\sAr/)).toBeVisible();
+  await expect(orderState(page)).toHaveText("L'argent est arrivé ?");
+
+  await page.getByRole("button", { name: "Annuler la commande" }).click();
+  const dialog = page.getByRole("dialog", { name: "Annuler pour de bon ?" });
+  await expect(dialog).toContainText("Les objets retournent en stock.");
+  await expect(dialog).not.toContainText("remboursez");
+  await dialog.getByRole("button", { name: "Annuler la commande" }).click();
+  await expect(page.getByText("Commande annulée.", { exact: true })).toBeVisible();
+  await expect(orderState(page)).toHaveText("Annulée");
+  await expect(page.getByText("Vous n'aviez rien reçu : il n'y a rien à rembourser.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^C'est (arrivé|remboursé)$/ })).toHaveCount(0);
   await expectKeyboardStock(page, 2);
   check();
 });
@@ -100,11 +113,18 @@ test("paiement à la livraison : pas d'indications Mobile Money, encaissé à la
   await expect(row).toContainText("À la livraison");
   await row.getByRole("link", { name: "Noro Rasoa" }).click();
   await page.waitForURL(/\/admin\/orders\/c/);
-  await expect(page.getByText("À encaisser par le livreur, en espèces.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Paiement reçu" })).toHaveCount(0);
-  await page.getByLabel("Statut").selectOption("DELIVERED");
-  await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByText(/Encaissé à la livraison le/)).toBeVisible();
+  await expect(orderState(page)).toHaveText("À emballer");
+  const paiement = page.getByRole("region", { name: "Paiement" });
+  await expect(paiement).toContainText("123 000 Ar en espèces, au livreur");
+  await expect(paiement).toContainText("Pas encore reçu");
+  await expect(page.getByRole("button", { name: /^C'est arrivé|confirmation du paiement/ })).toHaveCount(0);
+  // Le numéro de suivi est facultatif.
+  await page.getByRole("button", { name: "Le livreur est passé" }).click();
+  await expect(orderState(page)).toHaveText("En route");
+  await expect(paiement).toContainText("Pas encore reçu");
+  await page.getByRole("button", { name: "Livré, 123 000 Ar reçus" }).click();
+  await expect(orderState(page)).toHaveText("Livrée");
+  await expect(paiement).toContainText(/Reçu aujourd’hui à/);
   check();
 });
 

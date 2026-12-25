@@ -186,24 +186,21 @@ test("un catalogue sans article en ligne le dit, sans lien vers lui-même", asyn
   check();
 });
 
-/** Graduations de l'axe des montants du graphique, une fois le graphique dessiné. */
-async function revenueTicks(page: Page) {
-  const ticks = page.locator(".recharts-yAxis-tick-labels .recharts-cartesian-axis-tick-value");
-  await expect(ticks.first()).toBeVisible();
-  return ticks.allTextContents();
-}
-
-test("tableau de bord : des commandes, puis aucune", async ({ page }) => {
+test("« Aujourd'hui » : des commandes, puis aucune", async ({ page }) => {
   const check = watchErrors(page);
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
-  const recent = page.locator("section").filter({ has: page.getByRole("heading", { name: "Dernières commandes" }) });
+  const ventes = page.getByRole("region", { name: "Les ventes" });
+  const graphique = ventes.getByRole("slider", { name: "Ventes par jour" });
+  const chiffre = (nom: string) => ventes.locator("dt").getByText(nom, { exact: true }).locator("xpath=following-sibling::dd[1]");
+  const meilleurs = page.getByRole("region", { name: "Ce qui part le mieux" });
 
-  // Avec les commandes du seed : des lignes, et un axe dont chaque graduation est différente.
-  await expect(recent.locator("tbody tr")).not.toHaveCount(0);
-  const ticks = await revenueTicks(page);
-  expect(ticks.length).toBeGreaterThan(1);
-  expect(new Set(ticks).size, `graduations : ${ticks.join(" | ")}`).toBe(ticks.length);
+  // Avec les commandes du seed : un harona par commande à préparer, des ventes, et les objets qui partent.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/haronas? ?à remplir\.$/);
+  await expect(page.getByRole("main").getByRole("link", { name: /^Pour / })).not.toHaveCount(0);
+  await expect(graphique).toHaveCount(1);
+  await expect(chiffre("Encaissé")).toHaveText(/^[1-9][\d\s]*Ar$/);
+  await expect(meilleurs.getByRole("listitem")).not.toHaveCount(0);
 
   // Sans commande : les commandes partent dans un schéma de sauvegarde, puis reviennent telles quelles (seule la table OrderItem en dépend).
   await db.$executeRawUnsafe(`DROP SCHEMA IF EXISTS e2e_depart_commandes CASCADE`);
@@ -214,11 +211,20 @@ test("tableau de bord : des commandes, puis aucune", async ({ page }) => {
   try {
     await db.$executeRawUnsafe(`DELETE FROM public."Order"`);
     await page.reload();
-    await expect(recent.getByText("Aucune commande", { exact: true })).toBeVisible();
-    await expect(recent.getByText("Les commandes apparaîtront ici dès le premier achat.", { exact: true })).toBeVisible();
-    await expect(recent.getByRole("table")).toHaveCount(0);
-    // Toutes les valeurs sont nulles : un seul « 0 », au pied du graphique.
-    expect(await revenueTicks(page)).toEqual(["0"]);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Rien à remplir ?aujourd'hui\.$/);
+    await expect(page.getByText("Tous les paiements sont vérifiés.")).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: /^Pour / })).toHaveCount(0);
+    await expect(ventes.getByText("Aucune vente encaissée sur la période.", { exact: true })).toBeVisible();
+    await expect(graphique).toHaveCount(0);
+    await expect(meilleurs).toHaveCount(0);
+    // Des zéros, jamais « NaN » ni un pourcentage sans base.
+    for (const [nom, valeur] of [["Encaissé", "0 Ar"], ["Commandes payées", "0"], ["Harona moyen", "0 Ar"]]) await expect(chiffre(nom)).toHaveText(valeur);
+    await expect(ventes).not.toContainText(/NaN|Infinity/);
+    // La liste des commandes aussi dit qu'il n'y en a pas encore.
+    await page.goto("/admin/orders");
+    await expect(page.getByText("Aucune commande", { exact: true })).toBeVisible();
+    await expect(page.getByText("Les commandes apparaîtront ici dès le premier achat.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("table")).toHaveCount(0);
   } finally {
     await db.$transaction([
       db.$executeRawUnsafe(`DELETE FROM public."Order"`),

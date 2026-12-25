@@ -83,8 +83,10 @@ test("deux tailles avec le même dessin font deux lignes, suivent jusqu'à l'e-m
   await expect(itemsList.nth(1)).toContainText("L");
 
   await page.getByRole("button", { name: "Annuler la commande" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Annuler la commande" }).click();
-  await expect(page.getByText("Commande annulée : les articles sont de retour en stock.")).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Les objets retournent en stock.");
+  await dialog.getByRole("button", { name: "Annuler la commande" }).click();
+  await expect(page.getByText("Commande annulée.", { exact: true })).toBeVisible();
 
   const afterCancel = await db.product.findUniqueOrThrow({
     where: { id: before.id },

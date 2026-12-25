@@ -1,4 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
+import { createDb } from "../src/lib/db";
+import { E2E_DATABASE_URL } from "./database";
 import { ADMIN, confirmedOrderId, fillOrder, login, watchErrors, CART_ADD_TIMEOUT } from "./helpers";
 
 // Point de vigilance 6 : « 1 250 000 Ar » et au-delà doivent tenir à 320 px, la largeur minimale supportée.
@@ -89,11 +91,14 @@ test("gros montants en ariary à 320 px : catalogue, fiche, panier et commande d
   check();
 });
 
-test("gros montants en ariary à 320 px : tableaux du back-office", async ({ page }) => {
+test("gros montants en ariary à 320 px : tableaux du back-office, commandes et accueil", async ({ page }) => {
   const check = watchErrors(page);
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
-  for (const url of ["/admin", "/admin/products?q=Canapé", "/admin/orders", "/admin/customers", "/admin/promotions", "/admin/shipping"]) {
+  // La plus chère de chaque état : son panneau écrit le montant en toutes lettres, ou en grand.
+  const db = createDb(E2E_DATABASE_URL);
+  const commandes = await db.order.findMany({ distinct: ["status"], orderBy: { totalCents: "desc" }, select: { id: true } }).finally(() => db.$disconnect());
+  for (const url of [...commandes.map((o) => `/admin/orders/${o.id}`), "/admin", "/admin/products?q=Canapé", "/admin/orders", "/admin/customers", "/admin/promotions", "/admin/shipping"]) {
     await page.goto(url);
     await expectAmountsFit(page, url);
   }

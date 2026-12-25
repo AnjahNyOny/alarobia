@@ -171,7 +171,7 @@ const Ecrit = ({ texte, suite, couleur, nomCouleur }: { texte: string; suite: st
 
 /** Ce que porte une création de L'établi, en bref ; tout le reste est dans « Détails pour l'atelier ». */
 async function Creation({ commandee: { creation, surface, fil }, nom }: { commandee: CreationCommandee; nom: string }) {
-  const [t, tc, tm, locale, face, tressage, forme, dessin] = await Promise.all([
+  const [t, tc, tm, locale, face, tressage, forme, dessin, police] = await Promise.all([
     getTranslations("admin.order.article"),
     getTranslations("admin.order.creation"),
     getTranslations("admin.make"),
@@ -180,6 +180,7 @@ async function Creation({ commandee: { creation, surface, fil }, nom }: { comman
     getTranslations("creation.resume.tressage"),
     getTranslations("creation.formes"),
     getTranslations("creation.dessins"),
+    getTranslations("etabli.polices"),
   ]);
   const faces = FACES.filter((f) => creation[f].calques.length > 0);
   const calques = faces.flatMap((f) => creation[f].calques.map((c) => ({ c, f })));
@@ -199,7 +200,7 @@ async function Creation({ commandee: { creation, surface, fil }, nom }: { comman
       {textes.length > 0 && (
         <Ligne nom={t("ecrit")}>
           {textes.map(({ c, f }, i) => (
-            <Ecrit key={i} texte={c.texte} suite={situer(POLICES[c.police].nom, f)} couleur={c.couleur} nomCouleur={c.couleur.toUpperCase()} />
+            <Ecrit key={i} texte={c.texte} suite={situer(police(c.police), f)} couleur={c.couleur} nomCouleur={c.couleur.toUpperCase()} />
           ))}
         </Ligne>
       )}
@@ -231,7 +232,7 @@ async function Creation({ commandee: { creation, surface, fil }, nom }: { comman
 
 /** Tout ce qu'il faut pour refaire l'objet à l'identique : tailles réelles, polices, codes de couleur, contours, fil. */
 async function Atelier({ item, commandee: { creation, surface, fil } }: { item: ArticleCommande; commandee: CreationCommandee }) {
-  const [t, ta, locale, face, forme, dessin] = await Promise.all([getTranslations("admin.order.creation"), getTranslations("admin.order.article"), getLocale(), getTranslations("customizer.sides"), getTranslations("creation.formes"), getTranslations("creation.dessins")]);
+  const [t, ta, locale, face, forme, dessin, police] = await Promise.all([getTranslations("admin.order.creation"), getTranslations("admin.order.article"), getLocale(), getTranslations("customizer.sides"), getTranslations("creation.formes"), getTranslations("creation.dessins"), getTranslations("etabli.polices")]);
   const cm = (mm: number) => mmToCm(Math.round(mm), locale);
   const hex = (c: string) => <Teinte color={c} name={c.toUpperCase()} />;
   // `taille` d'une forme, d'un dessin ou d'une photo : sa largeur, en part de la surface.
@@ -271,7 +272,7 @@ async function Atelier({ item, commandee: { creation, surface, fil } }: { item: 
                   <Ligne key={i} nom={t("texte")}>
                     <span className="block whitespace-pre-wrap">{c.texte}</span>
                     <span className={rangee}>
-                      <span>{`${POLICES[c.police].nom} (${POLICES[c.police].famille})`}</span>
+                      <span>{`${police(c.police)} (${POLICES[c.police].famille})`}</span>
                       {hex(c.couleur)}
                       {contour(c.contour)}
                     </span>

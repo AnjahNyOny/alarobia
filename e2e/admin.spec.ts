@@ -11,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 test("toutes les pages du back-office s'affichent", async ({ page }) => {
   const check = watchErrors(page);
   for (const [url, title] of [
-    ["/admin", "Tableau de bord"],
+    ["/admin", /à remplir|à vérifier/],
     ["/admin/orders", "Commandes"],
     ["/admin/products", "Produits"],
     ["/admin/products/new", "Nouveau produit"],
@@ -23,7 +23,7 @@ test("toutes les pages du back-office s'affichent", async ({ page }) => {
     ["/admin/promotions", "Codes promo"],
     ["/admin/reviews", "Avis"],
     ["/admin/settings", "Réglages"],
-  ]) {
+  ] as [string, string | RegExp][]) {
     await page.goto(url);
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
   }

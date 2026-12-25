@@ -234,7 +234,7 @@ test("une commande payée par Mobile Money prévient que le remboursement se fai
   await page.goto(`/admin/orders/${id}`);
   await page.getByRole("button", { name: "Annuler la commande" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText(/ a payé .+ : remboursez cette somme depuis votre téléphone/);
+  await expect(dialog).toContainText(/ a payé .+\s: remboursez cette somme depuis votre téléphone/);
   await dialog.getByRole("button", { name: "Garder la commande" }).click();
   await expect(dialog).toBeHidden();
   await expect(page.locator("#commande-etat")).toHaveText("À emballer");
@@ -272,6 +272,82 @@ test("le vendeur annule la commande depuis sa page : il peut renoncer, puis conf
   await expect(cancel).toHaveCount(0);
   expect(await vatoStock(page)).toBe(before + 1);
   check();
+});
+
+/** Commande de deux sortes d'objets, écrite en base : la tasse au nom d'Anjah de ce parcours, et deux cafés. À effacer par le test. */
+async function commandeMixte(etat: { status: string; paymentMethod: string; paidAt?: Date; shippedAt?: Date; readyAt?: Date }, madeAt: Date) {
+  const [tasse, cafe] = await Promise.all([
+    db.orderItem.findFirstOrThrow({ where: { orderId: orderPath.split("/").pop(), customization: { not: null } } }),
+    db.product.findUniqueOrThrow({ where: { slug: "cafe-en-grains-des-hautes-terres" } }),
+  ]);
+  const order = await db.order.create({
+    data: {
+      ...etat,
+      number: `AL-${100_000 + Math.floor(Math.random() * 900_000)}`,
+      shippingZone: "Antananarivo ville", subtotalCents: 6_000_000, shippingCents: 300_000, totalCents: 6_300_000,
+      email: "", fullName: "Tojo Rabe", phone: "034 21 654 98", line1: "", city: "", district: "Isoraka",
+      items: {
+        create: [
+          { productId: tasse.productId, name: tasse.name, imageUrl: tasse.imageUrl, customization: tasse.customization, priceCents: 2_400_000, quantity: 1, madeAt },
+          { productId: cafe.id, name: cafe.name, imageUrl: "/products/cafe.jpg", priceCents: 1_800_000, quantity: 2 },
+        ],
+      },
+    },
+  });
+  const stock = async () => {
+    const lire = async (id: string) => (await db.product.findUniqueOrThrow({ where: { id }, select: { stock: true } })).stock;
+    return { tasse: await lire(tasse.productId!), cafe: await lire(cafe.id) };
+  };
+  return { id: order.id, stock };
+}
+
+test("annuler une commande dont un objet est fait : lui seul ne retourne pas en stock", async ({ page }) => {
+  const check = watchErrors(page);
+  const { id, stock } = await commandeMixte({ status: "PENDING", paymentMethod: "COD" }, new Date());
+  try {
+    const avant = await stock();
+    await login(page, ADMIN.email, ADMIN.password);
+    await page.waitForURL("**/admin");
+    await page.goto(`/admin/orders/${id}`);
+    await page.getByRole("button", { name: "Annuler la commande" }).click();
+    const dialog = page.getByRole("dialog", { name: "Annuler pour de bon ?" });
+    await expect(dialog).toContainText("Les objets qui portent déjà un nom ne retournent pas en stock, les autres oui.");
+    await dialog.getByRole("button", { name: "Annuler la commande" }).click();
+    await expect(page.locator("#commande-etat")).toHaveText("Annulée");
+    expect(await stock()).toEqual({ tasse: avant.tasse, cafe: avant.cafe + 2 });
+    check();
+  } finally {
+    await db.order.delete({ where: { id } });
+  }
+});
+
+test("un colis revenu, payé d'avance : la tasse au nom du client est perdue, l'argent est à rendre", async ({ page }) => {
+  const check = watchErrors(page);
+  const hier = new Date(Date.now() - 86_400_000);
+  const { id, stock } = await commandeMixte({ status: "SHIPPED", paymentMethod: "MVOLA", paidAt: hier, readyAt: hier, shippedAt: hier }, hier);
+  try {
+    const avant = await stock();
+    await login(page, ADMIN.email, ADMIN.password);
+    await page.waitForURL("**/admin");
+    await page.goto(`/admin/orders/${id}`);
+    const etat = page.locator("#commande-etat");
+    await expect(etat).toHaveText("En route");
+    await page.getByRole("button", { name: "Le colis est revenu" }).click();
+    const dialog = page.getByRole("dialog", { name: "Le colis est revenu ?" });
+    await expect(dialog).toContainText(/Tojo a payé 63\s000\sAr\s: remboursez cette somme/);
+    await dialog.getByRole("button", { name: "Le colis est revenu" }).click();
+    await expect(etat).toHaveText("Annulée");
+    await expect(page.getByText("63 000 Ar à rembourser")).toBeVisible();
+    expect(await stock()).toEqual({ tasse: avant.tasse, cafe: avant.cafe + 2 });
+
+    await page.getByRole("button", { name: "C'est remboursé" }).click();
+    await expect(etat).toHaveText("Remboursée");
+    await expect(page.getByText("63 000 Ar rendus à Tojo.")).toBeVisible();
+    expect(await stock(), "le stock n'est rendu qu'une fois").toEqual({ tasse: avant.tasse, cafe: avant.cafe + 2 });
+    check();
+  } finally {
+    await db.order.delete({ where: { id } });
+  }
 });
 
 /** Texte prérempli d'un lien WhatsApp (`?text=`) ou SMS (`?&body=`), décodé. */
