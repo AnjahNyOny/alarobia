@@ -260,7 +260,7 @@
     },
     "mercredi": {
       "titre": "Mercredi, jour de marché.",
-      "texte": "Alarobia veut dire mercredi. Ce jour-là, un nouvel objet arrive au marché.",
+      "texte": "Alarobia veut dire mercredi, le jour où l'on va au marché avec son harona.",
       "bouton": "Voir les nouveautés"
     },
     "steps": {
@@ -1726,7 +1726,7 @@
   },
   "wednesday": {
     "metaTitle": "Ce mercredi",
-    "metaDescription": "L'objet que nous avons choisi ce mercredi au marché Alarobia, et ceux des mercredis d'avant. Livraison partout à Madagascar.",
+    "metaDescription": "L'objet mis en avant au marché Alarobia, et les précédents. Livraison partout à Madagascar.",
     "phrase": "Ce mercredi, au marché.",
     "nouveautes": "Les nouveautés du marché.",
     "avecCreation": "avec votre création",
@@ -1736,7 +1736,7 @@
     "vide": "Rien sur l'étal pour l'instant. Laissez-nous votre e-mail, plus bas, pour savoir quand il y a du nouveau.",
     "avant": "Les mercredis d’avant",
     "lettre": {
-      "titre": "Prévenez-moi le mercredi",
+      "titre": "Prévenez-moi des nouveautés",
       "champ": "Votre e-mail",
       "bouton": "M'inscrire",
       "texte": "Un e-mail quand il y a du nouveau au marché. Désinscription à tout moment."

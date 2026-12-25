@@ -260,7 +260,7 @@
     },
     "mercredi": {
       "titre": "Alarobia, andron’ny tsena.",
-      "texte": "Isaky ny alarobia no misy entana vaovao tonga eny an-tsena. Avy amin'izay ny anaranay.",
+      "texte": "Ny alarobia no andro fandehanana any an-tsena mitondra harona. Avy amin'izay ny anaranay.",
       "bouton": "Hijery ny vaovao"
     },
     "steps": {
@@ -1726,7 +1726,7 @@
   },
   "wednesday": {
     "metaTitle": "Ity alarobia ity",
-    "metaDescription": "Ny entana nofidinay tamin'ity alarobia ity eny an-tsena Alarobia, sy ireo tamin'ny alarobia teo aloha. Aterina manerana an'i Madagasikara.",
+    "metaDescription": "Ny entana asongadinay eny an-tsena Alarobia, sy ireo teo aloha. Aterina manerana an'i Madagasikara.",
     "phrase": "Ity alarobia ity, eny an-tsena.",
     "nouveautes": "Ny vaovao eny an-tsena.",
     "avecCreation": "miaraka amin'ny sary noforoninao",
@@ -1736,7 +1736,7 @@
     "vide": "Tsy misy entana aloha izao. Avelao eto ambany ny mailakao mba hahafantaranao raha misy vaovao.",
     "avant": "Ny alarobia teo aloha",
     "lettre": {
-      "titre": "Ampahafantaro ahy ny alarobia",
+      "titre": "Ampahafantaro ahy ny vaovao",
       "champ": "Ny mailakao",
       "bouton": "Hisoratra aho",
       "texte": "Mailaka iray rehefa misy vaovao eny an-tsena. Azo ajanona amin'ny fotoana rehetra."

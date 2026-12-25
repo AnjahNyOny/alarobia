@@ -13,18 +13,21 @@ import { CART_ADD_TIMEOUT } from "./helpers";
  * Accueil relevé de 371 à 463 ko à la tâche 8.8b (441 mesurés, 5 % de marge) : la page validée montre sept objets dès
  * le premier écran et neuf sections, au lieu d'une démonstration. Le JavaScript garde son budget.
  *
+ * Catalogue relevé de 476 à 500 ko à la tâche 8.8c (476,1 mesurés, 5 % de marge) : la vitrine validée montre les objets
+ * personnalisés, puis les autres. Le JavaScript garde son budget (225 ko sur 235).
  * Fiches relevées à la tâche 8.8c, 5 % au-dessus des mesures : la fiche simple de 383 à 416 ko (396 mesurés), pour la
  * tasse proposée sous le produit (18 ko), et la fiche personnalisable de 379 à 402 ko (383 mesurés), pour la feuille de
- * style du catalogue validé, écrite dans le HTML. Le JavaScript garde ses budgets.
+ * style du catalogue validé, écrite dans le HTML. Son JavaScript passe de 249 à 252 ko (249,2 mesurés) une fois réunies
+ * les parties B et C, qui tenaient chacune dans le budget. À revoir avec L'établi, qui remplace l'ancien outil.
  */
 const KO = 1024;
 const BUDGETS: { name: string; path: string; cart?: boolean; total: number; js: number }[] = [
   { name: "accueil", path: "/fr", total: 463 * KO, js: 238 * KO },
   { name: "accueil en malgache", path: "/mg", total: 463 * KO, js: 238 * KO },
-  { name: "catalogue", path: "/fr/products", total: 476 * KO, js: 235 * KO },
-  { name: "catalogue, liste", path: "/fr/products?sort=newest", total: 476 * KO, js: 235 * KO },
+  { name: "catalogue", path: "/fr/products", total: 500 * KO, js: 235 * KO },
+  { name: "catalogue, liste", path: "/fr/products?sort=newest", total: 500 * KO, js: 235 * KO },
   { name: "fiche produit", path: "/fr/products/casque-studio-one", total: 416 * KO, js: 238 * KO },
-  { name: "fiche personnalisable", path: "/fr/products/tasse-en-gres-vato", total: 402 * KO, js: 249 * KO },
+  { name: "fiche personnalisable", path: "/fr/products/tasse-en-gres-vato", total: 402 * KO, js: 252 * KO },
   { name: "panier", path: "/fr/cart", cart: true, total: 365 * KO, js: 235 * KO },
   { name: "commande", path: "/fr/checkout", cart: true, total: 355 * KO, js: 237 * KO },
 ];

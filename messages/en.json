@@ -260,7 +260,7 @@
     },
     "mercredi": {
       "titre": "Wednesday, market day.",
-      "texte": "Alarobia means Wednesday. That day, a new item arrives at the market.",
+      "texte": "Alarobia means Wednesday, the day people go to market with their harona.",
       "bouton": "See what's new"
     },
     "steps": {
@@ -1726,7 +1726,7 @@
   },
   "wednesday": {
     "metaTitle": "This Wednesday",
-    "metaDescription": "The item we picked this Wednesday at the Alarobia market, and those of past Wednesdays. Delivered anywhere in Madagascar.",
+    "metaDescription": "The item we are featuring at the Alarobia market, and the earlier ones. Delivered anywhere in Madagascar.",
     "phrase": "This Wednesday, at the market.",
     "nouveautes": "New at the market.",
     "avecCreation": "with your design",
@@ -1736,7 +1736,7 @@
     "vide": "Nothing on the stall for now. Leave us your email below to know when there is something new.",
     "avant": "Past Wednesdays",
     "lettre": {
-      "titre": "Let me know on Wednesday",
+      "titre": "Let me know what's new",
       "champ": "Your email",
       "bouton": "Sign me up",
       "texte": "An email when there is something new at the market. Unsubscribe at any time."
