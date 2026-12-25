@@ -47,7 +47,10 @@ export type ProduitEtabli = ReglagesCreation & {
 
 /** Null si le produit ne se personnalise pas : pas de gabarit, ou aucune technique proposée. */
 export function produitEtabli(p: LigneProduit): ProduitEtabli | null {
-  const objet = objetDuModele(p.customTemplate);
+  const duStock = colorsOf(p.variants);
+  const duVendeur = [...new Set(p.customColors.split(",").map((c) => c.trim()))].filter(isColor);
+  const couleurs: ColorKey[] = duStock.length ? duStock : duVendeur.length ? duVendeur : ["blanc"];
+  const objet = objetDuModele(p.customTemplate, couleurs);
   if (!objet) return null;
   const tailles = sizesOf(p.variants);
   const techniques = techniquesOf(p);
@@ -55,8 +58,6 @@ export function produitEtabli(p: LigneProduit): ProduitEtabli | null {
   const mesuree = (tailles.length ? tailles : [""]).every((taille) => printAreaFor(p.printAreas, taille));
   if (!mesuree) techniques.broderie = null;
   if (!techniques.impression && !techniques.broderie && !techniques.tressage) return null;
-  const duStock = colorsOf(p.variants);
-  const duVendeur = [...new Set(p.customColors.split(",").map((c) => c.trim()))].filter(isColor);
   // Sans impression, une photo n'a nulle part où aller : elle ne se brode pas.
   const photos = p.customImage && techniques.impression !== null;
   const pose = techniques.impression !== null || techniques.broderie !== null;
@@ -67,7 +68,7 @@ export function produitEtabli(p: LigneProduit): ProduitEtabli | null {
     objet,
     priceCents: p.priceCents,
     stock: p.stock,
-    couleurs: duStock.length ? duStock : duVendeur.length ? duVendeur : ["blanc"],
+    couleurs,
     tailles,
     cases: p.variants.map(({ id, label, color, stock }) => ({ id, label, color, stock })),
     surfaces: p.printAreas.map(({ label, widthMm, heightMm }) => ({ label, widthMm, heightMm })),

@@ -129,7 +129,7 @@ test("connexion au back-office avec le compte du propriétaire, puis liste des p
   await page.getByLabel("Adresse e-mail").fill(email);
   await page.getByLabel("Mot de passe").fill(password);
   // Un seul essai : chaque échec compte dans les limites de débit du site (8 par compte, 30 par adresse, en 15 min).
-  await page.getByRole("button", { name: "Se connecter" }).click();
+  await page.getByRole("button", { name: "Me connecter" }).click();
   await expect(page, "connexion refusée ? Vérifier PROD_ADMIN_EMAIL et PROD_ADMIN_PASSWORD avant de relancer (pas de nouvel essai automatique)").toHaveURL(/\/fr\/admin$/, { timeout: 20_000 });
 
   const response = await page.goto("/fr/admin/products");

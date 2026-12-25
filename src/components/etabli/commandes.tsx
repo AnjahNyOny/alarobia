@@ -145,7 +145,7 @@ export const Dessin = ({ dessin }: { dessin: CleDessin }) => (
  */
 export function ObjetTeinte({ objet, face = "devant", couleur, alt = "", priority }: { objet: CleToutObjet; face?: FaceObjet; couleur: string; alt?: string; priority?: boolean }) {
   const { image, dimensions } = vueDe(objet, face);
-  const { corps, fixe }: { corps?: readonly (readonly [number, number])[]; fixe?: true } = TOUS_OBJETS[objet];
+  const { corps, fixe }: { corps?: readonly (readonly [number, number])[]; fixe?: boolean } = TOUS_OBJETS[objet];
   const teinte = couleur.toLowerCase() !== "#ffffff" && !fixe;
   return (
     // `isolate` : la multiplication reste entre la couleur et la photo, sans toucher au fond de la page.

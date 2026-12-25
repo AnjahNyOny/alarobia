@@ -49,6 +49,9 @@
     "paymentUnavailable": "Tsy azo ampiasaina io fomba fandoavam-bola io. Misafidiana hafa.",
     "paymentClosed": "Tsy miandry fandoavam-bola intsony ity komandy ity.",
     "variantRequired": "Mifidiana habe.",
+    "contactInvalid": "Mailaka na laharana malagasy toy ny 034 12 345 67 no ampidiro.",
+    "messageTooLong": "Litera {max} farafahabetsany.",
+    "contactNotSent": "Tsy lasa ny hafatrao. Andramo indray rehefa afaka kelikely, na manorata mivantana amin'ny {email}.",
     "colorRequired": "Mifidiana loko.",
     "colorSizeRequired": "Mifidiana loko sy habe."
   },
@@ -62,7 +65,8 @@
     "wishlistRemoved": "Nesorina tao amin'ny tianko.",
     "reviewPublished": "Misaotra, navoaka ny hevitrao.",
     "newsletterDone": "Jereo ny boaty mailakao: vao nalefa ny mailaka fanamafisana. Raha tsy tonga izy, jereo ao amin'ny spam.",
-    "referenceSaved": "Voatahiry ny référence. Hamarininay ny fandoavanao."
+    "referenceSaved": "Voatahiry ny référence. Hamarininay ny fandoavanao.",
+    "contactSent": "Lasa ny hafatra, misaotra. Hamaly anao haingana izahay."
   },
   "address": {
     "fullName": "Anarana feno",
@@ -188,6 +192,12 @@
       },
       "coque": {
         "alt": "Fonon'ny finday namboarina manokana"
+      },
+      "portecles": {
+        "alt": "Fanalahidy misy anarana"
+      },
+      "magique": {
+        "alt": "Kaopy mahagaga misy anarana"
       }
     },
     "et": "sy",
@@ -250,7 +260,7 @@
     },
     "mercredi": {
       "titre": "Alarobia, andron’ny tsena.",
-      "texte": "Isaky ny alarobia no misy entana vaovao tonga eny an-tsena. Avy amin'izay ny anaranay.",
+      "texte": "Ny alarobia no andro fandehanana any an-tsena mitondra harona. Avy amin'izay ny anaranay.",
       "bouton": "Hijery ny vaovao"
     },
     "steps": {
@@ -456,35 +466,33 @@
   },
   "auth": {
     "loginTitle": "Hiditra",
-    "loginLead": "Jereo ny komandinao, ny tianao ary ny adiresinao.",
     "email": "Adiresy mailaka",
     "password": "Teny miafina",
     "signIn": "Hiditra",
-    "noAccount": "Mbola tsy manana kaonty? <link>Hamorona kaonty</link>",
     "registerTitle": "Hamorona kaonty",
-    "registerLead": "Araho ny komandinao ary manafatra haingana kokoa amin'ny manaraka.",
     "fullName": "Anarana feno",
     "passwordHint": "Litera 8 farafahakeliny.",
     "createAccount": "Hamorona ny kaontiko",
-    "already": "Efa manana kaonty? <link>Hiditra</link>"
+    "title": "Harona misy ny anaranao.",
+    "nav": "Kaonty",
+    "haveAccount": "Efa manana aho",
+    "firstName": "Ny anaranao",
+    "forgot": "Hadino ny teny miafina?",
+    "guest": "Hanafatra tsy misy kaonty"
   },
   "account": {
     "metaTitle": "Ny kaontiko",
-    "hello": "Manao ahoana, {name}",
+    "hello": "Salama {name}.",
     "signOut": "Hivoaka",
     "nav": "Faritry ny mpanjifa",
-    "navOrders": "Komandy",
-    "navWishlist": "Ny tiako",
-    "navProfile": "Mombamomba sy adiresy",
     "ordersTitle": "Ny komandiko",
     "ordersEmptyTitle": "Mbola tsy misy komandy",
     "ordersEmptyText": "Hiseho eto ny komandinao sy ny fanarahana azy.",
     "ordersEmptyCta": "Hijery ny entana",
-    "orderLine": "{date}, entana {count}",
     "wishlistTitle": "Ny tiako",
     "wishlistEmptyTitle": "Tsy misy tiana",
     "wishlistEmptyText": "Tsindrio ny fo eo amin'ny entana iray mba hahitana azy eto.",
-    "infoTitle": "Mombamomba",
+    "infoTitle": "Ny mombamomba ahy",
     "infoText": "Miseho amin'ny hevitrao ny anaranao.",
     "addressTitle": "Adiresy fanaterana",
     "addressText": "Io no aroso voalohany rehefa manafatra.",
@@ -495,71 +503,122 @@
     "save": "Tehirizo",
     "currentPassword": "Teny miafina ankehitriny",
     "newPassword": "Teny miafina vaovao",
-    "changePassword": "Hanova ny teny miafina"
+    "changePassword": "Hanova ny teny miafina",
+    "itemCount": "entana {count}",
+    "shippedFor": "{status}, tonga any aminao {date}",
+    "creationsTitle": "Ny noforoniko",
+    "creationsText": "Izay rehetra nampanaovinao, voatahiry eto.",
+    "addressNone": "Mbola tsy misy adiresy voatahiry.",
+    "addressAdd": "Hampiditra ny adiresiko",
+    "edit": "Hanova",
+    "back": "Hiverina amin'ny kaontiko"
   },
   "help": {
-    "title": "Fanaterana, famerenana ary fanampiana",
+    "metaTitle": "Fanaterana, famerenana ary fanampiana",
     "metaDescription": "Fe-potoana sy saran'ny fanaterana isaky ny faritra, famerenana ary valin'ny fanontaniana matetika.",
+    "title": "Lazainay aminao daholo.",
+    "lead": "Ny fanaterana, ny fandoavam-bola, ny fanamboarana, ary izay atao raha misy tsy mety.",
     "delivery": "Fanaterana",
-    "zone": "Faritra",
-    "delay": "Fe-potoana",
-    "cost": "Sarany",
+    "making": "Amboarina aloha: 1 andro ny pirinty, 2 ka hatramin'ny 3 andro ny peta-kofehy. Avy eo aterina:",
     "freeFrom": "Maimaim-poana ny fanaterana raha mividy {amount} na mihoatra, na aiza na aiza faritra.",
     "deliveryNote": "Tsy manatitra izahay ny alahady. Miantso anao ny mpanatitra alohan'ny hahatongavany: omeo laharana azo antsoina ary, raha azo atao, famantarana akaikin'ny tranonao.",
-    "returns": "Famerenana entana sy vola",
+    "payment": "Fandoavam-bola",
+    "pay": "{operators}: alefanao ny vola, dia manomboka manamboatra izahay. Na vola eny an-tanana, omena ny mpanatitra rehefa raisinao ny harona.",
+    "payCod": "Vola eny an-tanana, omena ny mpanatitra rehefa raisinao ny harona.",
+    "faq": "Ny fanontanianao",
+    "questions": {
+      "photo": {
+        "q": "Ampy tsara ve ny sariko?",
+        "a": "Jereo eo amin'ny entana izy alohan'ny hanaovana komandy: raha manjavozavo eo amin'ny efijery dia ho manjavozavo koa rehefa vita pirinty. Ny sary tany am-boalohany no ampiasao, fa aza ny sarin'ny efijery na ny sary voaray tamin'ny hafatra. Misalasala ve ianao? <ecrire>Manorata aminay</ecrire>."
+      },
+      "technique": {
+        "q": "Pirinty sa peta-kofehy?",
+        "a": "Mahavita ny loko rehetra sy ny sary ny pirinty. Ny peta-kofehy dia zairina amin'ny kofehy ka mivohitra: mety indrindra amin'ny anarana, endrika na sary tsotra. Atao eo amin'ny lamba izy, manomboka amin'ny {price}. Miakatra ny vidiny arakaraka ny habetsahan'ny kofehy sy ny isan'ny loko."
+      },
+      "time": {
+        "q": "Maharitra hafiriana ny fanamboarana?",
+        "a": "Iray andro ny entana vita pirinty, roa ka hatramin'ny telo andro ny vita peta-kofehy, arakaraka ny entana. Manampy izany ny fotoana fanaterana. Raha vondrona dia lazainay aminao ny daty alohan'ny handoavanao vola."
+      },
+      "mistake": {
+        "q": "Ahoana raha diso soratra ny anarana?",
+        "a": "Raha avy aminay ny diso dia amboarinay indray ny entana ary izahay no miantoka ny vidiny. Avereno vakina ihany anefa alohan'ny hanaovana komandy: izay soratanao no ataonay tsy misy ovana."
+      },
+      "custom": {
+        "q": "Azoko averina ve ny entana natao manokana?",
+        "a": "Tsy azo averina na takalozina ny entana misy ny anaranao, raha tsy misy kilema. Azo averina ao anatin'ny 30 andro ny entana hafa."
+      },
+      "group": {
+        "q": "Ahoana ny fanaovana komandy ho an'ny vondrona?",
+        "a": "<ecrire>Manorata aminay</ecrire>, lazao ny hevitrao momba ny sary, ary omeo ny lisitry ny anarana sy ny habe. Hamaly miaraka amin'ny vidiny ho an'ny vondrona izahay, alohan'ny handoavana vola."
+      },
+      "account": {
+        "q": "Afaka manafatra ve aho tsy mamorona kaonty?",
+        "a": "Eny. Ampy ny adiresy mailaka sy ny laharana finday. Ny kaonty kosa dia ahafahana manaraka ny komandy sy mitahiry ny adiresy."
+      },
+      "promo": {
+        "q": "Ahoana no fampiasana kaody?",
+        "a": "Ampidiro ao amin'ny harona alohan'ny hanaovana komandy. Miseho avy hatrany ao amin'ny famintinana ny fihenam-bidy. Kaody iray isaky ny komandy."
+      },
+      "soldOut": {
+        "q": "Lany ny entana iray, mbola hiverina ve?",
+        "a": "Matetika dia eny. Ampidiro ao amin'ny tianao mba hahitana azy amin'ny fitsidihana manaraka."
+      },
+      "returns": {
+        "q": "Ahoana ny famerenana entana?"
+      }
+    },
     "r1": "Ampandreneso izahay ao anatin'ny 30 andro.",
     "r1text": "Manorata amin'ny {email} ary lazao ny laharan'ny komandinao.",
     "r2": "Avereno ny entana.",
-    "r2text": "Tsy mbola nampiasaina, ao anatin'ny fonony voalohany. Tsy azo averina na takalozina ny entana natao manokana. Hifanaraka aminao izahay ny amin'ny fomba hangalana azy.",
+    "r2text": "Tsy mbola nampiasaina, ao anatin'ny fonony voalohany. Tsy azo averina na takalozina ny entana natao manokana, raha tsy misy kilema. Hifanaraka aminao izahay ny amin'ny fomba hangalana azy.",
     "r3": "Averina ny volanao.",
     "r3text": "Amin'ny Mobile Money, ao anatin'ny 5 andro fiasana aorian'ny nandraisanay ny entana.",
-    "faq": "Fanontaniana matetika",
-    "q1": "Afaka manafatra ve aho tsy mamorona kaonty?",
-    "a1": "Eny. Ampy ny adiresy mailaka sy ny laharana finday. Ny kaonty kosa dia ahafahana manaraka ny komandy sy mitahiry ny adiresy.",
-    "q2": "Ahoana no fampiasana kaody?",
-    "a2": "Ampidiro ao amin'ny harona alohan'ny hanaovana komandy. Miseho avy hatrany ao amin'ny famintinana ny fihenam-bidy. Kaody iray isaky ny komandy.",
-    "q3": "Lany ny entana iray, mbola hiverina ve?",
-    "a3": "Matetika dia eny. Ampidiro ao amin'ny tianao mba hahitana azy amin'ny fitsidihana manaraka.",
-    "q4": "Inona avy ny fomba fandoavam-bola eken'ny mpivarotra?",
-    "a4": "{operators}: aorian'ny komandy dia alefanao amin'ny laharana voalaza ny vola, avy eo adikao ny référence-n'ny fandefasana. Azonao atao koa ny mandoa vola eny an-tanana rehefa tonga ny entana.",
-    "a4Cod": "Vola eny an-tanana, rehefa tonga ny entana: homenao ny mpanatitra ny vola rehefa omeny anao ny entana.",
-    "q5": "Ahoana no ifandraisana aminareo?",
-    "a5": "Manorata aminay amin'ny {email}. Mamaly izahay ny alatsinainy ka hatramin'ny sabotsy."
+    "contact": {
+      "title": "Manorata aminay",
+      "message": "Ny hafatrao",
+      "messagePlaceholder": "Lazao aminay daholo, miaraka amin'ny laharan'ny komandy raha manana ianao.",
+      "from": "Ny findainao na ny mailakao",
+      "send": "Alefaso",
+      "delay": "Mamaly amin'io andro io ihany izahay, afa-tsy ny alahady.",
+      "direct": "Na amin'ny mailaka: <adresse>{email}</adresse>"
+    }
   },
   "about": {
     "metaTitle": "Momba anay",
     "metaDescription": "Alarobia: fivarotana an-tserasera ho an'ny entana ilaina isan'andro, aterina manerana an'i Madagasikara.",
     "title": "Alarobia, andron-tsena.",
-    "lead": "Any amin'ny tanàna maro eto amin'ny nosy dia mitondra ny anaran'ny androny ny tsena. Miverina isan-kerinandro ny olona mba haka izay ilain'ny tokantrano. Toy izany koa {name}, an-tserasera, isan'andro afa-tsy ny alahady.",
     "week": "Ny andro ao anatin'ny herinandro",
-    "p1": "Entana ilaina isan'andro",
-    "p1text": "Fitaovana an-dakozia, harona, sakafo, fikarakarana tena, fitaovana madinika: izay tena ampiasaina ao an-trano.",
-    "p2": "Vidiny amin'ny ariary, tsy misy tampoka",
-    "p2text": "Ny vidiny hita no aloa. Lazaina alohan'ny komandy ny sarany sy ny andro fanaterana, isaky ny faritra.",
-    "p3": "Mandoa vola toy ny mahazatra",
-    "p3text": "Amin'ny {operators}, na vola eny an-tanana rehefa tonga ny entana.",
-    "p3textCod": "Vola eny an-tanana, rehefa tonga ny entana.",
-    "cta": "Hijery ny entana rehetra"
+    "market": "Mitondra ny anaran'ny androny ny tsena",
+    "marketText": "Any amin'ny tanàna maro eto amin'ny nosy dia mitondra harona ny olona mankany amin'ny tsenan'ny alarobia, ary mody mitondra izay ilain'ny tokantrano. Toy izany koa eto, saingy azo asiana ny anaranao, ny sarinao na ny kisarinao ny entana rehetra.",
+    "made": "Vita eto, tsirairay",
+    "madeText": "Atao pirinty na peta-kofehy eto Antananarivo ny entana manokana tsirairay, rehefa manao komandy ianao. Amin'ny ariary ny vidiny, ary lazaina alohan'ny handoavana vola ny fanaterana.",
+    "pay": "Mandoa amin'ny {operators} ianao, na vola eny an-tanana rehefa tonga ny entana.",
+    "payCod": "Mandoa vola eny an-tanana ianao, rehefa tonga ny entana.",
+    "cupAlt": "Kaopy misy ny anarana Hery misoratra mitsangana",
+    "capAlt": "Satroka mavo misy harona sy ny anarana Soa",
+    "yours": "Ary ny anao, inona no ho soratra eo?",
+    "cta": "Hanamboatra entana manokana"
   },
   "legal": {
-    "title": "Fepetra ara-dalàna",
-    "notice": "Modely tokony hohamarinin'ny mpahay lalàna sy fenoina alohan'ny hampiasana azy amin'ny varotra.",
+    "title": "Fepetra ara-dalàna sy fivarotana",
     "s1": "Tompon'ny tranonkala",
-    "s1text": "{name}. Anaran'ny orinasa, endrika ara-dalàna, adiresin'ny foibe, laharana fisoratana anarana ary tompon'andraikitry ny famoahana: hofenoina alohan'ny fanombohana.",
+    "s1text": "{name}. Anaran'ny orinasa, adiresy, laharana fisoratana anarana ary tompon'andraikitry ny famoahana: hofenoina.",
     "s2": "Fampiantranoana",
-    "s2text": "Anarana sy adiresin'ny mpampiantrano: hofenoina alohan'ny fanombohana.",
-    "s3": "Fepetra ankapoben'ny fivarotana",
-    "s3text": "Tafiditra ao amin'ny vidiny ny hetra rehetra, tsy tafiditra ny saran'ny fanaterana. Vita ny varotra rehefa voamarina ny komandy. Azonao averina ao anatin'ny 30 andro aorian'ny nandraisanao azy ny entana tsy mbola nampiasaina, afa-tsy ny entana natao manokana: tsy azo averina na takalozina ny entana natonta araka ny fangatahanao.",
-    "s4": "Angona manokana",
-    "s4text": "Ny fikarakarana ny komandinao ihany no ampiasana ny angona voaangona ary, raha nanaiky ianao, ny fandefasana ny taratasinay. Azonao angatahina amin'ny {email} ny hijery, hanitsy na hamafa ny angonao.",
+    "s2text": "Anarana sy adiresin'ny mpampiantrano: hofenoina.",
+    "s3": "Fepetry ny fivarotana",
+    "s3text": "Amin'ny ariary ny vidiny, tafiditra ao ny hetra rehetra, tsy tafiditra ny fanaterana. Vita ny varotra rehefa voamarina ny komandy. Tsy azo averina na takalozina ny entana natao manokana, raha tsy misy kilema. Azo averina ao anatin'ny 30 andro aorian'ny nandraisana azy ny entana hafa, raha mbola tsy nampiasaina.",
+    "photos": "Ny sarinao sy ny soratrao",
+    "photosText": "Ny fanamboarana ny entanao ihany no ampiasana azy, fa tsy misy hafa. Anao foana ny zonao, ary manamafy ianao fa manan-jo hampiasa azy.",
+    "s4": "Ny mombamomba anao",
+    "s4text": "Ampiasaina izy hikarakarana ny komandy, hamaliana ny hafatrao ary, raha nangataka ianao, handefasana ny taratasinay. Raha te hijery, hanitsy na hamafa azy ianao dia manorata amin'ny {email}.",
     "s5": "Cookies",
-    "s5text": "Ny cookies tena ilaina ihany no ampiasain'ity tranonkala ity: ny fidiranao, ny haronao ary ny fiteninao. Tsy misy fanaraha-maso ho an'ny dokam-barotra."
+    "s5text": "Izay mampandeha ny tranonkala ihany: ny fidiranao, ny haronao, ny fiteninao. Tsy misy dokam-barotra."
   },
   "pages": {
-    "notFoundTitle": "Tsy misy io pejy io",
-    "notFoundText": "Mety efa tranainy ny rohy, na efa tsy amidy intsony ny entana.",
-    "home": "Hiverina any am-piandohana",
-    "products": "Hijery ny entana",
+    "notFoundTitle": "Foana ity harona ity.",
+    "notFoundText": "Efa tranainy ny rohy, na efa niala teny an-tsena ny entana.",
+    "home": "Hiverina any an-tsena",
+    "oops": "adray",
     "errorTitle": "Tsy afaka naseho ny pejy",
     "errorText": "Andramo indray; raha mbola misy olana dia miverena afaka minitra vitsy.",
     "retry": "Andramo indray"
@@ -625,16 +684,6 @@
       "dimensions": "Lehibe loatra ity sary ity. Tsy tokony hihoatra ny 4096 piksely ny lafiny.",
       "rate": "Be loatra ny fandefasana tao anatin'ny fotoana fohy. Andramo indray afaka minitra vitsy.",
       "network": "Tsy tontosa ny fandefasana. Hamarino ny fifandraisanao dia andramo indray."
-    },
-    "errors": {
-      "rate": "Be loatra ny fampidirana tao anatin'ny fotoana fohy. Andramo indray afaka minitra vitsy.",
-      "color": "Tsy mety io loko io.",
-      "colorMismatch": "Tsy mifanaraka amin'ny entana nofidinao io loko io. Avereno fidina ny loko.",
-      "textTooLong": "Lava loatra ny soratra ho an'ity entana ity.",
-      "image": "Tsy hita ny sary. Alefaso indray.",
-      "tooManyImages": "Be loatra ny sary amin'ity entana ity.",
-      "empty": "Ampio soratra na sary alohan'ny hampidirana ao anaty harona.",
-      "files": "Tsy voatahiry ny topi-maso. Andramo indray."
     }
   },
   "creation": {
@@ -1526,6 +1575,7 @@
       "products": "Entana",
       "categories": "Sokajy",
       "reviews": "Hevitra",
+      "wednesday": "Ity alarobia ity",
       "shipping": "Fanaterana",
       "promotions": "Kaody fihenam-bidy",
       "settings": "Fandrindrana",
@@ -1728,6 +1778,54 @@
       "editTitle": "Hanova ny « {name} »",
       "newTitle": "Sokajy vaovao"
     },
+    "wednesday": {
+      "metaTitle": "Ity alarobia ity",
+      "title": "Ity alarobia ity",
+      "description": "Ny entana asongadina ao amin'ny pejy « Ity alarobia ity », manomboka amin'ny alarobia ka hatramin'ny talata manaraka. Raha tsy misy voafidy dia ny entana vaovao farany no aseho.",
+      "emptyTitle": "Tsy misy alarobia voaomana",
+      "emptyText": "Ny entana vaovao farany misy tahiry no asehon'ny pejy « Ity alarobia ity ». Mifidiana entana ho an'ny alarobia iray.",
+      "colDate": "Alarobia",
+      "colProduct": "Entana",
+      "colTitle": "Fehezanteny",
+      "colState": "Toe-javatra",
+      "defaultTitle": "Fehezanteny efa misy",
+      "withdrawn": "Nesorina tamin'ny fivarotana: tsy asehon'ny pejy",
+      "soldOut": "Lany tahiry: tsy asehon'ny pejy",
+      "productSoldOut": "{name} (lany)",
+      "states": {
+        "aVenir": "Ho avy",
+        "enCours": "Ankehitriny",
+        "passe": "Lasa"
+      },
+      "edit": "Hanova ny {date}",
+      "delete": "Hamafa ny {date}",
+      "confirmTitle": "Hamafa ny safidy tamin'ny {date} ?",
+      "confirmDescription": "Mijanona ao amin'ny fivarotana ny entana, ny pejy « Ity alarobia ity » ihany no tsy ahitana azy intsony.",
+      "editTitle": "Hanova ny {date}",
+      "newTitle": "Alarobia vaovao",
+      "created": "Voampy ny alarobia.",
+      "updated": "Voaova ny alarobia.",
+      "deleted": "Voafafa ny alarobia.",
+      "form": {
+        "date": "Daty",
+        "dateHint": "Alarobia. Miseho hatramin'ny talata manaraka ny safidy.",
+        "product": "Entana",
+        "productHint": "Ny entana hita ao amin'ny fivarotana ihany no aseho.",
+        "productNone": "Mifidiana entana",
+        "title": "Fehezanteny amin'ny teny frantsay",
+        "titleHint": "Aseho amin'ny soratra lehibe, {max} litera farafahabetsany. Ampiasaina raha tsy misy dikanteny.",
+        "titleEn": "Fehezanteny amin'ny teny anglisy",
+        "titleMg": "Fehezanteny amin'ny teny malagasy",
+        "save": "Tehirizo",
+        "create": "Ampio ity alarobia ity"
+      },
+      "errors": {
+        "notWednesday": "Tsy alarobia io daty io.",
+        "dateTaken": "Efa misy entana voafidy ho an'io alarobia io.",
+        "productRequired": "Mifidiana entana hita ao amin'ny fivarotana.",
+        "notFound": "Tsy misy intsony io safidy io."
+      }
+    },
     "promotions": {
       "metaTitle": "Kaody fihenam-bidy",
       "title": "Kaody fihenam-bidy",
@@ -1869,6 +1967,97 @@
     "letter": {
       "footer": "Mahazo ity taratasim-baovao ity ianao satria nisoratra tamin'ny taratasim-baovaon'i {shop} ary nanamafy ny adiresinao.",
       "unsubscribe": "Hiala"
+    },
+    "contact": {
+      "subject": "Hafatra avy amin'ny tranonkala, {date}",
+      "title": "Misy mpanjifa manoratra aminao",
+      "from": "Hamaliana azy: {contact}",
+      "language": "Fiteny ampiasainy: {language}",
+      "footerEmail": "Nalefa avy amin'ny pejy fanampiana. Mivantana any amin'ny mpanjifa ny valin'ity hafatra ity.",
+      "footerPhone": "Nalefa avy amin'ny pejy fanampiana. Laharana finday no navelan'ny mpanjifa: antsoy izy na andefaso SMS.",
+      "languages": {
+        "fr": "frantsay",
+        "en": "anglisy",
+        "mg": "malagasy"
+      }
+    }
+  },
+  "boutique": {
+    "titre": "Inona no hamboarina?",
+    "prenom": "Anarana iray, hijerena azy",
+    "filtres": "Sivano ny entana",
+    "tout": "Ny rehetra",
+    "groupes": {
+      "porter": "Hanaovana",
+      "maison": "Ho an’ny trano",
+      "bebe": "Zazakely",
+      "petits": "Zavatra madinika"
+    },
+    "avecCreation": "miaraka amin’ny sarinao",
+    "occasions": "Ho an’ny fotoana manokana",
+    "occasion": {
+      "naissance": "Fahaterahana",
+      "mariage": "Mariazy",
+      "equipe": "Ekipa",
+      "anniversaire": "Tsingerintaona"
+    },
+    "reste": "Ny ambiny eny an-tsena",
+    "toutVoir": "Hijery ny tsena manontolo"
+  },
+  "fiche": {
+    "achat": {
+      "ajouter": "Ampidiro ao anaty haronako, {prix}"
+    },
+    "chezVous": "Ho tonga any aminao {jour} eo ho eo",
+    "livraison": "Fanaterana: {prix}",
+    "offerte": "Maimaim-poana ny fanaterana",
+    "ou": "Aiza?",
+    "tasse": {
+      "titre": "Asiana kaopy misy ny anarany?",
+      "texte": "Miaraka ao anaty harona iray izy roa.",
+      "bouton": "Amboary ny kaopy",
+      "alt": "Kaopy fotsy misy ny anarana hoe Dada, soratra mena"
+    }
+  },
+  "gifts": {
+    "metaTitle": "Hanome fanomezana",
+    "metaDescription": "Hevitra harona homena, misy ny anarany: misafidiana iray, soraty ny anarana ary amboary ny entana tsirairay. Aterina manerana an'i Madagasikara.",
+    "titre": "Harona feno, misy ny anarany.",
+    "texte": "Hevitra harona, foronina entana iray isaky ny mandeha. Ovay ny anarana sy ny sary, mbola azo ovaina daholo.",
+    "rangee": "Hevitra harona homena",
+    "boutique": "Hijery ny entana rehetra",
+    "accueil": "Hamorona harona homena",
+    "nom": {
+      "titre": "Amin'ny anarany",
+      "champ": "Ny anarana eo amin'ny harona",
+      "ecrire": "Manorata anarana",
+      "objets": "Ny entana ao amin'ity harona ity",
+      "personnaliser": "Amboary",
+      "total": "Fitambarany",
+      "conseil": "Amboary tsirairay izy ireo: miara-mandeha ao anaty fonosana iray ny rehetra."
+    },
+    "livraison": {
+      "titre": "Aterina any aminy, fa tsy aty aminao",
+      "texte": "Lavitra ve ianao? Manafatra avy any amin'ny misy anao, dia aterinay eo am-baravaran'ireo malalanao, manerana ny nosy. Miantso ny mpanatitra alohan'ny handalovany.",
+      "lien": "Hijery ny fe-potoana sy ny saran'ny fanaterana"
+    }
+  },
+  "wednesday": {
+    "metaTitle": "Ity alarobia ity",
+    "metaDescription": "Ny entana asongadinay eny an-tsena Alarobia, sy ireo teo aloha. Aterina manerana an'i Madagasikara.",
+    "phrase": "Ity alarobia ity, eny an-tsena.",
+    "nouveautes": "Ny vaovao eny an-tsena.",
+    "avecCreation": "miaraka amin'ny sary noforoninao",
+    "prenom": "Asio anarana eo aminy",
+    "voir": "Hijery ny entana",
+    "toutes": "Hijery ny vaovao rehetra",
+    "vide": "Tsy misy entana aloha izao. Avelao eto ambany ny mailakao mba hahafantaranao raha misy vaovao.",
+    "avant": "Ny alarobia teo aloha",
+    "lettre": {
+      "titre": "Ampahafantaro ahy ny vaovao",
+      "champ": "Ny mailakao",
+      "bouton": "Hisoratra aho",
+      "texte": "Mailaka iray rehefa misy vaovao eny an-tsena. Azo ajanona amin'ny fotoana rehetra."
     }
   }
 }

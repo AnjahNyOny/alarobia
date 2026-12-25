@@ -2,6 +2,7 @@ import { z } from "zod";
 import { normalizePhone, PROVINCES } from "./address";
 import { MAX_ORDER_CENTS } from "./constants";
 import { parseAmountToCents } from "./format";
+import { estMercredi, lireJour } from "./wednesday";
 
 /** Traducteur de l'espace de noms "errors" (getTranslations côté serveur). */
 export type ErrorT = (key: string, values?: Record<string, string | number>) => string;
@@ -49,6 +50,25 @@ export function zoneSchema(t: ErrorT) {
     .transform(({ price, active, ...zone }) => ({ ...zone, priceCents: price, active: active === "on" }));
 }
 
+export const WEDNESDAY_TITLE_MAX = 60;
+
+/** Choix d'un mercredi (page « Ce mercredi »). `t` : traducteur de « admin ». La date sort à minuit UTC, comme la base la range. */
+export function wednesdaySchema(t: ErrorT) {
+  const title = z.string().trim().max(WEDNESDAY_TITLE_MAX, t("errors.tooLong", { max: WEDNESDAY_TITLE_MAX })).default("");
+  return z.object({
+    date: z.string().transform((iso, ctx) => {
+      const date = lireJour(iso);
+      if (date && estMercredi(date)) return date;
+      ctx.addIssue({ code: "custom", message: date ? t("wednesday.errors.notWednesday") : t("errors.dateInvalid") });
+      return z.NEVER;
+    }),
+    productId: z.string(t("wednesday.errors.productRequired")).min(1, t("wednesday.errors.productRequired")),
+    title,
+    titleEn: title,
+    titleMg: title,
+  });
+}
+
 export const ISSUE_SUBJECT_MAX = 150;
 export const ISSUE_BODY_MAX = 20_000;
 
@@ -69,5 +89,27 @@ export function issueSchema(t: ErrorT) {
       .default("")
       .transform((s) => s.replace(/\r\n?/g, "\n").trim())
       .pipe(z.string().min(1, t("issueBodyRequired")).max(ISSUE_BODY_MAX, t("tooLong", { max: ISSUE_BODY_MAX }))),
+  });
+}
+
+export const CONTACT_MESSAGE_MAX = 2000;
+
+/**
+ * « Écrivez-nous » (page d'aide). `contact` : un e-mail, ou un numéro malgache ramené à la forme « 034 12 345 67 ».
+ * Les fins de ligne Windows, que le formulaire ajoute à l'envoi, ne comptent que pour un caractère, comme dans le champ.
+ */
+export function contactSchema(t: ErrorT) {
+  const text = z.string().default("");
+  return z.object({
+    message: text
+      .transform((s) => s.replace(/\r\n?/g, "\n").trim())
+      .pipe(z.string().min(1, t("required")).max(CONTACT_MESSAGE_MAX, t("messageTooLong", { max: CONTACT_MESSAGE_MAX }))),
+    contact: text.transform((s, ctx) => {
+      const value = s.trim();
+      const contact = value.includes("@") ? z.email().max(254).safeParse(value.toLowerCase()).data : normalizePhone(value);
+      if (contact) return contact;
+      ctx.addIssue({ code: "custom", message: t(value ? "contactInvalid" : "required") });
+      return z.NEVER;
+    }),
   });
 }

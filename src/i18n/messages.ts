@@ -60,6 +60,7 @@ export const CLIENT_NAMESPACES: readonly string[] = [
   "creation.dessins",
   "etabli",
   "home.heros",
+  "fiche.achat",
   "address",
   "delivery",
   "payment",

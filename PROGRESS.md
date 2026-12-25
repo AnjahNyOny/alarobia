@@ -173,6 +173,8 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
 - [ ] 8.8 Construction page par page
   - [x] 8.8a En-tête, menu du téléphone, pied de page
   - [x] 8.8b Accueil
+  - [x] 8.8c (partie B) Catalogue, fiche sans personnalisation, Offrir, Ce mercredi
+  - [x] 8.8c Partie C : connexion, compte, aide, « Qui sommes-nous », mentions, page introuvable
   - [x] Suite, partie A : schéma commun et fiche produit de l'administration
   - [ ] Suite : voir « Suite de la phase 8 » dans `PLAN.md`
 - [ ] 8.9 Photos produit Nano Banana 3
@@ -796,6 +798,18 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **À aligner en 8.8e** : l'accueil ajoute 1 jour de fabrication à la date d'exemple, la commande n'en tient pas encore compte.
 - **Malgache à relire** : espaces `home`, `nav` et `footer`.
 
+### 25/12/2026 : compte, connexion, aide et pages d'information (8.8c, partie C)
+
+- **Pages refaites** d'après les maquettes : `/login` et `/register` (une composition, bascule qui garde `?next=`), `/account` et ses sous-pages, `/help`, `/about`, `/legal`, page introuvable et page d'erreur. Aucun changement de base de données.
+- **Bases partagées** : `data-entete` accepte orange, lilas, rose et bleu ; `PageHaut` (haut de page coloré), `Zones` (zones de livraison, accueil et aide), `Field taille="grande"`.
+- **« Écrivez-nous »** (aide) : vrai formulaire (`src/actions/contact.ts`), envoyé à l'adresse des réglages, cinq messages par heure et par adresse, champ piège. Le message n'est pas gardé en base : si l'e-mail ne part pas, la page le dit et donne l'adresse.
+- **« Mes créations »** : tirées des articles personnalisés des commandes, rien en base. Les aperçus enregistrés sont des photos opaques, donc montrés en carrés arrondis.
+- **Écarts avec les maquettes** : connexion par e-mail seulement (la base ne gère pas le téléphone) ; « Mot de passe oublié ? » mène à « Écrivez-nous », aucune réinitialisation n'existe ; « Posez-les sur un autre objet » retiré jusqu'à L'établi ; favoris gardés ; réponse sur la photo ramenée à ce que fait l'outil actuel ; section « Hébergement » gardée. Le bandeau « Modèle à faire relire » disparaît des mentions, mais éditeur et hébergeur restent « à compléter » **avant la mise en ligne**.
+- **Budget de la fiche personnalisable** relevé de 379 à 392 ko (382 mesurés, 377 avant) : la feuille de style commune grossit de 3 ko avec les nouvelles pages. Budget de JavaScript inchangé.
+- **Vérifié** : lint et types propres, tests unitaires au vert, 177 parcours navigateur au vert sur la version compilée (176 au passage complet, le budget de la fiche relancé seul après relèvement). Captures de 320 à 1920 px en français, à 320, 390 et 1440 px en anglais et en malgache pour l'aide et les pages d'information.
+- **Confirmé par le propriétaire le 25/12/2026** : « on refait l'objet à nos frais » et « réponse le jour même, sauf le dimanche ».
+- **Malgache à relire** : espaces `help`, `about`, `legal`, `pages` ; dans `auth` : `title`, `nav`, `haveAccount`, `firstName`, `forgot`, `guest` ; dans `account` : `hello`, `itemCount`, `shippedFor`, `creations*`, `infoTitle`, `address{None,Add}`, `edit`, `back` ; `errors.contact*`, `errors.messageTooLong`, `notices.contactSent`.
+
 ### 25/12/2026 : partie A, réglages des produits et schéma commun
 
 - **Migration `9_reglages_produits`** (que des ajouts) : stock par taille et par couleur (`ProductVariant.color`), surface imprimable par taille (`PrintArea`), techniques sur `Product` (impression, broderie, tressage : prix, jours, barème), format des créations (`Customization.format`), étape « Fabriquée » (`OrderItem.madeAt`, `makeBy`, `Order.readyAt`), couleur vendue (`OrderItem.variantColor`). Broderie activée sur les cinq textiles confirmés (T-shirt, body, tote bag, casquette, coussin).
@@ -809,3 +823,15 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Corrigé en passant** : à 320 px, les zones de livraison en malgache débordaient de 8 px à la commande (échec déjà présent avant ces travaux).
 - **Malgache à relire** : `admin.product`, `admin.customization`, `admin.errors.areas`, `admin.errors.custom.{days,threadArea,threadColors,noTechnique}`, `admin.errors.variants.{colorInvalid,stockInvalid,stockNegative}`, `admin.products.soldOutIn`, `product.{color,colorOut,colorRequired}`, `cart.{color,sizeColor}`, `errors.{colorRequired,colorSizeRequired}`, `customizer.errors.colorMismatch`, et les huit nouvelles couleurs de `customizer.colors` (surtout lilas et bordeaux).
 - **Vérifié** : lint et types propres, 977 tests unitaires, 171 parcours navigateur au vert (trois tiers en parallèle, chacun sa base et son port). Captures relues : fiche produit à 320, 390, 1100 et 1440 px, liste des produits à 1440 px, tableau de bord et catégories à 1100 px, catalogue et fiche de la boutique à 1100 px, choix de la couleur à 390 px. Rapporté par les sous-agents : enregistrement réel des quatre cas de stock, fiche à 768 px et en anglais et malgache, axe sans violation. Pas mesuré : `mesure-telephone.mjs`. À surveiller : un avertissement d'hydratation vu une fois en développement sur `/admin/orders/[id]`, cause inconnue.
+
+### 25/12/2026 : partie B, catalogue, fiche simple, Offrir et Ce mercredi (8.8c)
+
+- **Catalogue** (`/products`) : une vitrine (à personnaliser, occasions, « Et le reste du marché ») sans recherche ni filtre ; une liste dès qu'on cherche, trie ou filtre. Chaque produit n'apparaît qu'une fois. Un produit sans objet détouré garde sa photo.
+- **Fiche d'un produit non personnalisable** (`src/components/fiche/haut-simple.tsx`) : photo en grande forme ronde, total écrit dans le bouton, jour de livraison selon la zone. Le choix de couleur et de taille de la partie A y est repris. La fiche personnalisable garde l'ancien outil : **L'établi n'a que `src/components/fiche/haut-personnalisable.tsx` à remplacer**.
+- **Offrir** (`/gifts`) et **Ce mercredi** (`/wednesday`) : nouvelles pages. L'objet du mercredi se choisit dans `/admin/wednesday`, écran absent des maquettes ; sans choix, la page montre la dernière nouveauté. Migration `9a_mercredi` (une table, rien d'autre).
+- **Écarts avec les maquettes** : Offrir n'annonce ni mot écrit à la main, ni colis sans prix, ni achat d'un harona en un clic, services qui n'existent pas encore ; Ce mercredi ne promet ni nouvel objet chaque semaine ni « jusqu'à mardi 20 h » ; photo de plante à la place du chat.
+- **Poids** (téléphone, premier chargement) : largeur d'image de 320 px ajoutée (`next.config.ts`), le catalogue perd 3 ko. Budgets relevés, JavaScript inchangé : fiche simple 383 → 416 ko (tasse proposée sous le produit), fiche personnalisable 379 → 402 ko (feuille de style du catalogue).
+- **Vérifié** : lint et types propres, 1 064 tests unitaires, 194 parcours navigateur sur 197 au passage complet ; les 3 échecs étaient les budgets de poids, corrigés puis relancés avec les fichiers voisins (52 sur 52). Pages comparées aux maquettes sur ordinateur et téléphone, choix de couleur relu sur le fond jaune. Pas mesuré : `mesure-telephone.mjs`.
+- **Réponses du propriétaire (25/12/2026)** : mot écrit à la main et colis sans prix, oui, à faire avec la commande (partie E) ; pas d'engagement d'un nouvel objet chaque mercredi, les textes de l'accueil et de Ce mercredi ne le promettent plus ; pas d'autre photo du « Panier tressé Soa », le sac de marque est remplacé par un dessin neutre (`public/products/sac-2.jpg`, même nom de fichier pour les bases déjà remplies) et le produit n'est plus mis en avant.
+- **Réunion avec la partie C** : tests navigateur en deux moitiés parallèles, 202 sur 204 ; les 2 échecs étaient des dépassements de poids de 0,2 ko, réglés ensuite (JavaScript de la fiche personnalisable : budget 249 → 252 ko, à revoir avec L'établi ; catalogue : 476 → 500 ko pour 476,1 mesurés).
+- **Malgache à relire** : `boutique`, `fiche`, `gifts`, `wednesday`, `admin.wednesday`, `admin.nav.wednesday`, `home.objets.{portecles,magique}.alt`.

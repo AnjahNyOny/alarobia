@@ -20,6 +20,24 @@ let state = 42;
 const rand = () => ((state = (state * 1664525 + 1013904223) % 4294967296) / 4294967296);
 const pick = (arr) => arr[Math.floor(rand() * arr.length)];
 
+/**
+ * « Ce mercredi » : le mercredi courant et les trois d'avant, au jour de Madagascar (UTC+3), à minuit UTC comme la colonne
+ * sans heure (src/lib/wednesday.ts). Aucun tirage de rand().
+ */
+async function writeWednesdays(products) {
+  const today = Math.floor((Date.now() + 3 * 36e5) / 864e5); // jours depuis le 1er janvier 1970, un jeudi
+  const wednesday = today - ((today + 1) % 7);
+  const picks = [
+    { slug: "gourde-isotherme-foret", title: "Ce mercredi, elle tient debout.", titleEn: "This Wednesday, it stands up.", titleMg: "Ity alarobia ity, mitsangana izy." },
+    { slug: "tote-bag-en-coton-lamba" },
+    { slug: "tasse-en-gres-vato" },
+    { slug: "coussin-personnalise-fialana" },
+  ];
+  await db.wednesdayPick.createMany({
+    data: picks.map(({ slug, ...titles }, weeks) => ({ ...titles, date: new Date((wednesday - weeks * 7) * 864e5), productId: products.find((p) => p.slug === slug).id })),
+  });
+}
+
 async function main() {
   await db.orderItem.deleteMany();
   await db.order.deleteMany();
@@ -64,6 +82,8 @@ async function main() {
   // Rayons et produits, partagés avec init-production.mjs. Aucun tirage de rand() dedans : la suite des tirages
   // (avis, commandes) reste la même.
   const created = await writeCatalog(db);
+
+  await writeWednesdays(created);
 
   const comments = [
     [5, "Conforme à la description, la qualité est au rendez-vous. Livraison rapide et colis soigné."],

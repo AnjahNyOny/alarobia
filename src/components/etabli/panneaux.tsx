@@ -4,7 +4,7 @@ import { useDeferredValue, useEffect, useId, useRef, useState, type ReactNode } 
 import { Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { DESSINS, FORMES, TRESSAGES, type CleDessin, type CleForme, type CleTressage } from "@/lib/creations/dessins";
-import { vueDe } from "@/lib/creations/objets";
+import { TOUS_OBJETS, vueDe } from "@/lib/creations/objets";
 import { chargerPolices, POLICES, type ClePolice } from "@/lib/creations/polices";
 import {
   calqueChoisi, couleurDe, ideesPour, MAX_PRENOM, peutAjouter, prendUnDessin, produitCourant, quantiteMax, stockDeTaille, teinte, zoneDe,
@@ -404,7 +404,7 @@ function Objet() {
               const [l, h] = vueDe(p.objet).dimensions;
               return (
                 <button key={p.id} type="button" aria-pressed={p.id === produit.id} onClick={() => agir({ type: "objet", produitId: p.id })} className={cn(CASE, "min-h-32 flex-col justify-end gap-2 px-1 py-2")}>
-                  <span className="block" style={{ width: Math.min(p.objet === "porteCles" || p.objet === "cleUsb" ? 110 : 92, (86 * l) / h) }}>
+                  <span className="block" style={{ width: Math.min(p.objet === "portecles" || p.objet === "cleUsb" ? 110 : 92, (86 * l) / h) }}>
                     <ObjetTeinte objet={p.objet} couleur={teinte(couleurDe(etat, ctx, p))} />
                   </span>
                   <span className="max-w-full text-center [overflow-wrap:anywhere]">{p.nom}</span>
@@ -414,7 +414,7 @@ function Objet() {
           </div>
         </Bloc>
       )}
-      {produit.couleurs.length > 1 && !["porteCles", "plaque", "portefeuille", "cleUsb"].includes(produit.objet) && (
+      {produit.couleurs.length > 1 && !TOUS_OBJETS[produit.objet].fixe && (
         <Bloc titre={t("couleur")} className={ctx.produits.length > 1 ? undefined : "mt-0"}>
           <div className="-ml-1 flex flex-wrap gap-1">
             {produit.couleurs.map((c) => {

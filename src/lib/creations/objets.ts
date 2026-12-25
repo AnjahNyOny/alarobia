@@ -12,6 +12,10 @@ export type Objet = {
   zone: readonly [number, number, number, number];
   /** `customTemplate` du produit au catalogue. */
   modele: Template;
+  /** Objet noir : seul un produit proposé en charbon, et pas en blanc, le porte (le mug magique partage le gabarit de la tasse). */
+  noir?: boolean;
+  /** Objet qui garde sa couleur et sa matière : ni teinte ni tressage, et l'impression y reste franche. */
+  fixe?: boolean;
   /** Objet rond : flèche de la courbe du dessin, en part de la hauteur. */
   courbe?: number;
   /** Contour de la partie qui prend la couleur (le reste garde celle de la photo : anse, bouchon). */
@@ -20,8 +24,6 @@ export type Objet = {
   fil?: number;
   /** Tressage : taille d'une maille, en part de la largeur (0.024 par défaut). */
   maille?: number;
-  /** Matière qui garde sa couleur (bois, cuir) : jamais teintée. */
-  fixe?: true;
 };
 
 export const OBJETS = {
@@ -55,6 +57,8 @@ export const OBJETS = {
   },
   body: { image: "/objets/body.webp", dimensions: [662, 737], zone: [0.27, 0.27, 0.46, 0.42], dos: { image: "/objets/body.webp", dimensions: [662, 737], zone: [0.27, 0.27, 0.46, 0.42] }, modele: "babybody" },
   coque: { image: "/objets/coque.webp", dimensions: [347, 703], zone: [0.1, 0.33, 0.8, 0.6], modele: "phonecase" },
+  portecles: { image: "/objets/porte-cles.webp", dimensions: [702, 265], zone: [0.4, 0.12, 0.57, 0.76], dos: { image: "/objets/porte-cles.webp", dimensions: [702, 265], zone: [0.4, 0.12, 0.57, 0.76] }, modele: "keychain", fixe: true, fil: 80 },
+  magique: { image: "/objets/magique.webp", dimensions: [558, 501], zone: [0.06, 0.2, 0.58, 0.64], modele: "mug", noir: true, fixe: true, courbe: 0.04 },
 } as const satisfies Record<string, Objet>;
 
 /** Les autres formes du catalogue : personnalisables dans L'établi, mais jamais montrées sur l'accueil. */
@@ -91,15 +95,6 @@ export const AUTRES_OBJETS = {
   },
   sacDos: { image: "/objets/sac-dos.webp", dimensions: [460, 720], zone: [0.183, 0.25, 0.647, 0.496], modele: "backpack" },
   carnet: { image: "/objets/carnet.webp", dimensions: [485, 699], zone: [0.066, 0.085, 0.752, 0.754], modele: "notebook" },
-  porteCles: {
-    image: "/objets/porte-cles.webp",
-    dimensions: [702, 265],
-    zone: [0.39, 0.074, 0.52, 0.857],
-    dos: { image: "/objets/porte-cles.webp", dimensions: [702, 265], zone: [0.39, 0.074, 0.52, 0.857] },
-    modele: "keychain",
-    fil: 80,
-    fixe: true,
-  },
   bougie: { image: "/objets/bougie.webp", dimensions: [463, 612], zone: [0.126, 0.245, 0.778, 0.51], modele: "candle", courbe: 0.02 },
   plaque: { image: "/objets/plaque.webp", dimensions: [515, 689], zone: [0.089, 0.088, 0.82, 0.832], modele: "frame", fixe: true },
   portefeuille: { image: "/objets/portefeuille.webp", dimensions: [580, 463], zone: [0.068, 0.09, 0.861, 0.851], modele: "wallet", fixe: true },
@@ -110,9 +105,14 @@ export type CleObjet = keyof typeof OBJETS;
 export type CleToutObjet = CleObjet | keyof typeof AUTRES_OBJETS;
 export const TOUS_OBJETS: Record<CleToutObjet, Objet> = { ...OBJETS, ...AUTRES_OBJETS };
 
-/** L'objet dessiné d'un gabarit de produit ; chaque gabarit a le sien (tenu à jour par donnees.test.ts). */
-export function objetDuModele(modele: string): CleToutObjet | null {
-  return (Object.keys(TOUS_OBJETS) as CleToutObjet[]).find((cle) => TOUS_OBJETS[cle].modele === modele) ?? null;
+/**
+ * L'objet dessiné d'un gabarit de produit ; chaque gabarit a le sien (catalog-custom.test.ts). Le mug magique partage
+ * celui de la tasse : un produit proposé en charbon et pas en blanc prend l'objet noir.
+ */
+export function objetDuModele(modele: string, couleurs: readonly string[] = []): CleToutObjet | null {
+  const sombre = couleurs.includes("charbon") && !couleurs.includes("blanc");
+  const cles = (Object.keys(TOUS_OBJETS) as CleToutObjet[]).filter((cle) => TOUS_OBJETS[cle].modele === modele);
+  return (sombre && cles.find((cle) => TOUS_OBJETS[cle].noir)) || (cles.find((cle) => !TOUS_OBJETS[cle].noir) ?? null);
 }
 
 type Vue = Pick<Objet, "image" | "dimensions" | "zone">;

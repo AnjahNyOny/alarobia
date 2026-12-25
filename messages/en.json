@@ -49,6 +49,9 @@
     "paymentUnavailable": "This payment method is not available. Choose another one.",
     "paymentClosed": "This order is no longer waiting for a payment.",
     "variantRequired": "Choose a size.",
+    "contactInvalid": "Enter an email address, or a Malagasy number like 034 12 345 67.",
+    "messageTooLong": "{max} characters at most.",
+    "contactNotSent": "Your message was not sent. Try again in a moment, or write directly to {email}.",
     "colorRequired": "Choose a colour.",
     "colorSizeRequired": "Choose a colour and a size."
   },
@@ -62,7 +65,8 @@
     "wishlistRemoved": "Removed from favourites.",
     "reviewPublished": "Thank you, your review is published.",
     "newsletterDone": "Check your inbox: a confirmation email is on its way. If it does not arrive, check your spam folder.",
-    "referenceSaved": "Reference saved. We are checking your payment."
+    "referenceSaved": "Reference saved. We are checking your payment.",
+    "contactSent": "Message sent, thank you. We will reply soon."
   },
   "address": {
     "fullName": "Full name",
@@ -188,6 +192,12 @@
       },
       "coque": {
         "alt": "Personalised phone case"
+      },
+      "portecles": {
+        "alt": "Personalised key ring"
+      },
+      "magique": {
+        "alt": "Personalised magic mug"
       }
     },
     "et": "and",
@@ -250,7 +260,7 @@
     },
     "mercredi": {
       "titre": "Wednesday, market day.",
-      "texte": "Alarobia means Wednesday. That day, a new item arrives at the market.",
+      "texte": "Alarobia means Wednesday, the day people go to market with their harona.",
       "bouton": "See what's new"
     },
     "steps": {
@@ -456,35 +466,33 @@
   },
   "auth": {
     "loginTitle": "Sign in",
-    "loginLead": "Find your orders, favourites and address.",
     "email": "Email address",
     "password": "Password",
     "signIn": "Sign in",
-    "noAccount": "No account yet? <link>Create an account</link>",
     "registerTitle": "Create an account",
-    "registerLead": "Track your orders and order faster next time.",
     "fullName": "Full name",
     "passwordHint": "At least 8 characters.",
     "createAccount": "Create my account",
-    "already": "Already registered? <link>Sign in</link>"
+    "title": "A harona with your name on it.",
+    "nav": "Account",
+    "haveAccount": "I have one",
+    "firstName": "Your first name",
+    "forgot": "Forgot your password?",
+    "guest": "Order without an account"
   },
   "account": {
     "metaTitle": "My account",
-    "hello": "Hello, {name}",
+    "hello": "Hi {name}.",
     "signOut": "Sign out",
     "nav": "Customer area",
-    "navOrders": "Orders",
-    "navWishlist": "Favourites",
-    "navProfile": "Profile and address",
     "ordersTitle": "My orders",
     "ordersEmptyTitle": "No orders yet",
     "ordersEmptyText": "Your orders and their tracking will appear here.",
     "ordersEmptyCta": "View products",
-    "orderLine": "{date}, {count, plural, one {# item} other {# items}}",
     "wishlistTitle": "My favourites",
     "wishlistEmptyTitle": "No favourites",
     "wishlistEmptyText": "Tap the heart on a product to find it here.",
-    "infoTitle": "Details",
+    "infoTitle": "My details",
     "infoText": "Your name appears on your reviews.",
     "addressTitle": "Delivery address",
     "addressText": "It is offered by default at checkout.",
@@ -495,71 +503,122 @@
     "save": "Save",
     "currentPassword": "Current password",
     "newPassword": "New password",
-    "changePassword": "Change password"
+    "changePassword": "Change password",
+    "itemCount": "{count, plural, one {# item} other {# items}}",
+    "shippedFor": "{status}, with you {date}",
+    "creationsTitle": "My creations",
+    "creationsText": "Everything you have had made, kept here.",
+    "addressNone": "No address saved yet.",
+    "addressAdd": "Add my address",
+    "edit": "Edit",
+    "back": "Back to my account"
   },
   "help": {
-    "title": "Delivery, returns and help",
+    "metaTitle": "Delivery, returns and help",
     "metaDescription": "Delivery times and costs by zone, returns and answers to common questions.",
+    "title": "Everything you need to know.",
+    "lead": "Delivery, payment, how things are made, and what to do if something is wrong.",
     "delivery": "Delivery",
-    "zone": "Zone",
-    "delay": "Time",
-    "cost": "Cost",
+    "making": "We make it first: 1 day for a print, 2 to 3 days for embroidery. Then we deliver:",
     "freeFrom": "Delivery is free on orders from {amount}, whatever the zone.",
     "deliveryNote": "We do not deliver on Sundays. The courier calls before coming: give a number where you can be reached and, if possible, a landmark near your home.",
-    "returns": "Returns and refunds",
+    "payment": "Payment",
+    "pay": "{operators}: you send the amount, we start making. Or in cash, to the courier, when you get your harona.",
+    "payCod": "In cash, to the courier, when you get your harona.",
+    "faq": "Your questions",
+    "questions": {
+      "photo": {
+        "q": "Is my photo good enough?",
+        "a": "Look at it on the item before you order: if it looks blurry on screen, it will be blurry in print too. Use the original photo rather than a screenshot or a copy received in a chat. Not sure? <ecrire>Write to us</ecrire>."
+      },
+      "technique": {
+        "q": "Printed or embroidered?",
+        "a": "Printing shows every colour, and photos. Embroidery is sewn with thread, in relief: ideal for a name, a shape, a simple drawing. It is done on textiles, from {price}. The price goes up with the amount of thread and the number of colours."
+      },
+      "time": {
+        "q": "How long does it take to make?",
+        "a": "One day for a printed item, two to three days for an embroidered one, depending on the piece. Delivery comes on top. For a group, we give you the date before you pay."
+      },
+      "mistake": {
+        "q": "What if the name is misspelled?",
+        "a": "If the mistake is ours, we make the item again at our expense. Still, read it through before ordering: we make exactly what you write."
+      },
+      "custom": {
+        "q": "Can I return a personalised item?",
+        "a": "An item with your name on it cannot be returned or exchanged, unless it is faulty. Other items can be returned within 30 days."
+      },
+      "group": {
+        "q": "How do I order for a group?",
+        "a": "<ecrire>Write to us</ecrire> with your idea for the design and the list of names and sizes. We reply with a group price, before any payment."
+      },
+      "account": {
+        "q": "Can I order without creating an account?",
+        "a": "Yes. An email address and a phone number are enough. An account also lets you track your orders and save your address."
+      },
+      "promo": {
+        "q": "How do I use a promo code?",
+        "a": "Enter it in your harona before checkout. The discount shows at once in the summary. One code per order."
+      },
+      "soldOut": {
+        "q": "An item is sold out, will it come back?",
+        "a": "Most of the time, yes. Add it to your favourites to find it on your next visit."
+      },
+      "returns": {
+        "q": "How do I return an item?"
+      }
+    },
     "r1": "Tell us within 30 days.",
     "r1text": "Write to {email} with your order number.",
     "r2": "Hand the item back.",
-    "r2text": "Unused, in its original packaging. A personalised item cannot be returned or exchanged. We agree with you on how to collect it.",
+    "r2text": "Unused, in its original packaging. A personalised item cannot be returned or exchanged, unless it is faulty. We agree with you on how to collect it.",
     "r3": "You are refunded.",
     "r3text": "By Mobile Money, within 5 working days after we receive the item.",
-    "faq": "Common questions",
-    "q1": "Can I order without creating an account?",
-    "a1": "Yes. An email address and a phone number are enough. An account also lets you track your orders and save your address.",
-    "q2": "How do I use a promo code?",
-    "a2": "Enter it in the cart before checkout. The discount shows at once in the summary. One code per order.",
-    "q3": "An item is sold out, will it come back?",
-    "a3": "Most of the time, yes. Add it to your favourites to find it on your next visit.",
-    "q4": "Which payment methods do you accept?",
-    "a4": "{operators}: after ordering, you send the amount to the number shown, then copy the transaction reference. You can also pay cash on delivery.",
-    "a4Cod": "Cash on delivery: you pay the courier when they hand you the parcel.",
-    "q5": "How can I contact you?",
-    "a5": "Write to {email}. We answer Monday to Saturday."
+    "contact": {
+      "title": "Write to us",
+      "message": "Your message",
+      "messagePlaceholder": "Tell us everything, with the order number if you have it.",
+      "from": "Your phone number or email",
+      "send": "Send",
+      "delay": "We reply the same day, except Sundays.",
+      "direct": "Or by email: <adresse>{email}</adresse>"
+    }
   },
   "about": {
     "metaTitle": "About us",
     "metaDescription": "Alarobia means Wednesday: an online shop for everyday things, delivered anywhere in Madagascar.",
     "title": "Alarobia means Wednesday.",
-    "lead": "In many towns of the island, the market is named after its day. People come back every week for what the household needs. {name} does the same online, every day except Sunday.",
     "week": "The days of the week in Malagasy",
-    "p1": "Everyday things",
-    "p1text": "Tableware, baskets, groceries, care products, small appliances: what is really used at home, not showpieces.",
-    "p2": "Prices in ariary, no surprises",
-    "p2text": "The price shown is the price paid. Delivery cost and day are given before you order, zone by zone.",
-    "p3": "Pay the usual way",
-    "p3text": "With {operators}, or in cash when the parcel arrives.",
-    "p3textCod": "In cash, when the parcel arrives.",
-    "cta": "View all products"
+    "market": "The market is named after its day",
+    "marketText": "In many towns of the island, people go to the Wednesday market with their harona, the woven basket, and come home with what the household needs. It is the same here, except that everything can carry your name, your photo or your drawing.",
+    "made": "Made here, one by one",
+    "madeText": "Every personalised item is printed or embroidered in Antananarivo, when you order it. Prices are in ariary, and delivery is given before you pay.",
+    "pay": "You pay with {operators}, or in cash when the parcel arrives.",
+    "payCod": "You pay in cash, when the parcel arrives.",
+    "cupAlt": "Mug with the name Hery written upwards",
+    "capAlt": "Yellow cap with a harona and the name Soa",
+    "yours": "And yours, what will it say?",
+    "cta": "Personalise an item"
   },
   "legal": {
     "title": "Legal notice and terms",
-    "notice": "Template to be reviewed and completed by a legal professional before any commercial launch.",
     "s1": "Publisher",
-    "s1text": "{name}. Company name, legal form, registered address, registration number and publication director: to be completed before launch.",
+    "s1text": "{name}. Company name, address, registration number and publication director: to be completed.",
     "s2": "Hosting",
-    "s2text": "Name and address of the host: to be completed before launch.",
+    "s2text": "Name and address of the host: to be completed.",
     "s3": "Terms of sale",
-    "s3text": "Prices include all taxes and exclude delivery. The sale is concluded when the order is confirmed. You may return an unused item within 30 days of receiving it, except a personalised item: an item printed to your order cannot be returned or exchanged.",
-    "s4": "Personal data",
-    "s4text": "The information collected is used only to process your orders and, if you agreed, to send our newsletter. You may ask to access, correct or delete your data at {email}.",
+    "s3text": "Prices are in ariary, all taxes included, delivery excluded. The sale is concluded when the order is confirmed. A personalised item cannot be returned or exchanged, unless it is faulty. Other items can be returned unused within 30 days of receiving them.",
+    "photos": "Your photos and texts",
+    "photosText": "They are used to make your item, and for nothing else. You keep your rights, and you confirm that you are allowed to use them.",
+    "s4": "Your information",
+    "s4text": "It is used to process your order, to answer your messages and, if you asked for it, to send you our newsletter. To see, correct or delete it, write to {email}.",
     "s5": "Cookies",
-    "s5text": "This site only uses strictly necessary cookies: your session, your cart and your language. No advertising tracker is set."
+    "s5text": "Only the ones that make the site work: your session, your harona, your language. No advertising."
   },
   "pages": {
-    "notFoundTitle": "This page does not exist",
-    "notFoundText": "The link may be old, or the product is no longer on sale.",
-    "home": "Back to home",
-    "products": "View products",
+    "notFoundTitle": "Nothing in this harona.",
+    "notFoundText": "The link is old, or the item has left the market.",
+    "home": "Back to the market",
+    "oops": "oops",
     "errorTitle": "The page could not be displayed",
     "errorText": "Try again; if the problem persists, come back in a few minutes.",
     "retry": "Try again"
@@ -625,16 +684,6 @@
       "dimensions": "This image is too large. It must not exceed 4096 pixels on a side.",
       "rate": "Too many uploads in a short time. Try again in a few minutes.",
       "network": "The upload did not go through. Check your connection and try again."
-    },
-    "errors": {
-      "rate": "Too many additions in a short time. Try again in a few minutes.",
-      "color": "This colour is not valid.",
-      "colorMismatch": "This colour does not match the item you chose. Choose the colour again.",
-      "textTooLong": "The text is too long for this item.",
-      "image": "The image could not be found. Send it again.",
-      "tooManyImages": "Too many images on this item.",
-      "empty": "Add some text or an image before adding to the cart.",
-      "files": "The preview could not be saved. Try again."
     }
   },
   "creation": {
@@ -1526,6 +1575,7 @@
       "products": "Products",
       "categories": "Categories",
       "reviews": "Reviews",
+      "wednesday": "This Wednesday",
       "shipping": "Delivery",
       "promotions": "Promo codes",
       "settings": "Settings",
@@ -1728,6 +1778,54 @@
       "editTitle": "Edit “{name}”",
       "newTitle": "New category"
     },
+    "wednesday": {
+      "metaTitle": "This Wednesday",
+      "title": "This Wednesday",
+      "description": "The item featured on the “This Wednesday” page, from Wednesday to the following Tuesday. With no pick for the week, the page shows the latest arrival.",
+      "emptyTitle": "No Wednesday planned",
+      "emptyText": "The “This Wednesday” page shows the latest arrival in stock. Pick an item for a Wednesday.",
+      "colDate": "Wednesday",
+      "colProduct": "Product",
+      "colTitle": "Headline",
+      "colState": "Status",
+      "defaultTitle": "Default headline",
+      "withdrawn": "Withdrawn from the shop: the page does not show it",
+      "soldOut": "Sold out: the page does not show it",
+      "productSoldOut": "{name} (sold out)",
+      "states": {
+        "aVenir": "Upcoming",
+        "enCours": "Current",
+        "passe": "Past"
+      },
+      "edit": "Edit {date}",
+      "delete": "Delete {date}",
+      "confirmTitle": "Delete the pick for {date}?",
+      "confirmDescription": "The product stays in the shop, it only leaves the “This Wednesday” page.",
+      "editTitle": "Edit {date}",
+      "newTitle": "New Wednesday",
+      "created": "Wednesday added.",
+      "updated": "Wednesday updated.",
+      "deleted": "Wednesday deleted.",
+      "form": {
+        "date": "Date",
+        "dateHint": "A Wednesday. The pick stays online until the following Tuesday.",
+        "product": "Product",
+        "productHint": "Only products visible in the shop are listed.",
+        "productNone": "Choose a product",
+        "title": "Headline (French)",
+        "titleHint": "Shown in large type, {max} characters at most. Used when a translation is missing.",
+        "titleEn": "Headline in English",
+        "titleMg": "Headline in Malagasy",
+        "save": "Save",
+        "create": "Add this Wednesday"
+      },
+      "errors": {
+        "notWednesday": "This date is not a Wednesday.",
+        "dateTaken": "An item is already picked for this Wednesday.",
+        "productRequired": "Choose a product visible in the shop.",
+        "notFound": "This pick no longer exists."
+      }
+    },
     "promotions": {
       "metaTitle": "Promo codes",
       "title": "Promo codes",
@@ -1869,6 +1967,97 @@
     "letter": {
       "footer": "You are receiving this newsletter because you subscribed to the {shop} newsletter and confirmed your address.",
       "unsubscribe": "Unsubscribe"
+    },
+    "contact": {
+      "subject": "Message from the site, {date}",
+      "title": "A customer is writing to you",
+      "from": "To reply: {contact}",
+      "language": "Site language: {language}",
+      "footerEmail": "Sent from the form on the help page. Replying to this message writes directly to the customer.",
+      "footerPhone": "Sent from the form on the help page. The customer left a phone number: call or text them.",
+      "languages": {
+        "fr": "French",
+        "en": "English",
+        "mg": "Malagasy"
+      }
+    }
+  },
+  "boutique": {
+    "titre": "What shall we personalise?",
+    "prenom": "A first name, to see",
+    "filtres": "Filter the items",
+    "tout": "All",
+    "groupes": {
+      "porter": "To wear",
+      "maison": "For the home",
+      "bebe": "Baby",
+      "petits": "Small things"
+    },
+    "avecCreation": "with your design",
+    "occasions": "For an occasion",
+    "occasion": {
+      "naissance": "New baby",
+      "mariage": "Wedding",
+      "equipe": "Team",
+      "anniversaire": "Birthday"
+    },
+    "reste": "And the rest of the market",
+    "toutVoir": "See the whole market"
+  },
+  "fiche": {
+    "achat": {
+      "ajouter": "Put in my harona, {prix}"
+    },
+    "chezVous": "At your door around {jour}",
+    "livraison": "Delivery {prix}",
+    "offerte": "Free delivery",
+    "ou": "Where?",
+    "tasse": {
+      "titre": "With their name on a mug?",
+      "texte": "Both travel in the same harona.",
+      "bouton": "Personalise the mug",
+      "alt": "White mug with the name Dada written in red, from bottom to top"
+    }
+  },
+  "gifts": {
+    "metaTitle": "Gifts",
+    "metaDescription": "Ideas for haronas to give, with their name on them: pick one, write the name and personalise each item. Delivered anywhere in Madagascar.",
+    "titre": "A full harona, with their name on it.",
+    "texte": "Ideas for haronas, to put together item by item. Change the name and the designs, everything stays editable.",
+    "rangee": "Ideas for haronas to give",
+    "boutique": "See all products",
+    "accueil": "Put together a harona to give",
+    "nom": {
+      "titre": "With their name",
+      "champ": "The name on the harona",
+      "ecrire": "Write a name",
+      "objets": "The items in this harona",
+      "personnaliser": "Personalise",
+      "total": "In all",
+      "conseil": "Personalise them one after the other: everything goes in the same parcel."
+    },
+    "livraison": {
+      "titre": "Delivered to them, not to you",
+      "texte": "Far away? Order from wherever you are, we deliver to the door of the people you miss, anywhere on the island. The driver calls before coming.",
+      "lien": "See delivery times and prices"
+    }
+  },
+  "wednesday": {
+    "metaTitle": "This Wednesday",
+    "metaDescription": "The item we are featuring at the Alarobia market, and the earlier ones. Delivered anywhere in Madagascar.",
+    "phrase": "This Wednesday, at the market.",
+    "nouveautes": "New at the market.",
+    "avecCreation": "with your design",
+    "prenom": "Put a name on it",
+    "voir": "See the item",
+    "toutes": "See everything new",
+    "vide": "Nothing on the stall for now. Leave us your email below to know when there is something new.",
+    "avant": "Past Wednesdays",
+    "lettre": {
+      "titre": "Let me know what's new",
+      "champ": "Your email",
+      "bouton": "Sign me up",
+      "texte": "An email when there is something new at the market. Unsubscribe at any time."
     }
   }
 }

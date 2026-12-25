@@ -595,7 +595,7 @@ export type Alerte = {
 
 /** Contraste en dessous duquel des lettres se perdent dans la matière. */
 const LISIBLE = 1.5;
-const MATIERES: Partial<Record<CleToutObjet, string>> = { porteCles: "#e6c79c", portefeuille: "#8a5a3c", cleUsb: "#c99a6b", plaque: "#d9b184" };
+const MATIERES: Partial<Record<CleToutObjet, string>> = { portecles: "#e6c79c", magique: "#1b1b1b", portefeuille: "#8a5a3c", cleUsb: "#c99a6b", plaque: "#d9b184" };
 const matiereDe = (e: Pick<Etat, "dessin">, ctx: Contexte) => MATIERES[produitCourant(e, ctx).objet] ?? teinte(couleurDe(e, ctx));
 const encreSur = (matiere: string) => (contrast(NOIR, matiere) > contrast(BLANC, matiere) ? NOIR : BLANC);
 /** Noir ou blanc, le plus lisible sur l'objet : le cadre « Votre dessin se pose ici ». */

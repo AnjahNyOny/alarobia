@@ -7,7 +7,7 @@ test("achat invité : panier, code promo, validation du formulaire, confirmation
   const check = watchErrors(page);
   await page.goto("/products/casque-studio-one");
   await page.getByRole("button", { name: "Augmenter la quantité" }).click();
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await page.getByRole("button", { name: /^Mettre dans mon harona/ }).click();
   await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.getByRole("link", { name: "Voir le panier" }).click();
   await page.waitForURL("**/cart");

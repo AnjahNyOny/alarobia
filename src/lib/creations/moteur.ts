@@ -338,7 +338,7 @@ function composer({ objet: cle, face, rapport, nom, couleur }: Demande, creation
     });
   }
   const { tressage } = creation;
-  if (tressage) teinter((t) => tresser(t, L, H, tressage, Math.max(4, L * (objet.maille ?? 0.024))));
+  if (tressage && !objet.fixe) teinter((t) => tresser(t, L, H, tressage, Math.max(4, L * (objet.maille ?? 0.024))));
 
   const [zx, zy, zl, zh] = zoneUtile(cle, face, rapport);
   const zone = { x: zx * L, y: zy * H, l: zl * L, h: zh * H };
@@ -353,7 +353,7 @@ function composer({ objet: cle, face, rapport, nom, couleur }: Demande, creation
     for (const calque of calques) dessinerCalque(t.g, calque, zone.l, zone.h, nom, chargees);
     let dessin = brode ? broder(t.canvas, fil) : t.canvas;
     if (objet.courbe) dessin = courber(dessin, zone.x + zone.l / 2, zone.l / 2, objet.courbe * H);
-    if (!brode) dessin = imprimer(dessin, photo);
+    if (!brode && !objet.fixe) dessin = imprimer(dessin, photo);
     g.save();
     g.globalCompositeOperation = "source-atop";
     if (brode) {
