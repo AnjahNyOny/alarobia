@@ -186,6 +186,12 @@
       },
       "coque": {
         "alt": "Personalised phone case"
+      },
+      "portecles": {
+        "alt": "Personalised key ring"
+      },
+      "magique": {
+        "alt": "Personalised magic mug"
       }
     },
     "et": "and",
@@ -1470,5 +1476,9 @@
       "footer": "You are receiving this newsletter because you subscribed to the {shop} newsletter and confirmed your address.",
       "unsubscribe": "Unsubscribe"
     }
-  }
+  },
+  "boutique": {},
+  "fiche": {},
+  "gifts": {},
+  "wednesday": {}
 }

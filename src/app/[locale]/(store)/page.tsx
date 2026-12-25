@@ -211,7 +211,7 @@ export default async function HomePage() {
             depasse: Math.max(0, ...objets.map((o) => -o.y)),
             href: lienFiche(objets[0].produit.slug, objets[0].produit.customTextMax, c.nom),
             pour: t("offrir.pour", { nom: c.nom }),
-            liste: enListe(objets.map((o) => t(`objets.${o.objet as Exclude<CleObjet, "body" | "coque">}.un`)), t("et")),
+            liste: enListe(objets.map((o) => t(`objets.${o.objet as Exclude<CleObjet, "body" | "coque" | "portecles" | "magique">}.un`)), t("et")),
             total: t("offrir.total", { prix: prix(objets.reduce((somme, o) => somme + o.prixCents, 0)) }),
             objets: objets.map((o) => ({
               cle: o.objet,

@@ -13,7 +13,7 @@ export type ImageCreation = { objet: CleObjet | null; creation: CleCreation; nom
 export const CREATIONS_SANS_NOM: readonly CleCreation[] = ["vide", "dada", "mariage", "gateau", "zebu", "tiako", "nosybe", "ecusson"];
 
 /** Largeur des images, en pixels : à peu près deux fois leur plus grande taille à l'écran. */
-const LARGEURS: Record<CleObjet, number> = { tshirt: 720, coussin: 720, body: 720, casquette: 720, tasse: 720, tote: 480, gourde: 260, coque: 400 };
+const LARGEURS: Record<CleObjet, number> = { tshirt: 720, coussin: 720, body: 720, casquette: 720, tasse: 720, tote: 480, gourde: 260, coque: 400, portecles: 480, magique: 720 };
 const LARGEUR_ECUSSON = 1200;
 
 /** Dimensions de l'image d'un objet ; `null` : création seule, sans objet (l'écusson brodé). */
@@ -39,6 +39,7 @@ const JAUNE = "#FFC933";
 const ORANGE = "#FF5A36";
 const VERT = "#0E8F5B";
 const NOIR = "#1B1B1B";
+const LILAS = "#B9A8F6";
 
 const pour = (nom: string, images: [CleObjet, CleCreation, string?][]): ImageCreation[] =>
   images.map(([objet, creation, couleur]) => ({ objet, creation, couleur, ...(CREATIONS_SANS_NOM.includes(creation) ? {} : { nom }) }));
@@ -64,14 +65,20 @@ export const IMAGES_CREATIONS: readonly ImageCreation[] = [
     ["body", "letchi"],
     ["tshirt", "equipe", ORANGE],
     ["coussin", "tresseb"],
+    ["body", "harona"],
+    ["coque", "papillon", LILAS],
+    ["portecles", "cle"],
+    ["magique", "tiako"],
+    ["tshirt", "equipe", VERT],
+    ["tshirt", "gateau"],
   ]),
   ...pour("Neny", [["coussin", "tresse"], ["tote", "orchidee", VERT]]),
-  ...pour("Dada", [["casquette", "royal", BLEU], ["tasse", "foot"]]),
-  ...pour("Zoky", [["tshirt", "equipe", ORANGE], ["gourde", "debout2", ROSE]]),
+  ...pour("Dada", [["casquette", "royal", BLEU], ["tasse", "foot"], ["tasse", "debout"]]),
+  ...pour("Zoky", [["tshirt", "equipe", ORANGE], ["gourde", "debout2", ROSE], ["gourde", "debout", JAUNE]]),
   ...pour("Bebe", [["coussin", "tresseb"], ["tasse", "photo"]]),
-  ...pour("Hery", [["tshirt", "equipe", VERT]]),
-  ...pour("Tahina", [["tshirt", "equipe", BLEU]]),
-  ...pour("Soa", [["tshirt", "equipe", "#7A5CF0"], ["gourde", "debout"]]),
+  ...pour("Hery", [["tshirt", "equipe", VERT], ["gourde", "debout", VERT]]),
+  ...pour("Tahina", [["tshirt", "equipe", BLEU], ["gourde", "debout", BLEU]]),
+  ...pour("Soa", [["tshirt", "equipe", "#7A5CF0"], ["gourde", "debout"], ["tote", "letchi"]]),
   ...pour("Rivo", [["tshirt", "equipe", NOIR]]),
   { objet: null, creation: "ecusson" },
 ];

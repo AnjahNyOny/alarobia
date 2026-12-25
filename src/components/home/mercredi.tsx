@@ -12,7 +12,7 @@ export function Mercredi({ titre, texte, bouton, gourde }: { titre: string; text
       </h2>
       <div className="mt-4 flex flex-col gap-5 lg:absolute lg:bottom-16 lg:right-[36.5cqw] lg:mt-0 lg:w-[17cqw] lg:min-w-48 lg:gap-4.5">
         <p className="max-w-md text-[1.0625rem] lg:text-lg">{texte}</p>
-        <Link href="/products?sort=newest" className={grandBouton(undefined, "w-full px-5")}>
+        <Link href="/wednesday" className={grandBouton(undefined, "w-full px-5")}>
           {bouton}
         </Link>
       </div>

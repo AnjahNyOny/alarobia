@@ -102,6 +102,7 @@ model Product {
   customSurchargeCents      Int                  @default(0) // ajouté par face imprimée (devant et/ou arrière)
   customImageSurchargeCents Int                  @default(0) // ajouté par image supplémentaire au-delà de la première
   customizations            Customization[]
+  wednesdays                WednesdayPick[]
   createdAt            DateTime             @default(now())
   updatedAt            DateTime             @updatedAt
 
@@ -160,6 +161,21 @@ model ProductImage {
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   url       String
   position  Int     @default(0)
+
+  @@index([productId])
+}
+
+// L'objet mis au marché un mercredi donné (page « Ce mercredi »). `date` : ce mercredi, dans le calendrier malgache.
+// `title` : la phrase affichée en grand ; vide, la page en écrit une. Les règles sont dans src/lib/wednesday.ts.
+model WednesdayPick {
+  id        String   @id @default(cuid())
+  date      DateTime @unique @db.Date
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  title     String   @default("")
+  titleEn   String   @default("")
+  titleMg   String   @default("")
+  createdAt DateTime @default(now())
 
   @@index([productId])
 }

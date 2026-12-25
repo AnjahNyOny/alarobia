@@ -186,6 +186,12 @@
       },
       "coque": {
         "alt": "Fonon'ny finday namboarina manokana"
+      },
+      "portecles": {
+        "alt": "Fanalahidy misy anarana"
+      },
+      "magique": {
+        "alt": "Kaopy mahagaga misy anarana"
       }
     },
     "et": "sy",
@@ -1470,5 +1476,9 @@
       "footer": "Mahazo ity taratasim-baovao ity ianao satria nisoratra tamin'ny taratasim-baovaon'i {shop} ary nanamafy ny adiresinao.",
       "unsubscribe": "Hiala"
     }
-  }
+  },
+  "boutique": {},
+  "fiche": {},
+  "gifts": {},
+  "wednesday": {}
 }

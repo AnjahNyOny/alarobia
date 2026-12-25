@@ -38,8 +38,8 @@ export function Header({ settings, user, cart, announcement }: ShellData) {
   const t = useTranslations("nav");
   const links = [
     { href: "/products", label: t("customize") },
-    { href: "/#offrir", label: t("gift") },
-    { href: "/products?sort=newest", label: t("wednesday") },
+    { href: "/gifts", label: t("gift") },
+    { href: "/wednesday", label: t("wednesday") },
     { href: "/help#livraison", label: t("delivery") },
   ];
 
@@ -60,7 +60,7 @@ export function Header({ settings, user, cart, announcement }: ShellData) {
           </div>
         </div>
       )}
-      {/* `entete` : transparent et défilant avec la page quand elle porte data-entete="orange" (globals.css). */}
+      {/* `entete` : transparent et défilant avec la page quand elle porte data-entete="orange", "lilas"… (globals.css). */}
       <header className="entete sticky top-0 z-40 bg-(--entete,var(--background))">
         <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between pr-2.5 pl-4 sm:pl-6 lg:h-21 lg:px-10">
           <div className="flex items-center gap-11">

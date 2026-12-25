@@ -186,6 +186,12 @@
       },
       "coque": {
         "alt": "Coque de téléphone personnalisée"
+      },
+      "portecles": {
+        "alt": "Porte-clés personnalisé"
+      },
+      "magique": {
+        "alt": "Mug magique personnalisé"
       }
     },
     "et": "et",
@@ -1470,5 +1476,9 @@
       "footer": "Vous recevez cette lettre parce que vous vous êtes inscrit à la lettre d'information de {shop} et avez confirmé votre adresse.",
       "unsubscribe": "Se désinscrire"
     }
-  }
+  },
+  "boutique": {},
+  "fiche": {},
+  "gifts": {},
+  "wednesday": {}
 }
