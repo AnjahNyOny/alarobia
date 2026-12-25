@@ -41,6 +41,7 @@ export const CLIENT_NAMESPACES: readonly string[] = [
   "product",
   "customizer",
   "home.heros",
+  "fiche.achat",
   "address",
   "delivery",
   "payment",

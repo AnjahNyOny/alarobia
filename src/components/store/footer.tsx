@@ -17,8 +17,8 @@ export function Footer({ settings, user }: Pick<ShellData, "settings" | "user">)
       title: t("shop"),
       links: [
         { href: "/products", label: t("customize") },
-        { href: "/#offrir", label: t("gift") },
-        { href: "/products?sort=newest", label: t("wednesday") },
+        { href: "/gifts", label: t("gift") },
+        { href: "/wednesday", label: t("wednesday") },
       ],
     },
     {

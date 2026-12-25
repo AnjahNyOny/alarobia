@@ -182,6 +182,12 @@
       },
       "coque": {
         "alt": "Coque de téléphone personnalisée"
+      },
+      "portecles": {
+        "alt": "Porte-clés personnalisé"
+      },
+      "magique": {
+        "alt": "Mug magique personnalisé"
       }
     },
     "et": "et",
@@ -244,7 +250,7 @@
     },
     "mercredi": {
       "titre": "Mercredi, jour de marché.",
-      "texte": "Alarobia veut dire mercredi. Ce jour-là, un nouvel objet arrive au marché.",
+      "texte": "Alarobia veut dire mercredi, le jour où l'on va au marché avec son harona.",
       "bouton": "Voir les nouveautés"
     },
     "steps": {
@@ -1362,6 +1368,7 @@
       "products": "Produits",
       "categories": "Catégories",
       "reviews": "Avis",
+      "wednesday": "Ce mercredi",
       "shipping": "Livraison",
       "promotions": "Codes promo",
       "settings": "Réglages",
@@ -1564,6 +1571,54 @@
       "editTitle": "Modifier « {name} »",
       "newTitle": "Nouvelle catégorie"
     },
+    "wednesday": {
+      "metaTitle": "Ce mercredi",
+      "title": "Ce mercredi",
+      "description": "L'objet mis en avant sur la page « Ce mercredi », du mercredi au mardi suivant. Sans choix pour la semaine, la page montre la dernière nouveauté.",
+      "emptyTitle": "Aucun mercredi prévu",
+      "emptyText": "La page « Ce mercredi » montre la dernière nouveauté en stock. Choisissez un objet pour un mercredi.",
+      "colDate": "Mercredi",
+      "colProduct": "Produit",
+      "colTitle": "Phrase",
+      "colState": "État",
+      "defaultTitle": "Phrase par défaut",
+      "withdrawn": "Retiré de la boutique : la page ne le montre pas",
+      "soldOut": "Épuisé : la page ne le montre pas",
+      "productSoldOut": "{name} (épuisé)",
+      "states": {
+        "aVenir": "À venir",
+        "enCours": "En cours",
+        "passe": "Passé"
+      },
+      "edit": "Modifier le {date}",
+      "delete": "Supprimer le {date}",
+      "confirmTitle": "Supprimer le choix du {date} ?",
+      "confirmDescription": "Le produit reste en boutique, il disparaît seulement de la page « Ce mercredi ».",
+      "editTitle": "Modifier le {date}",
+      "newTitle": "Nouveau mercredi",
+      "created": "Mercredi ajouté.",
+      "updated": "Mercredi modifié.",
+      "deleted": "Mercredi supprimé.",
+      "form": {
+        "date": "Date",
+        "dateHint": "Un mercredi. Le choix reste en ligne jusqu'au mardi suivant.",
+        "product": "Produit",
+        "productHint": "Seuls les produits visibles en boutique sont proposés.",
+        "productNone": "Choisir un produit",
+        "title": "Phrase",
+        "titleHint": "Affichée en grand, {max} caractères au plus. Exemple : « Ce mercredi, elle tient debout. »",
+        "titleEn": "Phrase en anglais",
+        "titleMg": "Phrase en malgache",
+        "save": "Enregistrer",
+        "create": "Ajouter ce mercredi"
+      },
+      "errors": {
+        "notWednesday": "Cette date n'est pas un mercredi.",
+        "dateTaken": "Un objet est déjà choisi pour ce mercredi.",
+        "productRequired": "Choisissez un produit visible en boutique.",
+        "notFound": "Ce choix n'existe plus."
+      }
+    },
     "promotions": {
       "metaTitle": "Codes promo",
       "title": "Codes promo",
@@ -1724,5 +1779,83 @@
     },
     "gift": "C'est un cadeau : le colis va chez {name}.",
     "giftAnonymous": "On ne dira pas de qui il vient."
+  },
+  "boutique": {
+    "titre": "Qu’est-ce qu’on personnalise ?",
+    "prenom": "Un prénom, pour voir",
+    "filtres": "Filtrer les objets",
+    "tout": "Tout",
+    "groupes": {
+      "porter": "À porter",
+      "maison": "Pour la maison",
+      "bebe": "Bébé",
+      "petits": "Petits objets"
+    },
+    "avecCreation": "avec votre création",
+    "occasions": "Pour une occasion",
+    "occasion": {
+      "naissance": "Naissance",
+      "mariage": "Mariage",
+      "equipe": "Équipe",
+      "anniversaire": "Anniversaire"
+    },
+    "reste": "Et le reste du marché",
+    "toutVoir": "Voir tout le marché"
+  },
+  "fiche": {
+    "achat": {
+      "ajouter": "Mettre dans mon harona, {prix}"
+    },
+    "chezVous": "Chez vous vers le {jour}",
+    "livraison": "Livraison {prix}",
+    "offerte": "Livraison offerte",
+    "ou": "Où ?",
+    "tasse": {
+      "titre": "Avec une tasse à son nom ?",
+      "texte": "Les deux partent dans le même harona.",
+      "bouton": "Personnaliser la tasse",
+      "alt": "Tasse blanche avec le prénom Dada écrit en rouge, de bas en haut"
+    }
+  },
+  "gifts": {
+    "metaTitle": "Offrir",
+    "metaDescription": "Des idées de haronas à offrir, à son nom : choisissez-en un, écrivez le nom et personnalisez chaque objet. Livraison partout à Madagascar.",
+    "titre": "Un harona rempli, à son nom.",
+    "texte": "Des idées de haronas, à composer objet par objet. Changez le nom et les dessins, tout reste modifiable.",
+    "rangee": "Idées de haronas à offrir",
+    "boutique": "Voir tous les produits",
+    "accueil": "Composer un harona à offrir",
+    "nom": {
+      "titre": "À son nom",
+      "champ": "Le nom sur le harona",
+      "ecrire": "Écrivez un nom",
+      "objets": "Les objets de ce harona",
+      "personnaliser": "Personnaliser",
+      "total": "En tout",
+      "conseil": "Personnalisez-les l'un après l'autre : tout part dans le même colis."
+    },
+    "livraison": {
+      "titre": "Livré chez l’autre, pas chez vous",
+      "texte": "Vous êtes loin ? Commandez d’où vous voulez, on livre à la porte de ceux qui vous manquent, partout sur l’île. Le livreur appelle avant de passer.",
+      "lien": "Voir les délais et les prix"
+    }
+  },
+  "wednesday": {
+    "metaTitle": "Ce mercredi",
+    "metaDescription": "L'objet mis en avant au marché Alarobia, et les précédents. Livraison partout à Madagascar.",
+    "phrase": "Ce mercredi, au marché.",
+    "nouveautes": "Les nouveautés du marché.",
+    "avecCreation": "avec votre création",
+    "prenom": "Mettre un prénom dessus",
+    "voir": "Voir l'objet",
+    "toutes": "Voir toutes les nouveautés",
+    "vide": "Rien sur l'étal pour l'instant. Laissez-nous votre e-mail, plus bas, pour savoir quand il y a du nouveau.",
+    "avant": "Les mercredis d’avant",
+    "lettre": {
+      "titre": "Prévenez-moi des nouveautés",
+      "champ": "Votre e-mail",
+      "bouton": "M'inscrire",
+      "texte": "Un e-mail quand il y a du nouveau au marché. Désinscription à tout moment."
+    }
   }
 }

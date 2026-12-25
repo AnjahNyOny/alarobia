@@ -3,6 +3,8 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { Creation } from "@/components/creations/creation";
 import { HaronaFormes } from "@/components/creations/harona";
 import { PrenomProvider } from "@/components/creations/prenom";
+import { cadeauxEnVente } from "@/components/gifts/cadeaux";
+import { cartesCadeaux, place } from "@/components/gifts/cartes";
 import { Broderie } from "@/components/home/broderie";
 import { Gestes } from "@/components/home/gestes";
 import { EQUIPIERS, Groupe } from "@/components/home/groupe";
@@ -16,12 +18,11 @@ import { zonesAffichees } from "@/components/store/zones";
 import { visibleProductWhere } from "@/lib/catalog";
 import { BRODERIE_DES_CENTS } from "@/lib/creations/broderie";
 import { afficheUnNom, CREATIONS, type CleCreation } from "@/lib/creations/creations";
-import { CADRE_HARONA } from "@/lib/creations/harona";
 import { lienFiche } from "@/lib/creations/lien";
 import type { CleObjet } from "@/lib/creations/objets";
 import { db } from "@/lib/db";
 import { formatDate, formatPrice } from "@/lib/format";
-import { A_BRODER, CADEAUX, cochesAuDepart, dateSiCommandeAujourdhui, enListe, HEROS, IDEES, LARGEUR_HEROS, prixCreation, produitsParObjet, TECHNIQUES } from "@/lib/home";
+import { A_BRODER, cochesAuDepart, dateSiCommandeAujourdhui, enListe, HEROS, IDEES, LARGEUR_HEROS, prixCreation, produitsParObjet, TECHNIQUES } from "@/lib/home";
 import { localize, PRODUCT_FIELDS } from "@/lib/localize";
 import { openOperators, operatorList } from "@/lib/payment";
 import { jsonLdScript, pageAlternates, siteBase } from "@/lib/seo";
@@ -36,20 +37,12 @@ export async function generateMetadata(): Promise<Metadata> {
 /** Largeurs des exemples de techniques, sur ordinateur puis sur téléphone : tous tiennent dans la même hauteur. */
 const LARGEUR_TECHNIQUE: Partial<Record<CleObjet, [number, number]>> = { tshirt: [560, 300], tasse: [520, 280], tote: [375, 190], coussin: [540, 290], casquette: [560, 300] };
 
-const HAUTEUR_HARONA = CADRE_HARONA.hauteur / CADRE_HARONA.largeur;
-/** Place d'un objet dans un harona de `largeur` pixels, en % pour suivre toutes les tailles d'écran. */
-const place = (o: { x: number; y: number; largeur: number; rotation: number }, largeur: number) => ({
-  left: `${((o.x / largeur) * 100).toFixed(2)}%`,
-  top: `${((o.y / (largeur * HAUTEUR_HARONA)) * 100).toFixed(2)}%`,
-  width: `${((o.largeur / largeur) * 100).toFixed(2)}%`,
-  rotate: `${o.rotation}deg`,
-});
-
 export default async function HomePage() {
-  const [settings, locale, t, tp, td, tf, produits, zones] = await Promise.all([
+  const [settings, locale, t, tg, tp, td, tf, produits, zones] = await Promise.all([
     getSettings(),
     getLocale(),
     getTranslations("home"),
+    getTranslations("gifts"),
     getTranslations("payment"),
     getTranslations("delivery"),
     getTranslations("product"),
@@ -70,7 +63,7 @@ export default async function HomePage() {
 
   const heros = vendus(HEROS);
   const idees = vendus(IDEES);
-  const cadeaux = CADEAUX.map((c) => ({ ...c, objets: vendus(c.objets) })).filter((c) => c.objets.length > 0);
+  const cadeaux = cadeauxEnVente(enVente);
   const aBroder = A_BRODER.filter((objet) => enVente[objet]);
   const brode = enVente[aBroder[0]];
   const prixBroderie = prix(BRODERIE_DES_CENTS);
@@ -199,23 +192,8 @@ export default async function HomePage() {
         <Offrir
           titre={t("offrir.titre")}
           texte={t("offrir.texte")}
-          cadeaux={cadeaux.map(({ objets, ...c }) => ({
-            nom: c.nom,
-            coloris: c.coloris,
-            encre: c.encre,
-            largeur: c.largeur,
-            depasse: Math.max(0, ...objets.map((o) => -o.y)),
-            href: lienFiche(objets[0].produit.slug, objets[0].produit.customTextMax, c.nom),
-            pour: t("offrir.pour", { nom: c.nom }),
-            liste: enListe(objets.map((o) => t(`objets.${o.objet as Exclude<CleObjet, "body" | "coque">}.un`)), t("et")),
-            total: t("offrir.total", { prix: prix(objets.reduce((somme, o) => somme + o.prixCents, 0)) }),
-            objets: objets.map((o) => ({
-              cle: o.objet,
-              style: place(o, c.largeur),
-              // Image muette : la liste écrite dessous dit ce qu'il y a dans le harona.
-              image: <Creation objet={o.objet} creation={o.creation} couleur={o.couleur} nom={c.nom} alt="" sizes={tailles(o.largeur, `${Math.round((o.largeur * Math.min(c.largeur, 310)) / c.largeur)}px`)} />,
-            })),
-          }))}
+          lien={tg("accueil")}
+          cadeaux={cartesCadeaux(cadeaux, { t, prix, href: ({ nom, objets: [premier] }) => lienFiche(premier.produit.slug, premier.produit.customTextMax, nom) })}
         />
       )}
 
