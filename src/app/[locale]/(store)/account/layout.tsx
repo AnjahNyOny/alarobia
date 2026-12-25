@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { logout } from "@/actions/auth";
+import { creationsDe } from "@/components/account/donnees";
 import { AccountNav } from "@/components/store/account-nav";
+import { PageHaut } from "@/components/store/page-haut";
 import { requireUser } from "@/lib/auth";
+import { corpsSalut, prenomDe } from "@/lib/compte";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("account");
@@ -11,21 +13,17 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function AccountLayout({ children }: { children: React.ReactNode }) {
   const [user, t] = await Promise.all([requireUser(), getTranslations("account")]);
+  const creations = await creationsDe(user.id);
+  const salut = t("hello", { name: prenomDe(user.name) });
+  const corps = corpsSalut(salut);
   return (
-    <div className="container-page pt-8 md:pt-12">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="display text-5xl md:text-6xl">{t("hello", { name: user.name.split(" ")[0] })}</h1>
-        <form action={logout}>
-          <button type="submit" className="text-sm underline underline-offset-4">
-            {t("signOut")}
-          </button>
-        </form>
+    <>
+      <div className="contents" style={{ "--salut-tel": `clamp(2rem,${corps.telephone}cqw,6rem)`, "--salut": `${corps.ordinateur}cqw` } as React.CSSProperties}>
+        <PageHaut fond="lilas" titre={salut} taille="text-(length:--salut-tel) lg:text-(length:--salut)">
+          <AccountNav creations={creations.length > 0} />
+        </PageHaut>
       </div>
-      {/* Même rangée d'enseignes que les rayons du catalogue. */}
-      <div className="mt-7">
-        <AccountNav />
-      </div>
-      <div className="mt-8 min-w-0">{children}</div>
-    </div>
+      {children}
+    </>
   );
 }

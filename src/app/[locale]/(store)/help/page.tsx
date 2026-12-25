@@ -1,15 +1,42 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import type { ReactNode } from "react";
+import { DeuxColonnes } from "@/components/info/deux-colonnes";
+import { FormulaireContact } from "@/components/info/formulaire-contact";
+import { OuvreAncre } from "@/components/info/ouvre-ancre";
+import { PageHaut } from "@/components/store/page-haut";
+import { Zones, zonesAffichees } from "@/components/store/zones";
+import { BRODERIE_DES_CENTS } from "@/lib/creations/broderie";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { openOperators, operatorList } from "@/lib/payment";
+import { CONTACT_MESSAGE_MAX } from "@/lib/schemas";
 import { pageAlternates, siteBase } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
-import { zoneName } from "@/lib/shipping";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [locale, t] = await Promise.all([getLocale(), getTranslations("help")]);
-  return { title: t("title"), description: t("metaDescription"), alternates: pageAlternates(siteBase(), locale, "/help") };
+  return { title: t("metaTitle"), description: t("metaDescription"), alternates: pageAlternates(siteBase(), locale, "/help") };
+}
+
+const QUESTIONS = ["photo", "technique", "time", "mistake", "custom", "group", "account", "promo", "soldOut"] as const;
+const TEXTE = "max-w-140 text-[1.0625rem] lg:text-lg";
+
+function Question({ id, titre, open, children }: { id?: string; titre: string; open?: boolean; children: ReactNode }) {
+  return (
+    <details id={id} open={open} className="group scroll-mt-20 py-1.5 lg:scroll-mt-6">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-5 text-[1.3125rem] leading-tight font-[750] text-balance tracking-[-0.02em] [&::-webkit-details-marker]:hidden">
+        {titre}
+        <span aria-hidden="true" className="shrink-0 text-3xl leading-none font-medium group-open:hidden">
+          +
+        </span>
+        <span aria-hidden="true" className="hidden shrink-0 text-3xl leading-none font-medium group-open:block">
+          −
+        </span>
+      </summary>
+      <div className="pt-1 pb-3.5">{children}</div>
+    </details>
+  );
 }
 
 export default async function HelpPage() {
@@ -22,97 +49,76 @@ export default async function HelpPage() {
     getTranslations("payment"),
   ]);
   const email = s.contactEmail;
+  const prix = (cents: number) => formatPrice(cents, s.currency, locale);
   // Seuls les opérateurs dont le vendeur a saisi le numéro : ce sont ceux que la commande propose.
   const operators = openOperators(s);
-  const returns = [
+  const ecrire = (texte: ReactNode) => (
+    <a href="#ecrire" className="font-semibold underline underline-offset-4">
+      {texte}
+    </a>
+  );
+  const retours = [
     [t("r1"), t("r1text", { email })],
     [t("r2"), t("r2text")],
     [t("r3"), t("r3text")],
   ];
-  const faq = [
-    [t("q1"), t("a1")],
-    [t("q2"), t("a2")],
-    [t("q3"), t("a3")],
-    [t("q4"), operators.length > 0 ? t("a4", { operators: tp("operators", operatorList(operators)) }) : t("a4Cod")],
-    [t("q5"), t("a5", { email })],
-  ];
   return (
-    <div className="container-page pt-10 md:pt-16">
-      <div className="max-w-3xl">
-        <h1 className="display text-5xl md:text-6xl">{t("title")}</h1>
+    <>
+      <PageHaut fond="bleu" titre={t("title")}>
+        <p>{t("lead")}</p>
+      </PageHaut>
 
-        <section id="livraison" aria-labelledby="livraison-titre" className="mt-12 scroll-mt-24">
-          <h2 id="livraison-titre" className="display text-3xl">
-            {t("delivery")}
-          </h2>
-          <div className="relative mt-5 overflow-x-auto border-y-2 border-foreground">
-            <table className="w-full text-left">
-              <thead className="text-sm text-muted-foreground">
-                <tr className="border-b">
-                  <th scope="col" className="py-2.5 pr-2 font-normal sm:pr-4">
-                    {t("zone")}
-                  </th>
-                  <th scope="col" className="px-2 py-2.5 font-normal sm:px-4">
-                    {t("delay")}
-                  </th>
-                  <th scope="col" className="py-2.5 pl-2 text-right font-normal sm:pl-4">
-                    {t("cost")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {zones.map((zone) => (
-                  <tr key={zone.id}>
-                    <th scope="row" className="display-sm py-3 pr-2 text-xl sm:pr-4">
-                      {zoneName(zone, locale)}
-                    </th>
-                    <td className="px-2 py-3 sm:px-4">{zone.minDays === zone.maxDays ? td("delaySingle", { days: zone.maxDays }) : td("delayRange", { min: zone.minDays, max: zone.maxDays })}</td>
-                    <td className="py-3 pl-2 text-right font-medium whitespace-nowrap sm:pl-4 tabular-nums">{zone.priceCents === 0 ? td("free") : formatPrice(zone.priceCents, s.currency, locale)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p className="mt-4 leading-relaxed text-muted-foreground">
-            {s.freeShippingThresholdCents > 0 && <>{t("freeFrom", { amount: formatPrice(s.freeShippingThresholdCents, s.currency, locale) })} </>}
-            {t("deliveryNote")}
-          </p>
-        </section>
+      <DeuxColonnes id="livraison" fond="bg-white" titre={t("delivery")}>
+        {zones.length > 0 ? (
+          <>
+            <p className="mb-2.5 max-w-130 text-[1.0625rem] lg:text-[1.1875rem]">{t("making")}</p>
+            <Zones zones={zonesAffichees(zones, { locale, currency: s.currency, td })} />
+          </>
+        ) : (
+          <p className={TEXTE}>{td("none", { email })}</p>
+        )}
+        {s.freeShippingThresholdCents > 0 && <p className={`mt-3 ${TEXTE}`}>{t("freeFrom", { amount: prix(s.freeShippingThresholdCents) })}</p>}
+        <p className={`mt-3 ${TEXTE}`}>{t("deliveryNote")}</p>
+      </DeuxColonnes>
 
-        <section id="retours" aria-labelledby="retours-titre" className="mt-14 scroll-mt-24">
-          <h2 id="retours-titre" className="display text-3xl">
-            {t("returns")}
-          </h2>
+      <DeuxColonnes id="paiement" fond="bg-rose" titre={t("payment")}>
+        <p className="max-w-130 text-lg lg:text-[1.1875rem]">{operators.length > 0 ? t("pay", { operators: tp("operators", operatorList(operators)) }) : t("payCod")}</p>
+      </DeuxColonnes>
+
+      <DeuxColonnes id="questions" fond="bg-white" titre={t("faq")}>
+        {QUESTIONS.map((cle, i) => (
+          <Question key={cle} titre={t(`questions.${cle}.q`)} open={i === 0}>
+            <p className={TEXTE}>{t.rich(`questions.${cle}.a`, { ecrire, price: prix(BRODERIE_DES_CENTS) })}</p>
+          </Question>
+        ))}
+        <Question id="retours" titre={t("questions.returns.q")}>
           {/* Numérotation justifiée : les trois étapes se suivent. */}
-          <ol className="mt-5 grid gap-5">
-            {returns.map(([title, text], i) => (
-              <li key={title} className="flex gap-4">
-                <span className="display w-6 shrink-0 text-4xl text-brand tabular-nums" aria-hidden>
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="display-sm text-xl">{title}</h3>
-                  <p className="mt-1 leading-relaxed text-muted-foreground">{text}</p>
-                </div>
+          <ol className={`grid list-decimal gap-3 pl-6 marker:font-bold ${TEXTE}`}>
+            {retours.map(([titre, texte]) => (
+              <li key={titre} className="break-words">
+                <b className="font-bold">{titre}</b> {texte}
               </li>
             ))}
           </ol>
-        </section>
+        </Question>
+        <OuvreAncre />
+      </DeuxColonnes>
 
-        <section id="questions" aria-labelledby="questions-titre" className="mt-14 scroll-mt-24">
-          <h2 id="questions-titre" className="display text-3xl">
-            {t("faq")}
-          </h2>
-          <dl className="mt-5 border-t">
-            {faq.map(([q, a]) => (
-              <div key={q} className="border-b py-5">
-                <dt className="font-medium">{q}</dt>
-                <dd className="mt-1.5 leading-relaxed text-muted-foreground">{a}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      </div>
-    </div>
+      {/* Le rouge des erreurs est assombri ici : celui du site n'atteint pas 4,5:1 sur le jaune. */}
+      <DeuxColonnes id="ecrire" fond="bg-jaune [--destructive:#8a1c15]" titre={t("contact.title")}>
+        <FormulaireContact max={CONTACT_MESSAGE_MAX} textes={{ message: t("contact.message"), messagePlaceholder: t("contact.messagePlaceholder"), from: t("contact.from"), send: t("contact.send") }} />
+        <p className="mt-3.5 text-[1.0625rem]">{t("contact.delay")}</p>
+        <p className="text-[1.0625rem] break-words">
+          {t.rich("contact.direct", {
+            email,
+            adresse: (texte) => (
+              <a href={`mailto:${email}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                {texte}
+              </a>
+            ),
+          })}
+        </p>
+      </DeuxColonnes>
+    </>
   );
 }
