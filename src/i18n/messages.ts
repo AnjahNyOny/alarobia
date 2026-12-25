@@ -40,7 +40,7 @@ export const CLIENT_NAMESPACES: readonly string[] = [
   "catalog",
   "product",
   "customizer",
-  "home.demo",
+  "home.heros",
   "address",
   "delivery",
   "payment",
@@ -50,7 +50,7 @@ export const CLIENT_NAMESPACES: readonly string[] = [
   "pages",
 ];
 
-/** Garde de `messages` les espaces listés ; `home.demo` garde ce sous-espace seulement. */
+/** Garde de `messages` les espaces listés ; `home.heros` garde ce sous-espace seulement. */
 export function clientMessages(messages: Messages, namespaces: readonly string[] = CLIENT_NAMESPACES): Messages {
   const out: Messages = {};
   for (const path of namespaces) {

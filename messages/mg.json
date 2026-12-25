@@ -9,7 +9,7 @@
     "notifications": "Fampandrenesana"
   },
   "meta": {
-    "title": "Entana isan'andro, aterina manerana an'i Madagasikara"
+    "title": "Entana namboarina manokana, aterina manerana an'i Madagasikara"
   },
   "errors": {
     "formInvalid": "Misy saha mila ahitsy.",
@@ -114,58 +114,159 @@
   "nav": {
     "skip": "Hiditra amin'ny votoatiny",
     "search": "Hikaroka entana",
-    "all": "Ny rehetra",
-    "sale": "Fihenam-bidy",
+    "openSearch": "Hikaroka",
+    "main": "Fitetezana lehibe",
+    "customize": "Amboary manokana",
+    "gift": "Fanomezana",
+    "wednesday": "Ity alarobia ity",
+    "delivery": "Fanaterana",
     "account": "Ny kaontiko",
     "signIn": "Hiditra",
-    "wishlist": "Ny tiako",
     "openMenu": "Sokafy ny menio",
+    "closeMenu": "Akatony ny menio",
     "menu": "Menio",
-    "cartOpen": "Sokafy ny harona",
     "cartCount": "{count, plural, =0 {Foana ny harona} other {Entana # ao anaty harona}}",
-    "help": "Fanaterana, famerenana ary fanampiana",
-    "categories": "Sokajy",
     "admin": "Fitantanana",
     "home": "{name}, fandraisana"
   },
   "home": {
-    "title": "Entana ilaina isan'andro, aterina any aminao.",
-    "lead": "Fitaovana an-dakozia, harona, sakafo, fikarakarana tena ary fitaovana madinika: izay ampiasaina isan'andro, voafantina tsara ary aterina manerana an'i Madagasikara.",
+    "title": "Fenoy ny haronanao.",
+    "lead": "Soraty ny anarana, ampio sary: vita eto Antananarivo ny entanao ary aterina manerana an'i Madagasikara. Misy entana ilaina isan'andro koa hamenoana azy.",
     "cta": "Hijery ny entana rehetra",
-    "week": {
-      "heading": "Rahoviana no tonga ny entako?",
-      "text": "Raha manafatra anio ianao dia tonga {date}.",
-      "today": "Anio",
-      "delivered": "Tonga",
-      "noDelivery": "Tsy misy fanaterana",
-      "note": "Ho an'ny {zone}. Tsy misy fanaterana ny alahady."
+    "objets": {
+      "tasse": {
+        "puce": "Kaopy",
+        "un": "kaopy iray",
+        "commencer": "Atombohy amin'ny kaopy",
+        "seul": "Amboary ny kaopy, {prix}",
+        "alt": "Kaopy namboarina manokana"
+      },
+      "tshirt": {
+        "puce": "T-shirt",
+        "un": "T-shirt iray",
+        "commencer": "Atombohy amin'ny T-shirt",
+        "seul": "Amboary ny T-shirt, {prix}",
+        "alt": "T-shirt namboarina manokana",
+        "textile": "T-shirt"
+      },
+      "tote": {
+        "puce": "Kitapo lamba",
+        "un": "kitapo iray",
+        "commencer": "Atombohy amin'ny kitapo",
+        "seul": "Amboary ny kitapo, {prix}",
+        "alt": "Kitapo lamba namboarina manokana",
+        "textile": "kitapo"
+      },
+      "casquette": {
+        "puce": "Satroka",
+        "un": "satroka iray",
+        "commencer": "Atombohy amin'ny satroka",
+        "seul": "Amboary ny satroka, {prix}",
+        "alt": "Satroka namboarina manokana",
+        "textile": "satroka"
+      },
+      "coussin": {
+        "puce": "Ondana",
+        "un": "ondana iray",
+        "commencer": "Atombohy amin'ny ondana",
+        "seul": "Amboary ny ondana, {prix}",
+        "alt": "Ondana namboarina manokana",
+        "textile": "ondana"
+      },
+      "gourde": {
+        "puce": "Tavoahangy",
+        "un": "tavoahangy iray",
+        "commencer": "Atombohy amin'ny tavoahangy",
+        "seul": "Amboary ny tavoahangy, {prix}",
+        "alt": "Tavoahangy namboarina manokana"
+      },
+      "body": {
+        "alt": "Body zaza namboarina manokana",
+        "textile": "body zaza"
+      },
+      "coque": {
+        "alt": "Fonon'ny finday namboarina manokana"
+      }
     },
-    "aisles": {
-      "title": "Ireo sokajy",
-      "count": "{count, plural, other {Entana #}}"
+    "et": "sy",
+    "heros": {
+      "champ": "Ny anaranao, na ny an'olon-kafa",
+      "ecrire": "Soraty eto",
+      "repli": "Ny anaranao",
+      "objets": "Entana hatao anaty harona",
+      "total": "{count, plural, =0 {Foana ny haronanao.} other {Entana # misy ny sarinao: {prix}}}",
+      "choisir": "Misafidiana entana"
     },
-    "latest": {
-      "title": "Vaovao",
-      "all": "Hijery ny rehetra"
+    "techniques": {
+      "titre": "Anarana, sy ny ambiny rehetra.",
+      "ouvrir": "Sokafy ny atelier",
+      "texte": "Soratra",
+      "texteDetail": "Endri-tsoratra enina ambin'ny folo, ny loko rehetra, sisiny, fiolahana. Anarana, daty, vazivazim-pianakaviana.",
+      "photo": "Ny sarinao",
+      "photoDetail": "Hetezana ho fo, ho voninkazo, ho boribory, na esorina ny ao ambadiny.",
+      "dessin": "Kisary",
+      "dessinDetail": "Taxi-be, omby, letisy, mofomamy, peratra. Azo ovana ny habeny sy ny lokony.",
+      "forme": "Endrika",
+      "formeDetail": "Fo, tselatra, masoandro ary kintana, ampifanongoavina araka izay tianao.",
+      "brode": "Peta-kofehy",
+      "brodeDetail": "Kofehy tena izy, mivohitra, eo amin'ny lamba. Manomboka amin'ny {prix}.",
+      "tresse": "Rary",
+      "tresseDetail": "Ny endriky ny harona manerana ny entana, ary eo afovoany ny anarana."
     },
-    "selection": {
-      "title": "Be mpitady indrindra"
+    "idees": {
+      "titre": "Makà hevitra, ovay daholo.",
+      "toutes": "Hijery ny hevitra rehetra",
+      "dada": "Ho an'ny dada mahafinaritra",
+      "mariage": "Ny andro lehibe, eo amin'ny seza",
+      "zebu": "Mora mora, peta-kofehy",
+      "tiako": "Ho an'ny sakafo maraina",
+      "orchidee": "Ny orkide, amin'ny kofehy",
+      "joueur": "Mpilalao 1",
+      "papillon": "Lolo gothique",
+      "letchi": "Mamy toy ny letisy"
+    },
+    "offrir": {
+      "titre": "Ho an’iza ity?",
+      "texte": "Hevitra harona, amin'ny anaran'ireo tianao homena. Ianao no misafidy ny entana tsirairay, ary miara-mandeha ao anaty fonosana iray ny rehetra.",
+      "pour": "Ho an'i {nom}",
+      "total": "{prix} ny fitambarany"
+    },
+    "broderie": {
+      "titre": "Kofehy, fa tsy ranomainty.",
+      "texte": "Zairina tsirairay ny kofehy ka mivohitra ny sary. Tsy simban'ny fanasana ary tsapan'ny tanana.",
+      "textiles": "Eo amin'ny {liste}, manomboka amin'ny {prix}.",
+      "prix": "Manomboka amin'ny {prix}.",
+      "bouton": "Hanao peta-kofehy",
+      "alt": "Mari-pamantarana peta-kofehy misy sarina harona"
+    },
+    "groupe": {
+      "titre": "Sary iray, samy manana ny anarany.",
+      "texte": "Ekipa, kilasy, mariazy, fivoriam-pianakaviana: sary iray ihany, sy ny lisitry ny anarana. Manorata aminay, dia hamaly miaraka amin'ny vidiny izahay.",
+      "bouton": "Manorata ho an'ny vondrona",
+      "sujet": "Komandy ho an'ny vondrona",
+      "alt": "T-shirt misy ny anaran'i {nom}"
+    },
+    "mercredi": {
+      "titre": "Alarobia, andron’ny tsena.",
+      "texte": "Isaky ny alarobia no misy entana vaovao tonga eny an-tsena. Avy amin'izay ny anaranay.",
+      "bouton": "Hijery ny vaovao"
     },
     "steps": {
-      "title": "Dingana telo hividianana",
-      "s1": "Misafidiana",
-      "s1text": "Ampidiro ao anaty harona ny entanao, tsy mila mamorona kaonty.",
-      "s2": "Mandoava",
+      "title": "Dingana telo",
+      "s1": "Mamorona ianao",
+      "s1text": "Eo amin'ny entana avy hatrany. Hitanao izay ho endriny.",
+      "s2": "Manamboatra izahay",
+      "made": "Eto Antananarivo, 1 andro raha pirinty, 2 ka hatramin'ny 3 andro raha peta-kofehy.",
+      "s3": "Mandray ianao",
+      "s3text": "Any an-tranonao, any am-piasana na any amin'ilay homenao.",
+      "pay": "Ahoana ny fandoavana?",
       "s2text": "Amin'ny {operators}, na rehefa tonga ny entana.",
-      "s2textCod": "Vola eny an-tanana, rehefa tonga ny entana.",
-      "s3": "Raiso",
-      "s3text": "Any an-trano na any am-piasana, azo arahina ny entana."
+      "s2textCod": "Vola eny an-tanana, rehefa tonga ny entana."
     },
-    "demo": {
-      "label": "Soraty ny anaranao",
-      "hint": "Miseho eo amin'ny kaopy izany. Avy eo vao misafidy lafiny, endri-tsoratra ary sary.",
-      "cta": "Amboary manokana ity kaopy ity",
-      "alt": "Kaopy fotsy mitondra ny anarana {name}"
+    "ile": {
+      "titre": "Manerana ny nosy",
+      "fabrication": "Amboarina aloha: 1 andro ny pirinty, 2 ka hatramin'ny 3 andro ny peta-kofehy. Avy eo aterina:",
+      "exemple": "Raha manafatra T-shirt vita pirinty anio ianao dia tonga farafahatarany {date} any {zone}."
     }
   },
   "card": {
@@ -261,17 +362,19 @@
     "newsletterText": "Entana vaovao sy izay niverina tahiry, alefa amin'ny mailaka rehefa misy. Azo ajanona amin'ny fotoana rehetra, amin'ny rohy ao amin'ny taratasy tsirairay.",
     "newsletterLabel": "Ny mailakao ho an'ny taratasim-baovao",
     "subscribe": "Hisoratra anarana",
-    "shop": "Fivarotana",
-    "allProducts": "Entana rehetra",
-    "help": "Fanampiana",
-    "delivery": "Fanaterana",
-    "returns": "Famerenana entana sy vola",
-    "faq": "Fanontaniana matetika",
-    "track": "Hanaraka komandy",
+    "shop": "Ny fivarotana",
+    "customize": "Amboary manokana",
+    "gift": "Fanomezana",
+    "wednesday": "Ity alarobia ity",
+    "order": "Ny komandinao",
+    "cart": "Ny haronao",
+    "track": "Hanaraka ny komandiko",
+    "account": "Ny kaontiko",
+    "help": "Fanaterana sy famerenana",
     "company": "Alarobia",
+    "contact": "Hanoratra aminay",
     "about": "Momba anay",
     "legal": "Fepetra ara-dalàna",
-    "contact": "Hanoratra aminay",
     "rights": "© {year} {name}. Zo rehetra voatokana."
   },
   "cart": {

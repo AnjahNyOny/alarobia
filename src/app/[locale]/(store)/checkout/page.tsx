@@ -102,7 +102,7 @@ export default async function CheckoutPage() {
             <dd>{price(cart.subtotalCents)}</dd>
           </div>
           {cart.promo && (
-            <div className="flex justify-between text-brand">
+            <div className="flex justify-between text-sale">
               <dt>{tk("discountCode", { code: cart.promo.code })}</dt>
               <dd>−{price(cart.discountCents)}</dd>
             </div>

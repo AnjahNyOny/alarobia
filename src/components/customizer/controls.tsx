@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useId, useMemo, useRef, useState, useTransition } from "react";
 import { Eraser, ImagePlus, Loader2, Plus, RotateCcw, Search, Sparkles, Trash2, Type } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -265,14 +265,16 @@ export function BuyBox({
     if (v) setQuantity((q) => Math.max(1, Math.min(q, v.stock, 10)));
   };
 
+  // Les quatre écritures du site ont un nom traduit ; les autres gardent celui de leur police.
+  const fontName = useCallback((f: (typeof FONT_CATALOG)[number]) => ("googleFamily" in f ? f.label : t(`fonts.${f.key}`)), [t]);
   const filteredFonts = useMemo(() => {
     const q = fontQuery.trim().toLowerCase();
     return FONT_CATALOG.filter((f) => {
       if (fontCategory !== "all" && f.category !== fontCategory) return false;
       if (!q) return true;
-      return f.label.toLowerCase().includes(q) || f.key.toLowerCase().includes(q);
+      return fontName(f).toLowerCase().includes(q) || f.label.toLowerCase().includes(q) || f.key.toLowerCase().includes(q);
     });
-  }, [fontCategory, fontQuery]);
+  }, [fontCategory, fontQuery, fontName]);
 
   if (mode === "photos")
     return (
@@ -549,7 +551,7 @@ export function BuyBox({
 
       {/* PANNEAU 1 : TEXTE */}
       {activeTool === "text" && options.textMax > 0 && (
-        <div className="grid min-w-0 gap-3.5 rounded-md border bg-card/70 p-3.5">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3.5 rounded-md border bg-card/70 p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label htmlFor={textId} className="display-sm text-base">
               {t("text")} <span className="font-sans text-xs font-normal text-muted-foreground [font-stretch:100%]">({t(`sides.${design.side}`)})</span>
@@ -627,11 +629,13 @@ export function BuyBox({
           {activeText && cleanedActiveText && (
             <div className="grid min-w-0 gap-4 border-t pt-3.5">
               {/* Polices : catégories en ruban horizontal + carrousel 2 lignes sur mobile (pas de piège de scroll vertical) */}
-              <fieldset className="min-w-0">
+              <fieldset className="relative min-w-0">
+                {/* Enfant direct du fieldset, sinon il ne nomme pas le groupe ; le titre visible partage sa ligne avec la recherche. */}
+                <legend className="sr-only">{t("font")}</legend>
                 <div className="flex items-center justify-between gap-2">
-                  <legend className="display-sm text-base">
+                  <span aria-hidden className="display-sm text-base">
                     {t("font")} <span className="font-sans text-xs font-normal text-muted-foreground [font-stretch:100%]">({FONT_CATALOG.length})</span>
-                  </legend>
+                  </span>
                   <div className="relative w-36 sm:w-44">
                     <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden />
                     <input
@@ -689,7 +693,7 @@ export function BuyBox({
                         <span aria-hidden className="w-full truncate text-base leading-tight sm:text-lg" style={fontStyle(f.key)}>
                           {sample}
                         </span>
-                        <span className="w-full truncate text-[0.6875rem] text-muted-foreground">{f.label}</span>
+                        <span className="w-full truncate text-[0.6875rem] text-muted-foreground">{fontName(f)}</span>
                       </span>
                     </label>
                   ))}
@@ -755,7 +759,7 @@ export function BuyBox({
 
       {/* PANNEAU 2 : IMAGES & DÉTOURAGE */}
       {activeTool === "images" && options.allowImage && (
-        <div className="grid min-w-0 gap-3.5 rounded-md border bg-card/70 p-3.5">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3.5 rounded-md border bg-card/70 p-3.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="display-sm text-base">
               {t("image")} <span className="font-sans text-xs font-normal text-muted-foreground [font-stretch:100%]">({t(`sides.${design.side}`)})</span>

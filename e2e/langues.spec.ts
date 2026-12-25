@@ -14,9 +14,9 @@ test("la racine redirige vers la langue du navigateur", async ({ browser }) => {
 
 test("le titre et la description du site suivent la langue", async ({ page }) => {
   for (const [locale, title, description] of [
-    ["fr", "Alarobia — Objets du quotidien, livrés à Madagascar", /livré partout à Madagascar/],
-    ["en", "Alarobia — Everyday things, delivered across Madagascar", /delivered anywhere in Madagascar/],
-    ["mg", "Alarobia — Entana isan'andro, aterina manerana an'i Madagasikara", /manerana an'i Madagasikara/],
+    ["fr", "Alarobia — Objets personnalisés, livrés à Madagascar", /livré partout à Madagascar/],
+    ["en", "Alarobia — Personalised things, delivered across Madagascar", /delivered anywhere in Madagascar/],
+    ["mg", "Alarobia — Entana namboarina manokana, aterina manerana an'i Madagasikara", /manerana an'i Madagasikara/],
   ] as const) {
     await page.goto(`/${locale}`);
     await expect(page).toHaveTitle(title);
@@ -59,7 +59,7 @@ test("changer de langue pendant la commande conserve le panier, le code promo et
   // Les libellés de l'adresse passent en malgache, la saisie reste.
   await expect(page.getByLabel("Anarana feno")).toHaveValue("Rakoto Jean");
   await expect(page.getByLabel("Tanàna", { exact: true })).toHaveValue("Antsirabe");
-  await expect(page.getByLabel("Faritany")).toHaveValue("Antananarivo");
+  await expect(page.getByLabel("Faritany", { exact: true })).toHaveValue("Antananarivo");
   await expect(page.getByRole("radio", { name: /Antananarivo renivohitra/ })).toBeVisible();
   await expect(page.getByLabel("Hafatra ho an'ny mpanatitra")).toHaveValue("Sonner deux fois");
   // Le récapitulatif passe lui aussi en malgache, nom du produit compris.
@@ -105,6 +105,7 @@ test("la recherche ignore les majuscules, en français et dans les traductions",
   const check = watchErrors(page);
   const found = async (locale: string, q: string) => {
     await page.goto(`/${locale}`);
+    await page.getByRole("banner").getByRole("button", { name: locale === "fr" ? "Rechercher" : "Search", exact: true }).click();
     const box = page.getByRole("banner").getByRole("searchbox");
     await box.fill(q);
     await box.press("Enter");

@@ -59,7 +59,7 @@ export function Stage({ images, name }: { images: string[]; name: string }) {
       className={cn(
         "min-w-0",
         mode === "custom" &&
-          "sticky top-16 z-20 -mx-4 border-b border-border/80 bg-background px-4 pt-2 pb-2.5 sm:-mx-6 sm:px-6 lg:top-20 lg:mx-0 lg:self-start lg:border-b-0 lg:px-0 lg:pt-0 lg:pb-0",
+          "sticky top-16 z-20 -mx-4 border-b border-border/80 bg-background px-4 pt-2 pb-2.5 sm:-mx-6 sm:px-6 lg:top-21 lg:mx-0 lg:self-start lg:border-b-0 lg:px-0 lg:pt-0 lg:pb-0",
       )}
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 lg:mb-3">

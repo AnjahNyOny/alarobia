@@ -187,6 +187,15 @@ async function storeNav(s: Session, t: Translate): Promise<Locator> {
   return s.page.getByRole("banner");
 }
 
+/** Ouvre la recherche de la boutique (bouton de l'en-tête, sur ordinateur comme sur téléphone) et renvoie son champ. */
+async function storeSearch(s: Session, t: Translate): Promise<Locator> {
+  const header = s.page.getByRole("banner");
+  await header.getByRole("button", { name: t("nav.openSearch"), exact: true }).click();
+  const box = header.getByRole("searchbox", { name: t("nav.search") });
+  await expect(box).toBeFocused();
+  return box;
+}
+
 /** Même chose dans le back-office : la barre latérale sur ordinateur, le menu sur téléphone. */
 async function adminNav(s: Session, t: Translate): Promise<Locator> {
   if (s.device === "mobile") {
@@ -285,7 +294,7 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
     await page.goto(`/${locale}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("home.title"));
     await checkScreen(client, "accueil");
-    const search = (await storeNav(client, t)).getByRole("searchbox", { name: t("nav.search") });
+    const search = await storeSearch(client, t);
     await search.fill(COFFEE_WORD[locale]);
     await search.press("Enter");
     await page.waitForURL(new RegExp(`/${locale}/products\\?q=`));
@@ -309,7 +318,10 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
 
   await test.step("tasse personnalisable : un prénom, ajout au panier", async () => {
     const kitchen = aisle("cuisine", locale);
-    await (await storeNav(client, t)).getByRole("link", { name: kitchen, exact: true }).click();
+    // Les rayons sont dans le catalogue, où mène la navigation de l'en-tête.
+    await (await storeNav(client, t)).getByRole("link", { name: t("nav.customize"), exact: true }).click();
+    await page.waitForURL(new RegExp(`/${locale}/products$`));
+    await page.getByRole("navigation", { name: t("catalog.aisles") }).getByRole("link", { name: kitchen, exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/products\\?category=cuisine$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(kitchen);
     await checkScreen(client, "rayon Cuisine");
@@ -320,7 +332,7 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
 
     await page.getByRole("tab", { name: t("customizer.tabs.custom"), exact: true }).click();
     await expect(page.locator("[data-view]")).toBeVisible();
-    await page.getByLabel(t("customizer.text"), { exact: true }).fill(firstName);
+    await page.getByLabel(`${t("customizer.text")} (${side})`, { exact: true }).fill(firstName);
     await expect(page.getByRole("img", { name: `${t("customizer.alt", { name: mug.name, side })}, ${t("customizer.summary.text", { text: firstName })}`, exact: true })).toBeVisible();
     // Le supplément d'impression et le prix final de la tasse, sur la même ligne.
     const surcharge = page.getByText(t("customizer.surcharge", { surcharge: `+ ${price(mug.custom!.surchargeAr, locale)}` }), { exact: true });
@@ -478,8 +490,8 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
  * l'un d'eux s'arrête avant de le retirer. Produits mis en avant (première page du catalogue), vendus tels quels.
  */
 const FAVORITE: Record<Device, Record<Locale, string>> = {
-  ordinateur: { fr: "T-shirt Essentiel blanc", en: "Écouteurs Pulse", mg: "Bougie Veillée" },
-  mobile: { fr: "Panier tressé Soa", en: "Canapé Alba en velours", mg: "Café en grains des Hautes Terres" },
+  ordinateur: { fr: "Carnet rigide Boky", en: "Écouteurs Pulse", mg: "Coque de téléphone Finday" },
+  mobile: { fr: "Casquette en coton Masoandro", en: "Coffret duo deux mugs", mg: "Polo en coton piqué Vohitra" },
 };
 
 export async function accountCashOnDelivery({ browser, page, locale, device }: { browser: Browser; page: Page; locale: Locale; device: Device }) {
@@ -493,7 +505,7 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
   await test.step("connexion depuis l'en-tête", async () => {
     await page.goto(`/${locale}`);
     await checkScreen(client, "accueil");
-    await page.getByRole("banner").getByRole("link", { name: t("nav.signIn"), exact: true }).click();
+    await (await storeNav(client, t)).getByRole("link", { name: t("nav.signIn"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/login$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("auth.loginTitle"));
     await checkScreen(client, "connexion");
@@ -503,7 +515,7 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
   });
 
   await test.step("favori depuis le catalogue", async () => {
-    await (await storeNav(client, t)).getByRole("link", { name: t("nav.all"), exact: true }).click();
+    await (await storeNav(client, t)).getByRole("link", { name: t("nav.customize"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/products$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("catalog.all"));
     await checkScreen(client, "catalogue");
@@ -511,12 +523,10 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
     // On attend la réponse de l'action : le cœur se remplit avant que la base ne soit écrite.
     await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && r.ok()), heart.click()]);
     await expect(page.getByRole("button", { name: t("card.removeWish", { name: favorite.name }), exact: true })).toHaveAttribute("aria-pressed", "true");
-    if (device === "mobile") {
-      // Sur téléphone, l'en-tête n'a pas de lien vers les favoris : on passe par l'espace client.
-      await page.getByRole("banner").getByRole("link", { name: t("nav.account"), exact: true }).click();
-      await page.waitForURL(new RegExp(`/${locale}/account$`));
-      await page.getByRole("navigation", { name: t("account.nav") }).getByRole("link", { name: t("account.navWishlist"), exact: true }).click();
-    } else await page.getByRole("banner").getByRole("link", { name: t("nav.wishlist"), exact: true }).click();
+    // Les favoris se trouvent dans l'espace client, sur ordinateur comme sur téléphone.
+    await (await storeNav(client, t)).getByRole("link", { name: t("nav.account"), exact: true }).click();
+    await page.waitForURL(new RegExp(`/${locale}/account$`));
+    await page.getByRole("navigation", { name: t("account.nav") }).getByRole("link", { name: t("account.navWishlist"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/account/wishlist$`));
     await expect(page.getByRole("heading", { level: 2, name: t("account.wishlistTitle"), exact: true })).toBeVisible();
     await checkScreen(client, "favoris");
@@ -552,7 +562,8 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
   });
 
   await test.step("l'espace client montre la commande en attente", async () => {
-    await page.getByRole("link", { name: t("order.track"), exact: true }).click();
+    // Le pied de page a un lien du même nom.
+    await page.getByRole("main").getByRole("link", { name: t("order.track"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/account$`));
     const row = page.getByRole("link", { name: new RegExp(number) });
     await expect(row).toContainText(t("status.PENDING"));

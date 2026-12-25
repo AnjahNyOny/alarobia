@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { ShoppingBag } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { buttonVariants } from "@/components/ui/button";
@@ -12,6 +11,7 @@ import type { DesignSummary } from "@/lib/customization";
 import { itemDisplayName } from "@/lib/variants";
 import { useCartUI } from "./cart-context";
 import { CustomSummary } from "./custom-summary";
+import { BagIcon, iconButton } from "./icons";
 import { CartLineControls } from "./quantity";
 
 export type DrawerLine = { key: string; name: string; variantLabel: string | null; slug: string; image: string | null; priceCents: number; quantity: number; max: number; custom: DesignSummary | null };
@@ -22,12 +22,12 @@ export function CartButton({ count, label }: { count: number; label: string }) {
     <button
       type="button"
       onClick={() => setOpen(true)}
-      className="relative grid size-10 place-items-center rounded-md transition-colors hover:bg-muted"
+      className={iconButton}
       aria-label={label}
     >
-      <ShoppingBag className="size-5" strokeWidth={1.75} aria-hidden />
+      <BagIcon />
       {count > 0 && (
-        <span className="absolute top-1 right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold text-brand-foreground tabular-nums">
+        <span className="absolute top-px right-px grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground tabular-nums">
           {count}
         </span>
       )}

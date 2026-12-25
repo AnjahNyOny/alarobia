@@ -27,14 +27,14 @@ export function Stepper({
     size === "sm" ? "size-8" : "size-12"
   );
   return (
-    <div role="group" aria-label={label} className={cn("inline-flex items-center rounded-md border border-input bg-card", disabled && "opacity-60")}>
-      <button type="button" className={cn(btn, "rounded-l-md")} onClick={() => onChange(value - 1)} disabled={disabled || value <= 1} aria-label={t("decrease")}>
+    <div role="group" aria-label={label} className={cn("inline-flex items-center rounded-full border border-input bg-card", disabled && "opacity-60")}>
+      <button type="button" className={cn(btn, "rounded-l-full")} onClick={() => onChange(value - 1)} disabled={disabled || value <= 1} aria-label={t("decrease")}>
         <Minus className="size-3.5" aria-hidden />
       </button>
       <span aria-live="polite" className={cn("text-center text-sm font-medium tabular-nums", size === "sm" ? "w-7" : "w-9")}>
         {value}
       </span>
-      <button type="button" className={cn(btn, "rounded-r-md")} onClick={() => onChange(value + 1)} disabled={disabled || value >= max} aria-label={t("increase")}>
+      <button type="button" className={cn(btn, "rounded-r-full")} onClick={() => onChange(value + 1)} disabled={disabled || value >= max} aria-label={t("increase")}>
         <Plus className="size-3.5" aria-hidden />
       </button>
     </div>

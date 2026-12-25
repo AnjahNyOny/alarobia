@@ -169,14 +169,14 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
               {product.tagline && <p className="mt-3 text-lg text-muted-foreground in-data-[custom-mode=custom]:max-lg:hidden">{product.tagline}</p>}
 
               <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums in-data-[custom-mode=custom]:max-lg:mt-0 in-data-[custom-mode=custom]:max-lg:shrink-0">
-                <span className={`display text-5xl sm:text-6xl in-data-[custom-mode=custom]:max-lg:text-xl ${discount ? "text-brand" : ""}`}>{price(product.priceCents)}</span>
+                <span className={`display text-5xl tracking-[-0.02em] sm:text-6xl in-data-[custom-mode=custom]:max-lg:text-xl ${discount ? "text-sale" : ""}`}>{price(product.priceCents)}</span>
                 {discount > 0 && (
                   <>
                     <s className="text-lg text-muted-foreground in-data-[custom-mode=custom]:max-lg:hidden">
                       <span className="sr-only">{tc("oldPrice")} </span>
                       {price(product.compareAtCents!)}
                     </s>
-                    <span className="tag self-center bg-brand text-sm font-semibold text-brand-foreground in-data-[custom-mode=custom]:max-lg:hidden">−{discount} %</span>
+                    <span className="tag self-center bg-sale text-sm font-semibold text-white in-data-[custom-mode=custom]:max-lg:hidden">−{discount} %</span>
                   </>
                 )}
               </p>

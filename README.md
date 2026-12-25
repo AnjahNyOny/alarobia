@@ -179,7 +179,7 @@ node scripts/mesure-telephone.mjs http://localhost:3100 --pages=accueil --langue
 node scripts/stress-hydratation.mjs http://localhost:3100 /fr/help 600          # erreurs d'hydratation en rafale (attendu : 0)
 
 # Fichiers générés, à refaire si leur source change
-node scripts/apple-icon.mjs                        # src/app/apple-icon.png, depuis src/app/icon.svg
+node scripts/creations.mjs                         # public/creations/*.webp, les créations montrées sur le site (options en tête du script)
 python3 scripts/police-archivo.py <archivo.woff2>  # src/app/fonts/archivo-latin.woff2 (installation en tête du script)
 ```
 
@@ -286,6 +286,6 @@ npm run db:reset     # recrée la base de zéro puis la remplit
 
 ## Crédits
 
-- Photos de démonstration (`public/products/`) : Unsplash, reprises de la première version du site. La photo de la démonstration de l'accueil (`public/home/tasse-anjah.jpg`) est une capture de la scène 3D du projet.
+- Photos de démonstration (`public/products/`) : Unsplash, reprises de la première version du site. La photo `public/home/tasse-anjah.jpg`, employée par les visuels de `scripts/marque-reseaux.mjs`, est une capture de la scène 3D du projet.
 - Police Archivo : The Archivo Project Authors, SIL Open Font License 1.1 (`assets/fonts/OFL.txt`). Le site en utilise une version réduite (`src/app/fonts/archivo-latin.woff2`), l'image de partage deux instances fixes (`assets/fonts/`).
 - Baloo 2, Lora et Caveat (écritures de la personnalisation) : Google Fonts, téléchargées à la compilation par `next/font/google`.

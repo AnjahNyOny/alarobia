@@ -46,6 +46,20 @@ test("boutique sans session : chaque page au repos", async ({ page }) => {
   await expectAccessible(page, "page 404");
 });
 
+test("accueil : autre technique ouverte, recherche ouverte, harona vidé, prénom effacé", async ({ page }) => {
+  await page.goto("/fr");
+  await page.getByRole("button", { name: "De la broderie" }).click();
+  await page.getByRole("button", { name: "Rechercher", exact: true }).click();
+  await expect(page.getByRole("banner").getByRole("searchbox")).toBeVisible();
+  await expectAccessible(page, "accueil, technique et recherche ouvertes");
+
+  await page.getByLabel("Votre prénom, ou celui de quelqu'un").fill("");
+  const chips = page.getByRole("list", { name: "Objets à mettre dans le harona" }).getByRole("button", { pressed: true });
+  while ((await chips.count()) > 0) await chips.first().click();
+  await expect(page.getByRole("button", { name: "Choisissez un objet" })).toBeVisible();
+  await expectAccessible(page, "accueil, harona vide");
+});
+
 test("connexion refusée : le message d'erreur est accessible", async ({ page }) => {
   await login(page, CLIENT.email, "mauvais");
   await expect(page.getByText("E-mail ou mot de passe incorrect.")).toBeVisible();

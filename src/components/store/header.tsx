@@ -1,24 +1,20 @@
 import type { StoreSettings } from "@prisma/client";
-import { Heart, Search, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { Logo } from "@/components/logo";
 import { Link } from "@/i18n/navigation";
 import { getUser } from "@/lib/auth";
 import { getCart, type Cart } from "@/lib/cart";
-import { db } from "@/lib/db";
-import { CATEGORY_FIELDS, localize } from "@/lib/localize";
 import { getSettings } from "@/lib/settings";
 import { CartButton, CartDrawer } from "./cart-drawer";
-import { LanguageSwitcher } from "./language-switcher";
+import { HeaderSearch } from "./header-search";
+import { iconButton, UserIcon } from "./icons";
 import { MobileNav } from "./mobile-nav";
 
 export type ShellData = {
   settings: StoreSettings;
   user: Awaited<ReturnType<typeof getUser>>;
   cart: Cart;
-  categories: { name: string; slug: string }[];
-  locale: string;
   announcement: string;
 };
 
@@ -27,31 +23,29 @@ export type ShellData = {
  * Header et Footer restent synchrones (voir CLAUDE.md, « Erreurs d'hydratation »).
  */
 export async function loadShell(): Promise<ShellData> {
-  const [settings, user, cart, rawCategories, locale] = await Promise.all([
+  const [settings, user, cart, locale] = await Promise.all([
     getSettings(),
     getUser(),
     getCart(),
-    db.category.findMany({ orderBy: { position: "asc" }, include: { translations: true } }),
     getLocale(),
   ]);
-  const categories = rawCategories.map((c) => localize(c, locale, CATEGORY_FIELDS)).map(({ name, slug }) => ({ name, slug }));
   const announcement = (locale === "en" && settings.announcementEn) || (locale === "mg" && settings.announcementMg) || settings.announcement;
-  return { settings, user, cart, categories, locale, announcement };
+  return { settings, user, cart, announcement };
 }
 
-export function Header({ settings, user, cart, categories, locale, announcement }: ShellData) {
+export function Header({ settings, user, cart, announcement }: ShellData) {
   // useTranslations (synchrone) : ce composant ne doit pas devenir asynchrone, voir CLAUDE.md.
   const t = useTranslations("nav");
   const links = [
-    { href: "/products", label: t("all") },
-    ...categories.map((c) => ({ href: `/products?category=${c.slug}`, label: c.name })),
-    { href: "/products?sale=1", label: t("sale"), accent: true },
+    { href: "/products", label: t("customize") },
+    { href: "/#offrir", label: t("gift") },
+    { href: "/products?sort=newest", label: t("wednesday") },
+    { href: "/help#livraison", label: t("delivery") },
   ];
-  const iconLink = "grid size-10 place-items-center rounded-md transition-colors hover:bg-muted";
 
   return (
     <>
-      <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
+      <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:text-primary-foreground">
         {t("skip")}
       </a>
       {(announcement || user?.role === "ADMIN") && (
@@ -66,45 +60,34 @@ export function Header({ settings, user, cart, categories, locale, announcement 
           </div>
         </div>
       )}
-      <header className="sticky top-0 z-40 border-b bg-background">
-        <div className="container-page flex h-16 items-center gap-2 md:gap-6">
-          <MobileNav links={links} storeName={settings.storeName} signedIn={!!user} />
-          <Link href="/" aria-label={t("home", { name: settings.storeName })} className="shrink-0">
-            <Logo name={settings.storeName} />
-          </Link>
-          {/* On vient chercher un objet : la recherche occupe le centre de l'en-tête. */}
-          <form action={`/${locale}/products`} role="search" className="relative mx-auto hidden w-full max-w-xl md:block">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-            <input
-              name="q"
-              type="search"
-              placeholder={t("search")}
-              aria-label={t("search")}
-              className="h-10 w-full rounded-md border border-input bg-background pr-3 pl-10 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25"
-            />
-          </form>
-          <div className="ml-auto flex shrink-0 items-center gap-0.5 md:ml-0">
-            <LanguageSwitcher compact className="mr-1 hidden sm:block" />
-            <Link href={user ? "/account" : "/login"} className={iconLink} aria-label={user ? t("account") : t("signIn")}>
-              <User className="size-5" strokeWidth={1.75} aria-hidden />
+      {/* `entete` : transparent et défilant avec la page quand elle porte data-entete="orange" (globals.css). */}
+      <header className="entete sticky top-0 z-40 bg-(--entete,var(--background))">
+        <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between pr-2.5 pl-4 sm:pl-6 lg:h-21 lg:px-10">
+          <div className="flex items-center gap-11">
+            <Link href="/" aria-label={t("home", { name: settings.storeName })} className="flex min-h-11 shrink-0 items-center">
+              <Logo name={settings.storeName} loading="eager" className="h-9 lg:h-13.5" />
             </Link>
-            <Link href="/account/wishlist" className={`${iconLink} hidden sm:grid`} aria-label={t("wishlist")}>
-              <Heart className="size-5" strokeWidth={1.75} aria-hidden />
+            <nav aria-label={t("main")} className="hidden lg:block">
+              <ul className="flex gap-7">
+                {links.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className="flex min-h-11 items-center font-[650] decoration-2 underline-offset-[6px] hover:underline">
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </div>
+          <div className="flex shrink-0 items-center">
+            <HeaderSearch />
+            <Link href={user ? "/account" : "/login"} className={`${iconButton} hidden lg:grid`} aria-label={user ? t("account") : t("signIn")}>
+              <UserIcon />
             </Link>
             <CartButton count={cart.count} label={t("cartCount", { count: cart.count })} />
+            <MobileNav links={links} storeName={settings.storeName} signedIn={!!user} />
           </div>
         </div>
-        <nav aria-label={t("categories")} className="hidden border-t lg:block">
-          <ul className="container-page flex h-11 items-center gap-7 text-sm font-medium">
-            {links.map((l) => (
-              <li key={l.href}>
-                <Link href={l.href} className={`py-2 underline-offset-[6px] hover:underline ${"accent" in l ? "text-brand" : ""}`}>
-                  {l.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
       </header>
       <CartDrawer
         currency={settings.currency}

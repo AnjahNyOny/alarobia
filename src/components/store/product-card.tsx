@@ -40,7 +40,7 @@ export function ProductCard({
         {soldOut ? (
           <span className="tag absolute top-3 left-0 bg-background text-xs font-semibold">{t("soldOut")}</span>
         ) : discount ? (
-          <span className="tag absolute top-3 left-0 bg-brand text-xs font-semibold text-brand-foreground">−{discount} %</span>
+          <span className="tag absolute top-3 left-0 bg-sale text-xs font-semibold text-white">−{discount} %</span>
         ) : isNew(product.createdAt) ? (
           <span className="tag absolute top-3 left-0 bg-highlight text-xs font-semibold text-highlight-foreground">{t("new")}</span>
         ) : null}
@@ -55,7 +55,7 @@ export function ProductCard({
         </h3>
         <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">{category.name}</p>
         <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2 tabular-nums">
-          <span className={`display-sm text-xl ${discount ? "text-brand" : ""}`}>{formatPrice(product.priceCents, currency, locale)}</span>
+          <span className={`display-sm text-xl ${discount ? "text-sale" : ""}`}>{formatPrice(product.priceCents, currency, locale)}</span>
           {discount > 0 && (
             <s className="text-sm text-muted-foreground">
               <span className="sr-only">{t("oldPrice")} </span>

@@ -18,10 +18,12 @@
 
 /*
  * Même remplaçant pour les titres et les prix étroits (`display`, `display-sm`) : Arial ne se resserre pas, elle
- * prenait 18 à 22 % de largeur de plus qu'Archivo et renvoyait des mots ou des prix à la ligne, qui remontaient à
+ * prenait 8 à 22 % de largeur de plus qu'Archivo et renvoyait des mots ou des prix à la ligne, qui remontaient à
  * l'arrivée de la police (décalage de 0,11 sur le panier en 3G). Chaque largeur a sa face, choisie par le navigateur
  * d'après `font-stretch`. size-adjust : rapport des largeurs mesuré sur les textes du site (fr, en, mg) ; les
  * hauteurs, divisées d'autant, restent celles d'Archivo (montée 87,8 %, descente 21 % du corps).
+ * La face à 80 % est mesurée dans Chrome sur Liberation Sans, qui a les largeurs d'Arial : la même mesure redonne
+ * 98,7 et 87 % pour les deux autres faces.
  */
 @font-face {
   font-family: "Archivo Fallback";
@@ -36,11 +38,11 @@
 @font-face {
   font-family: "Archivo Fallback";
   src: local("Arial");
-  font-stretch: 68%;
-  ascent-override: 108.80%;
-  descent-override: 26.03%;
+  font-stretch: 80%;
+  ascent-override: 95.12%;
+  descent-override: 22.75%;
   line-gap-override: 0%;
-  size-adjust: 80.7%;
+  size-adjust: 92.3%;
 }
 
 /*
@@ -50,6 +52,8 @@
  * d'Archivo. Depuis Android 12, « Roboto-Regular » est variable et Chrome (130 et plus) règle son axe wdth sur le
  * font-stretch de la face, local() compris : 10 % plus étroite à 78 %, 11 % à 68 %, en plus de size-adjust. D'où
  * RobotoStatic en premier.
+ * La face à 80 % n'est pas mesurée (Roboto absente de la machine) : elle est déduite de celle d'Arial, par le rapport
+ * de 1,01 que les deux autres faces ont entre Roboto et Arial.
  */
 @font-face {
   font-family: "Archivo Fallback Roboto";
@@ -73,11 +77,11 @@
 @font-face {
   font-family: "Archivo Fallback Roboto";
   src: local("RobotoStatic-Regular"), local("Roboto-Regular"), local("Roboto");
-  font-stretch: 68%;
-  ascent-override: 107.73%;
-  descent-override: 25.77%;
+  font-stretch: 80%;
+  ascent-override: 94.21%;
+  descent-override: 22.53%;
   line-gap-override: 0%;
-  size-adjust: 81.5%;
+  size-adjust: 93.2%;
 }
 
 @theme inline {
@@ -93,6 +97,13 @@
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-stone: var(--stone);
+  /* Couleurs de la marque, à plat. Texte noir sur orange, rose, lilas et jaune ; blanc sur bleu et vert. */
+  --color-orange: var(--orange);
+  --color-bleu: var(--bleu);
+  --color-rose: var(--rose);
+  --color-vert: var(--vert);
+  --color-lilas: var(--lilas);
+  --color-jaune: var(--jaune);
   --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -134,47 +145,53 @@
 }
 
 :root {
-  /* Alarobia : blanc, indigo pour l'encre, latérite (la terre rouge de l'île) pour la marque, raphia pour signaler. */
+  /* Alarobia : noir et blanc pour lire, des aplats de couleur pour le reste. Contrastes : __tests__/contraste.test.ts. */
+  --orange: #ff5a36;
+  --bleu: #2f5bea;
+  --rose: #ffd0e4;
+  --vert: #0b7f50;
+  --lilas: #b9a8f6;
+  --jaune: #ffc933;
   --background: #ffffff;
-  --foreground: #1f2547;
+  --foreground: #111111;
   --card: #ffffff;
-  --card-foreground: #1f2547;
+  --card-foreground: #111111;
   --popover: #ffffff;
-  --popover-foreground: #1f2547;
-  --primary: #1f2547;
+  --popover-foreground: #111111;
+  --primary: #111111;
   --primary-foreground: #ffffff;
-  --secondary: #f3f2ee;
-  --secondary-foreground: #1f2547;
-  --muted: #f3f2ee;
-  --muted-foreground: #585c75;
-  --accent: #f3f2ee;
-  --accent-foreground: #1f2547;
+  --secondary: #f4f4f4;
+  --secondary-foreground: #111111;
+  --muted: #f4f4f4;
+  --muted-foreground: #5c5c5c;
+  --accent: #f4f4f4;
+  --accent-foreground: #111111;
   --destructive: #b3261e;
-  --border: #e3e1da;
-  --input: #bdbbb2;
-  --ring: #1f2547;
-  --stone: #f3f2ee;
-  --brand: #b4401f;
+  --border: #e2e2e2;
+  --input: #8a8a8a;
+  --ring: #111111;
+  --stone: #f4f4f4;
+  --brand: #4a3596;
   --brand-foreground: #ffffff;
-  --sale: #b4401f;
-  --highlight: #ebc45a;
-  --highlight-foreground: #1f2547;
-  --success: #2a6a45;
+  --sale: #c43a14;
+  --highlight: #ffc933;
+  --highlight-foreground: #111111;
+  --success: #086b43;
   --warning: #855600;
-  --chart-1: #1f2547;
-  --chart-2: #b4401f;
-  --chart-3: #3f6fa8;
-  --chart-4: #855600;
-  --chart-5: #585c75;
+  --chart-1: #111111;
+  --chart-2: #4a3596;
+  --chart-3: #2f5bea;
+  --chart-4: #c43a14;
+  --chart-5: #0b7f50;
   --radius: 0.375rem;
-  --sidebar: #f8f7f4;
-  --sidebar-foreground: #1f2547;
-  --sidebar-primary: #1f2547;
+  --sidebar: #fafafa;
+  --sidebar-foreground: #111111;
+  --sidebar-primary: #111111;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ebe9e3;
-  --sidebar-accent-foreground: #1f2547;
-  --sidebar-border: #e3e1da;
-  --sidebar-ring: #1f2547;
+  --sidebar-accent: #ebebeb;
+  --sidebar-accent-foreground: #111111;
+  --sidebar-border: #e2e2e2;
+  --sidebar-ring: #111111;
 }
 
 @layer base {
@@ -192,9 +209,15 @@
     background: var(--highlight);
     color: var(--highlight-foreground);
   }
+  /* Anneau noir, liseré blanc entre lui et l'élément : l'un des deux se voit sur chaque fond, noir compris. */
   :focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px #ffffff;
+  }
+  /* Le contenu reçoit le focus du lien d'évitement, sans anneau : pas de liseré non plus. */
+  main:focus-visible {
+    box-shadow: none;
   }
   h1, h2, h3 {
     text-wrap: balance;
@@ -216,15 +239,16 @@
 }
 
 /*
- * Titres : Archivo resserrée et grasse, comme une enseigne peinte de marché.
+ * Titres : Archivo resserrée, très grasse et très serrée.
  * Une seule famille pour tout le site ; c'est la largeur des lettres qui distingue titres et texte.
  */
 @utility display {
   font-family: var(--font-display), "Arial Narrow", sans-serif;
-  font-stretch: 68%;
+  font-stretch: 80%;
   font-weight: 800;
-  letter-spacing: -0.005em;
-  line-height: 0.98;
+  letter-spacing: -0.045em;
+  word-spacing: 0.07em;
+  line-height: 0.88;
 }
 
 /* Sous-titres et prix mis en avant : un peu moins serrés, pour rester lisibles en petit corps. */
@@ -235,15 +259,49 @@
   line-height: 1.1;
 }
 
-/* Étiquette de prix à œillet : le motif du logo, repris pour les promotions et les nouveautés. */
+/* Étiquette de prix, pour les promotions et les nouveautés. */
 @utility tag {
   clip-path: polygon(0.55em 0, 100% 0, 100% 100%, 0.55em 100%, 0 50%);
   padding: 0.2em 0.5em 0.2em 0.95em;
 }
 
 @utility field-select {
-  @apply h-10 w-full appearance-none rounded-md border border-input bg-card px-3 pr-9 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23585c75' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  @apply h-10 w-full appearance-none rounded-full border border-input bg-card px-4 pr-9 text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235c5c5c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.7rem center;
+}
+
+/*
+ * Champs d'une ligne (texte et liste, jusqu'à 48 px de haut) : en pilule comme les boutons, y compris ceux dont les
+ * classes sont écrites dans une page. Les textarea gardent leur rayon.
+ */
+@layer utilities {
+  :is(input, select).border-input:is(.h-7, .h-8, .h-9, .h-10, .h-11, .h-12) {
+    border-radius: calc(infinity * 1px);
+  }
+  input.border-input:is(.px-2\.5, .px-3) {
+    padding-inline: 1rem;
+  }
+}
+
+/*
+ * En-tête et pied de page de la boutique, selon la page. Un navigateur sans `:has()` garde l'en-tête blanc et collant.
+ * - `data-entete="orange"` : la page commence par une section orange, elle remonte sous l'en-tête, qui devient transparent et
+ *   défile avec elle.
+ * - `data-entete` : la page finit par une section de couleur, le pied noir la touche.
+ */
+body:has([data-entete="orange"]) .entete {
+  --entete: var(--orange);
+  background-color: transparent;
+  position: relative;
+}
+body:has([data-entete]) .pied {
+  margin-top: 0;
+}
+
+/* Sur le pied noir, l'anneau de focus s'inverse : blanc, avec un liseré noir qui le détache des boutons blancs. */
+.pied :focus-visible {
+  outline-color: #ffffff;
+  box-shadow: 0 0 0 3px var(--primary);
 }

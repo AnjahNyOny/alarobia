@@ -26,9 +26,9 @@ export function NewsletterForm() {
           aria-label={t("newsletterLabel")}
           aria-invalid={state.error ? true : undefined}
           aria-describedby={state.error ? "lettre-erreur" : undefined}
-          className="h-10 min-w-0 flex-1 basis-40 rounded-md border border-primary-foreground/35 bg-transparent px-3 text-sm text-primary-foreground outline-none placeholder:text-primary-foreground/55 focus-visible:border-primary-foreground focus-visible:ring-3 focus-visible:ring-primary-foreground/40"
+          className="h-11 min-w-0 flex-1 basis-48 rounded-full border border-primary-foreground/60 bg-transparent px-5 text-base text-primary-foreground placeholder:text-primary-foreground/70 aria-invalid:border-2 aria-invalid:border-primary-foreground"
         />
-        <SubmitButton variant="secondary">{t("subscribe")}</SubmitButton>
+        <SubmitButton variant="clair" className="h-11">{t("subscribe")}</SubmitButton>
       </div>
       {state.error && (
         <p id="lettre-erreur" role="alert" className="text-sm">

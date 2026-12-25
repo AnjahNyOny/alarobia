@@ -6,7 +6,7 @@ const BASE = "http://localhost:3100";
 const LOCALES = ["fr", "en", "mg"] as const;
 const OG_LOCALE = { fr: "fr_FR", en: "en_US", mg: "mg_MG" };
 /** Phrase d'accroche (messages/*.json, meta.title) reprise par l'image de partage et son texte alternatif. */
-const TAGLINE = { fr: "Objets du quotidien, livrés à Madagascar", en: "Everyday things, delivered across Madagascar", mg: "Entana isan'andro, aterina manerana an'i Madagasikara" };
+const TAGLINE = { fr: "Objets personnalisés, livrés à Madagascar", en: "Personalised things, delivered across Madagascar", mg: "Entana namboarina manokana, aterina manerana an'i Madagasikara" };
 
 type Head = {
   canonical: string[];

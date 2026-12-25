@@ -9,7 +9,7 @@
     "notifications": "Notifications"
   },
   "meta": {
-    "title": "Everyday things, delivered across Madagascar"
+    "title": "Personalised things, delivered across Madagascar"
   },
   "errors": {
     "formInvalid": "Some fields need fixing.",
@@ -114,58 +114,159 @@
   "nav": {
     "skip": "Skip to content",
     "search": "Search for an item",
-    "all": "View all",
-    "sale": "Sale",
+    "openSearch": "Search",
+    "main": "Main navigation",
+    "customize": "Personalise",
+    "gift": "Gifts",
+    "wednesday": "This Wednesday",
+    "delivery": "Delivery",
     "account": "My account",
     "signIn": "Sign in",
-    "wishlist": "My favourites",
     "openMenu": "Open menu",
+    "closeMenu": "Close menu",
     "menu": "Menu",
-    "cartOpen": "Open cart",
     "cartCount": "{count, plural, =0 {Cart is empty} one {# item in cart} other {# items in cart}}",
-    "help": "Delivery, returns and help",
-    "categories": "Aisles",
     "admin": "Admin",
     "home": "{name}, home"
   },
   "home": {
-    "title": "Everyday things, delivered to your door.",
-    "lead": "Tableware, baskets, groceries, care products and small appliances: what you use every day, carefully chosen and delivered anywhere in Madagascar.",
+    "title": "Fill your harona.",
+    "lead": "Write a name, add a photo or a drawing: your item is made in Antananarivo and delivered anywhere in Madagascar. Plus everyday things to go with it.",
     "cta": "View all products",
-    "week": {
-      "heading": "When will my order arrive?",
-      "text": "Order today, delivered {date}.",
-      "today": "Today",
-      "delivered": "Delivered",
-      "noDelivery": "No delivery",
-      "note": "For {zone}. No delivery on Sundays."
+    "objets": {
+      "tasse": {
+        "puce": "Mug",
+        "un": "a mug",
+        "commencer": "Start with the mug",
+        "seul": "Personalise the mug, {prix}",
+        "alt": "Personalised mug"
+      },
+      "tshirt": {
+        "puce": "T-shirt",
+        "un": "a T-shirt",
+        "commencer": "Start with the T-shirt",
+        "seul": "Personalise the T-shirt, {prix}",
+        "alt": "Personalised T-shirt",
+        "textile": "T-shirts"
+      },
+      "tote": {
+        "puce": "Tote bag",
+        "un": "a bag",
+        "commencer": "Start with the tote bag",
+        "seul": "Personalise the tote bag, {prix}",
+        "alt": "Personalised tote bag",
+        "textile": "bags"
+      },
+      "casquette": {
+        "puce": "Cap",
+        "un": "a cap",
+        "commencer": "Start with the cap",
+        "seul": "Personalise the cap, {prix}",
+        "alt": "Personalised cap",
+        "textile": "caps"
+      },
+      "coussin": {
+        "puce": "Cushion",
+        "un": "a cushion",
+        "commencer": "Start with the cushion",
+        "seul": "Personalise the cushion, {prix}",
+        "alt": "Personalised cushion",
+        "textile": "cushions"
+      },
+      "gourde": {
+        "puce": "Bottle",
+        "un": "a bottle",
+        "commencer": "Start with the bottle",
+        "seul": "Personalise the bottle, {prix}",
+        "alt": "Personalised bottle"
+      },
+      "body": {
+        "alt": "Personalised baby bodysuit",
+        "textile": "bodysuits"
+      },
+      "coque": {
+        "alt": "Personalised phone case"
+      }
     },
-    "aisles": {
-      "title": "Aisles",
-      "count": "{count, plural, one {# item} other {# items}}"
+    "et": "and",
+    "heros": {
+      "champ": "Your first name, or someone else's",
+      "ecrire": "Write here",
+      "repli": "Your name",
+      "objets": "Items to put in the harona",
+      "total": "{count, plural, =0 {Your harona is empty.} one {# item with your design: {prix}} other {# items with your design: {prix}}}",
+      "choisir": "Choose an item"
     },
-    "latest": {
-      "title": "New in",
-      "all": "View all"
+    "techniques": {
+      "titre": "A name, and all the rest.",
+      "ouvrir": "Open the workshop",
+      "texte": "Words",
+      "texteDetail": "Sixteen fonts, every colour, an outline, a curve. A name, a date, a family joke.",
+      "photo": "Your photos",
+      "photoDetail": "Cut into a heart, a flower or a circle, or without their background.",
+      "dessin": "Drawings",
+      "dessinDetail": "Taxi-be, zebu, lychees, cake, wedding rings. Change their size and colour.",
+      "forme": "Shapes",
+      "formeDetail": "Hearts, lightning bolts, suns and stars, stacked any way you like.",
+      "brode": "Embroidery",
+      "brodeDetail": "Real thread, raised, on fabric. From {prix}.",
+      "tresse": "A weave",
+      "tresseDetail": "The harona pattern all over the item, with the name in the middle."
     },
-    "selection": {
-      "title": "Most wanted"
+    "idees": {
+      "titre": "Take an idea, change it all.",
+      "toutes": "See all ideas",
+      "dada": "For a dad who owns it",
+      "mariage": "The big day, on the sofa",
+      "zebu": "Mora mora, embroidered",
+      "tiako": "For the breakfast table",
+      "orchidee": "The orchid, in thread",
+      "joueur": "Player 1",
+      "papillon": "Gothic butterfly",
+      "letchi": "Sweet as a lychee"
+    },
+    "offrir": {
+      "titre": "Who is this one for?",
+      "texte": "Ideas for haronas, named after the people you spoil. You choose each item, and everything goes in the same parcel.",
+      "pour": "For {nom}",
+      "total": "{prix} in all"
+    },
+    "broderie": {
+      "titre": "Thread, not ink.",
+      "texte": "The design is sewn thread by thread, in relief. It stands up to washing and you can feel it under your fingers.",
+      "textiles": "On {liste}, from {prix}.",
+      "prix": "From {prix}.",
+      "bouton": "Embroider an item",
+      "alt": "Embroidered badge showing a harona"
+    },
+    "groupe": {
+      "titre": "Same design, a name each.",
+      "texte": "Team, class, wedding, family reunion: one design, and the list of names. Write to us and we will reply with the price.",
+      "bouton": "Write to us for a group",
+      "sujet": "Group order",
+      "alt": "T-shirt with the name {nom}"
+    },
+    "mercredi": {
+      "titre": "Wednesday, market day.",
+      "texte": "Alarobia means Wednesday. That day, a new item arrives at the market.",
+      "bouton": "See what's new"
     },
     "steps": {
-      "title": "Order in three steps",
-      "s1": "Choose",
-      "s1text": "Add items to your cart. No account needed.",
-      "s2": "Pay",
+      "title": "In three steps",
+      "s1": "You create",
+      "s1text": "On the item, live. You see it as it will be.",
+      "s2": "We make it",
+      "made": "In Antananarivo, in 1 day if it is printed, in 2 to 3 days if it is embroidered.",
+      "s3": "You receive it",
+      "s3text": "At home, at work or at the home of the person you are spoiling.",
+      "pay": "How do you pay?",
       "s2text": "By {operators}, or on delivery.",
-      "s2textCod": "Cash on delivery.",
-      "s3": "Receive",
-      "s3text": "At home or at work, with parcel tracking."
+      "s2textCod": "Cash on delivery."
     },
-    "demo": {
-      "label": "Write your first name",
-      "hint": "It appears on the mug. Side, lettering and image come next.",
-      "cta": "Personalise this mug",
-      "alt": "White mug bearing the name {name}"
+    "ile": {
+      "titre": "All over the island",
+      "fabrication": "First we make it: 1 day for a print, 2 to 3 days for embroidery. Then we deliver:",
+      "exemple": "A printed T-shirt ordered today arrives by {date} at the latest in {zone}."
     }
   },
   "card": {
@@ -261,17 +362,19 @@
     "newsletterText": "New arrivals and items back in stock, by email, whenever there are some. Unsubscribe at any time with the link in every newsletter.",
     "newsletterLabel": "Your email for the newsletter",
     "subscribe": "Subscribe",
-    "shop": "Shop",
-    "allProducts": "All products",
-    "help": "Help",
-    "delivery": "Delivery",
-    "returns": "Returns and refunds",
-    "faq": "Frequently asked questions",
-    "track": "Track an order",
+    "shop": "The shop",
+    "customize": "Personalise",
+    "gift": "Gifts",
+    "wednesday": "This Wednesday",
+    "order": "Your order",
+    "cart": "Your harona",
+    "track": "Track my order",
+    "account": "My account",
+    "help": "Delivery and returns",
     "company": "Alarobia",
-    "about": "About us",
-    "legal": "Legal notice and terms",
     "contact": "Write to us",
+    "about": "About us",
+    "legal": "Legal notice",
     "rights": "© {year} {name}. All rights reserved."
   },
   "cart": {

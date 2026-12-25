@@ -66,6 +66,7 @@ PROD_URL=https://… PROD_ADMIN_EMAIL=… PROD_ADMIN_PASSWORD=… npm run test:p
 npm run db:reset         # recrée la base et recharge les données de démonstration (efface tout)
 npm run db:seed
 node --env-file=.env.secrets.local prisma/init-production.mjs   # une seule fois, sur la base de production neuve (refuse sinon)
+node scripts/creations.mjs [filtre] # refabrique les images de public/creations après un changement du moteur
 node scripts/poids-pages.mjs        # poids transféré des pages, contre un serveur de production (lire l'en-tête)
 node scripts/mesure-telephone.mjs   # temps en 3G lente sur téléphone ralenti (FCP, LCP, CLS, hydratation, 3D)
 ```
@@ -86,7 +87,10 @@ netlify.toml             compilation Netlify : migrations puis next build
 src/actions/             actions serveur : toute écriture en base passe par ici
 src/lib/                 db, auth (JWT en cookie), cart (cookie), pricing, promo (code consommé sous condition), schemas Zod, format, localize (repli sur le français), address (provinces, téléphone), shipping (zones, dates promises), customization (dessin d'un client), upload (contrôle des images envoyées), storage (seul module qui lit ou écrit les envois : disque en local, Netlify Blobs en ligne), cleanup (nettoyage des personnalisations abandonnées), cron-auth (secret des routes /api/cron/…), rate-limit (limites de débit, en mémoire), seo (canonique, hreflang), stock (réservation à la commande, remise en stock)
 src/lib/customizer/      mise en place du dessin (layout), tracé sur canevas (paint), objet vu à plat (flat) : fonctions pures, testées
-src/components/customizer/  personnalisation : scène 3D (scene, models), objet en direct 3D ou à plat (live-object), onglets et réglages de la fiche (stage, controls), démonstration de l'accueil (home-demo), chargement à la demande (lazy, fiche), écritures proposées (fonts)
+src/components/customizer/  personnalisation : scène 3D (scene, models), objet en direct 3D ou à plat (live-object), onglets et réglages de la fiche (stage, controls), chargement à la demande (lazy, fiche), écritures proposées (fonts)
+src/lib/creations/       moteur des créations : objets, dessins, prénom, tracé sur canevas, images fabriquées à l'avance
+src/components/creations/  un objet personnalisé (Creation), le harona, le prénom partagé de la page
+src/components/home/     sections de l'accueil
 src/components/ui/       shadcn/ui
 src/components/store/    boutique
 src/components/admin/    back-office
@@ -117,7 +121,7 @@ scripts/                 mesures (poids, 3G, hydratation), icône, police
 
 ## Règles de design
 
-Identité voulue : l'étal du marché malgache qui grave, brode ou imprime un nom, en ligne. Moderne, minimaliste mais original, qui ose ; pas une boutique « lifestyle » internationale. Une refonte complète (logo, palette, typographie, mise en page) est en cours en phase 8 de `PLAN.md` : son brief, `docs/redesign/brief.md`, fait référence pour toute décision de design. Jusqu'à la tâche 8.5, l'identité de la phase 2 reste en place dans le code.
+Identité voulue : l'étal du marché malgache qui grave, brode ou imprime un nom, en ligne. Moderne, minimaliste mais original, qui ose ; pas une boutique « lifestyle » internationale. Direction choisie le 24/12/2026 : « le harona qu'on remplit », panier tressé dessiné à plat, aplats lilas, jaune, noir et couleurs vives, objets détourés sans carte. Les maquettes validées (https://claude.ai/artifact/SwCARMN6Ahnowz2J7HmTRM) font référence pour chaque page ; le brief est dans `docs/redesign/brief.md`.
 
 À ne pas refaire, ce sont les signes d'un design générique relevés par le skill `frontend-design` et présents dans la première version :
 
@@ -147,9 +151,9 @@ Une seule audace par page, le reste sobre. Plancher de qualité non négociable 
 - **Moteur de Prisma** : `binaryTargets` garde `rhel-openssl-3.0.x` (fonctions Netlify sous Amazon Linux). Sans lui, la compilation réussit mais toute page qui lit la base échoue en ligne.
 - **Schéma Prisma** : `db push` en local et dans les tests ; en production, `prisma migrate deploy` applique `prisma/migrations/`. Tout changement de schéma demande sa migration (`prisma migrate diff --from-migrations prisma/migrations --to-schema-datamodel prisma/schema.prisma --shadow-database-url <schéma temporaire de alarobia_test> --script`), sinon `migrations.test.ts` échoue. La base de production contient de vraies commandes : ajouter des colonnes avec une valeur par défaut, ne jamais en supprimer une remplie sans migration de données.
 - **PostgreSQL** : `contains` respecte la casse, une recherche passe toujours `mode: "insensitive"`. Une transaction qui écrit plusieurs produits les prend dans l'ordre des identifiants (`src/lib/stock.ts`), sinon deux commandes croisées s'interbloquent (`40P01`). Un test unitaire qui a besoin d'une base prend un schéma temporaire avec `createTestDatabase()` (`src/test/database.ts`). Tout client Prisma se crée par `createDb()` (`src/lib/db.ts`), et une fonction qui reçoit une transaction prend `tx: Tx`. `createDb()` applique l'extension `nulSafe` (`src/lib/nul.ts`) : PostgreSQL refuse le caractère nul dans un texte (erreur 500 sinon), l'extension le retire des arguments de toutes les requêtes. Les requêtes brutes (`$queryRaw`) n'en profitent pas.
-- **Constante exportée d'un fichier `"use client"`** : importée dans un composant serveur, elle arrive sous forme de référence, pas de valeur, et toute comparaison échoue en silence. Les valeurs lues des deux côtés vont dans `src/lib/` (exemple : `src/lib/customizer/demo.ts`).
+- **Constante exportée d'un fichier `"use client"`** : importée dans un composant serveur, elle arrive sous forme de référence, pas de valeur, et toute comparaison échoue en silence. Les valeurs lues des deux côtés vont dans `src/lib/` (exemple : `src/lib/creations/prenom.ts`).
 - **Polices** : ne pas redéclarer Archivo avec `next/font` dans un second fichier, le navigateur la téléchargerait deux fois (57 ko). La personnalisation lit son nom dans la variable CSS `--font-archivo`.
-- **Polices de remplacement** (`globals.css`, familles « Archivo Fallback » sur Arial et « Archivo Fallback Roboto » pour Android) : une face par largeur employée (100, 78, 68 %), `size-adjust` mesuré sur les textes du site. Elles évitent tout décalage pendant le chargement d'Archivo (CLS 0). Une nouvelle largeur (`font-stretch`) dans un utilitaire demande sa face dans les deux familles : `fallback-font.test.ts` échoue sinon. Côté Android, `RobotoStatic-Regular` doit rester la première source : Chrome resserre la Roboto variable par son axe `wdth`.
+- **Polices de remplacement** (`globals.css`, familles « Archivo Fallback » sur Arial et « Archivo Fallback Roboto » pour Android) : une face par largeur employée (100, 80, 78 %), `size-adjust` mesuré sur les textes du site. Elles évitent tout décalage pendant le chargement d'Archivo (CLS 0). Une nouvelle largeur (`font-stretch`) dans un utilitaire demande sa face dans les deux familles : `fallback-font.test.ts` échoue sinon. Côté Android, `RobotoStatic-Regular` doit rester la première source : Chrome resserre la Roboto variable par son axe `wdth`.
 - **CSS écrite dans le HTML** (`experimental.inlineCss`, `next.config.ts`) : seule la feuille de la route l'est. Une règle importée seulement par un composant chargé par `next/dynamic` (une police `next/font` par exemple) revient en `<link rel="stylesheet">` et retarde l'affichage de 2 s en 3G : l'importer aussi depuis la page (exemple : `customizer/fonts.ts` dans `products/[slug]/page.tsx`). `e2e/performance.spec.ts` le contrôle, avec les budgets de poids.
 - **Three.js n'est chargé qu'à la demande** (243 ko compressé) : n'importer `scene.tsx` ou `live-object.tsx` que par `next/dynamic`, jamais directement depuis l'accueil ou le catalogue. Vérifier avec `node scripts/poids-pages.mjs`.
 - **Scène 3D et tests** : le cadre `[data-view="3d"]` existe avant que la scène ne soit téléchargée ; un test qui agit sur la 3D attend `[data-view="3d"] canvas`. En se fermant, la scène libère son contexte WebGL et déclenche `webglcontextlost` une demi-seconde plus tard : ce n'est pas une panne.
