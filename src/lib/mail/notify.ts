@@ -1,9 +1,12 @@
 import "server-only";
 import type { Db } from "../db";
 import { releaseConfirmation, type PendingConfirmation } from "../newsletter";
+import type { Locale } from "@/i18n/routing";
+import { createResetToken } from "../password-reset";
 import { siteBase } from "../seo";
 import { confirmationMail } from "./newsletter-mails";
-import { newOrderVendorMail, orderReceivedMail, paymentDeclaredVendorMail, statusMail, statusToNotify, vendorAddress, type MailContext, type MailOrder, type MailSettings } from "./order-mails";
+import { customerReplyTo, newOrderVendorMail, orderReceivedMail, paymentDeclaredVendorMail, statusMail, statusToNotify, vendorAddress, type MailContext, type MailOrder, type MailSettings } from "./order-mails";
+import { passwordMail } from "./password-mail";
 import { maskAddress, sendMail, type MailMessage } from "./transport";
 import { translateMail } from "./translate";
 
@@ -23,10 +26,11 @@ import { translateMail } from "./translate";
 async function load(db: Db, orderId: string): Promise<{ order: MailOrder; settings: MailSettings } | null> {
   const order = await db.order.findUnique({ where: { id: orderId }, include: { items: { select: { name: true, variantLabel: true, variantColor: true, quantity: true, priceCents: true } } } });
   if (!order) return null;
-  // Même lecture que getSettings() (src/lib/settings.ts), sur le client reçu : la ligne est créée si elle manque.
-  const settings = await db.storeSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
-  return { order, settings };
+  return { order, settings: await loadSettings(db) };
 }
+
+/** Même lecture que getSettings() (src/lib/settings.ts), sur le client reçu : la ligne est créée si elle manque. */
+const loadSettings = (db: Db) => db.storeSettings.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } });
 
 function context(): MailContext {
   return { translate: translateMail, base: siteBase(), vendor: vendorAddress(process.env.SMTP_USER) };
@@ -86,5 +90,20 @@ export async function notifyNewsletterConfirmation(db: Db, pending: PendingConfi
   } catch (error) {
     console.error(`[mail] confirmation de la lettre à ${maskAddress(pending.email)} : ${masked(error)}`);
     await releaseConfirmation(db, pending).catch(() => {});
+  }
+}
+
+/**
+ * « Mot de passe oublié ? » : cherche le compte et lui envoie son lien. Appelée dans `after()`, compte ou non : ni la
+ * réponse ni sa durée ne disent si l'adresse est connue. Rien ne lève, et l'adresse n'apparaît pas en clair au journal.
+ */
+export async function notifyPasswordReset(db: Db, email: string, locale: Locale): Promise<void> {
+  try {
+    const user = await db.user.findUnique({ where: { email }, select: { id: true, email: true, passwordHash: true } });
+    if (!user) return;
+    const [token, { contactEmail }] = await Promise.all([createResetToken(user), loadSettings(db)]);
+    await sendMail(passwordMail({ email: user.email, token, locale }, { translate: translateMail, base: siteBase(), replyTo: customerReplyTo(contactEmail) }));
+  } catch (error) {
+    console.error(`[mail] lien de mot de passe pour ${maskAddress(email)} : ${masked(error)}`);
   }
 }
