@@ -105,6 +105,7 @@ test("la recherche ignore les majuscules, en français et dans les traductions",
   const check = watchErrors(page);
   const found = async (locale: string, q: string) => {
     await page.goto(`/${locale}`);
+    await page.getByRole("banner").getByRole("button", { name: locale === "fr" ? "Rechercher" : "Search", exact: true }).click();
     const box = page.getByRole("banner").getByRole("searchbox");
     await box.fill(q);
     await box.press("Enter");

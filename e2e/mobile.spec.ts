@@ -10,7 +10,10 @@ test("mobile : pas de défilement horizontal, menu utilisable", async ({ page })
   }
   await page.goto("/");
   await page.getByRole("button", { name: "Ouvrir le menu" }).click();
-  await page.getByRole("link", { name: "Maison", exact: true }).click();
+  // Le menu mène au catalogue, où sont les rayons.
+  await page.getByRole("dialog").getByRole("link", { name: "Personnaliser", exact: true }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("main").getByRole("link", { name: "Maison", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Maison" })).toBeVisible();
   check();
 });

@@ -12,7 +12,7 @@ export default async function StoreLayout({ children }: { children: React.ReactN
         <main id="contenu" tabIndex={-1} className="flex-1 outline-none">
           {children}
         </main>
-        <Footer settings={shell.settings} categories={shell.categories} />
+        <Footer settings={shell.settings} user={shell.user} />
       </div>
     </CartUIProvider>
   );

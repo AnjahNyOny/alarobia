@@ -1,26 +1,38 @@
 import { useTranslations } from "next-intl";
-import { LogoMark } from "@/components/logo";
+import { Logo } from "@/components/logo";
 import { Link } from "@/i18n/navigation";
 import { madagascarTime } from "@/lib/shipping";
 import type { ShellData } from "./header";
 import { LanguageSwitcher } from "./language-switcher";
 import { NewsletterForm } from "./newsletter-form";
 
-export function Footer({ settings, categories }: Pick<ShellData, "settings" | "categories">) {
+const link = "flex min-h-11 w-fit items-center underline-offset-4 hover:underline lg:min-h-10";
+
+export function Footer({ settings, user }: Pick<ShellData, "settings" | "user">) {
   // useTranslations (synchrone) : ce composant ne doit pas devenir asynchrone, voir CLAUDE.md.
   const t = useTranslations("footer");
   const columns = [
-    { title: t("shop"), links: [{ href: "/products", label: t("allProducts") }, ...categories.map((c) => ({ href: `/products?category=${c.slug}`, label: c.name }))] },
     {
-      title: t("help"),
+      key: "shop",
+      title: t("shop"),
       links: [
-        { href: "/help#livraison", label: t("delivery") },
-        { href: "/help#retours", label: t("returns") },
-        { href: "/help#questions", label: t("faq") },
-        { href: "/account", label: t("track") },
+        { href: "/products", label: t("customize") },
+        { href: "/#offrir", label: t("gift") },
+        { href: "/products?sort=newest", label: t("wednesday") },
       ],
     },
     {
+      key: "order",
+      title: t("order"),
+      links: [
+        { href: "/cart", label: t("cart") },
+        { href: "/account", label: t("track") },
+        { href: user ? "/account" : "/login", label: t("account") },
+        { href: "/help", label: t("help") },
+      ],
+    },
+    {
+      key: "company",
       title: t("company"),
       links: [
         { href: "/about", label: t("about") },
@@ -29,47 +41,41 @@ export function Footer({ settings, categories }: Pick<ShellData, "settings" | "c
     },
   ];
   return (
-    <footer className="mt-20 bg-primary text-primary-foreground md:mt-28">
-      <div className="container-page grid gap-12 py-14 lg:grid-cols-[1.2fr_2fr]">
-        <div className="max-w-sm">
-          <p className="flex items-center gap-2.5">
-            <LogoMark className="h-8" />
-            <span className="display text-3xl lowercase">{settings.storeName}</span>
-          </p>
-          <p className="mt-5 text-sm leading-relaxed text-primary-foreground/75">{t("newsletterText")}</p>
-          <div className="mt-4">
+    // `pied` : la marge disparaît quand la page finit par une section de couleur (globals.css, data-entete).
+    <footer className="pied mt-20 bg-primary text-primary-foreground md:mt-28">
+      <div className="mx-auto grid w-full max-w-[1440px] gap-11 px-4 pt-11 pb-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-15 lg:px-10 lg:pt-16 lg:pb-12">
+        <div className="flex flex-col gap-8">
+          <Logo variant="couleur-fond-sombre" name={settings.storeName} className="h-auto w-73.5 max-w-full lg:w-131" />
+          <div className="max-w-md">
+            <p className="mb-4 text-[0.9375rem] leading-relaxed">{t("newsletterText")}</p>
             <NewsletterForm />
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-3 lg:grid-cols-[repeat(3,auto)] lg:gap-16">
           {columns.map((col) => (
-            <nav key={col.title} aria-label={col.title}>
-              <p className="display-sm text-lg">{col.title}</p>
-              <ul className="mt-4 grid gap-2.5 text-sm text-primary-foreground/75">
-                {col.links.map((l) => (
-                  <li key={l.href}>
-                    <Link href={l.href} prefetch={false} className="underline-offset-4 hover:text-primary-foreground hover:underline">
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-                {col.title === t("company") && (
+            <nav key={col.key} aria-label={col.title}>
+              <p className="mb-1.5 text-[1.0625rem] font-bold">{col.title}</p>
+              <ul>
+                {col.key === "company" && (
                   <li>
-                    <a href={`mailto:${settings.contactEmail}`} className="underline-offset-4 hover:text-primary-foreground hover:underline">
+                    <a href={`mailto:${settings.contactEmail}`} className={link}>
                       {t("contact")}
                     </a>
                   </li>
                 )}
+                {col.links.map((l) => (
+                  <li key={l.label}>
+                    <Link href={l.href} prefetch={false} className={link}>
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
+              {col.key === "company" && <LanguageSwitcher underlined linkClassName="flex min-h-11 items-center text-base" />}
             </nav>
           ))}
         </div>
-      </div>
-      <div className="border-t border-primary-foreground/20">
-        <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5 text-[0.8125rem] text-primary-foreground/75">
-          <p>{t("rights", { year: madagascarTime().getFullYear(), name: settings.storeName })}</p>
-          <LanguageSwitcher />
-        </div>
+        <p className="text-sm lg:col-span-2">{t("rights", { year: madagascarTime().getFullYear(), name: settings.storeName })}</p>
       </div>
     </footer>
   );

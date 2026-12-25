@@ -84,7 +84,9 @@ test.describe("lien d'évitement", () => {
 
 test("achat complet au clavier : recherche, fiche, panier, commande, confirmation", async ({ page }) => {
   await page.goto("/fr");
-  await tabTo(page, page.getByRole("searchbox", { name: "Rechercher un objet" }).first(), { step: "accueil" });
+  await tabTo(page, page.getByRole("button", { name: "Rechercher", exact: true }), { step: "accueil" });
+  await page.keyboard.press("Enter");
+  await focused(page.getByRole("searchbox", { name: "Rechercher un objet" }));
   await page.keyboard.type("transit");
   await page.keyboard.press("Enter");
   await page.waitForURL(/\/fr\/products\?q=transit/);
@@ -186,6 +188,22 @@ test.describe("tiroir et menus", () => {
     await page.keyboard.press("Escape");
     await expect(drawer).toHaveCount(0);
     await focused(add);
+  });
+
+  test("recherche de l'en-tête : le focus entre dans le champ, Échap ferme et rend le focus au bouton", async ({ page }) => {
+    await page.goto("/fr/products");
+    const opener = page.getByRole("button", { name: "Rechercher", exact: true });
+    const box = page.getByRole("banner").getByRole("searchbox", { name: "Rechercher un objet" });
+    await tabTo(page, opener, { step: "bouton de la recherche" });
+    await expect(opener).toHaveAttribute("aria-expanded", "false");
+    await page.keyboard.press("Enter");
+    await expect(opener).toHaveAttribute("aria-expanded", "true");
+    await focused(box);
+    await expectFocusShown(page, "champ de recherche");
+    await page.keyboard.press("Escape");
+    await expect(box).toHaveCount(0);
+    await expect(opener).toHaveAttribute("aria-expanded", "false");
+    await focused(opener);
   });
 
   test.describe("écran étroit", () => {

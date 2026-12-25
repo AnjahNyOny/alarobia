@@ -187,6 +187,15 @@ async function storeNav(s: Session, t: Translate): Promise<Locator> {
   return s.page.getByRole("banner");
 }
 
+/** Ouvre la recherche de la boutique (bouton de l'en-tête, sur ordinateur comme sur téléphone) et renvoie son champ. */
+async function storeSearch(s: Session, t: Translate): Promise<Locator> {
+  const header = s.page.getByRole("banner");
+  await header.getByRole("button", { name: t("nav.openSearch"), exact: true }).click();
+  const box = header.getByRole("searchbox", { name: t("nav.search") });
+  await expect(box).toBeFocused();
+  return box;
+}
+
 /** Même chose dans le back-office : la barre latérale sur ordinateur, le menu sur téléphone. */
 async function adminNav(s: Session, t: Translate): Promise<Locator> {
   if (s.device === "mobile") {
@@ -285,7 +294,7 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
     await page.goto(`/${locale}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("home.title"));
     await checkScreen(client, "accueil");
-    const search = (await storeNav(client, t)).getByRole("searchbox", { name: t("nav.search") });
+    const search = await storeSearch(client, t);
     await search.fill(COFFEE_WORD[locale]);
     await search.press("Enter");
     await page.waitForURL(new RegExp(`/${locale}/products\\?q=`));
@@ -493,7 +502,7 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
   await test.step("connexion depuis l'en-tête", async () => {
     await page.goto(`/${locale}`);
     await checkScreen(client, "accueil");
-    await page.getByRole("banner").getByRole("link", { name: t("nav.signIn"), exact: true }).click();
+    await (await storeNav(client, t)).getByRole("link", { name: t("nav.signIn"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/login$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("auth.loginTitle"));
     await checkScreen(client, "connexion");
@@ -503,7 +512,7 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
   });
 
   await test.step("favori depuis le catalogue", async () => {
-    await (await storeNav(client, t)).getByRole("link", { name: t("nav.all"), exact: true }).click();
+    await (await storeNav(client, t)).getByRole("link", { name: t("nav.customize"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/products$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("catalog.all"));
     await checkScreen(client, "catalogue");
@@ -511,12 +520,10 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
     // On attend la réponse de l'action : le cœur se remplit avant que la base ne soit écrite.
     await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && r.ok()), heart.click()]);
     await expect(page.getByRole("button", { name: t("card.removeWish", { name: favorite.name }), exact: true })).toHaveAttribute("aria-pressed", "true");
-    if (device === "mobile") {
-      // Sur téléphone, l'en-tête n'a pas de lien vers les favoris : on passe par l'espace client.
-      await page.getByRole("banner").getByRole("link", { name: t("nav.account"), exact: true }).click();
-      await page.waitForURL(new RegExp(`/${locale}/account$`));
-      await page.getByRole("navigation", { name: t("account.nav") }).getByRole("link", { name: t("account.navWishlist"), exact: true }).click();
-    } else await page.getByRole("banner").getByRole("link", { name: t("nav.wishlist"), exact: true }).click();
+    // Les favoris se trouvent dans l'espace client, sur ordinateur comme sur téléphone.
+    await (await storeNav(client, t)).getByRole("link", { name: t("nav.account"), exact: true }).click();
+    await page.waitForURL(new RegExp(`/${locale}/account$`));
+    await page.getByRole("navigation", { name: t("account.nav") }).getByRole("link", { name: t("account.navWishlist"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/account/wishlist$`));
     await expect(page.getByRole("heading", { level: 2, name: t("account.wishlistTitle"), exact: true })).toBeVisible();
     await checkScreen(client, "favoris");

@@ -128,8 +128,8 @@ test("une catégorie reçoit un nom anglais, visible dans la navigation en angla
   await page.getByRole("button", { name: "Enregistrer" }).click();
   await expect(page.getByText("Catégorie modifiée.")).toBeVisible();
 
-  await page.goto("/en");
-  await expect(page.getByRole("navigation", { name: "Aisles" }).getByRole("link", { name: "Body care" })).toBeVisible();
+  await page.goto("/en/products");
+  await expect(page.getByRole("navigation", { name: "Choose an aisle" }).getByRole("link", { name: "Body care" })).toBeVisible();
   check();
 });
 

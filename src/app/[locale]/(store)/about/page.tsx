@@ -43,7 +43,7 @@ export default async function AboutPage() {
                   {weekdayName(day, locale)}
                 </span>
               )}
-              {brandDay && <LogoMark className="hidden h-5 sm:mt-3 sm:block" />}
+              {brandDay && <LogoMark variant="couleur-fond-sombre" className="hidden h-8 sm:mt-3 sm:block" />}
             </li>
           );
         })}
