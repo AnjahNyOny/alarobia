@@ -287,11 +287,13 @@
 
 /*
  * En-tête et pied de page de la boutique, selon la page. Un navigateur sans `:has()` garde l'en-tête blanc et collant.
- * - `data-entete="orange"` : la page commence par une section orange, l'en-tête en prend le fond et défile avec elle.
+ * - `data-entete="orange"` : la page commence par une section orange, elle remonte sous l'en-tête, qui devient transparent et
+ *   défile avec elle.
  * - `data-entete` : la page finit par une section de couleur, le pied noir la touche.
  */
 body:has([data-entete="orange"]) .entete {
   --entete: var(--orange);
+  background-color: transparent;
   position: relative;
 }
 body:has([data-entete]) .pied {

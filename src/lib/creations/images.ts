@@ -50,7 +50,6 @@ export const IMAGES_CREATIONS: readonly ImageCreation[] = [
     ["gourde", "debout2", ROSE],
     ["coussin", "tiako"],
     ["casquette", "royal", BLEU],
-    ["tshirt", "dada", JAUNE],
     ["tshirt", "taxi", ROSE],
     ["coussin", "tiako", JAUNE],
     ["casquette", "harona", JAUNE],

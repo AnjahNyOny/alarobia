@@ -59,9 +59,9 @@ const covers = (namespace: string) => CLIENT_NAMESPACES.some((n) => namespace ==
 
 describe("clientMessages", () => {
   it("ne garde que les espaces listés, y compris un sous-espace", () => {
-    const messages = { cart: { title: "Panier" }, help: { title: "Aide" }, home: { lead: "Bonjour", demo: { label: "Prénom" } } };
-    const picked = clientMessages(messages, ["cart", "home.demo"]);
-    expect(picked).toEqual({ cart: { title: "Panier" }, home: { demo: { label: "Prénom" } } });
+    const messages = { cart: { title: "Panier" }, help: { title: "Aide" }, home: { lead: "Bonjour", heros: { label: "Prénom" } } };
+    const picked = clientMessages(messages, ["cart", "home.heros"]);
+    expect(picked).toEqual({ cart: { title: "Panier" }, home: { heros: { label: "Prénom" } } });
   });
 
   it("n'envoie jamais les textes du back-office ni ceux des pages servies par le serveur seul", () => {
