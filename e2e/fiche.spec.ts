@@ -121,6 +121,6 @@ test("ni outil de personnalisation, ni 3D, ni moteur de dessin sur la fiche d'un
     return Object.entries(MARQUES).filter(([, marque]) => code.includes(marque)).map(([nom]) => nom);
   };
   expect(await charge(CAFE)).toEqual([]);
-  // Contrôle : la même recherche trouve bien l'outil là où il sert.
-  expect(await charge("/fr/products/tasse-en-gres-vato")).toContain("outil");
+  // Contrôle : la même recherche trouve bien l'outil et le moteur là où ils servent ; la 3D n'est plus nulle part.
+  expect(await charge("/fr/products/tasse-en-gres-vato")).toEqual(["outil", "moteur"]);
 });

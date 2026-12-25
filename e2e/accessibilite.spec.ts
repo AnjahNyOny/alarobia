@@ -1,13 +1,22 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, CLIENT, expectAccessible, login, CART_ADD_TIMEOUT } from "./helpers";
+import { createDb } from "../src/lib/db";
+import enMessages from "../messages/en.json";
+import mgMessages from "../messages/mg.json";
+import { E2E_DATABASE_URL } from "./database";
+import { adressePropre, ajouterCreation, champTexte, choisirTaille, etabli, onglet, ouvrirEtabli, panneau, relire } from "./etabli";
+import { ADMIN, CLIENT, expectAccessible, login } from "./helpers";
 
 // Analyse axe (WCAG 2.0 et 2.1, A et AA) de chaque page, au repos et dans les états où se cachent les défauts :
-// tiroir ouvert, personnalisation, formulaire refusé, onglet de langue. Les adresses portent toujours leur langue
+// tiroir ouvert, chaque onglet de L'établi, formulaire refusé, onglet de langue. Les adresses portent toujours leur langue
 // (une visite en /en ou /mg change la langue des adresses sans préfixe).
 // Produit acheté : le sac à dos Transit (40 en stock), qu'aucun autre parcours ne vérifie.
 
 const SAC = "/fr/products/sac-a-dos-transit";
 const TASSE = "/fr/products/tasse-en-gres-vato";
+const TSHIRT = "/fr/products/t-shirt-essentiel-blanc";
+
+const db = createDb(E2E_DATABASE_URL);
+test.afterAll(() => db.$disconnect());
 
 /** Remplit l'adresse de livraison (par sélecteurs : ce fichier vérifie le rendu, pas la saisie au clavier). */
 async function fillAddress(page: Page, email: string) {
@@ -68,9 +77,7 @@ test("connexion refusée : le message d'erreur est accessible", async ({ page })
 });
 
 test("panier, commande refusée puis acceptée, confirmation Mobile Money", async ({ page }) => {
-  await page.goto(SAC);
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await ajouterCreation(page, "sac-a-dos-transit");
   await expectAccessible(page, "tiroir du panier ouvert");
   await page.keyboard.press("Escape");
 
@@ -100,17 +107,48 @@ test("panier, commande refusée puis acceptée, confirmation Mobile Money", asyn
   await expectAccessible(page, "confirmation de commande");
 });
 
-test("personnalisation de la tasse : devant et arrière", async ({ page }) => {
-  await page.goto(TASSE);
-  await page.getByRole("tab", { name: "Personnaliser" }).click();
-  const canvas = page.locator('[data-view="mockup"]');
-  await expect(canvas).toHaveAccessibleName(/.+/);
-  await expect(canvas).toBeVisible();
-  await page.getByLabel("Votre texte").fill("Anjah");
-  await expectAccessible(page, "personnalisation devant");
-  await page.getByRole("radio", { name: "Arrière" }).check();
-  await expect(canvas).toHaveAttribute("data-side", "back");
-  await expectAccessible(page, "personnalisation arrière");
+test("L'établi : chaque onglet, le dos vide, une alerte, la face perdue, puis la relecture", async ({ page }) => {
+  await adressePropre(page);
+  // Le tressage s'ouvre dans le back-office : on l'active le temps du test, pour voir aussi son onglet.
+  const where = { slug: "t-shirt-essentiel-blanc" };
+  await db.product.update({ where, data: { customWeaving: true } });
+  try {
+    await ouvrirEtabli(page, `${TSHIRT}?perso=Anjah`);
+    await expect(etabli(page).locator("canvas[role=img]")).toHaveAccessibleName("T-shirt Essentiel blanc, le devant, comme il sera");
+    for (const nom of ["Idées", "Texte", "Photo", "Dessin", "Forme", "Tressage", "Objet", "Taille"]) {
+      await onglet(page, nom);
+      await expectAccessible(page, `L'établi, onglet ${nom}`);
+    }
+    await onglet(page, "Dessin");
+    await panneau(page).getByRole("button", { name: "Taxi-be", exact: true }).click();
+    await expectAccessible(page, "L'établi, réglages d'un dessin");
+    await etabli(page).getByRole("group", { name: "Côté" }).getByRole("button", { name: "Dos" }).click();
+    await expect(panneau(page).getByRole("heading", { name: "Le dos est libre" })).toBeVisible();
+    await expectAccessible(page, "L'établi, dos vide");
+
+    // Lettres blanches sur un T-shirt blanc : l'encadré jaune et son remède.
+    await onglet(page, "Texte");
+    await panneau(page).getByRole("button", { name: "Ajouter un texte" }).first().click();
+    await champTexte(page).fill("Dos");
+    await panneau(page).getByRole("group", { name: "Couleur", exact: true }).getByRole("button", { name: "Blanc", exact: true }).click();
+    await expect(panneau(page).getByText("On le lira mal").filter({ visible: true })).toBeVisible();
+    await expectAccessible(page, "L'établi, alerte sur un texte");
+    await panneau(page).getByRole("button", { name: "Mettre en noir" }).filter({ visible: true }).click();
+
+    await onglet(page, "Objet");
+    await panneau(page).getByRole("button", { name: "Tasse en grès Vato", exact: true }).click();
+    await page.waitForURL("**/fr/products/tasse-en-gres-vato");
+    await expect(etabli(page).getByText("La tasse n’a qu’une face")).toBeVisible();
+    await expectAccessible(page, "L'établi, face à garder");
+    await panneau(page).getByRole("button", { name: "Revenir au T-shirt" }).click();
+    await page.waitForURL("**/fr/products/t-shirt-essentiel-blanc");
+
+    await choisirTaille(page, "M");
+    await relire(page);
+    await expectAccessible(page, "L'établi, relecture des deux faces");
+  } finally {
+    await db.product.update({ where, data: { customWeaving: false } });
+  }
 });
 
 test("espace client", async ({ page }) => {
@@ -189,11 +227,9 @@ test.describe("back-office", () => {
   });
 });
 
-test("anglais et malgache : accueil, fiche personnalisable, commande", async ({ page }) => {
+test("anglais et malgache : accueil, L'établi onglet par onglet, commande", async ({ page }) => {
   // Un article dans le panier, sans quoi la commande renvoie au panier.
-  await page.goto(SAC);
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await ajouterCreation(page, "sac-a-dos-transit");
   try {
     for (const locale of ["en", "mg"] as const) {
       for (const path of ["", "/products/tasse-en-gres-vato", "/checkout"]) {
@@ -201,6 +237,15 @@ test("anglais et malgache : accueil, fiche personnalisable, commande", async ({ 
         await expect(page.locator("html")).toHaveAttribute("lang", locale);
         await expectAccessible(page, `${locale}${path || " accueil"}`);
       }
+      const { onglets, suite, relire: mots } = { en: enMessages, mg: mgMessages }[locale].etabli;
+      await ouvrirEtabli(page, `/${locale}/products/tasse-en-gres-vato?perso=Anjah`);
+      for (const nom of [onglets.idees, onglets.texte, onglets.photo, onglets.dessin, onglets.forme, onglets.objet, onglets.combien]) {
+        await onglet(page, nom);
+        await expectAccessible(page, `${locale}, L'établi, onglet ${nom}`);
+      }
+      await etabli(page).getByRole("button", { name: suite.relire }).click();
+      await expect(panneau(page).getByRole("heading", { name: mots.titre })).toBeVisible();
+      await expectAccessible(page, `${locale}, L'établi, relecture`);
     }
   } finally {
     await page.goto("/fr");

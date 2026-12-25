@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { ajouterCreation } from "./etabli";
 import { CART_ADD_TIMEOUT } from "./helpers";
 
 /**
@@ -56,13 +57,12 @@ async function weigh(page: Page, path: string) {
   return { ...bytes, total: Object.values(bytes).reduce((a, b) => a + b, 0) } as Record<"js" | "polices" | "total", number> & Record<string, number>;
 }
 
-/** Panier de démonstration : une fiche simple et une tasse personnalisable. */
+/** Panier de démonstration : un article simple et une tasse personnalisée. */
 async function fillCart(page: Page) {
-  for (const product of ["/fr/products/casque-studio-one", "/fr/products/tasse-en-gres-vato"]) {
-    await page.goto(product);
-    await page.getByRole("button", { name: /^(Mettre dans mon harona|Ajouter au panier)/ }).click();
-    await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
-  }
+  await page.goto("/fr/products/casque-studio-one");
+  await page.getByRole("button", { name: /^Mettre dans mon harona/ }).click();
+  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await ajouterCreation(page, "tasse-en-gres-vato");
 }
 
 test.describe("budgets de poids sur téléphone", () => {

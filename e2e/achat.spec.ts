@@ -95,18 +95,18 @@ test("le stock a baissé et l'administrateur expédie la commande", async ({ pag
 
 test("sous le seuil de gratuité, le total change avec la zone de livraison", async ({ page }) => {
   const check = watchErrors(page);
-  await page.goto("/products/tasse-en-gres-vato");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await page.goto("/products/cafe-en-grains-des-hautes-terres");
+  await page.getByRole("button", { name: /^Mettre dans mon harona/ }).click();
   await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.goto("/cart");
   // Dans le panier, la livraison n'est pas encore connue : elle dépend de la zone.
   await expect(page.getByText("Calculée à l'étape suivante")).toBeVisible();
   await page.goto("/checkout");
-  // 12 000 Ar + 3 000 Ar pour Antananarivo ville, proposée par défaut.
+  // 18 000 Ar + 3 000 Ar pour Antananarivo ville, proposée par défaut.
   const total = page.locator("dd[aria-live]");
-  await expect(total).toHaveText("15 000 Ar");
+  await expect(total).toHaveText("21 000 Ar");
   await page.getByRole("radio", { name: /Autres localités/ }).check();
-  await expect(total).toHaveText("27 000 Ar");
+  await expect(total).toHaveText("30 000 Ar");
   // Chaque zone annonce son délai et la date promise.
   await expect(page.getByText(/1 à 2 jours ouvrés, au plus tard \w+ \d+ \w+/)).toBeVisible();
   check();

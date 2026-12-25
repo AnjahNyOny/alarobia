@@ -59,8 +59,8 @@ test("adresse du compte : téléphone malgache exigé, adresse proposée ensuite
   await page.getByRole("button", { name: "Enregistrer l'adresse" }).click();
   await expect(page.getByText("Adresse enregistrée.")).toBeVisible();
 
-  await page.goto("/products/tasse-en-gres-vato");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+  await page.goto("/products/cafe-en-grains-des-hautes-terres");
+  await page.getByRole("button", { name: /^Mettre dans mon harona/ }).click();
   await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.goto("/checkout");
   await expect(page.getByLabel("Quartier")).toHaveValue("Isoraka");

@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
+import { adressePropre, attendrePeint, boutonMettre, boutonRelire, champTexte, etabli, panneau, prix } from "./etabli";
 import { ADMIN, CART_ADD_TIMEOUT, expectFocusShown, tabTo } from "./helpers";
 
 // Parcours au clavier seul : Tab, Maj+Tab, Entrée, Espace, flèches, Échap et la frappe de texte.
@@ -46,6 +47,27 @@ async function expectTrapped(page: Page, container: Locator, n = 25) {
   }
 }
 
+/** Écrit un texte dans L'établi, puis le relit, sans la souris. Laisse le focus sur le bouton d'achat, rendu. */
+async function creerAuClavier(page: Page, texte: string) {
+  await attendrePeint(page);
+  await tabTo(page, etabli(page).getByRole("tab", { name: "Idées" }), { step: "onglets de L'établi" });
+  await page.keyboard.press("ArrowRight");
+  await focused(etabli(page).getByRole("tab", { name: "Texte" }));
+  await expectFocusShown(page, "onglet Texte");
+  await tabTo(page, panneau(page).getByRole("button", { name: "Ajouter un texte" }), { step: "ajouter un texte" });
+  await page.keyboard.press("Enter");
+  // Le nouveau texte attend qu'on l'écrive.
+  await focused(champTexte(page));
+  await page.keyboard.type(texte);
+  await tabTo(page, boutonRelire(page), { step: "relire", max: 80 });
+  await page.keyboard.press("Enter");
+  // Le bouton a disparu : le focus va au panneau relu, au lieu de retomber sur la page.
+  await focused(panneau(page));
+  const mettre = boutonMettre(page);
+  await tabTo(page, mettre, { step: "mettre au panier" });
+  return mettre;
+}
+
 test.describe("lien d'évitement", () => {
   test("boutique : premier arrêt, visible, mène au contenu principal", async ({ page }) => {
     await page.goto("/fr/products");
@@ -83,6 +105,7 @@ test.describe("lien d'évitement", () => {
 });
 
 test("achat complet au clavier : recherche, fiche, panier, commande, confirmation", async ({ page }) => {
+  await adressePropre(page);
   await page.goto("/fr");
   await tabTo(page, page.getByRole("button", { name: "Rechercher", exact: true }), { step: "accueil" });
   await page.keyboard.press("Enter");
@@ -95,8 +118,7 @@ test("achat complet au clavier : recherche, fiche, panier, commande, confirmatio
   await page.keyboard.press("Enter");
   await page.waitForURL("**/products/sac-a-dos-transit");
 
-  const add = page.getByRole("button", { name: "Ajouter au panier" });
-  await tabTo(page, add, { step: "fiche produit" });
+  await creerAuClavier(page, "Rindra");
   await page.keyboard.press("Enter");
   const drawer = page.getByRole("dialog");
   await expect(drawer.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
@@ -164,6 +186,7 @@ test("achat complet au clavier : recherche, fiche, panier, commande, confirmatio
 
 test.describe("tiroir et menus", () => {
   test("tiroir du panier : le focus y entre, y reste, Échap ferme et rend le focus au bouton", async ({ page }) => {
+    await adressePropre(page);
     await recordDialogOpening(page);
     await page.goto("/fr/products/sac-a-dos-transit");
     const cart = page.getByRole("button", { name: /^Panier/ });
@@ -177,9 +200,8 @@ test.describe("tiroir et menus", () => {
     await expect(drawer).toHaveCount(0);
     await focused(cart);
 
-    // Ouvert par « Ajouter au panier » : le focus revient sur ce bouton.
-    const add = page.getByRole("button", { name: "Ajouter au panier" });
-    await tabTo(page, add, { step: "ajout au panier" });
+    // Ouvert par « Mettre dans mon harona » : le focus revient sur ce bouton.
+    const add = await creerAuClavier(page, "Rindra");
     await page.keyboard.press("Enter");
     await expect(drawer.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
     expect(await dialogOnOpen(page), "le tiroir s'ouvre sur le panier à jour, pas sur le panier vide").toContain("Sac à dos Transit");
@@ -245,60 +267,67 @@ test.describe("tiroir et menus", () => {
   });
 });
 
-test("personnalisation de la tasse au clavier", async ({ page }) => {
+test("L'établi au clavier : onglets, calque déplacé aux flèches, police, curseur, taille manquante, ajout", async ({ page }) => {
+  await adressePropre(page);
   await recordDialogOpening(page);
-  await page.goto("/fr/products/tasse-en-gres-vato");
-  const photos = page.getByRole("tab", { name: "Photos" });
-  const custom = page.getByRole("tab", { name: "Personnaliser" });
-  await tabTo(page, photos, { step: "onglets" });
+  await page.goto("/fr/products/t-shirt-essentiel-blanc?perso=Fara");
+  await attendrePeint(page);
+  const onglet = (name: string) => etabli(page).getByRole("tab", { name, exact: true });
+  await tabTo(page, onglet("Idées"), { step: "onglets" });
+  // Un seul onglet dans l'ordre de tabulation ; les flèches, Début et Fin passent aux autres.
+  await page.keyboard.press("End");
+  await focused(onglet("Taille"));
   await page.keyboard.press("ArrowRight");
-  await focused(custom);
-  await expect(custom).toHaveAttribute("aria-selected", "true");
-  await expectFocusShown(page, "onglet Personnaliser");
-  await expect(page.locator('[data-view="mockup"]')).toBeVisible();
+  await focused(onglet("Idées"));
+  await page.keyboard.press("ArrowRight");
+  await focused(onglet("Texte"));
+  await expect(onglet("Texte")).toHaveAttribute("aria-selected", "true");
+  await expectFocusShown(page, "onglet Texte");
 
-  // Face à imprimer : groupe radio, flèches.
-  const front = page.getByRole("radio", { name: "Devant" });
-  await tabTo(page, front, { step: "face à imprimer" });
-  await page.keyboard.press("ArrowRight");
-  await expect(front).not.toBeChecked();
-  await expect(page.getByRole("radio", { name: "Arrière" })).toBeChecked();
-  await expectFocusShown(page, "face choisie aux flèches");
+  // Le texte posé sur l'objet se prend au clavier : flèches pour le déplacer, plus et moins pour sa taille.
+  const cadre = etabli(page).getByRole("group", { name: "Fara : flèches pour le déplacer, plus et moins pour sa taille" });
+  const calque = etabli(page).locator('[data-calque="texte"]');
+  const taille = panneau(page).getByRole("slider", { name: "Taille" });
+  await tabTo(page, cadre, { step: "cadre du texte", back: true });
+  const [avant, depart] = [(await calque.boundingBox())!, Number(await taille.inputValue())];
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowUp");
+  await expect.poll(async () => (await calque.boundingBox())!.y).toBeLessThan(avant.y - 5);
+  await page.keyboard.press("-");
+  await expect(taille).toHaveValue(String(depart - 2));
 
-  await tabTo(page, page.getByLabel("Votre texte"), { step: "texte" });
-  await page.keyboard.type("Fara");
+  await tabTo(page, champTexte(page), { step: "texte" });
+  await page.keyboard.press("End");
+  await page.keyboard.type(" B");
+  await expect(champTexte(page)).toHaveValue("Fara B");
+  const police = panneau(page).getByRole("button", { name: "Groovy", exact: true });
+  await tabTo(page, police, { step: "police" });
+  await page.keyboard.press("Space");
+  await expect(police).toHaveAttribute("aria-pressed", "true");
+  await tabTo(page, taille, { step: "curseur de taille" });
+  await page.keyboard.press("ArrowRight");
+  await expect(taille).toHaveValue(String(depart - 1));
 
-  // Écriture : groupe radio, flèches.
-  const fonts = page.getByRole("group", { name: "Polices" }).getByRole("radio");
-  await tabTo(page, fonts.first(), { step: "écriture" });
-  await page.keyboard.press("ArrowRight");
-  await expect(fonts.nth(1)).toBeChecked();
+  // Sans taille, le bouton principal mène à l'onglet et dit ce qui manque.
+  const suite = etabli(page).getByRole("button", { name: "Choisir la taille" });
+  await tabTo(page, suite, { step: "suite" });
+  await page.keyboard.press("Enter");
+  await expect(panneau(page).getByRole("alert")).toContainText("Il manque la taille");
+  const m = panneau(page).getByRole("button", { name: "M", exact: true });
+  await tabTo(page, m, { step: "taille M", back: true });
+  await page.keyboard.press("Enter");
+  await expect(m).toHaveAttribute("aria-pressed", "true");
+  await expect(prix(page)).toHaveText("30 000 Ar");
 
-  // Curseurs : les flèches changent la valeur.
-  const size = page.getByLabel("Taille du texte");
-  await tabTo(page, size, { step: "taille du texte" });
-  const before = Number(await size.inputValue());
-  await page.keyboard.press("ArrowRight");
-  await page.keyboard.press("ArrowRight");
-  expect(Number(await size.inputValue())).toBe(before + 2);
-  const horiz = page.getByLabel("Gauche, droite");
-  await tabTo(page, horiz, { step: "position horizontale du texte" });
-  const leftVal = Number(await horiz.inputValue());
-  await page.keyboard.press("ArrowRight");
-  expect(Number(await horiz.inputValue())).toBe(leftVal + 1);
-  const height = page.getByLabel("Haut, bas");
-  await tabTo(page, height, { step: "hauteur du texte" });
-  const top = Number(await height.inputValue());
-  await page.keyboard.press("ArrowLeft");
-  expect(Number(await height.inputValue())).toBe(top - 1);
-
-  const add = page.getByRole("button", { name: "Ajouter au panier" });
+  await tabTo(page, boutonRelire(page), { step: "relire" });
+  await page.keyboard.press("Enter");
+  await focused(panneau(page));
+  const add = boutonMettre(page);
   await tabTo(page, add, { step: "ajout" });
   await page.keyboard.press("Enter");
   const drawer = page.getByRole("dialog");
-  await expect(drawer.getByText(/Personnalisé : Arrière, « Fara »/)).toBeVisible({ timeout: CART_ADD_TIMEOUT });
-  // Même enchaînement que sur une fiche ordinaire : le tiroir s'ouvre sur la tasse ajoutée, le focus y entre, Échap le rend au bouton.
-  expect(await dialogOnOpen(page), "le tiroir s'ouvre sur le panier à jour, pas sur le panier vide").toContain("« Fara »");
+  await expect(drawer.getByText("Personnalisé : devant imprimé, « Fara B »")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  // Même enchaînement que sur une fiche ordinaire : le tiroir s'ouvre sur l'objet ajouté, le focus y entre, Échap le rend au bouton.
+  expect(await dialogOnOpen(page), "le tiroir s'ouvre sur le panier à jour, pas sur le panier vide").toContain("« Fara B »");
   await expectFocusInside(drawer, "le focus entre dans le tiroir");
   await page.keyboard.press("Escape");
   await expect(drawer).toHaveCount(0);
