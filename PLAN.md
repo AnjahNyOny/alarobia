@@ -598,6 +598,11 @@ Une conversation par partie, d'après les maquettes validées. Remplace 8.8c à 
 
 A, B et C avancent en parallèle, puis D, E et F. Seule A touche au schéma commun ; B et E ajoutent chacune leur petite migration, fusionnées l'une après l'autre.
 
+**Ce que A laisse aux suivantes** (faite le 25/12/2026) :
+- **D, L'établi** : lire `techniquesOf(produit)` (prix, jours, barème de broderie), `embroideryCents`, `printAreaFor(produit.printAreas, taille)` (millimètres ; null : pas encore mesurée), `colorsOf` / `sizesOf` / `findVariant` (une case à 0 retire la taille dans cette couleur). Enregistrer la création dans `Customization.data` avec `format` à 2, relue par `lireCreation` (`src/lib/creations/format.ts`). Le serveur doit calculer lui-même la surface de fil : une surface envoyée par le navigateur permettrait de choisir son prix. Le moteur remplace « @ » par le prénom : à neutraliser dans un texte de client. `customizerOptions` rend null quand l'impression est coupée, à retirer avec l'outil actuel, ainsi que la phrase d'attente près de « Broderie ».
+- **E, commande** : ajouter `makingDays(techniques, employées)` à la date promise, remplir `OrderItem.makeBy`.
+- **F, administration** : `OrderItem.madeAt` (objet coché) et `Order.readyAt` (commande validée, seulement quand tous les objets sont cochés). Rien ne les remplit encore. Liste des produits et barre noire à refaire d'après les maquettes ; la fiche produit est faite.
+
 ### 8.9 Photos produit Nano Banana 3
 - Photos des produits publiés et personnalisables d'abord : une vue studio dans la nouvelle direction, une vue en situation avec la personnalisation visible.
 - **Fin** : images optimisées, poids des pages dans le budget de 8.6.

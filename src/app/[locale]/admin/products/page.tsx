@@ -9,13 +9,14 @@ import { AutoSubmitSelect, ConfirmAction, FlashToast } from "@/components/admin/
 import { Card, EmptyState, PageHeader, Pagination, SearchForm, Tabs, td, th } from "@/components/admin/ui";
 import { StatusBadge } from "@/components/order-status";
 import { buttonVariants } from "@/components/ui/button";
-import { LOW_STOCK_THRESHOLD, PRODUCT_STATUSES } from "@/lib/constants";
+import { LOW_STOCK_THRESHOLD, PRODUCT_STATUSES, type StockColor } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { PRODUCT_FIELDS, untranslatedFields } from "@/lib/localize";
 import { getSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
 import { requireAdmin } from "@/lib/auth";
+import { stockSummary } from "@/lib/variant-choice";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin.products");
@@ -24,6 +25,28 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const PER_PAGE = 12;
 const tone: Record<string, string> = { ACTIVE: "bg-success/12 text-success", DRAFT: "bg-warning/12 text-warning", ARCHIVED: "bg-muted text-muted-foreground" };
+
+/** Sous le stock total : ce qui reste de chaque taille, puis les couleurs épuisées dans toutes les tailles. */
+function VariantStock({ variants, soldOutIn }: { variants: { label: string; color: string; stock: number }[]; soldOutIn: (colors: StockColor[]) => string }) {
+  const { sizes, soldOut } = stockSummary(variants);
+  return (
+    <>
+      {sizes.length > 0 && (
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {sizes.map((v, i) => (
+            <span key={v.label}>
+              {i > 0 && ", "}
+              <span className={v.stock === 0 ? "font-medium text-destructive" : v.stock <= LOW_STOCK_THRESHOLD ? "font-medium text-warning" : ""}>
+                {v.label} : {v.stock}
+              </span>
+            </span>
+          ))}
+        </p>
+      )}
+      {soldOut.length > 0 && <p className="mt-0.5 text-xs font-medium text-destructive">{soldOutIn(soldOut)}</p>}
+    </>
+  );
+}
 
 export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; category?: string; page?: string }> }) {
   await requireAdmin();
@@ -35,16 +58,17 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
   const base: Prisma.ProductWhereInput = { ...(q && { OR: [{ name: text }, { sku: text }] }), ...(sp.category && { categoryId: sp.category }) };
   const where = { ...base, ...(status && { status }) };
 
-  const [{ currency }, categories, products, total, counts, t, tp, tc, locale] = await Promise.all([
+  const [{ currency }, categories, products, total, counts, t, tp, tc, locale, colorName] = await Promise.all([
     getSettings(),
     db.category.findMany({ orderBy: { position: "asc" } }),
-    db.product.findMany({ where, orderBy: { updatedAt: "desc" }, skip: (page - 1) * PER_PAGE, take: PER_PAGE, include: { category: true, images: { orderBy: { position: "asc" }, take: 1 }, variants: { orderBy: { position: "asc" }, select: { label: true, stock: true } }, translations: true } }),
+    db.product.findMany({ where, orderBy: { updatedAt: "desc" }, skip: (page - 1) * PER_PAGE, take: PER_PAGE, include: { category: true, images: { orderBy: { position: "asc" }, take: 1 }, variants: { orderBy: { position: "asc" }, select: { label: true, color: true, stock: true } }, translations: true } }),
     db.product.count({ where }),
     db.product.groupBy({ by: ["status"], where: base, _count: true }),
     getTranslations("admin.products"),
     getTranslations("admin.product"),
     getTranslations("admin.common"),
     getLocale(),
+    getTranslations("customizer.colors"),
   ]);
   const FLASH = { created: t("flashCreated"), updated: t("flashUpdated") };
   // Langues où un champ rempli en français n'est pas traduit (même règle que les onglets du formulaire).
@@ -111,18 +135,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
                         <span className={p.stock === 0 ? "font-medium text-destructive" : p.stock <= LOW_STOCK_THRESHOLD ? "font-medium text-warning" : ""}>
                           {p.stock === 0 ? t("outOfStock") : p.stock}
                         </span>
-                        {p.variants.length > 0 && (
-                          <p className="mt-0.5 text-xs text-muted-foreground">
-                            {p.variants.map((v, i) => (
-                              <span key={v.label}>
-                                {i > 0 && ", "}
-                                <span className={v.stock === 0 ? "font-medium text-destructive" : v.stock <= LOW_STOCK_THRESHOLD ? "font-medium text-warning" : ""}>
-                                  {v.label} : {v.stock}
-                                </span>
-                              </span>
-                            ))}
-                          </p>
-                        )}
+                        <VariantStock variants={p.variants} soldOutIn={(colors) => t("soldOutIn", { colors: colors.map((c) => colorName(c).toLocaleLowerCase(locale)).join(", ") })} />
                       </td>
                       <td className={cn(td, "text-right tabular-nums")}>
                         {formatPrice(p.priceCents, currency, locale)}

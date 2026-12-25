@@ -59,7 +59,7 @@ export function LanguageTabs({
       <div
         role="tablist"
         aria-label={t("tabsLabel")}
-        className="mb-4 flex flex-wrap gap-x-5 gap-y-1 border-b"
+        className="mb-5.5 flex flex-wrap gap-2"
         onKeyDown={(e) => {
           const index = locales.indexOf(current);
           const next = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: locales.length - 1 }[e.key];
@@ -83,16 +83,13 @@ export function LanguageTabs({
               tabIndex={active ? 0 : -1}
               onClick={() => select(locale)}
               className={cn(
-                "-mb-px flex flex-col items-start border-b-2 pt-0.5 pb-2 text-left text-sm outline-none focus-visible:rounded-sm focus-visible:ring-3 focus-visible:ring-ring/30",
-                active ? "border-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground",
+                "min-h-11.5 rounded-full border-2 border-foreground px-4.5 font-semibold tabular-nums",
+                active ? "bg-foreground text-background" : "bg-background hover:bg-muted",
               )}
             >
               <span lang={locale}>{localeNames[locale]}</span>
-              {errors[locale] ? (
-                <span className="text-xs font-medium text-destructive">{t("hasErrors")}</span>
-              ) : count > 0 ? (
-                <span className="text-xs font-normal text-warning tabular-nums">{t("missing", { count })}</span>
-              ) : null}
+              {/* L'état suit le nom de la langue, séparé par une virgule : « Malagasy, 2 à traduire ». */}
+              {errors[locale] ? <span className={cn(!active && "text-destructive")}>, {t("hasErrors")}</span> : count > 0 ? <span>, {t("missing", { count })}</span> : null}
             </button>
           );
         })}
@@ -111,9 +108,9 @@ export function FrenchReference({ text }: { text: string }) {
   const t = useTranslations("admin.languages");
   if (!text.trim()) return null;
   return (
-    <div className="-mt-2 rounded-md bg-muted/60 px-3 py-2 text-[0.8125rem] leading-relaxed">
+    <div className="-mt-2 px-5.5 text-[0.9375rem] leading-snug text-muted-foreground">
       <span className="font-medium">{t("reference")}</span>
-      <p lang="fr" className="whitespace-pre-line text-muted-foreground">
+      <p lang="fr" className="whitespace-pre-line">
         {text}
       </p>
     </div>

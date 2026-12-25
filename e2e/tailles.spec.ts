@@ -123,17 +123,19 @@ test("back-office et accessibilité : doublon refusé, taille épuisée désacti
   await page.getByRole("button", { name: "Ajouter une taille" }).click();
   await page.getByLabel("Taille de la ligne 1").fill("M");
   await page.getByLabel("Stock pour M").fill("3");
-  await page.getByRole("button", { name: "Ajouter une taille" }).click();
+  // Après M, la page propose L ; son nom reste modifiable.
+  await page.getByRole("button", { name: "Ajouter la taille L" }).click();
   await page.getByLabel("Taille de la ligne 2").fill("m");
   await page.getByLabel("Stock pour m", { exact: true }).fill("1");
-  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await page.getByRole("button", { name: "Enregistrer" }).last().click();
   await expect(page.getByRole("alert").filter({ hasText: "Deux lignes portent la même taille." })).toBeVisible();
+  await expect(page.getByLabel("Taille de la ligne 2")).toBeFocused();
 
   await page.getByLabel("Taille de la ligne 1").fill("S");
   await page.getByLabel("Stock pour S").fill("0");
   await page.getByLabel("Taille de la ligne 2").fill("M");
   await page.getByLabel("Stock pour M").fill("3");
-  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await page.getByRole("button", { name: "Enregistrer" }).last().click();
   await page.waitForURL(/\/admin\/products(\?|$)/);
   await expect(page.getByRole("row", { name: /T-shirt Atelier noir/ })).toContainText("S : 0, M : 3");
 
@@ -176,5 +178,50 @@ test("short : refus sans taille, taille conservée entre onglets et ajout person
   await expectAccessible(page, "fiche du short avec tailles");
   await page.setViewportSize({ width: 320, height: 640 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  check();
+});
+
+test("couleurs en stock : choix complet exigé, couleur de l'objet et case liées, couleur suivie jusqu'au panier", async ({ page }) => {
+  const check = watchErrors(page);
+  const short = await db.product.findUniqueOrThrow({ where: { slug: "short-en-coton-tsara" }, include: { variants: true } });
+  // Les tailles du short deviennent bleues (S seulement en stock), et il existe aussi en orange (M seulement).
+  await db.productVariant.updateMany({ where: { productId: short.id }, data: { color: "bleu", stock: 0 } });
+  await db.productVariant.updateMany({ where: { productId: short.id, label: "S" }, data: { stock: 5 } });
+  await db.productVariant.createMany({
+    data: [
+      { productId: short.id, label: "M", color: "orange", stock: 4, position: 10 },
+      { productId: short.id, label: "M", color: "noir", stock: 0, position: 11 },
+    ],
+  });
+  try {
+    await page.goto("/fr/products/short-en-coton-tsara");
+    await page.getByRole("tab", { name: "Personnaliser" }).click();
+    await page.getByLabel("Votre texte").fill("Tsara");
+    await page.getByRole("tab", { name: "Couleur" }).click();
+    const tool = page.getByRole("group", { name: /^Couleur de l'objet/ });
+    const cell = page.getByRole("group", { name: /^Couleur(?! de)/ });
+    await expect(page.getByLabel("Palette libre")).toHaveCount(0);
+    await expect(tool.getByRole("radio", { name: "Noir (épuisé)" })).toBeDisabled();
+
+    await cell.getByRole("radio", { name: "Bleu", exact: true }).check();
+    await expect(tool.getByRole("radio", { name: "Bleu", exact: true })).toBeChecked();
+    await page.getByRole("radio", { name: "S", exact: true }).check();
+    // Le S n'est pas en stock en orange : la taille se vide et l'ajout la redemande.
+    await tool.getByRole("radio", { name: "Orange", exact: true }).check();
+    await expect(cell.getByRole("radio", { name: "Orange", exact: true })).toBeChecked();
+    await expect(page.getByRole("radio", { name: "S (épuisé)", exact: true })).not.toBeChecked();
+    await page.getByRole("button", { name: "Ajouter au panier" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "Choisissez une taille." })).toBeVisible();
+    await expectAccessible(page, "personnalisation avec couleurs en stock");
+
+    await page.getByRole("radio", { name: "M", exact: true }).check();
+    await page.getByRole("button", { name: "Ajouter au panier" }).click();
+    await expect(page.getByRole("dialog").getByText("Taille : M, couleur : Orange")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+    await page.goto("/en/cart");
+    await expect(page.getByText("Size: M, colour: Orange")).toBeVisible();
+  } finally {
+    await db.productVariant.deleteMany({ where: { productId: short.id, color: { in: ["orange", "noir"] } } });
+    for (const v of short.variants) await db.productVariant.update({ where: { id: v.id }, data: { color: v.color, stock: v.stock } });
+  }
   check();
 });

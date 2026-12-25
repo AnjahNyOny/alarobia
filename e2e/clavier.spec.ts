@@ -343,7 +343,8 @@ test("back-office au clavier : barre latérale, onglets de langue, enregistremen
   await page.keyboard.press("Home");
   await focused(french);
 
-  await tabTo(page, page.getByRole("button", { name: "Enregistrer" }), { step: "enregistrer" });
+  // « Enregistrer » est aussi en tête de page : celui du bas demande de traverser tout le formulaire.
+  await tabTo(page, page.getByRole("button", { name: "Enregistrer" }).last(), { step: "enregistrer", max: 80 });
   await page.keyboard.press("Enter");
   await page.waitForURL(/\/fr\/admin\/products(\?|$)/);
   // La confirmation est annoncée : les toasts sont dans une région live.

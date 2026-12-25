@@ -11,8 +11,10 @@ import { MAX_TEXT, parseCustomSettings } from "@/lib/customization";
 import { formatPrice, parseAmountToCents, slugify } from "@/lib/format";
 import { toFieldErrors, type FormState } from "@/lib/form";
 import { MAX_ORDER_CENTS } from "@/lib/pricing";
+import { parsePrintAreas, type PrintAreaRow } from "@/lib/print-areas";
 import { getSettings } from "@/lib/settings";
-import { MAX_VARIANT_LABEL, MAX_VARIANTS, parseVariants } from "@/lib/variants";
+import { MAX_MAKING_DAYS, MAX_THREAD_AREA_CM2, MAX_THREAD_COLORS, parseTechniques, TECHNIQUE_INPUTS, type TechniqueInput } from "@/lib/techniques";
+import { MAX_SIZES, MAX_VARIANT_LABEL, parseVariants, planVariants } from "@/lib/variants";
 
 type T = Awaited<ReturnType<typeof getTranslations<"admin.errors">>>;
 
@@ -55,34 +57,41 @@ export async function saveProduct(id: string | null, _: FormState, formData: For
   await requireAdmin();
   const [t, { currency }, locale] = await Promise.all([getTranslations("admin.errors"), getSettings(), getLocale()]);
   const parsed = productSchema(t).safeParse(Object.fromEntries(formData));
-  // Plusieurs cases du même nom : getAll, Object.fromEntries n'en garderait qu'une.
+  // Champs répétés (une valeur par case ou par taille) : getAll, Object.fromEntries n'en garderait qu'un.
+  const one = (name: string) => String(formData.get(name) ?? "");
+  const all = (name: string) => formData.getAll(name).map(String);
+  const template = one("customTemplate");
+  const price = parsed.success ? parsed.data.price : parseAmountToCents(one("price"));
+  const [printed, withImage] = [formData.get("customPrint") === "on", formData.get("customImage") === "on"];
   const custom = parseCustomSettings(
-    {
-      template: String(formData.get("customTemplate") ?? ""),
-      colors: formData.getAll("customColors").map(String),
-      textMax: String(formData.get("customTextMax") ?? ""),
-      image: formData.get("customImage") === "on",
-      surcharge: String(formData.get("customSurcharge") ?? ""),
-      imageSurcharge: String(formData.get("customImageSurcharge") ?? ""),
-    },
-    parsed.success ? parsed.data.price : parseAmountToCents(String(formData.get("price") ?? "")),
+    { template, colors: all("customColors"), textMax: one("customTextMax"), image: withImage, surcharge: one("customSurcharge"), imageSurcharge: one("customImageSurcharge") },
+    price,
   );
-  const variantLabels = formData.getAll("variantLabel").map(String);
-  const variantStocks = formData.getAll("variantStock").map(String);
-  const variantRows = Array.from({ length: Math.max(variantLabels.length, variantStocks.length) }, (_, i) => ({
-    label: variantLabels[i] ?? "",
-    stock: variantStocks[i] ?? "",
-  }));
-  const variantsParsed = parseVariants(variantRows);
-  if (!parsed.success || !custom.ok || !variantsParsed.ok) {
+  const inputs = Object.fromEntries(TECHNIQUE_INPUTS.map((name) => [name, one(name)])) as Record<TechniqueInput, string>;
+  const techniques = parseTechniques(
+    { template, print: printed, embroidery: formData.get("customEmbroidery") === "on", weaving: formData.get("customWeaving") === "on", ...inputs },
+    price,
+  );
+  const [labels, colors, stocks] = [all("variantLabel"), all("variantColor"), all("variantStock")];
+  const cells = parseVariants(labels.map((label, i) => ({ label, color: colors[i], stock: stocks[i] ?? "" })));
+  const [widths, heights] = [all("areaWidth"), all("areaHeight")];
+  const areas = parsePrintAreas(all("areaLabel").map((label, i) => ({ label, width: widths[i] ?? "", height: heights[i] ?? "" })));
+
+  if (!parsed.success || !custom.ok || !techniques.ok || !cells.ok || !areas.ok) {
     const fieldErrors = parsed.success ? {} : toFieldErrors(parsed.error);
-    if (!custom.ok)
-      for (const [field, code] of Object.entries(custom.errors))
-        fieldErrors[field] = t(`custom.${code}`, { max: code === "textMax" ? MAX_TEXT : formatPrice(MAX_ORDER_CENTS, currency, locale) });
-    if (!variantsParsed.ok)
-      fieldErrors.variants = t(`variants.${variantsParsed.error}`, {
-        max: variantsParsed.error === "labelTooLong" ? MAX_VARIANT_LABEL : MAX_VARIANTS,
-      });
+    const limits: Record<string, string | number> = { textMax: MAX_TEXT, days: MAX_MAKING_DAYS, threadArea: MAX_THREAD_AREA_CM2, threadColors: MAX_THREAD_COLORS };
+    const customErrors = { ...(!custom.ok && custom.errors), ...(!techniques.ok && techniques.errors) };
+    for (const [field, code] of Object.entries(customErrors)) fieldErrors[field] = t(`custom.${code}`, { max: limits[code] ?? formatPrice(MAX_ORDER_CENTS, currency, locale) });
+    if (!cells.ok) {
+      // Le nom d'une taille se corrige dans la liste des tailles, une quantité dans le tableau : `cellIndex` désigne la case.
+      const place = cells.error === "stockInvalid" || cells.error === "stockNegative" ? "cells" : "sizes";
+      fieldErrors[place] = t(`variants.${cells.error}`, { max: cells.error === "labelTooLong" ? MAX_VARIANT_LABEL : MAX_SIZES });
+      if (cells.index !== undefined) fieldErrors.cellIndex = String(cells.index);
+    }
+    if (!areas.ok) {
+      fieldErrors.areas = t(`areas.${areas.error}`);
+      fieldErrors.areaLabel = areas.label;
+    }
     return { error: t("formInvalid"), fieldErrors };
   }
   const d = parsed.data;
@@ -106,14 +115,24 @@ export async function saveProduct(id: string | null, _: FormState, formData: For
   });
   if (clash) return { error: t("formInvalid"), fieldErrors: clash.slug === slug ? { slug: t("slugTaken") } : { sku: t("skuTaken") } };
 
-  const effectiveStock = variantsParsed.variants.length > 0 ? variantsParsed.totalStock : d.stock;
   const data = {
     name: d.name, slug, tagline: d.tagline, description: d.description, details: d.details,
-    priceCents: d.price, compareAtCents, sku: d.sku, stock: effectiveStock, status: d.status,
+    priceCents: d.price, compareAtCents, sku: d.sku, stock: cells.variants.length > 0 ? cells.totalStock : d.stock, status: d.status,
     categoryId: d.categoryId, featured: d.featured === "on",
-    // Sans gabarit, seul `customTemplate` est écrit : les autres réglages sont gardés pour une réactivation.
+    // Sans forme, seul `customTemplate` est écrit ; un réglage coupé n'écrit que son interrupteur. Le reste est gardé pour
+    // une réactivation : `undefined` laisse la colonne comme elle est.
     ...custom.data,
+    ...techniques.data,
+    ...(template && {
+      ...(all("customColors").length === 0 && { customColors: undefined }),
+      ...(!printed && { customSurchargeCents: undefined }),
+      ...(!withImage && { customImageSurchargeCents: undefined }),
+    }),
   };
+  // Surfaces des tailles encore présentes ; elles restent telles quelles quand l'objet se vend sans personnalisation.
+  const sameLabel = (a: string, b: string) => a.toLocaleLowerCase("fr") === b.toLocaleLowerCase("fr");
+  const sizes = cells.variants.length > 0 ? cells.variants.map((v) => v.label) : [""];
+  const printAreas: PrintAreaRow[] | null = template ? areas.areas.filter((a) => sizes.some((s) => sameLabel(s, a.label))) : null;
   const imageRows = images.map((url, position) => ({ url, position }));
   // Une ligne par langue ; une langue dont les quatre champs sont vides n'a pas de ligne.
   const translations = TRANSLATED.map((locale) => ({
@@ -123,35 +142,22 @@ export async function saveProduct(id: string | null, _: FormState, formData: For
 
   if (id) {
     await db.$transaction(async (tx) => {
+      // `Product` d'abord, puis ses cases par identifiant : l'ordre des verrous de `src/lib/stock.ts`.
+      await tx.product.update({ where: { id }, data });
+      const existing = await tx.productVariant.findMany({ where: { productId: id }, select: { id: true, label: true, color: true } });
+      const plan = planVariants(existing, cells.variants);
+      if (plan.remove.length) await tx.productVariant.deleteMany({ where: { id: { in: plan.remove } } });
+      for (const { id: variantId, ...cell } of plan.update) await tx.productVariant.update({ where: { id: variantId }, data: cell });
+      if (plan.create.length) await tx.productVariant.createMany({ data: plan.create.map((cell) => ({ productId: id, ...cell })) });
+      if (printAreas) {
+        await tx.printArea.deleteMany({ where: { productId: id } });
+        await tx.printArea.createMany({ data: printAreas.map((a) => ({ productId: id, ...a })) });
+      }
       await tx.productImage.deleteMany({ where: { productId: id } });
-      await tx.product.update({ where: { id }, data: { ...data, images: { create: imageRows } } });
+      await tx.productImage.createMany({ data: imageRows.map((image) => ({ productId: id, ...image })) });
       for (const { locale, row, empty } of translations) {
         if (empty) await tx.productTranslation.deleteMany({ where: { productId: id, locale } });
         else await tx.productTranslation.upsert({ where: { productId_locale: { productId: id, locale } }, create: { productId: id, locale, ...row }, update: row });
-      }
-      // Variantes mises à jour sur place par nom (insensible à la casse) pour préserver les `id` dans les paniers et commandes.
-      const existing = await tx.productVariant.findMany({ where: { productId: id }, orderBy: { id: "asc" } });
-      const byKey = new Map(existing.map((v) => [v.label.toLocaleLowerCase("fr"), v]));
-      const keptIds = new Set<string>();
-      const toUpdate: { id: string; label: string; stock: number; position: number }[] = [];
-      const toCreate: { label: string; stock: number; position: number }[] = [];
-      for (const v of variantsParsed.variants) {
-        const match = byKey.get(v.label.toLocaleLowerCase("fr"));
-        if (match) {
-          keptIds.add(match.id);
-          toUpdate.push({ id: match.id, label: v.label, stock: v.stock, position: v.position });
-        } else {
-          toCreate.push(v);
-        }
-      }
-      const removedIds = existing.filter((v) => !keptIds.has(v.id)).map((v) => v.id);
-      if (removedIds.length) await tx.productVariant.deleteMany({ where: { id: { in: removedIds } } });
-      toUpdate.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-      for (const u of toUpdate) {
-        await tx.productVariant.update({ where: { id: u.id }, data: { label: u.label, stock: u.stock, position: u.position } });
-      }
-      if (toCreate.length) {
-        await tx.productVariant.createMany({ data: toCreate.map((v) => ({ productId: id, ...v })) });
       }
     });
   } else {
@@ -159,7 +165,8 @@ export async function saveProduct(id: string | null, _: FormState, formData: For
       data: {
         ...data,
         images: { create: imageRows },
-        ...(variantsParsed.variants.length > 0 && { variants: { create: variantsParsed.variants } }),
+        variants: { create: cells.variants },
+        printAreas: { create: printAreas ?? [] },
         translations: { create: translations.filter((tr) => !tr.empty).map(({ locale, row }) => ({ locale, ...row })) },
       },
     });

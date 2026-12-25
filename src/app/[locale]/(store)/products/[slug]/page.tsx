@@ -28,6 +28,7 @@ import { shippingCost } from "@/lib/pricing";
 import { catalogPath, jsonLdScript, openGraphBase, pageAlternates, schemaPrice, siteBase } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 import { estimateDelivery, madagascarTime, zoneName } from "@/lib/shipping";
+import { withStockColors } from "@/lib/variant-choice";
 
 const getProduct = cache((slug: string) =>
   db.product.findFirst({
@@ -36,7 +37,7 @@ const getProduct = cache((slug: string) =>
       category: { include: { translations: true } },
       translations: true,
       images: { orderBy: { position: "asc" } },
-      variants: { orderBy: { position: "asc" }, select: { id: true, label: true, stock: true } },
+      variants: { orderBy: { position: "asc" }, select: { id: true, label: true, color: true, stock: true } },
       reviews: { where: { status: "PUBLISHED" }, orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } },
     },
   })
@@ -106,7 +107,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   const details = product.details.split("\n").filter(Boolean);
   const today = madagascarTime();
   const operators = openOperators(settings);
-  const custom = customizerOptions(product);
+  const custom = withStockColors(customizerOptions(product), product.variants);
   // Prénom écrit sur la démonstration de l'accueil (« ?perso=Anjah ») : coupé à la longueur que le produit accepte.
   const { perso } = await searchParams;
   const initialText = custom && typeof perso === "string" ? graphemes(cleanText(perso)).slice(0, custom.textMax).join("") : "";
