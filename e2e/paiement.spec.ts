@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, login, watchErrors, CART_ADD_TIMEOUT } from "./helpers";
+import { ADMIN, confirmedOrderId, fillOrder, login, watchErrors, CART_ADD_TIMEOUT } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
@@ -7,18 +7,12 @@ test.describe.configure({ mode: "serial" });
 async function order(page: Page, email: string, payment: RegExp) {
   await page.goto("/fr/products/clavier-frappe");
   await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.goto("/fr/checkout");
-  await page.getByLabel("Adresse e-mail").fill(email);
-  await page.getByLabel("Nom complet").fill("Noro Rasoa");
-  await page.getByLabel("Téléphone", { exact: true }).fill("033 45 678 90");
-  await page.getByLabel("Adresse ou lot").fill("Lot 7 A");
-  await page.getByLabel("Quartier").fill("Tsaralalana");
-  await page.getByLabel("Ville", { exact: true }).fill("Antananarivo");
-  await page.getByLabel("Province", { exact: true }).selectOption("Antananarivo");
+  await fillOrder(page, { name: "Noro Rasoa", phone: "033 45 678 90", district: "Tsaralalana", landmark: "Lot 7 A", email });
   await page.getByRole("radio", { name: payment }).check();
-  await page.getByRole("button", { name: "Valider la commande" }).click();
-  await page.waitForURL(/\/order\/c/);
+  await page.getByRole("button", { name: /^Commander/ }).click();
+  await confirmedOrderId(page);
   return page.url();
 }
 
@@ -34,20 +28,27 @@ let unpaidOrderUrl = "";
 test("Mobile Money déclaré mais jamais reçu : la commande reste en attente", async ({ page }) => {
   const check = watchErrors(page);
   unpaidOrderUrl = await order(page, "jamais.recu@example.com", /Orange Money/);
-  const panel = page.getByRole("region", { name: "Paiement Orange Money" });
+  // La carte de paiement change de titre une fois la référence donnée.
+  const panel = page.getByRole("region", { name: /^Il reste à payer|par Orange Money$/ });
   // 120 000 Ar + 3 000 Ar de livraison, à envoyer au numéro Orange du vendeur.
-  await expect(panel.getByText("123 000 Ar")).toBeVisible();
+  await expect(panel.getByRole("heading")).toHaveText("Il reste à payer 123 000 Ar");
   await expect(panel.getByText("032 00 123 45")).toBeVisible();
+  await panel.getByText("J'ai envoyé l'argent").click();
   await panel.getByLabel("Référence de la transaction").fill("pp261114.1010.a00001");
   await panel.getByRole("button", { name: "Envoyer la référence" }).click();
-  await expect(panel.getByText(/Référence PP261114\.1010\.A00001 reçue/)).toBeVisible();
-  // Le client peut corriger une faute de frappe tant que le vendeur n'a pas tranché.
+  await expect(panel.getByText(/Transaction PP261114\.1010\.A00001 indiquée/)).toBeVisible();
+  await expect(panel.getByRole("heading")).toHaveText("123 000 Ar par Orange Money");
+  // Le client peut corriger une faute de frappe tant que le vendeur n'a pas tranché, même en revenant plus tard.
+  await page.reload();
+  await panel.getByText("Corriger la transaction indiquée").click();
   await panel.getByLabel("Référence de la transaction").fill("PP261114.1010.A00002");
   await panel.getByRole("button", { name: "Corriger la référence" }).click();
-  await expect(panel.getByText(/Référence PP261114\.1010\.A00002 reçue/)).toBeVisible();
+  await expect(panel.getByText(/Transaction PP261114\.1010\.A00002 indiquée/)).toBeVisible();
   // Déclarer ne vaut pas paiement : rien n'annonce un paiement reçu.
-  await page.reload();
-  await expect(page.getByText(/Paiement reçu/)).toHaveCount(0);
+  await panel.getByRole("link", { name: "Suivre ma commande" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("On vérifie votre paiement.");
+  await expect(page.getByText("Transaction PP261114.1010.A00002 à vérifier")).toBeVisible();
+  await expect(page.getByText(/^Payé/)).toHaveCount(0);
   check();
 });
 
@@ -77,14 +78,19 @@ test("le vendeur voit la référence, n'a rien reçu, annule : le stock est rend
 
 test("après l'annulation, le client ne peut plus déclarer de paiement", async ({ page }) => {
   await page.goto(unpaidOrderUrl);
-  await expect(page.getByRole("region", { name: /Paiement/ })).toHaveCount(0);
+  // La confirmation n'a plus rien à dire : elle mène au suivi.
+  await expect(page).toHaveURL(/\/order\/c\w+$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cette commande est annulée.");
+  await expect(page.locator("#paiement-titre")).toHaveCount(0);
+  await expect(page.getByText(/J'ai envoyé l'argent|Corriger la transaction/)).toHaveCount(0);
   await expect(page.getByLabel("Référence de la transaction")).toHaveCount(0);
 });
 
 test("paiement à la livraison : pas d'indications Mobile Money, encaissé à la remise du colis", async ({ page }) => {
   const check = watchErrors(page);
-  await order(page, "a.la.livraison@example.com", /Paiement à la livraison/);
-  await expect(page.getByText("Vous réglerez à la livraison.")).toBeVisible();
+  await order(page, "a.la.livraison@example.com", /En espèces, à la livraison/);
+  await expect(page.getByRole("region", { name: /^Vous paierez .* au livreur$/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copier le numéro" })).toHaveCount(0);
   await expect(page.getByLabel("Référence de la transaction")).toHaveCount(0);
 
   await login(page, ADMIN.email, ADMIN.password);
@@ -119,7 +125,7 @@ test("réglages : un numéro du mauvais réseau est refusé, un opérateur sans 
 
   await page.goto("/fr/products/tasse-en-gres-vato");
   await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.goto("/fr/checkout");
   await expect(page.getByRole("radio", { name: /MVola/ })).toBeVisible();
   await expect(page.getByRole("radio", { name: /Orange Money/ })).toBeVisible();

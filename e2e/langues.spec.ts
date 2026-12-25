@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { watchErrors, CART_ADD_TIMEOUT } from "./helpers";
+import { fillOrder, watchErrors, CART_ADD_TIMEOUT } from "./helpers";
 
 test("la racine redirige vers la langue du navigateur", async ({ browser }) => {
   for (const [locale, expected] of [["fr-FR", "/fr"], ["en-GB", "/en"], ["mg-MG", "/mg"], ["de-DE", "/fr"]] as const) {
@@ -41,29 +41,31 @@ test("une adresse inconnue affiche la page 404 de la boutique", async ({ page })
 test("changer de langue pendant la commande conserve le panier, le code promo et la saisie", async ({ page }) => {
   await page.goto("/fr/products/gourde-isotherme-foret");
   await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.goto("/fr/cart");
+  await page.getByText("J'ai un code promo").click();
   await page.getByLabel("Code promo").fill("BIENVENUE10");
   await page.getByRole("button", { name: "Appliquer" }).click();
   await expect(page.getByText("BIENVENUE10").first()).toBeVisible();
 
   await page.goto("/fr/checkout");
-  await page.getByLabel("Nom complet").fill("Rakoto Jean");
-  await page.getByLabel("Ville", { exact: true }).fill("Antsirabe");
-  await page.getByLabel("Province", { exact: true }).selectOption("Antananarivo");
-  await page.getByLabel("Note pour la livraison").fill("Sonner deux fois");
+  await fillOrder(page, { name: "Rakoto Jean", phone: "034 11 222 33", district: "Antsirabe", landmark: "Sonner deux fois" });
+  // Les cases sont gardées à part de la saisie (`useCaseGardee`), avec les champs qu'elles montrent.
+  await page.getByRole("checkbox", { name: /C'est un cadeau/ }).check();
+  await page.getByLabel("Votre prénom").fill("Noro");
 
   await page.getByRole("contentinfo").getByRole("link", { name: "Malagasy" }).click();
   await expect(page).toHaveURL(/\/mg\/checkout$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "mg");
   // Les libellés de l'adresse passent en malgache, la saisie reste.
-  await expect(page.getByLabel("Anarana feno")).toHaveValue("Rakoto Jean");
-  await expect(page.getByLabel("Tanàna", { exact: true })).toHaveValue("Antsirabe");
-  await expect(page.getByLabel("Faritany", { exact: true })).toHaveValue("Antananarivo");
+  await expect(page.getByLabel("Anarana sy fanampiny")).toHaveValue("Rakoto Jean");
+  await expect(page.getByLabel("Fokontany na tanàna")).toHaveValue("Antsirabe");
+  await expect(page.getByLabel("Ny anaranao")).toHaveValue("Noro");
+  await expect(page.locator('input[name="gift"]')).toBeChecked();
   await expect(page.getByRole("radio", { name: /Antananarivo renivohitra/ })).toBeVisible();
-  await expect(page.getByLabel("Hafatra ho an'ny mpanatitra")).toHaveValue("Sonner deux fois");
+  await expect(page.getByLabel(/^Famantarana ho an'ny mpanatitra/)).toHaveValue("Sonner deux fois");
   // Le récapitulatif passe lui aussi en malgache, nom du produit compris.
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hamita ny komandy");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Halefa aiza?");
   await expect(page.getByText("Tavoahangy mitahiry hafanana Forêt")).toBeVisible();
   await expect(page.getByText(/BIENVENUE10/)).toBeVisible();
 });

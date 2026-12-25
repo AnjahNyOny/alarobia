@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { createDb } from "../src/lib/db";
 import { E2E_DATABASE_URL } from "./database";
-import { ADMIN, CART_ADD_TIMEOUT, expectAccessible, login, readOutbox, watchErrors } from "./helpers";
+import { ADMIN, CART_ADD_TIMEOUT, confirmedOrderId, expectAccessible, fillOrder, login, readOutbox, watchErrors } from "./helpers";
 
 const db = createDb(E2E_DATABASE_URL);
 const VENDOR = "vendeur@alarobia.example";
@@ -56,18 +56,11 @@ test("deux tailles avec le même dessin font deux lignes, suivent jusqu'à l'e-m
 
   await page.goto("/fr/checkout");
   const email = `tailles.${Date.now() % 1_000_000}@example.com`;
-  await page.getByLabel("Adresse e-mail").fill(email);
-  await page.getByLabel("Nom complet").fill("Hery Rasoa");
-  await page.getByLabel("Téléphone", { exact: true }).fill("034 55 666 77");
-  await page.getByLabel("Adresse ou lot").fill("Lot IIIB 14");
-  await page.getByLabel("Quartier").fill("Mahamasina");
-  await page.getByLabel("Ville", { exact: true }).fill("Antananarivo");
-  await page.getByLabel("Province", { exact: true }).selectOption("Antananarivo");
-  await page.getByRole("radio", { name: /Paiement à la livraison/ }).check();
-  await page.getByRole("button", { name: "Valider la commande" }).click();
-  await page.waitForURL(/\/fr\/order\/c/);
-
-  const orderId = new URL(page.url()).pathname.split("/").pop()!;
+  await fillOrder(page, { name: "Hery Rasoa", phone: "034 55 666 77", district: "Mahamasina", landmark: "Lot IIIB 14", email });
+  await page.getByRole("radio", { name: "En espèces, à la livraison" }).check();
+  await page.getByRole("button", { name: "Commander, payer à la livraison" }).click();
+  const orderId = await confirmedOrderId(page);
+  await page.goto(`/fr/order/${orderId}`);
   await expect(page.getByText("Taille : S")).toBeVisible();
   await expect(page.getByText("Taille : L")).toBeVisible();
 

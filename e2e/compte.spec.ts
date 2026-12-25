@@ -61,10 +61,11 @@ test("adresse du compte : téléphone malgache exigé, adresse proposée ensuite
 
   await page.goto("/products/tasse-en-gres-vato");
   await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.goto("/checkout");
-  await expect(page.getByLabel("Quartier")).toHaveValue("Isoraka");
-  await expect(page.getByLabel("Code postal")).toHaveValue("");
+  // La commande ne demande que deux champs : le quartier et la ville, puis de quoi trouver la porte.
+  await expect(page.getByLabel("Quartier ou ville")).toHaveValue("Isoraka, Antananarivo");
+  await expect(page.getByLabel(/^Un repère pour le livreur/)).not.toHaveValue("");
   check();
 });
 
@@ -167,7 +168,7 @@ test("compte : « Mes créations » absente sans article personnalisé, puis pr�
     await expectAccessible(page, "compte avec une création");
 
     await page.setViewportSize({ width: 320, height: 700 });
-    for (const path of ["/fr/account", "/mg/account", "/fr/account/profile", "/fr/account/wishlist", `/fr/account/orders/${order.id}`]) {
+    for (const path of ["/fr/account", "/mg/account", "/fr/account/profile", "/fr/account/wishlist", `/fr/order/${order.id}`, `/mg/order/${order.id}`]) {
       await page.goto(path);
       expect(await overflow(page), path).toBeLessThanOrEqual(0);
     }

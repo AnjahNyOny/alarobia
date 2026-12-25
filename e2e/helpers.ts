@@ -55,6 +55,28 @@ export const CLIENT = { email: "client@alarobia.example", password: "client1234"
  */
 export const CART_ADD_TIMEOUT = 15_000;
 
+/** Formulaire de commande en français, moins la zone et le paiement : les premiers sont choisis d'office. */
+export async function fillOrder(page: Page, order: { name: string; phone: string; district: string; landmark?: string; email?: string }) {
+  await page.getByLabel("Prénom et nom", { exact: true }).fill(order.name);
+  await page.getByLabel("Téléphone", { exact: true }).fill(order.phone);
+  await page.getByLabel("Quartier ou ville", { exact: true }).fill(order.district);
+  if (order.landmark) await page.getByLabel(/^Un repère pour le livreur/).fill(order.landmark);
+  if (order.email) await orderEmail(page).fill(order.email);
+}
+
+/** Champ facultatif : son nom se termine par « facultatif ». Le pied de page a lui aussi un « Votre e-mail… ». */
+export const orderEmail = (page: Page) => page.getByRole("main").getByLabel(/^Votre e-mail/);
+
+/** Carte de paiement d'une commande en attente : son titre change une fois la référence donnée. */
+export const paymentCard = (page: Page) => page.locator('section[aria-labelledby="paiement-titre"]');
+
+/** Attend la confirmation, `/order/<id>/thanks`, et renvoie l'identifiant de la commande. */
+export async function confirmedOrderId(page: Page) {
+  const thanks = /\/order\/(c\w+)\/thanks$/;
+  await page.waitForURL(thanks);
+  return page.url().match(thanks)![1];
+}
+
 /**
  * Limite d'envoi voulue, 4 Mo : une requête vers une fonction Netlify ne dépasse pas 6 Mo, et le fichier y arrive encodé en
  * Base64. Écrite ici plutôt qu'importée de `src/lib/upload.ts` (`MAX_UPLOAD_BYTES`) : relever la constante doit faire échouer ces tests.

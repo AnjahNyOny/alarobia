@@ -55,7 +55,7 @@ async function fillCart(page: Page) {
   for (const product of ["/fr/products/casque-studio-one", "/fr/products/tasse-en-gres-vato"]) {
     await page.goto(product);
     await page.getByRole("button", { name: "Ajouter au panier" }).click();
-    await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+    await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   }
 }
 
