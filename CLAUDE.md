@@ -68,7 +68,7 @@ npm run db:seed
 node --env-file=.env.secrets.local prisma/init-production.mjs   # une seule fois, sur la base de production neuve (refuse sinon)
 node scripts/creations.mjs [filtre] # refabrique les images de public/creations après un changement du moteur
 node scripts/poids-pages.mjs        # poids transféré des pages, contre un serveur de production (lire l'en-tête)
-node scripts/mesure-telephone.mjs   # temps en 3G lente sur téléphone ralenti (FCP, LCP, CLS, hydratation, 3D)
+node scripts/mesure-telephone.mjs   # temps en 3G lente sur téléphone ralenti (FCP, LCP, CLS, hydratation)
 ```
 
 Comptes de démonstration : `admin@alarobia.example` / `admin1234`, `client@alarobia.example` / `client1234`. Adresses : `/fr/admin`, `/fr/login`.
@@ -86,8 +86,9 @@ prisma/init-production.mjs  données de départ de la production : réglages san
 netlify.toml             compilation Netlify : migrations puis next build
 src/actions/             actions serveur : toute écriture en base passe par ici
 src/lib/                 db, auth (JWT en cookie), cart (cookie), pricing, promo (code consommé sous condition), schemas Zod, format, localize (repli sur le français), address (provinces, téléphone), shipping (zones, dates promises), customization (dessin d'un client), upload (contrôle des images envoyées), storage (seul module qui lit ou écrit les envois : disque en local, Netlify Blobs en ligne), cleanup (nettoyage des personnalisations abandonnées), cron-auth (secret des routes /api/cron/…), rate-limit (limites de débit, en mémoire), seo (canonique, hreflang), stock (réservation à la commande, remise en stock)
-src/lib/customizer/      mise en place du dessin (layout), tracé sur canevas (paint), objet vu à plat (flat) : fonctions pures, testées
-src/components/customizer/  personnalisation : scène 3D (scene, models), objet en direct 3D ou à plat (live-object), onglets et réglages de la fiche (stage, controls), chargement à la demande (lazy, fiche), écritures proposées (fonts)
+src/lib/etabli/          L'établi : état de l'écran (atelier), produit vu par l'outil (produit), prix (prix), surface de fil (fil, glyphes), copie figée d'une commande (commande), résumé (resume) ; fonctions pures, testées
+src/components/etabli/   écran de L'établi : scène, panneaux, relecture, fichiers envoyés (fabriquer), chargé à part (a-part)
+src/lib/customizer/      zones de l'ancien outil, pour lire les commandes passées avant L'établi
 src/lib/creations/       moteur des créations : objets, dessins, prénom, tracé sur canevas, images fabriquées à l'avance
 src/components/creations/  un objet personnalisé (Creation), le harona, le prénom partagé de la page
 src/components/home/     sections de l'accueil
@@ -157,9 +158,11 @@ Une seule audace par page, le reste sobre. Plancher de qualité non négociable 
 - **Polices** : ne pas redéclarer Archivo avec `next/font` dans un second fichier, le navigateur la téléchargerait deux fois (57 ko). La personnalisation lit son nom dans la variable CSS `--font-archivo`.
 - **Polices de remplacement** (`globals.css`, familles « Archivo Fallback » sur Arial et « Archivo Fallback Roboto » pour Android) : une face par largeur employée (100, 80, 78 %), `size-adjust` mesuré sur les textes du site. Elles évitent tout décalage pendant le chargement d'Archivo (CLS 0). Une nouvelle largeur (`font-stretch`) dans un utilitaire demande sa face dans les deux familles : `fallback-font.test.ts` échoue sinon. Côté Android, `RobotoStatic-Regular` doit rester la première source : Chrome resserre la Roboto variable par son axe `wdth`.
 - **Deux feuilles de style** : la boutique charge `boutique.css` (sans les classes propres à l'administration), le back-office y ajoute `admin.css`. Les règles communes s'écrivent dans `globals.css`, importée par les deux. Une classe employée seulement dans `components/admin` ou `app/[locale]/admin` n'existe pas dans la boutique.
-- **CSS écrite dans le HTML** (`experimental.inlineCss`, `next.config.ts`) : seule la feuille de la route l'est. Une règle importée seulement par un composant chargé par `next/dynamic` (une police `next/font` par exemple) revient en `<link rel="stylesheet">` et retarde l'affichage de 2 s en 3G : l'importer aussi depuis la page (exemple : `customizer/fonts.ts` dans `products/[slug]/page.tsx`). `e2e/performance.spec.ts` le contrôle, avec les budgets de poids.
-- **Three.js n'est chargé qu'à la demande** (243 ko compressé) : n'importer `scene.tsx` ou `live-object.tsx` que par `next/dynamic`, jamais directement depuis l'accueil ou le catalogue. Vérifier avec `node scripts/poids-pages.mjs`.
-- **Scène 3D et tests** : le cadre `[data-view="3d"]` existe avant que la scène ne soit téléchargée ; un test qui agit sur la 3D attend `[data-view="3d"] canvas`. En se fermant, la scène libère son contexte WebGL et déclenche `webglcontextlost` une demi-seconde plus tard : ce n'est pas une panne.
+- **CSS écrite dans le HTML** (`experimental.inlineCss`, `next.config.ts`) : seule la feuille de la route l'est. Une règle importée seulement par un composant chargé par `next/dynamic` (une police `next/font` par exemple) revient en `<link rel="stylesheet">` et retarde l'affichage de 2 s en 3G : l'importer aussi depuis la page. `e2e/performance.spec.ts` le contrôle, avec les budgets de poids.
+- **L'établi se charge à part** : `fiche.tsx` passe par `a-part.tsx` (`next/dynamic` dans un composant client). L'importer directement depuis la page alourdirait toutes les fiches simples : `next/dynamic` posé dans un composant serveur ne sépare rien. Le moteur des créations, lui, s'importe par `import()`.
+- **Prix d'une broderie** : le navigateur et le serveur mesurent le fil avec le même calcul (`src/lib/etabli/fil.ts`), sans canevas ni police, à partir de tables de contours (`glyphes/`, fabriquées par `scripts/glyphes.mjs`). Tout changement de `dessinerCalque` ou `boiteTexte` (`creations/moteur.ts`), ou d'une police, se reporte là, sinon le prix ne suit plus le dessin. Côté client, attendre `chargerGlyphes` ; côté serveur, passer par `prix-serveur.ts`.
+- **Créations (`Customization.format`)** : 2 pour L'établi (`src/lib/creations/format.ts`), 1 pour l'ancien outil, qu'on n'écrit plus mais que paniers et commandes relisent. Un nouveau champ qui cite un fichier envoyé doit être connu de `src/lib/cleanup.ts`, sinon le nettoyage efface la photo d'un client.
+- **L'établi et les tests** : la photo du serveur est là avant le moteur ; un test attend `attendrePeint` (`e2e/etabli.ts`) avant d'agir.
 - **Tests navigateur** :
   - le projet `mobile` (Pixel 7) ne prend que les fichiers dont le nom contient `mobile`, le projet `ordinateur` les ignore ;
   - toute la suite partage une adresse (`::1`) pour les limites de débit : marge la plus faible, 30 échecs de connexion par 15 min. Un test qui en provoque beaucoup envoie son propre `x-forwarded-for` ;

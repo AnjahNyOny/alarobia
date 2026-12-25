@@ -123,7 +123,7 @@ test.describe("L'établi", () => {
     await expect(panneau(page).getByText("Fara", { exact: true })).toBeVisible();
     await expect(panneau(page).getByText("On imprime exactement ce qui est écrit ici, accents compris.")).toBeVisible();
     await expect(panneau(page).getByText(/ne peut être ni repris ni échangé/)).toBeVisible();
-    const ligne = (nom: string) => panneau(page).locator("dl > div").filter({ has: page.getByText(nom, { exact: true }) }).locator("dd").first();
+    const ligne = (nom: string) => panneau(page).locator("dl > div").filter({ has: page.locator("dt").getByText(nom, { exact: true }) }).locator("dd").first();
     await expect(ligne("Tasse en grès Vato")).toHaveText("12 000 Ar");
     await expect(ligne("Impression")).toHaveText("3 000 Ar");
     await expect(ligne("Fabrication")).toHaveText("Imprimé");
