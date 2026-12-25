@@ -13,3 +13,13 @@ export const PRODUCT_STATUSES = ["ACTIVE", "DRAFT", "ARCHIVED"] as const;
 export const MAX_ORDER_CENTS = 2_000_000_000;
 
 export const LOW_STOCK_THRESHOLD = 5;
+
+/**
+ * Les dix couleurs dans lesquelles un objet peut être tenu en stock, dans l'ordre où elles sont montrées. C'est la clé
+ * qui est enregistrée (`ProductVariant.color`, `OrderItem.variantColor`) ; les teintes sont dans `COLORS`
+ * (src/lib/customization.ts), les noms dans `customizer.colors`. Ici plutôt que là-bas : le panier, présent sur toutes
+ * les pages, ne doit pas télécharger la personnalisation.
+ */
+export const STOCK_COLORS = ["blanc", "jaune", "orange", "rose", "vert", "bleu", "lilas", "vanille", "bordeaux", "noir"] as const;
+export type StockColor = (typeof STOCK_COLORS)[number];
+export const isStockColor = (value: unknown): value is StockColor => STOCK_COLORS.some((c) => c === value);

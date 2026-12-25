@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, ArrowRight, ImagePlus, Loader2, X } from "lucide-react";
+import { Loader2, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import { reduceImage } from "@/components/customizer/send-image";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload";
@@ -14,13 +14,17 @@ const UPLOAD_ERRORS = ["forbidden", "missing", "type", "tooLarge"] as const;
 type UploadErrorCode = (typeof UPLOAD_ERRORS)[number];
 const isUploadError = (code: unknown): code is UploadErrorCode => (UPLOAD_ERRORS as readonly unknown[]).includes(code);
 
-export function ImageUploader({ initial }: { initial: string[] }) {
+const MAX = 8;
+const tile = "h-45 w-full rounded-[1.875rem] sm:h-47.5";
+
+/** Photos du produit : ajout, retrait, ordre. La page garde la liste, l'aperçu montre la première. */
+export function ImageUploader({ images, setImages }: { images: string[]; setImages: React.Dispatch<React.SetStateAction<string[]>> }) {
   const t = useTranslations("admin.photos");
-  const [images, setImages] = useState(initial);
   const [uploading, setUploading] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [moving, setMoving] = useState<number | null>(null);
   const input = useRef<HTMLInputElement>(null);
-  const MAX = 8;
+  const list = useRef<HTMLUListElement>(null);
 
   async function upload(files: FileList | File[]) {
     const list = Array.from(files).slice(0, MAX - images.length);
@@ -50,61 +54,86 @@ export function ImageUploader({ initial }: { initial: string[] }) {
     setUploading(false);
   }
 
-  const move = (i: number, dir: -1 | 1) =>
-    setImages((prev) => {
-      const next = [...prev];
-      [next[i], next[i + dir]] = [next[i + dir], next[i]];
-      return next;
-    });
+  const place = (from: number, to: number) => setImages((prev) => prev.toSpliced(from, 1).toSpliced(to, 0, prev[from]));
+  // Le bouton employé disparaît avec le changement : le focus passe à la photo qui a pris sa place.
+  const focusPhoto = (i: number) => requestAnimationFrame(() => (list.current?.children[i]?.querySelector<HTMLElement>("[data-photo]") ?? list.current?.querySelector<HTMLElement>("li:last-child button"))?.focus());
 
   return (
     <div>
       <input type="hidden" name="images" value={JSON.stringify(images)} />
-      {images.length > 0 && (
-        <ul className="mb-3 grid grid-cols-3 gap-3 sm:grid-cols-4">
-          {images.map((src, i) => (
-            <li key={src} className="group relative aspect-[4/5] overflow-hidden rounded-lg border bg-muted">
-              <Image src={src} alt={t("photo", { n: i + 1 })} fill sizes="160px" className="object-cover" />
-              {i === 0 && <span className="absolute top-1.5 left-1.5 rounded bg-background/90 px-1.5 py-0.5 text-[0.6875rem] font-medium">{t("main")}</span>}
-              <div className="absolute inset-x-1.5 bottom-1.5 flex justify-between gap-1">
-                <div className="flex gap-1">
-                  <button type="button" disabled={i === 0} onClick={() => move(i, -1)} aria-label={t("moveLeft", { n: i + 1 })} className="grid size-7 place-items-center rounded-md bg-background/90 hover:bg-background disabled:opacity-40">
-                    <ArrowLeft className="size-3.5" aria-hidden />
-                  </button>
-                  <button type="button" disabled={i === images.length - 1} onClick={() => move(i, 1)} aria-label={t("moveRight", { n: i + 1 })} className="grid size-7 place-items-center rounded-md bg-background/90 hover:bg-background disabled:opacity-40">
-                    <ArrowRight className="size-3.5" aria-hidden />
-                  </button>
-                </div>
-                <button type="button" onClick={() => setImages((prev) => prev.filter((_, j) => j !== i))} aria-label={t("remove", { n: i + 1 })} className="grid size-7 place-items-center rounded-md bg-background/90 text-destructive hover:bg-background">
-                  <X className="size-3.5" aria-hidden />
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-      {images.length < MAX && (
-        <button
-          type="button"
-          onClick={() => input.current?.click()}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragging(false);
-            upload(e.dataTransfer.files);
-          }}
-          disabled={uploading}
-          className={cn("flex w-full flex-col items-center gap-1.5 rounded-lg border border-dashed px-4 py-7 text-sm transition-colors hover:bg-muted/60", dragging && "border-brand bg-brand/5")}
-        >
-          {uploading ? <Loader2 className="size-5 animate-spin text-muted-foreground" aria-hidden /> : <ImagePlus className="size-5 text-muted-foreground" strokeWidth={1.6} aria-hidden />}
-          <span className="font-medium">{uploading ? t("uploading") : t("add")}</span>
-          <span className="text-[0.8125rem] text-muted-foreground">{t("hint")}</span>
-        </button>
-      )}
+      <ul ref={list} className="grid grid-cols-2 gap-3.5 sm:grid-cols-[repeat(auto-fill,9.875rem)]">
+        {images.map((src, i) => (
+          <li
+            key={src}
+            draggable
+            onDragStart={(e) => {
+              e.dataTransfer.effectAllowed = "move";
+              setMoving(i);
+            }}
+            onDragEnd={() => setMoving(null)}
+            onDragOver={(e) => moving !== null && e.preventDefault()}
+            onDrop={(e) => {
+              if (moving === null) return;
+              e.preventDefault();
+              place(moving, i);
+              setMoving(null);
+            }}
+            className={cn("relative cursor-grab overflow-clip bg-[#f1f1f1]", tile, moving === i && "opacity-50")}
+          >
+            <Image data-photo tabIndex={-1} src={src} alt={t("photo", { n: i + 1 })} fill sizes="180px" draggable={false} className="rounded-[inherit] object-cover" />
+            {i === 0 ? (
+              <span className="absolute bottom-2.5 left-2.5 rounded-full bg-foreground px-3 py-1 text-[0.9375rem] font-semibold text-background">{t("main")}</span>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  place(i, 0);
+                  focusPhoto(0);
+                }}
+                aria-label={t("firstLabel", { n: i + 1 })}
+                className="absolute bottom-1.5 left-1.5 min-h-11 max-w-[calc(100%-0.75rem)] rounded-full bg-white px-3.5 text-[0.9375rem] font-semibold hover:bg-[#e6e6e6]"
+              >
+                {t("first")}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setImages((prev) => prev.filter((_, j) => j !== i));
+                focusPhoto(Math.min(i, images.length - 2));
+              }}
+              aria-label={t("remove", { n: i + 1 })}
+              className="absolute top-2 right-2 grid size-11 place-items-center rounded-full bg-white hover:bg-[#e6e6e6]"
+            >
+              <X className="size-5" aria-hidden />
+            </button>
+          </li>
+        ))}
+        {images.length < MAX && (
+          <li>
+            <button
+              type="button"
+              onClick={() => input.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                upload(e.dataTransfer.files);
+              }}
+              disabled={uploading}
+              className={cn("flex flex-col items-center justify-center gap-2 border-2 border-dashed border-foreground p-3 font-semibold hover:bg-muted", tile, dragging && "bg-jaune")}
+            >
+              {uploading ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <Plus className="size-5" aria-hidden />}
+              {uploading ? t("uploading") : t("add")}
+            </button>
+          </li>
+        )}
+      </ul>
+      <p className="mt-3 text-[0.9375rem] text-muted-foreground">{t("hint")}</p>
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple hidden onChange={(e) => e.target.files && upload(e.target.files).then(() => (e.target.value = ""))} />
     </div>
   );

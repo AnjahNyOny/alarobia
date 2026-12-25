@@ -5,6 +5,7 @@ import { addressLines } from "@/lib/address";
 import { describeDesign } from "@/lib/customization";
 import { isMobileMoney, OPERATOR_NAME } from "@/lib/payment";
 import { formatDate, formatPrice } from "@/lib/format";
+import { stockColorName, variantLine } from "@/lib/variant-choice";
 import { CustomSummary } from "./custom-summary";
 import { TotalsRows } from "./summary";
 
@@ -14,6 +15,9 @@ export function OrderView({ order, currency }: { order: Order & { items: OrderIt
   const locale = useLocale();
   const tp = useTranslations("payment");
   const to = useTranslations("order");
+  const tk = useTranslations("cart");
+  const colorName = useTranslations("customizer.colors");
+  const variant = (item: OrderItem) => variantLine(tk, item.variantLabel, stockColorName(item.variantColor, colorName));
   const price = (cents: number) => formatPrice(cents, currency, locale);
   const custom = (item: OrderItem) => describeDesign(item.customization);
   return (
@@ -26,7 +30,7 @@ export function OrderView({ order, currency }: { order: Order & { items: OrderIt
               <div className="relative size-16 shrink-0 overflow-hidden rounded-sm bg-stone">{item.imageUrl && <Image src={item.imageUrl} alt="" fill sizes="64px" className="object-cover" />}</div>
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{item.name}</p>
-                {item.variantLabel && <p className="text-sm text-muted-foreground">{to("size", { size: item.variantLabel })}</p>}
+                {variant(item) && <p className="text-sm text-muted-foreground">{variant(item)}</p>}
                 {custom(item) && <CustomSummary custom={custom(item)!} />}
                 <p className="text-sm text-muted-foreground">
                   {item.quantity} × {price(item.priceCents)}

@@ -5,7 +5,7 @@ import { Eraser, ImagePlus, Loader2, Plus, RotateCcw, Search, Sparkles, Trash2, 
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { addCustomized } from "@/actions/customizer";
-import { AddToCart, StockStatus, VariantPicker } from "@/components/store/add-to-cart";
+import { AddToCart, ColorPicker, StockStatus, VariantPicker } from "@/components/store/add-to-cart";
 import { useCartUI } from "@/components/store/cart-context";
 import { Stepper } from "@/components/store/quantity";
 import { Button } from "@/components/ui/button";
@@ -34,7 +34,8 @@ import { MOCKUPS } from "@/lib/customizer/mockup";
 import { formatPrice } from "@/lib/format";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload";
 import { cn } from "@/lib/utils";
-import type { VariantOption } from "@/lib/variants";
+import { chooseColor, chosenVariant, type Choice } from "@/lib/variant-choice";
+import { colorsOf, type VariantOption } from "@/lib/variants";
 import { useCustomizer, type ToolTab } from "./customizer-context";
 import { fontStyle } from "./fonts";
 import { removeAiBackground, removeSolidBackground } from "./remove-background";
@@ -239,8 +240,8 @@ export function BuyBox({
   const locale = useLocale();
   const { setOpen } = useCartUI();
 
-  const [variantId, setVariantId] = useState("");
-  const [sizeError, setSizeError] = useState(false);
+  const [size, setSize] = useState("");
+  const [choiceError, setChoiceError] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [pending, start] = useTransition();
   const [sending, setSending] = useState(false);
@@ -256,12 +257,16 @@ export function BuyBox({
   const textId = useId();
   const fontSearchId = useId();
 
-  const selectedVariant = variants.find((v) => v.id === variantId) ?? null;
-  const activeStock = variants.length > 0 ? (selectedVariant ? selectedVariant.stock : stock) : stock;
-  const selectVariant = (id: string) => {
-    setVariantId(id);
-    setSizeError(false);
-    const v = variants.find((x) => x.id === id);
+  // Suivi par couleur : la couleur du dessin est celle de la case. Une seule valeur, donc jamais deux couleurs différentes.
+  const stockColors = colorsOf(variants).length > 0;
+  const choice: Choice = { size, color: stockColors ? design.color : "" };
+  const selectedVariant = chosenVariant(variants, choice);
+  const activeStock = selectedVariant ? selectedVariant.stock : stock;
+  const choose = (next: Choice) => {
+    setSize(next.size);
+    if (stockColors) setColor(next.color);
+    setChoiceError(false);
+    const v = chosenVariant(variants, next);
     if (v) setQuantity((q) => Math.max(1, Math.min(q, v.stock, 10)));
   };
 
@@ -279,7 +284,7 @@ export function BuyBox({
   if (mode === "photos")
     return (
       <div className="grid gap-4">
-        <AddToCart productId={productId} stock={stock} variants={variants} variantId={variantId} onVariantChange={selectVariant}>
+        <AddToCart productId={productId} stock={stock} variants={variants} choice={choice} onChoiceChange={choose}>
           {children}
         </AddToCart>
         {stock > 0 && (
@@ -405,8 +410,8 @@ export function BuyBox({
   };
 
   const add = () => {
-    if (variants.length > 0 && !variantId) {
-      setSizeError(true);
+    if (variants.length > 0 && !selectedVariant) {
+      setChoiceError(true);
       firstRadioRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
       firstRadioRef.current?.focus();
       return;
@@ -462,7 +467,7 @@ export function BuyBox({
 
         const res = await addCustomized({
           productId,
-          ...(variantId && { variantId }),
+          ...(selectedVariant && { variantId: selectedVariant.id }),
           quantity,
           design: final,
           preview: preview.image.name,
@@ -889,15 +894,19 @@ export function BuyBox({
       {/* PANNEAU 3 : COULEUR DE L'OBJET */}
       {activeTool === "color" && (
         <div className="grid min-w-0 gap-3 rounded-md border bg-card/70 p-3.5">
-          <ColorPalette
-            label={t("objectColor")}
-            palette={GARMENT_PALETTE}
-            value={design.color}
-            onChange={(hex) => hex && setColor(hex)}
-            customLabel={t("customColor")}
-            wrap
-          />
-          {!isOriginalColor && (
+          {stockColors ? (
+            <ColorPicker legend={t("objectColor")} variants={variants} value={design.color} onChange={(color) => choose(chooseColor(variants, choice, color))} />
+          ) : (
+            <ColorPalette
+              label={t("objectColor")}
+              palette={GARMENT_PALETTE}
+              value={design.color}
+              onChange={(hex) => hex && setColor(hex)}
+              customLabel={t("customColor")}
+              wrap
+            />
+          )}
+          {!stockColors && !isOriginalColor && (
             <button
               type="button"
               onClick={() => setColor("blanc")}
@@ -912,7 +921,7 @@ export function BuyBox({
 
       {/* Bloc taille, tarif détaillé et ajout au panier */}
       <div className="grid gap-3.5 border-t-2 border-foreground pt-4">
-        {variants.length > 0 && <VariantPicker variants={variants} value={variantId} onChange={selectVariant} error={sizeError} firstRadioRef={firstRadioRef} />}
+        {variants.length > 0 && <VariantPicker variants={variants} value={choice} onChange={choose} error={choiceError} firstRadioRef={firstRadioRef} />}
         <StockStatus stock={activeStock} />
         {!printed && <p className="text-xs text-muted-foreground sm:text-sm">{t("emptyHint")}</p>}
         {printed && breakdown.totalSurchargeCents > 0 && (

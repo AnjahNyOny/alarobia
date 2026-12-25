@@ -32,23 +32,23 @@ test("toutes les pages du back-office s'affichent", async ({ page }) => {
 test("création d'un produit avec photo, visible en boutique", async ({ page }) => {
   const check = watchErrors(page);
   await page.goto("/admin/products/new");
-  // exact : les champs traduits des onglets English et Malagasy s'appellent « Nom du produit (anglais) »…
-  await page.getByLabel("Nom du produit", { exact: true }).fill("Plaid Test en laine");
+  // exact : les champs traduits des onglets English et Malagasy s'appellent « Nom (anglais) »…
+  await page.getByLabel("Nom", { exact: true }).fill("Plaid Test en laine");
   await page.getByLabel("Description", { exact: true }).fill("Un plaid de démonstration créé par le test automatique.");
-  await page.getByLabel(/Prix de vente/).fill("59 900");
-  await page.getByLabel("Référence (SKU)").fill("AL-TEST-001");
+  await page.getByLabel(/Prix de l'objet/).fill("59 900");
+  await page.getByLabel("Référence", { exact: true }).fill("AL-TEST-001");
   await page.getByLabel("Quantité en stock").fill("7");
-  await page.getByLabel("Catégorie").selectOption({ label: "Maison" });
+  await page.getByLabel("Rayon").selectOption({ label: "Maison" });
   // Erreur de validation côté serveur : le message s'affiche et la saisie est conservée.
-  await page.getByLabel(/Prix barré/).fill("10 000");
-  await page.getByRole("button", { name: "Créer le produit" }).click();
+  await page.getByLabel(/Ancien prix/).fill("10 000");
+  await page.getByRole("button", { name: "Créer le produit" }).last().click();
   await expect(page.getByText("Le prix barré doit être supérieur au prix de vente.")).toBeVisible();
-  await expect(page.getByLabel("Nom du produit", { exact: true })).toHaveValue("Plaid Test en laine");
-  await page.getByLabel(/Prix barré/).fill("");
+  await expect(page.getByLabel("Nom", { exact: true })).toHaveValue("Plaid Test en laine");
+  await page.getByLabel(/Ancien prix/).fill("");
 
   await page.locator("input[type=file]").setInputFiles(path.join(process.cwd(), "public/products/plante.jpg"));
   await expect(page.getByText("Principale")).toBeVisible();
-  await page.getByRole("button", { name: "Créer le produit" }).click();
+  await page.getByRole("button", { name: "Créer le produit" }).last().click();
   await page.waitForURL(/\/admin\/products(\?|$)/);
 
   await page.goto("/products/plaid-test-en-laine");

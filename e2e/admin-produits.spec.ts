@@ -29,7 +29,7 @@ test("traduction d'un produit : onglets de langue, compteur à traduire, nom ang
   await page.keyboard.press("ArrowRight");
   await expect(english).toBeFocused();
   await expect(english).toHaveAttribute("aria-selected", "true");
-  const name = page.getByLabel("Nom du produit (anglais)");
+  const name = page.getByLabel("Nom (anglais)");
   await expect(name).toBeVisible();
   // Le français reste sous les yeux du traducteur.
   await expect(page.getByRole("tabpanel").getByText("Thé noir Matinée", { exact: true })).toBeVisible();
@@ -42,7 +42,7 @@ test("traduction d'un produit : onglets de langue, compteur à traduire, nom ang
   await expect(english).not.toContainText("à traduire");
 
   await name.fill("Morning black tea");
-  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await page.getByRole("button", { name: "Enregistrer" }).last().click();
   await page.waitForURL(/\/admin\/products(\?|$)/);
 
   await page.goto("/en/products/the-noir-matinee");
@@ -59,27 +59,27 @@ test("une erreur dans un onglet fermé ouvre cet onglet", async ({ page }) => {
   await page.goto("/admin/products/new");
   await page.getByRole("tab", { name: /Malagasy/ }).click();
   // Le nom français, requis, est vide dans l'onglet fermé : le navigateur bloque l'envoi et l'onglet s'ouvre.
-  await page.getByRole("button", { name: "Créer le produit" }).click();
+  await page.getByRole("button", { name: "Créer le produit" }).last().click();
   await expect(page.getByRole("tab", { name: "Français" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByLabel("Nom du produit", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Nom", { exact: true })).toBeVisible();
 
   // Erreur renvoyée par le serveur sur un champ malgache (trop long) : l'onglet malgache s'ouvre et l'erreur se lit.
-  await page.getByLabel("Nom du produit", { exact: true }).fill("Natte en vondro");
+  await page.getByLabel("Nom", { exact: true }).fill("Natte en vondro");
   await page.getByLabel("Description", { exact: true }).fill("Une natte tressée pour le sol, à poser partout.");
-  await page.getByLabel(/Prix de vente/).fill("15 000");
-  await page.getByLabel("Référence (SKU)").fill("AL-TEST-NATTE");
-  await page.getByLabel("Catégorie").selectOption({ label: "Maison" });
+  await page.getByLabel(/Prix de l'objet/).fill("15 000");
+  await page.getByLabel("Référence", { exact: true }).fill("AL-TEST-NATTE");
+  await page.getByLabel("Rayon").selectOption({ label: "Maison" });
   await page.getByRole("tab", { name: /Malagasy/ }).click();
   // maxlength protège la saisie au clavier ; on le retire pour simuler un envoi qui le contourne.
-  const mgName = page.getByLabel("Nom du produit (malgache)");
+  const mgName = page.getByLabel("Nom (malgache)");
   await mgName.evaluate((el) => el.removeAttribute("maxlength"));
   await mgName.fill("a".repeat(121));
   await page.getByRole("tab", { name: "Français" }).click();
-  await page.getByRole("button", { name: "Créer le produit" }).click();
+  await page.getByRole("button", { name: "Créer le produit" }).last().click();
   await expect(page.getByRole("tab", { name: /Malagasy/ })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("tab", { name: /Malagasy/ })).toContainText("à corriger");
   await expect(page.getByText("120 caractères au maximum.")).toBeVisible();
-  await expect(page.getByLabel("Nom du produit", { exact: true })).toHaveValue("Natte en vondro");
+  await expect(page.getByLabel("Nom", { exact: true })).toHaveValue("Natte en vondro");
   check();
 });
 
@@ -90,21 +90,27 @@ test("rendre un produit personnalisable : validation, puis options proposées su
 
   await page.goto("/admin/products?q=Lampadaire Atelier");
   await page.getByRole("link", { name: "Lampadaire Atelier", exact: true }).click();
-  await expect(page.getByLabel("Longueur maximale du texte")).toBeHidden();
-  await page.getByLabel("Gabarit").selectOption({ label: "T-shirt" });
-  await page.getByLabel("Longueur maximale du texte").fill("0");
-  await page.getByLabel(/Supplément d'impression/).fill("2 000");
+  const characters = page.getByRole("textbox", { name: "Caractères Textes" });
+  const surcharge = page.getByRole("textbox", { name: "Supplément, en Ar Impression" });
+  const shape = page.getByRole("radio", { name: "T-shirt", exact: true });
+  await expect(page.getByRole("radio", { name: "Se vend tel quel" })).toBeChecked();
+  await expect(characters).toBeHidden();
+  await shape.check();
+  await page.getByRole("switch", { name: "Photos du client" }).uncheck();
+  await characters.fill("0");
+  await surcharge.fill("2 000");
 
   // Ni texte ni image autorisés : refus du serveur, la saisie reste.
-  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await page.getByRole("button", { name: "Enregistrer" }).last().click();
   await expect(page.getByText("Autorisez au moins un texte ou une image.")).toBeVisible();
-  await expect(page.getByLabel("Gabarit")).toHaveValue("tshirt");
-  await expect(page.getByLabel("Longueur maximale du texte")).toHaveValue("0");
-  await expect(page.getByLabel(/Supplément d'impression/)).toHaveValue("2 000");
+  await expect(characters).toBeFocused();
+  await expect(shape).toBeChecked();
+  await expect(characters).toHaveValue("0");
+  await expect(surcharge).toHaveValue("2 000");
 
-  await page.getByLabel("Longueur maximale du texte").fill("20");
-  await page.getByLabel("Le client peut ajouter une image").check();
-  await page.getByRole("button", { name: "Enregistrer" }).click();
+  await characters.fill("20");
+  await page.getByRole("switch", { name: "Photos du client" }).check();
+  await page.getByRole("button", { name: "Enregistrer" }).last().click();
   await page.waitForURL(/\/admin\/products(\?|$)/);
 
   await page.goto("/products/lampadaire-atelier");

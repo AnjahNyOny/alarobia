@@ -96,7 +96,8 @@ export function Header({ settings, user, cart, announcement }: ShellData) {
         lines={cart.lines.map((l) => ({
           key: l.key,
           name: l.displayName,
-          variantLabel: l.variantLabel,
+          fullName: l.fullName,
+          variantText: l.variantText,
           slug: l.product.slug,
           image: l.image,
           priceCents: l.unitCents,

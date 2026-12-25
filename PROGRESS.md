@@ -8,7 +8,7 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 
 **Redesign (phase 8, sur `preview`, commencée le 09/12/2026)** : audit fait (`docs/redesign/audit.md`), brief créatif fait (`docs/redesign/brief.md`). **Ne plus fusionner `preview` dans `main` avant la fin de la phase 8.**
 
-**Prochaine action** : relire l'aperçu du nouvel accueil (bases et accueil, tâches 8.5, 8.6, 8.8a et 8.8b), puis lancer la suite dans l'ordre donné par « Suite de la phase 8 » dans `PLAN.md`. Les maquettes validées (https://claude.ai/artifact/SwCARMN6Ahnowz2J7HmTRM) font référence pour toute page.
+**Prochaine action** : partie A de la suite (schéma commun et fiche produit) faite le 25/12/2026, les parties B et C sont en cours ; ensuite D, E et F, dans l'ordre donné par « Suite de la phase 8 » dans `PLAN.md`. Les maquettes validées (https://claude.ai/artifact/SwCARMN6Ahnowz2J7HmTRM) font référence pour toute page.
 
 ## Décisions en attente
 
@@ -173,7 +173,8 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
 - [ ] 8.8 Construction page par page
   - [x] 8.8a En-tête, menu du téléphone, pied de page
   - [x] 8.8b Accueil
-  - [x] 8.8c Partie C : connexion, compte, aide, « Qui sommes-nous », mentions, page introuvable (sur la branche, à fusionner dans `preview`)
+  - [x] 8.8c Partie C : connexion, compte, aide, « Qui sommes-nous », mentions, page introuvable
+  - [x] Suite, partie A : schéma commun et fiche produit de l'administration
   - [ ] Suite : voir « Suite de la phase 8 » dans `PLAN.md`
 - [ ] 8.9 Photos produit Nano Banana 3
 - [ ] 8.10 Recette et mise en ligne
@@ -805,5 +806,19 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Écarts avec les maquettes** : connexion par e-mail seulement (la base ne gère pas le téléphone) ; « Mot de passe oublié ? » mène à « Écrivez-nous », aucune réinitialisation n'existe ; « Posez-les sur un autre objet » retiré jusqu'à L'établi ; favoris gardés ; réponse sur la photo ramenée à ce que fait l'outil actuel ; section « Hébergement » gardée. Le bandeau « Modèle à faire relire » disparaît des mentions, mais éditeur et hébergeur restent « à compléter » **avant la mise en ligne**.
 - **Budget de la fiche personnalisable** relevé de 379 à 392 ko (382 mesurés, 377 avant) : la feuille de style commune grossit de 3 ko avec les nouvelles pages. Budget de JavaScript inchangé.
 - **Vérifié** : lint et types propres, tests unitaires au vert, 177 parcours navigateur au vert sur la version compilée (176 au passage complet, le budget de la fiche relancé seul après relèvement). Captures de 320 à 1920 px en français, à 320, 390 et 1440 px en anglais et en malgache pour l'aide et les pages d'information.
-- **À confirmer par le propriétaire** : « on refait l'objet à nos frais » et « réponse le jour même, sauf le dimanche », repris des maquettes.
+- **Confirmé par le propriétaire le 25/12/2026** : « on refait l'objet à nos frais » et « réponse le jour même, sauf le dimanche ».
 - **Malgache à relire** : espaces `help`, `about`, `legal`, `pages` ; dans `auth` : `title`, `nav`, `haveAccount`, `firstName`, `forgot`, `guest` ; dans `account` : `hello`, `itemCount`, `shippedFor`, `creations*`, `infoTitle`, `address{None,Add}`, `edit`, `back` ; `errors.contact*`, `errors.messageTooLong`, `notices.contactSent`.
+
+### 25/12/2026 : partie A, réglages des produits et schéma commun
+
+- **Migration `9_reglages_produits`** (que des ajouts) : stock par taille et par couleur (`ProductVariant.color`), surface imprimable par taille (`PrintArea`), techniques sur `Product` (impression, broderie, tressage : prix, jours, barème), format des créations (`Customization.format`), étape « Fabriquée » (`OrderItem.madeAt`, `makeBy`, `Order.readyAt`), couleur vendue (`OrderItem.variantColor`). Broderie activée sur les cinq textiles confirmés (T-shirt, body, tote bag, casquette, coussin).
+- **Fiche produit de l'administration** refaite d'après la maquette (`src/components/admin/product/`) : tailles et surfaces, tableau du stock, forme de l'objet en tuiles, techniques, aperçu. La barre latérale et la liste gardent leur ancienne mise en page (partie F).
+- **Boutique** : choix de la couleur puis de la taille quand le stock est suivi par couleur ; couleur écrite dans le panier, la commande, les e-mails et le back-office. Un produit à tailles seules ne change pas.
+- **Écarts avec la maquette** : le vendeur choisit les couleurs qu'il tient au lieu d'en voir toujours dix ; le nom d'une taille se modifie (« 3 mois », « Redmi Note 13 ») ; tuile « Autre forme » pour les objets sans photo détourée, porte-clés compris ; nombre de caractères réglable.
+- **Décidé en construisant** : au passage au suivi par couleur, la case d'une taille devient sa couleur la mieux fournie (les paniers en cours la gardent) ; une technique coupée garde ses réglages ; un tressage sans prix coûte une impression. Retirer toutes les couleurs recrée les cases : un panier en cours perd alors sa ligne.
+- **Pas encore visible des clients** : broderie, tressage et jours de fabrication attendent L'établi et la commande (parties D et E) ; la fiche le dit au vendeur.
+- **À saisir par le propriétaire** : surfaces imprimables (rien n'est prérempli, les chiffres des maquettes étaient des exemples) et stock par couleur.
+- **Poids** : les styles du back-office sortent de la boutique (`boutique.css`, `admin.css`) ; chaque page de la boutique perd environ 2 ko.
+- **Corrigé en passant** : à 320 px, les zones de livraison en malgache débordaient de 8 px à la commande (échec déjà présent avant ces travaux).
+- **Malgache à relire** : `admin.product`, `admin.customization`, `admin.errors.areas`, `admin.errors.custom.{days,threadArea,threadColors,noTechnique}`, `admin.errors.variants.{colorInvalid,stockInvalid,stockNegative}`, `admin.products.soldOutIn`, `product.{color,colorOut,colorRequired}`, `cart.{color,sizeColor}`, `errors.{colorRequired,colorSizeRequired}`, `customizer.errors.colorMismatch`, et les huit nouvelles couleurs de `customizer.colors` (surtout lilas et bordeaux).
+- **Vérifié** : lint et types propres, 977 tests unitaires, 171 parcours navigateur au vert (trois tiers en parallèle, chacun sa base et son port). Captures relues : fiche produit à 320, 390, 1100 et 1440 px, liste des produits à 1440 px, tableau de bord et catégories à 1100 px, catalogue et fiche de la boutique à 1100 px, choix de la couleur à 390 px. Rapporté par les sous-agents : enregistrement réel des quatre cas de stock, fiche à 768 px et en anglais et malgache, axe sans violation. Pas mesuré : `mesure-telephone.mjs`. À surveiller : un avertissement d'hydratation vu une fois en développement sur `/admin/orders/[id]`, cause inconnue.
