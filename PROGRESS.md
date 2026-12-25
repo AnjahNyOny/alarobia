@@ -8,7 +8,7 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 
 **Redesign (phase 8, sur `preview`, commencée le 09/12/2026)** : audit fait (`docs/redesign/audit.md`), brief créatif fait (`docs/redesign/brief.md`). **Ne plus fusionner `preview` dans `main` avant la fin de la phase 8.**
 
-**Prochaine action** : le propriétaire génère dans Google Flow les 12 images de `docs/redesign/images/consignes.md` et les dépose dans `docs/redesign/images/recues/` . Captures du concept « Velour » reçues et analysées (`docs/redesign/references/LISEZMOI.md`) ; sa grammaire est reportée dans les trois pistes. Ensuite : relecture des images (fin de 8.3), puis logos et planches des trois pistes (8.4). Réseaux sociaux : voir `docs/reseaux-sociaux.md`.
+**Prochaine action** : relire l'aperçu du nouvel accueil (bases et accueil, tâches 8.5, 8.6, 8.8a et 8.8b), puis lancer la suite dans l'ordre donné par « Suite de la phase 8 » dans `PLAN.md`. Les maquettes validées (https://claude.ai/artifact/SwCARMN6Ahnowz2J7HmTRM) font référence pour toute page.
 
 ## Décisions en attente
 
@@ -62,6 +62,8 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 | 28/11/2026 | Personnalisation en 2D sur le site (tâche 7.16), mise en ligne à la demande du propriétaire. En production, les brouillons gourde, carnet et tote ne sont plus personnalisables ; t-shirt et short le deviennent seulement si le propriétaire les configure et les publie. |
 | 28/11/2026 | Variantes de produit (tâche 7.18) : le propriétaire choisit l'option complète (table `ProductVariant` avec stock suivi par taille) et commence par le T-shirt Essentiel blanc (`S`, `M`, `L`, `XL`), avec choix de taille obligatoire sans présélection. `contactEmail` mis à jour en production par le propriétaire. |
 | 09/12/2026 | Redesign de la boutique et de la marque (phase 8) sur `preview` (la branche `redesign` créée le même jour a été rabattue sur `preview`, dont les déploiements ne coûtent rien). Positionnement : spécialiste de l'objet personnalisé, le reste du catalogue en complément. Ambition : moderne et attirant, minimaliste mais original, oser (le site actuel « fait design de 2012 »). On garde le nom Alarobia et l'idée du marché. Images générées par le propriétaire dans Google Flow (Nano Banana 3, gratuit), sur consignes de Claude. Périmètre : la boutique, pas le back-office. Diaspora : cible secondaire. Ton : « vous » principalement. Référence : concept « Velour » (Dribbble), pas de cases carrées partout. |
+| 24/12/2026 | Direction « le harona qu'on remplit » et toutes les maquettes validées, boutique et administration (le back-office entre donc dans la phase 8). Outil de personnalisation : « L'établi ». Alarobia fabrique tout elle-même : impression, broderie (textiles seulement, dès 5 000 Ar), tressage. |
+| 25/12/2026 | Budget de poids de l'accueil relevé de 371 à 463 ko (441 mesurés) par Claude, à confirmer par le propriétaire : la page validée montre sept objets dès le premier écran. Le JavaScript garde son budget (228 ko sur 238). |
 
 ## Avancement
 
@@ -164,11 +166,14 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
 - [x] 8.1 Brief créatif : `docs/redesign/brief.md`, réponses du propriétaire du 09/12/2026 intégrées
 - [x] 8.2 Plateforme de marque et ton : `docs/redesign/marque.md`. Décidé le 09/12/2026 : rituel du mercredi tenu chaque semaine, « tu » sur les réseaux seulement, accroches proposées par Claude (« Votre nom dessus. », « Offrez ce qui n'existe qu'une fois. », « Ce mercredi, c'est pour vous. »)
 - [ ] 8.3 Consignes d'images pour Nano Banana 3 (Google Flow) : première série écrite (`docs/redesign/images/consignes.md`, 12 images pour les trois pistes de `docs/redesign/directions.md`), en attente des images du propriétaire
-- [ ] 8.4 Trois directions d'identité : un concept de logo par piste (`docs/redesign/logo/concepts-v1/`). Le propriétaire retient l'idée du parasol (09/12/2026) ; variantes P1 à P3 dans `docs/redesign/logo/parasol-v1/` (P4, le « a » en parasol vu d'en haut, écartée : ne se lit plus comme un « a »), non retenues par le propriétaire (09/12/2026), qui demande de garder « Ar » dans le logo et d'essayer le parasol comme tête du « a ». Deuxième tour dans `docs/redesign/logo/parasol-v2/` : T1 (tête du « a »), T4 (« Ar » dans la toile), T5 (« A » en étal), non retenues. Le propriétaire fournit un croquis (toile festonnée à pointes, plis en zigzag, « ar » dessous) : troisième tour dans `docs/redesign/logo/parasol-v3-croquis/` (V1 fidèle, V2 au trait, V3 baleines), dépassé le 10/12 par sa maquette : les têtes du a et du r forment le bord festonné, le mât au milieu ou dans le dos du a. Quatrième tour dans `docs/redesign/logo/parasol-v4-tetes/` (A mât au milieu, B dos du a, C toile pleine, D lettres libres), rejeté (lettres construites trop grossières). Sa maquette refaite au propre dans `docs/redesign/logo/maquette-proprietaire/` : Archivo 500, toile et festons au trait, mât dans le dos du a (épais ou fin). Le 10/12, il demande que les têtes du a et du r aient la courbure des festons : aucune police ne l'offre (épaule du r 42 à 62 % plus serrée que la tête du a sur 18 polices mesurées), donc le r est refait avec la tête du a retournée et les festons suivent le même cercle. Essai sur quatre polices (OFL) dans `docs/redesign/logo/maquette-proprietaire/polices/`. **Le 10/12/2026, le propriétaire abandonne complètement la piste Parasol** (trop loin du marché pour y être associée). Les tours parasol restent dans `docs/redesign/logo/` pour mémoire ; l'outillage (`outils/tetes.py` : mesure de la courbure d'une police, têtes retournées) peut resservir. Reprise le 11/12 au matin avec ses nouvelles idées
-- [ ] 8.5 Identité finale et charte
-- [ ] 8.6 Design system en code
-- [ ] 8.7 Parcours et maquettes fil de fer
-- [ ] 8.8 Construction page par page (8.8a à 8.8f)
+- [x] 8.4 Identité : pistes parasol, pousse-pousse, tampon, étiquette abandonnées. Le propriétaire choisit le **harona**, panier tressé vu à plat, avec « ar » sur sa face (24/12/2026), et la direction « le harona qu'on remplit ». Tours précédents dans `docs/redesign/logo/`
+- [x] 8.5 Identité finale dans le code : `public/logo/`, `src/components/logo.tsx`, icônes, image de partage. Reste `scripts/marque-reseaux.mjs` (réseaux sociaux), encore à l'ancienne identité : à faire en 8.10
+- [x] 8.6 Design system en code : jetons (lilas, jaune, noir, blanc et couleurs vives), Archivo en largeurs 100, 80 et 78 %, boutons, contraste testé (`contraste.test.ts`)
+- [x] 8.7 Maquettes de toutes les pages, boutique et administration, validées par le propriétaire le 24/12/2026 : https://claude.ai/artifact/SwCARMN6Ahnowz2J7HmTRM
+- [ ] 8.8 Construction page par page
+  - [x] 8.8a En-tête, menu du téléphone, pied de page
+  - [x] 8.8b Accueil
+  - [ ] Suite : voir « Suite de la phase 8 » dans `PLAN.md`
 - [ ] 8.9 Photos produit Nano Banana 3
 - [ ] 8.10 Recette et mise en ligne
 
@@ -776,3 +781,16 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Réseaux sociaux** : skill `post-reseaux` créé (`.claude/skills/post-reseaux/SKILL.md`, cité dans `CLAUDE.md`) ; semaine du 07/12 préparée (P-011 à P-017, visuels déposés par Claude dans le Drive, liens au Sheet) ; « en 3D » retiré de P-003 et P-004. Le propriétaire doit passer P-011 à P-017 en « Validé ». Détail dans `docs/reseaux-sociaux.md`.
 - `scripts/reseaux/fabriquer.mjs` : planche d'un carrousel d'une seule image (ffmpeg refuse `hstack` à une entrée).
 - `.env.secrets.local` ne se charge pas avec `source` (un `&` non protégé dans `DATABASE_URL`) : lire `ADMIN_EMAIL` et `ADMIN_PASSWORD` par leur clé pour `npm run test:prod`. Ces identifiants ne valent pas pour l'aperçu.
+
+### 25/12/2026 : bases du nouveau site et accueil (8.5, 8.6, 8.8a, 8.8b)
+
+- **Moteur des créations** (`src/lib/creations`, `src/components/creations`) : peint un prénom, un dessin ou un tressage sur un objet. Les prénoms courants ont leur image fabriquée à l'avance (`scripts/creations.mjs`, `public/creations/`) ; le moteur ne se charge que pour un autre prénom. L'établi doit s'appuyer dessus.
+- **Accueil** : neuf sections d'après la maquette. Prix, dates, zones et produits viennent de la base ; un objet qui n'est pas en vente disparaît de la page.
+- **Écarts avec les maquettes, tant que le service n'existe pas** : les haronas composés sont des idées avec la somme des prix, on commence par la tasse ; la commande de groupe ouvre un e-mail ; « Offrir » mène à la section de l'accueil ; « Suivre ma commande » mène au compte. Photos de chat et de chien écartées (auteurs introuvables, crédit obligatoire) : photo de plante à la place.
+- **Gardés bien qu'absents des maquettes** : icône du compte sur ordinateur, inscription à la lettre, bandeau d'annonce.
+- **Corrigé en passant** : à 320 px, la fiche personnalisable débordait de 6 px et le panier aussi (colonne de grille sans `minmax(0, 1fr)`) ; groupe des polices nommé pour les lecteurs d'écran ; contraste du badge de succès.
+- **Vérifié** : lint et types propres, tests unitaires au vert, 170 parcours navigateur au vert (167 au passage complet, les 3 restants corrigés puis relancés avec les fichiers voisins), captures en français à 320, 390, 768, 1024, 1440 et 1920 px, en anglais et en malgache à 390 et 1440 px.
+- **Poids de l'accueil** (téléphone, premier chargement) : 441 ko, dont 228 de JavaScript, 78 d'images, 76 de HTML, 58 de police. En 3G lente, Chrome charge aussi les images des sections suivantes en avance.
+- **Pas mesuré** : temps d'affichage avec `mesure-telephone.mjs`.
+- **À aligner en 8.8e** : l'accueil ajoute 1 jour de fabrication à la date d'exemple, la commande n'en tient pas encore compte.
+- **Malgache à relire** : espaces `home`, `nav` et `footer`.

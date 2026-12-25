@@ -551,7 +551,7 @@ export function BuyBox({
 
       {/* PANNEAU 1 : TEXTE */}
       {activeTool === "text" && options.textMax > 0 && (
-        <div className="grid min-w-0 gap-3.5 rounded-md border bg-card/70 p-3.5">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3.5 rounded-md border bg-card/70 p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label htmlFor={textId} className="display-sm text-base">
               {t("text")} <span className="font-sans text-xs font-normal text-muted-foreground [font-stretch:100%]">({t(`sides.${design.side}`)})</span>
@@ -759,7 +759,7 @@ export function BuyBox({
 
       {/* PANNEAU 2 : IMAGES & DÉTOURAGE */}
       {activeTool === "images" && options.allowImage && (
-        <div className="grid min-w-0 gap-3.5 rounded-md border bg-card/70 p-3.5">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3.5 rounded-md border bg-card/70 p-3.5">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <p className="display-sm text-base">
               {t("image")} <span className="font-sans text-xs font-normal text-muted-foreground [font-stretch:100%]">({t(`sides.${design.side}`)})</span>

@@ -9,11 +9,14 @@ import { CART_ADD_TIMEOUT } from "./helpers";
  *
  * Un dépassement veut dire qu'une page a grossi : regarder ce qui a changé (`node scripts/poids-pages.mjs`) avant de
  * relever un budget. Marge d'environ 10 % au-dessus de l'état mesuré à la fin de la tâche 6.2 (PROGRESS.md).
+ *
+ * Accueil relevé de 371 à 463 ko à la tâche 8.8b (441 mesurés, 5 % de marge) : la page validée montre sept objets dès
+ * le premier écran et neuf sections, au lieu d'une démonstration. Le JavaScript garde son budget.
  */
 const KO = 1024;
 const BUDGETS: { name: string; path: string; cart?: boolean; total: number; js: number }[] = [
-  { name: "accueil", path: "/fr", total: 371 * KO, js: 238 * KO },
-  { name: "accueil en malgache", path: "/mg", total: 371 * KO, js: 238 * KO },
+  { name: "accueil", path: "/fr", total: 463 * KO, js: 238 * KO },
+  { name: "accueil en malgache", path: "/mg", total: 463 * KO, js: 238 * KO },
   { name: "catalogue", path: "/fr/products", total: 476 * KO, js: 235 * KO },
   { name: "fiche produit", path: "/fr/products/casque-studio-one", total: 383 * KO, js: 238 * KO },
   { name: "fiche personnalisable", path: "/fr/products/tasse-en-gres-vato", total: 379 * KO, js: 249 * KO },

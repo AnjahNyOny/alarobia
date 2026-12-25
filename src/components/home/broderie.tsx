@@ -21,7 +21,8 @@ export function Broderie({ titre, texte, bouton, alt, href }: { titre: string; t
           objet={null}
           creation="ecusson"
           alt={alt}
-          sizes={tailles(880, "(min-width: 640px) 720px, 119vw")}
+          // 100vw et non 119 : l'image de 828 px suffit aux téléphones, 42 ko de moins que celle de 1080.
+          sizes={tailles(880, "(min-width: 640px) 720px, 100vw")}
           className="relative left-1/2 w-[118.5cqw] max-w-[45rem] -translate-x-1/2 -rotate-9 lg:absolute lg:top-[-4.2cqw] lg:left-[-4.9cqw] lg:w-[61.1cqw] lg:max-w-none lg:translate-x-0"
         />
       </div>
