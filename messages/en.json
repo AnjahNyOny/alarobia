@@ -192,6 +192,12 @@
       },
       "coque": {
         "alt": "Personalised phone case"
+      },
+      "portecles": {
+        "alt": "Personalised key ring"
+      },
+      "magique": {
+        "alt": "Personalised magic mug"
       }
     },
     "et": "and",
@@ -254,7 +260,7 @@
     },
     "mercredi": {
       "titre": "Wednesday, market day.",
-      "texte": "Alarobia means Wednesday. That day, a new item arrives at the market.",
+      "texte": "Alarobia means Wednesday, the day people go to market with their harona.",
       "bouton": "See what's new"
     },
     "steps": {
@@ -1251,6 +1257,7 @@
       "products": "Products",
       "categories": "Categories",
       "reviews": "Reviews",
+      "wednesday": "This Wednesday",
       "shipping": "Delivery",
       "promotions": "Promo codes",
       "settings": "Settings",
@@ -1453,6 +1460,54 @@
       "editTitle": "Edit “{name}”",
       "newTitle": "New category"
     },
+    "wednesday": {
+      "metaTitle": "This Wednesday",
+      "title": "This Wednesday",
+      "description": "The item featured on the “This Wednesday” page, from Wednesday to the following Tuesday. With no pick for the week, the page shows the latest arrival.",
+      "emptyTitle": "No Wednesday planned",
+      "emptyText": "The “This Wednesday” page shows the latest arrival in stock. Pick an item for a Wednesday.",
+      "colDate": "Wednesday",
+      "colProduct": "Product",
+      "colTitle": "Headline",
+      "colState": "Status",
+      "defaultTitle": "Default headline",
+      "withdrawn": "Withdrawn from the shop: the page does not show it",
+      "soldOut": "Sold out: the page does not show it",
+      "productSoldOut": "{name} (sold out)",
+      "states": {
+        "aVenir": "Upcoming",
+        "enCours": "Current",
+        "passe": "Past"
+      },
+      "edit": "Edit {date}",
+      "delete": "Delete {date}",
+      "confirmTitle": "Delete the pick for {date}?",
+      "confirmDescription": "The product stays in the shop, it only leaves the “This Wednesday” page.",
+      "editTitle": "Edit {date}",
+      "newTitle": "New Wednesday",
+      "created": "Wednesday added.",
+      "updated": "Wednesday updated.",
+      "deleted": "Wednesday deleted.",
+      "form": {
+        "date": "Date",
+        "dateHint": "A Wednesday. The pick stays online until the following Tuesday.",
+        "product": "Product",
+        "productHint": "Only products visible in the shop are listed.",
+        "productNone": "Choose a product",
+        "title": "Headline (French)",
+        "titleHint": "Shown in large type, {max} characters at most. Used when a translation is missing.",
+        "titleEn": "Headline in English",
+        "titleMg": "Headline in Malagasy",
+        "save": "Save",
+        "create": "Add this Wednesday"
+      },
+      "errors": {
+        "notWednesday": "This date is not a Wednesday.",
+        "dateTaken": "An item is already picked for this Wednesday.",
+        "productRequired": "Choose a product visible in the shop.",
+        "notFound": "This pick no longer exists."
+      }
+    },
     "promotions": {
       "metaTitle": "Promo codes",
       "title": "Promo codes",
@@ -1607,6 +1662,84 @@
         "en": "English",
         "mg": "Malagasy"
       }
+    }
+  },
+  "boutique": {
+    "titre": "What shall we personalise?",
+    "prenom": "A first name, to see",
+    "filtres": "Filter the items",
+    "tout": "All",
+    "groupes": {
+      "porter": "To wear",
+      "maison": "For the home",
+      "bebe": "Baby",
+      "petits": "Small things"
+    },
+    "avecCreation": "with your design",
+    "occasions": "For an occasion",
+    "occasion": {
+      "naissance": "New baby",
+      "mariage": "Wedding",
+      "equipe": "Team",
+      "anniversaire": "Birthday"
+    },
+    "reste": "And the rest of the market",
+    "toutVoir": "See the whole market"
+  },
+  "fiche": {
+    "achat": {
+      "ajouter": "Put in my harona, {prix}"
+    },
+    "chezVous": "At your door around {jour}",
+    "livraison": "Delivery {prix}",
+    "offerte": "Free delivery",
+    "ou": "Where?",
+    "tasse": {
+      "titre": "With their name on a mug?",
+      "texte": "Both travel in the same harona.",
+      "bouton": "Personalise the mug",
+      "alt": "White mug with the name Dada written in red, from bottom to top"
+    }
+  },
+  "gifts": {
+    "metaTitle": "Gifts",
+    "metaDescription": "Ideas for haronas to give, with their name on them: pick one, write the name and personalise each item. Delivered anywhere in Madagascar.",
+    "titre": "A full harona, with their name on it.",
+    "texte": "Ideas for haronas, to put together item by item. Change the name and the designs, everything stays editable.",
+    "rangee": "Ideas for haronas to give",
+    "boutique": "See all products",
+    "accueil": "Put together a harona to give",
+    "nom": {
+      "titre": "With their name",
+      "champ": "The name on the harona",
+      "ecrire": "Write a name",
+      "objets": "The items in this harona",
+      "personnaliser": "Personalise",
+      "total": "In all",
+      "conseil": "Personalise them one after the other: everything goes in the same parcel."
+    },
+    "livraison": {
+      "titre": "Delivered to them, not to you",
+      "texte": "Far away? Order from wherever you are, we deliver to the door of the people you miss, anywhere on the island. The driver calls before coming.",
+      "lien": "See delivery times and prices"
+    }
+  },
+  "wednesday": {
+    "metaTitle": "This Wednesday",
+    "metaDescription": "The item we are featuring at the Alarobia market, and the earlier ones. Delivered anywhere in Madagascar.",
+    "phrase": "This Wednesday, at the market.",
+    "nouveautes": "New at the market.",
+    "avecCreation": "with your design",
+    "prenom": "Put a name on it",
+    "voir": "See the item",
+    "toutes": "See everything new",
+    "vide": "Nothing on the stall for now. Leave us your email below to know when there is something new.",
+    "avant": "Past Wednesdays",
+    "lettre": {
+      "titre": "Let me know what's new",
+      "champ": "Your email",
+      "bouton": "Sign me up",
+      "texte": "An email when there is something new at the market. Unsubscribe at any time."
     }
   }
 }

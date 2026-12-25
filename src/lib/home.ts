@@ -1,7 +1,7 @@
 import { prixBroderieCents } from "./creations/broderie";
 import { CREATIONS, type CleCreation, type Creation } from "./creations/creations";
 import type { ColorisHarona } from "./creations/harona";
-import { OBJETS, type CleObjet } from "./creations/objets";
+import { OBJETS, type CleObjet, type Objet } from "./creations/objets";
 import { customizerOptions } from "./customization";
 import { estimateDelivery, type DeliveryDelay } from "./shipping";
 
@@ -22,6 +22,16 @@ export type ProduitPersonnalisable = {
   customSurchargeCents: number;
 };
 
+/** Le mug magique a le gabarit de la tasse : c'est la couleur proposée qui les distingue. */
+const estNoir = (p: ProduitPersonnalisable) => {
+  const couleurs = customizerOptions(p)?.colors ?? [];
+  return couleurs.includes("charbon") && !couleurs.includes("blanc");
+};
+export const correspond = (p: ProduitPersonnalisable, cle: CleObjet) => {
+  const objet: Objet = OBJETS[cle];
+  return p.customTemplate === objet.modele && (objet.modele !== "mug" || estNoir(p) === Boolean(objet.noir));
+};
+
 const accepteLeBlanc = (p: ProduitPersonnalisable) => customizerOptions(p)?.colors.includes("blanc") ?? false;
 
 /** Le meilleur produit d'abord : blanc comme sur les photos, mis en avant, le moins cher, puis le plus ancien. */
@@ -36,7 +46,7 @@ const parPreference = (a: ProduitPersonnalisable, b: ProduitPersonnalisable) =>
 export function produitsParObjet<P extends ProduitPersonnalisable>(produits: readonly P[]): Partial<Record<CleObjet, P>> {
   const tries = produits.filter((p) => p.stock > 0).sort(parPreference);
   const cles = Object.keys(OBJETS) as CleObjet[];
-  return Object.fromEntries(cles.flatMap((cle) => tries.filter((p) => p.customTemplate === OBJETS[cle].modele).slice(0, 1).map((p) => [cle, p])));
+  return Object.fromEntries(cles.flatMap((cle) => tries.filter((p) => correspond(p, cle)).slice(0, 1).map((p) => [cle, p])));
 }
 
 /** Prix d'une création sur une face : l'objet, plus la broderie si elle est brodée, l'impression sinon. */

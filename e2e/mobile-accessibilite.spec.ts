@@ -22,6 +22,9 @@ test("boutique sur téléphone : écrans principaux et menu ouvert", async ({ pa
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   await page.goto("/fr/products");
+  await check(page, "catalogue, vitrine");
+
+  await page.goto("/fr/products?sort=newest");
   await page.getByText("Filtrer", { exact: true }).click();
   await expect(page.getByRole("button", { name: "Appliquer" })).toBeVisible();
   await check(page, "catalogue, filtres dépliés");

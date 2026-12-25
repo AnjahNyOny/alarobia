@@ -23,7 +23,8 @@ async function fillAddress(page: Page, email: string) {
 test("boutique sans session : chaque page au repos", async ({ page }) => {
   const pages: [string, string][] = [
     ["accueil", "/fr"],
-    ["catalogue", "/fr/products"],
+    ["catalogue, vitrine", "/fr/products"],
+    ["catalogue, liste", "/fr/products?sort=newest"],
     ["recherche avec résultats", "/fr/products?q=tasse"],
     ["recherche sans résultat", "/fr/products?q=zzzzintrouvable"],
     ["rayon", "/fr/products?category=cuisine"],

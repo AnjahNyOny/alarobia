@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-const FONDS = { orange: "bg-orange", lilas: "bg-lilas", rose: "bg-rose", bleu: "bg-bleu text-white" };
+const FONDS = { orange: "bg-orange", lilas: "bg-lilas", rose: "bg-rose", jaune: "bg-jaune", bleu: "bg-bleu text-white" };
 
 /**
  * Haut de page en couleur : la section remonte sous l'en-tête, qui prend ses couleurs (globals.css, `data-entete`).
