@@ -17,7 +17,8 @@ test("toutes les pages du back-office s'affichent", async ({ page }) => {
     ["/admin/products/new", "Nouveau produit"],
     ["/admin/categories", "Rayons"],
     ["/admin/customers", "Clients"],
-    ["/admin/newsletter", "Lettre d'information"],
+    ["/admin/newsletter", "Lettre"],
+    ["/admin/wednesday", "Ce mercredi"],
     ["/admin/shipping", "Livraison"],
     ["/admin/promotions", "Codes promo"],
     ["/admin/reviews", "Avis"],
@@ -168,7 +169,7 @@ test("codes promo : majuscules pendant la saisie, exemple calculé, création", 
   await expect(page.getByText("Code TEST-E2E créé.")).toBeVisible();
   await expect(code).toHaveValue("");
 
-  const ligne = page.getByRole("listitem").filter({ hasText: "TEST-E2E" });
+  const ligne = page.getByRole("main").getByRole("listitem").filter({ hasText: "TEST-E2E" });
   await expect(ligne).toContainText("Utilisé 0 fois sur 5");
   await page.getByRole("button", { name: "Supprimer TEST-E2E" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Supprimer" }).click();
@@ -195,16 +196,16 @@ test("lettre d'information : une inscription du pied de page se retrouve dans le
   await expect(footer.getByRole("status")).toHaveText("Vérifiez votre boîte : un e-mail de confirmation vient de partir. S'il n'arrive pas, regardez dans vos indésirables.");
 
   await page.goto("/admin/newsletter");
-  await expect(page.getByRole("heading", { level: 1, name: "Lettre d'information" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Lettre" })).toBeVisible();
   await expect(page.getByText(/^\d+ adresses? confirmées? sur \d+\./)).toBeVisible();
-  const row = page.getByRole("row", { name: new RegExp(email) });
+  const row = page.getByRole("main").getByRole("listitem").filter({ hasText: email });
   await expect(row).toBeVisible();
   // Pas encore confirmée : la confirmation se fait par le lien de l'e-mail (lettre.spec.ts).
-  await expect(row.getByRole("cell").nth(2)).toHaveText("non");
+  await expect(row).toContainText("Pas confirmée");
   // accessibilite.spec.ts contrôle la page vide (le seed n'inscrit personne) ; ici, avec une ligne et son bouton.
   await expectAccessible(page, "admin lettre d'information, avec une adresse");
 
-  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Télécharger (CSV)" }).click()]);
+  const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("link", { name: "Télécharger la liste" }).click()]);
   expect(download.suggestedFilename()).toMatch(/^lettre-inscrits-\d{4}-\d{2}-\d{2}\.csv$/);
   const csv = await readFile(await download.path(), "utf8");
   const lines = csv.split("\r\n");
@@ -222,7 +223,7 @@ test("lettre d'information : une inscription du pied de page se retrouve dans le
   // Demande de désinscription : on peut renoncer, puis on confirme.
   await row.getByRole("button", { name: `Retirer ${email}` }).click();
   const dialog = page.getByRole("dialog", { name: `Retirer ${email} de la lettre ?` });
-  await dialog.getByRole("button", { name: "Annuler" }).click();
+  await dialog.getByRole("button", { name: "Garder" }).click();
   await expect(dialog).toBeHidden();
   await expect(row).toBeVisible();
   await row.getByRole("button", { name: `Retirer ${email}` }).click();

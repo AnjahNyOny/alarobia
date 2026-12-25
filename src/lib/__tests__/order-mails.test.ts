@@ -345,13 +345,14 @@ describe("statusMail (client)", () => {
     expect(mail.html).not.toContain("<script>");
   });
 
-  it("annulée : phrase de remboursement seulement si le paiement Mobile Money avait été confirmé", () => {
+  it("annulée : phrase de remboursement seulement si l’argent était arrivé", () => {
     const refund = "Vous aviez payé 27 000 Ar par MVola : nous vous remboursons.";
     const cancel = (method: string, from: string) => flat(statusMail(order({ status: "CANCELLED", paymentMethod: method }), { from, to: "CANCELLED" }, settings(), ctx)!.text);
     expect(cancel("MVOLA", "PAID")).toContain(refund);
     expect(cancel("MVOLA", "SHIPPED")).toContain(refund);
     expect(cancel("MVOLA", "PENDING")).not.toContain("rembours");
-    expect(cancel("COD", "DELIVERED")).not.toContain("rembours");
+    expect(cancel("COD", "SHIPPED")).not.toContain("rembours");
+    expect(cancel("COD", "DELIVERED")).toContain("Vous aviez payé 27 000 Ar au livreur : nous vous remboursons.");
     expect(cancel("COD", "PENDING")).toContain("La commande AL-TEST1 est annulée.");
   });
 

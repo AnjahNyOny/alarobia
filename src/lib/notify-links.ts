@@ -23,6 +23,7 @@ export type NotifyOrder = {
   paymentMethod: string;
   paymentReference: string | null;
   paidAt: Date | null;
+  readyAt: Date | null;
   totalCents: number;
   trackingNumber: string | null;
 };
@@ -62,11 +63,12 @@ export function notifyLocale(order: Pick<NotifyOrder, "locale">): Locale {
 function messageKey(order: NotifyOrder) {
   switch (order.status) {
     case "PENDING": {
+      if (order.readyAt && !isMobileMoney(order.paymentMethod)) return "ready";
       const state = paymentState(order);
       return state === "awaiting" ? "awaiting" : state === "declared" ? "declared" : "cod";
     }
     case "PAID":
-      return "paid";
+      return order.readyAt ? "ready" : "paid";
     case "SHIPPED":
       return "shipped";
     case "DELIVERED":
@@ -83,10 +85,10 @@ function messageKey(order: NotifyOrder) {
 /**
  * Message au client, dans la langue de la commande, suivi du lien absolu vers sa commande sur sa propre ligne ; null
  * pour un statut inconnu. Les montants sont écrits avec des espaces ordinaires : Intl met des espaces insécables, hors
- * de l'alphabet GSM.
+ * de l'alphabet GSM. `introuvable` : l'argent n'est pas sur le téléphone du vendeur, on demande de vérifier la référence.
  */
-export function customerMessage(order: NotifyOrder, ctx: NotifyContext): string | null {
-  const key = messageKey(order);
+export function customerMessage(order: NotifyOrder, ctx: NotifyContext, { introuvable = false } = {}): string | null {
+  const key = introuvable ? "notReceived" : messageKey(order);
   if (!key) return null;
   const locale = notifyLocale(order);
   const t = ctx.translate(locale);
@@ -97,7 +99,9 @@ export function customerMessage(order: NotifyOrder, ctx: NotifyContext): string 
     operator: isMobileMoney(order.paymentMethod) ? OPERATOR_NAME[order.paymentMethod] : "",
     tracking,
     hasTracking: tracking ? "yes" : "no",
-    // Expédiée et pas encore payée : à régler en espèces au livreur, comme le dit l'e-mail d'expédition.
+    // Annulée après un paiement arrivé : l'argent est rendu.
+    refund: order.paidAt ? "yes" : "no",
+    // Prête ou expédiée, et pas encore payée : à régler en espèces au livreur, comme le dit l'e-mail d'expédition.
     cod: !isMobileMoney(order.paymentMethod) && !order.paidAt ? "yes" : "no",
   });
   return `${text}\n${ctx.base}/${locale}/order/${order.id}`;

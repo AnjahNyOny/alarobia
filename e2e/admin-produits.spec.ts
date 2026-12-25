@@ -174,16 +174,16 @@ test("rendre un produit personnalisable : validation, puis options proposées su
   check();
 });
 
-test("une catégorie reçoit un nom anglais, visible dans la navigation en anglais", async ({ page }) => {
+test("un rayon reçoit un nom anglais, visible dans la navigation en anglais", async ({ page }) => {
   const check = watchErrors(page);
   await page.goto("/admin/categories");
   await page.getByRole("link", { name: "Modifier Soin" }).click();
   await expect(page.getByRole("heading", { name: "Modifier « Soin »" })).toBeVisible();
   const english = page.getByRole("tab", { name: /English/ });
   await english.click();
-  await page.getByLabel("Nom (anglais)").fill("Body care");
+  await page.getByLabel("Nom en anglais").fill("Body care");
   await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByText("Catégorie modifiée.")).toBeVisible();
+  await expect(page.getByText("Rayon modifié.")).toBeVisible();
 
   await page.goto("/en/products");
   await expect(page.getByRole("navigation", { name: "Choose an aisle" }).getByRole("link", { name: "Body care" })).toBeVisible();

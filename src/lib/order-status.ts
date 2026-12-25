@@ -1,16 +1,18 @@
+import type { Prisma } from "@prisma/client";
+import { etatVendeur, seFabrique } from "./a-fabriquer";
 import type { OrderStatus } from "./constants";
 import type { Db, Tx } from "./db";
 import { isMobileMoney } from "./payment";
 import { addBusinessDays, businessDaysBetween, madagascarTime } from "./shipping";
 import { releaseStock } from "./stock";
 
-const VOID: string[] = ["CANCELLED", "REFUNDED"];
+/** Closes : leur stock est déjà rendu, elles ne passent plus que de l'une à l'autre. */
+const CLOSES: string[] = ["CANCELLED", "REFUNDED"];
+/** Parties de l'atelier : tout ce qui se fabrique l'a été. */
+const PARTIES: string[] = ["SHIPPED", "DELIVERED"];
+const RANG: Record<string, number> = { PENDING: 0, PAID: 1, SHIPPED: 2, DELIVERED: 3 };
 
-/** Commande annulée ou remboursée : son stock est déjà remis en vente, elle ne peut plus que passer de l'un à l'autre. */
-export function isClosed(status: string) {
-  return VOID.includes(status);
-}
-
+type Article = { id: string; makeBy: Date | null; productId: string | null; variantId: string | null; quantity: number; customization: string | null; madeAt: Date | null };
 type OrderSnapshot = {
   id: string;
   status: string;
@@ -19,91 +21,134 @@ type OrderSnapshot = {
   createdAt: Date;
   paymentDeclaredAt: Date | null;
   estimatedDelivery: Date | null;
-  items: { id: string; makeBy: Date | null; productId: string | null; variantId: string | null; quantity: number }[];
+  items: Article[];
 };
 
+/** L'objet porte déjà le nom ou le dessin de quelqu'un : il ne se revend pas, son stock n'est pas rendu. */
+const nominatif = (status: string, item: Pick<Article, "customization" | "madeAt">) => seFabrique(item) && (item.madeAt !== null || PARTIES.includes(status));
+
+/** Ce qui retourne en stock si la commande est annulée maintenant. */
+export function repriseDuStock(status: string, items: readonly Pick<Article, "customization" | "madeAt">[]): "tout" | "partie" | "rien" {
+  const gardes = items.filter((i) => nominatif(status, i)).length;
+  return gardes === 0 ? "tout" : gardes < items.length ? "partie" : "rien";
+}
+
 /**
- * Jours ouvrés dont la fabrication est repoussée : elle commence quand l'argent arrive, pas à la commande. On compte
- * jusqu'au jour où le client a indiqué sa référence s'il l'a fait : le temps que le vendeur vérifie n'est pas à sa charge.
+ * Jours ouvrés dont le paiement a repoussé la fabrication : elle commence quand l'argent arrive, pas à la commande. On
+ * compte jusqu'au jour où le client a indiqué sa référence s'il l'a fait : le temps que le vendeur vérifie n'est pas à sa charge.
  */
-function retardDePaiement(order: OrderSnapshot, now: Date): number {
-  if (!isMobileMoney(order.paymentMethod) || order.status !== "PENDING") return 0;
-  return businessDaysBetween(madagascarTime(order.createdAt), madagascarTime(order.paymentDeclaredAt ?? now));
+function retardDePaiement(order: OrderSnapshot, paye: Date): number {
+  return isMobileMoney(order.paymentMethod) ? businessDaysBetween(madagascarTime(order.createdAt), madagascarTime(order.paymentDeclaredAt ?? paye)) : 0;
+}
+
+/** `jours` négatif : l'inverse d'`addBusinessDays`. */
+function decaler(date: Date, jours: number): Date {
+  if (jours >= 0) return addBusinessDays(date, jours);
+  const d = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  for (let reste = -jours; reste > 0; ) {
+    d.setDate(d.getDate() - 1);
+    if (d.getDay() !== 0) reste--;
+  }
+  return d;
 }
 
 /**
  * Change le statut d'une commande, dans sa transaction. `order` est l'instantané lu avant : l'écriture est
  * conditionnée à ce statut, donc deux envois simultanés (double clic, deux onglets) ne passent pas tous les deux.
- * `false` : le statut a changé entre-temps, rien n'est modifié et l'appelant demande de recharger la page.
+ * `false` : le statut a changé entre-temps, rien n'est modifié.
  */
-export async function transitionOrder(
-  tx: Tx,
-  order: OrderSnapshot,
-  next: { status: OrderStatus; trackingNumber: string | null },
-): Promise<boolean> {
-  // Date d'encaissement : au passage à « payée », ou à la remise du colis pour un paiement à la livraison.
-  const collected = next.status === "PAID" || (next.status === "DELIVERED" && !isMobileMoney(order.paymentMethod));
+export async function transitionOrder(tx: Tx, order: OrderSnapshot, next: { status: OrderStatus; trackingNumber: string | null }): Promise<boolean> {
   const now = new Date();
+  const mobile = isMobileMoney(order.paymentMethod);
   const changed = next.status !== order.status;
-  const retard = next.status === "PAID" ? retardDePaiement(order, now) : 0;
-  const { count } = await tx.order.updateMany({
-    where: { id: order.id, status: order.status },
-    data: {
-      status: next.status,
-      trackingNumber: next.trackingNumber,
-      ...(collected && !order.paidAt && { paidAt: now }),
-      ...(changed && next.status === "SHIPPED" && { shippedAt: now }),
-      ...(changed && next.status === "DELIVERED" && { deliveredAt: now }),
-      ...(retard > 0 && order.estimatedDelivery && { estimatedDelivery: addBusinessDays(order.estimatedDelivery, retard) }),
-    },
-  });
+  const recul = RANG[next.status] < RANG[order.status];
+  const data: Prisma.OrderUpdateManyMutationInput = { status: next.status, trackingNumber: next.trackingNumber };
+  let jours = 0;
+  if (recul) {
+    // Les dates des étapes défaites s'effacent ; l'argent remis au livreur n'est reçu qu'à la livraison.
+    if (order.status === "DELIVERED") data.deliveredAt = null;
+    if (RANG[next.status] < RANG.SHIPPED) data.shippedAt = null;
+    if (next.status === "PENDING" || (order.status === "DELIVERED" && !mobile)) data.paidAt = null;
+    // La date promise reprend sa place : sans cela, une seconde confirmation la repousserait deux fois.
+    if (order.status === "PAID" && order.paidAt) jours = -retardDePaiement(order, order.paidAt);
+  } else if (changed) {
+    if ((next.status === "PAID" || (next.status === "DELIVERED" && !mobile)) && !order.paidAt) data.paidAt = now;
+    if (next.status === "SHIPPED") data.shippedAt = now;
+    if (next.status === "DELIVERED") data.deliveredAt = now;
+    if (next.status === "PAID" && order.status === "PENDING") jours = retardDePaiement(order, now);
+  }
+  if (jours !== 0 && order.estimatedDelivery) data.estimatedDelivery = decaler(order.estimatedDelivery, jours);
+  const { count } = await tx.order.updateMany({ where: { id: order.id, status: order.status }, data });
   if (count === 0) return false;
-  if (retard > 0)
-    for (const item of order.items) if (item.makeBy) await tx.orderItem.update({ where: { id: item.id }, data: { makeBy: addBusinessDays(item.makeBy, retard) } });
-  // Annulation ou remboursement : les articles retournent en stock, une seule fois.
-  if (!VOID.includes(order.status) && VOID.includes(next.status)) {
-    const lines = order.items.flatMap((i) => (i.productId ? [{ productId: i.productId, variantId: i.variantId, quantity: i.quantity }] : []));
-    await releaseStock(tx, lines);
+  if (jours !== 0) for (const { id, makeBy } of order.items) if (makeBy) await tx.orderItem.update({ where: { id }, data: { makeBy: decaler(makeBy, jours) } });
+  // Annulation : le stock est rendu une seule fois, en entrant dans les commandes closes.
+  if (!CLOSES.includes(order.status) && CLOSES.includes(next.status)) {
+    const rendus = order.items.filter((i) => !nominatif(order.status, i));
+    await releaseStock(tx, rendus.flatMap(({ productId, variantId, quantity }) => (productId ? [{ productId, variantId, quantity }] : [])));
   }
   return true;
 }
 
-/** Issue d'un changement de statut ; l'action serveur en fait un message. */
-export type StatusChange = "ok" | "notFound" | "closed" | "delivered" | "changed";
+type Lue = Prisma.OrderGetPayload<{ include: { items: true } }>;
+type Regle = {
+  de: readonly string[];
+  vers: OrderStatus | ((o: Lue) => OrderStatus);
+  /** Autre condition que le statut ; `false` : la page affichée n'est plus à jour. */
+  si?: (o: Lue) => true | Exclude<Issue, "ok">;
+  /** Retour en arrière : le client n'est pas prévenu. */
+  silencieux?: true;
+};
+
+/** Ce que le vendeur peut faire d'une commande : cinq pas en avant, le retour d'un colis, et de quoi revenir sur un clic de trop. */
+const GESTES = {
+  payer: { de: ["PENDING"], vers: "PAID", si: (o) => isMobileMoney(o.paymentMethod) || "changed" },
+  envoyer: {
+    de: ["PENDING", "PAID"],
+    vers: "SHIPPED",
+    si: (o) => {
+      const etat = etatVendeur(o);
+      return etat === "emballer" || (etat === "fabriquer" ? "notReady" : "changed");
+    },
+  },
+  livrer: { de: ["SHIPPED"], vers: "DELIVERED" },
+  annuler: { de: ["PENDING", "PAID"], vers: "CANCELLED" },
+  retour: { de: ["SHIPPED", "DELIVERED"], vers: "CANCELLED" },
+  // Seulement si l'argent était arrivé : l'e-mail et le suivi annoncent une somme rendue.
+  rembourser: { de: ["CANCELLED"], vers: "REFUNDED", si: (o) => o.paidAt !== null || "changed" },
+  pasPayee: { de: ["PAID"], vers: "PENDING", si: (o) => (o.readyAt === null && o.items.every((i) => i.madeAt === null)) || "started", silencieux: true },
+  pasPartie: { de: ["SHIPPED"], vers: (o) => (isMobileMoney(o.paymentMethod) ? "PAID" : "PENDING"), silencieux: true },
+  pasLivree: { de: ["DELIVERED"], vers: "SHIPPED", silencieux: true },
+  pasRemboursee: { de: ["REFUNDED"], vers: "CANCELLED", silencieux: true },
+} satisfies Record<string, Regle>;
+export type Geste = keyof typeof GESTES;
+
+/** Issue d'un geste ; l'action serveur en fait un message. `changed` : la commande n'est plus où la page l'affichait. */
+export type Issue = "ok" | "notFound" | "changed" | "notReady" | "started";
 
 /**
- * Relit la commande et change son statut (liste « Statut » du back-office). Une commande close ne peut que passer
- * d'annulée à remboursée ou l'inverse ; avec `openOnly` (bouton « Annuler la commande »), elle est refusée dans tous les
- * les cas, et une commande livrée aussi : le colis ne revient pas forcément, son stock ne doit pas être remis en vente.
- * `trackingNumber` absent : le numéro de suivi enregistré est gardé.
- * `onStatusChanged` est appelé avec l'ancien statut, une fois la transaction validée, seulement si le statut a
- * réellement changé : l'action serveur y branche l'e-mail au client (un numéro de suivi ajouté seul n'en envoie pas).
+ * Fait un geste sur une commande. `prevenir` reçoit l'ancien et le nouveau statut, une fois la transaction validée et
+ * seulement pour un pas en avant : l'action serveur y branche l'e-mail au client.
  */
-export async function changeOrderStatus(
+export async function avancer(
   db: Db,
   id: string,
-  next: { status: OrderStatus; trackingNumber?: string | null },
-  { openOnly = false, onStatusChanged }: StatusOptions = {},
-): Promise<StatusChange> {
-  const order = await db.order.findUnique({ where: { id }, include: { items: true } });
-  if (!order) return "notFound";
-  if (isClosed(order.status) && (openOnly || !isClosed(next.status))) return "closed";
-  if (openOnly && order.status === "DELIVERED") return "delivered";
-  const trackingNumber = next.trackingNumber === undefined ? order.trackingNumber : next.trackingNumber;
-  const changed = await db.$transaction((tx) => transitionOrder(tx, order, { status: next.status, trackingNumber }));
-  if (!changed) return "changed";
-  if (order.status !== next.status) onStatusChanged?.(order.status);
+  geste: Geste,
+  { trackingNumber, prevenir }: { trackingNumber?: string | null; prevenir?: (from: string, to: OrderStatus) => void } = {},
+): Promise<Issue> {
+  const regle: Regle = GESTES[geste];
+  const fait = await db.$transaction(async (tx) => {
+    // La ligne d'abord : un objet coché ou un autre clic au même moment attend, et ce qu'on lit ensuite ne bouge plus.
+    const { count } = await tx.order.updateMany({ where: { id }, data: { updatedAt: new Date() } });
+    if (count === 0) return "notFound" as const;
+    const order = await tx.order.findUniqueOrThrow({ where: { id }, include: { items: true } });
+    if (!regle.de.includes(order.status)) return "changed" as const;
+    const permis = regle.si?.(order) ?? true;
+    if (permis !== true) return permis;
+    const status = typeof regle.vers === "function" ? regle.vers(order) : regle.vers;
+    const ecrit = await transitionOrder(tx, order, { status, trackingNumber: trackingNumber === undefined ? order.trackingNumber : trackingNumber });
+    return ecrit ? { from: order.status, to: status } : ("changed" as const);
+  });
+  if (typeof fait === "string") return fait;
+  if (!regle.silencieux) prevenir?.(fait.from, fait.to);
   return "ok";
-}
-
-type StatusOptions = { openOnly?: boolean; onStatusChanged?: (from: string) => void };
-
-/** Le bouton « Annuler la commande » s'affiche : commande ni close ni livrée (décision du propriétaire, 25/11/2026). */
-export function canCancel(status: string) {
-  return !isClosed(status) && status !== "DELIVERED";
-}
-
-/** Bouton « Annuler la commande » : commande ni close ni livrée. La liste « Statut » reste le recours pour un cas à part. */
-export function cancelOrder(db: Db, id: string, { onStatusChanged }: Pick<StatusOptions, "onStatusChanged"> = {}) {
-  return changeOrderStatus(db, id, { status: "CANCELLED" }, { openOnly: true, onStatusChanged });
 }

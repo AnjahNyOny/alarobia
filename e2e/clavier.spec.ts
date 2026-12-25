@@ -391,7 +391,7 @@ test("back-office au clavier : barre latérale, onglets de langue, enregistremen
   // Paiement reçu sur une commande Mobile Money en attente. On vise une ligne dont le paiement est à confirmer :
   // la première commande en attente peut être celle, payable à la livraison, d'un parcours d'achat lancé avant.
   await page.goto("/fr/admin/orders?status=PENDING");
-  const order = page.getByRole("main").getByRole("row").filter({ hasText: /Pas encore payé|Référence à vérifier/ }).first().getByRole("link", { name: /^AL-/ });
+  const order = page.getByRole("main").getByRole("row").filter({ hasText: /Pas encore payée|Paiement à vérifier/ }).first().getByRole("link");
   await tabTo(page, order, { step: "liste des commandes", max: 80 });
   await page.keyboard.press("Enter");
   await page.waitForURL(/\/fr\/admin\/orders\/c/);

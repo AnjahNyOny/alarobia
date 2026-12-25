@@ -112,7 +112,7 @@ export default async function NewsletterPage({ searchParams }: { searchParams: P
                 <p className="hidden tabular-nums lg:block">{formatJour(s.createdAt, locale)}</p>
                 <p className={s.confirmedAt ? "col-start-1 text-base lg:col-start-auto lg:text-[1.0625rem]" : "col-start-1 text-base text-muted-foreground lg:col-start-auto lg:text-[1.0625rem]"}>{s.confirmedAt ? t("confirmed") : t("notConfirmed")}</p>
                 <div className="col-start-2 row-span-2 row-start-1 justify-self-end lg:col-start-auto lg:row-span-1 lg:row-start-auto">
-                  <Supprimer action={removeNewsletterSubscriber.bind(null, s.id)} titre={t("confirmTitle", { email: s.email })} description={t("confirmDescription")} label={t("removeAddress", { email: s.email })}>
+                  <Supprimer action={removeNewsletterSubscriber.bind(null, s.id)} titre={t("confirmTitle", { email: s.email })} description={t("confirmDescription")} label={t("removeAddress", { email: s.email })} confirmLabel={t("remove")}>
                     {t("remove")}
                   </Supprimer>
                 </div>

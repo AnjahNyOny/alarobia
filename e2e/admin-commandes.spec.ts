@@ -67,23 +67,25 @@ test("le vendeur repère la commande à imprimer, puis y lit tout ce qu'il faut 
   await row.getByRole("link", { name: "Anjah Rakoto" }).click();
   await page.waitForURL(/\/admin\/orders\/c/);
   orderPath = new URL(page.url()).pathname;
-  orderNumber = ((await page.getByRole("heading", { level: 1 }).textContent()) ?? "").replace("Commande ", "").trim();
+  await expect(page.getByRole("heading", { level: 1, name: "Anjah Rakoto" })).toBeVisible();
+  orderNumber = (await page.locator("header").getByText(/^Commande AL-/).textContent())?.match(/AL-\d+/)?.[0] ?? "";
   expect(orderNumber).toMatch(/^AL-\d{6}$/);
 
   const custom = page.locator("li[data-customized]");
   await expect(custom).toHaveCount(1);
   await expect(custom.getByRole("img", { name: "Aperçu de l'objet personnalisé : Tasse, Devant" })).toBeVisible();
-  // Le texte exact, l'écriture, la technique, la surface et la photo, sur la face où ils vont.
-  await expect(custom.getByText("Tasse", { exact: true })).toBeVisible();
-  await expect(custom.getByText("8 × 8 cm")).toBeVisible();
+  // En bref : le texte exact, l'écriture, la technique et la surface. En détail : la photo, sur la face où elle va.
+  await expect(custom.locator("[data-print-text]")).toHaveText("Anjah");
+  await expect(custom.getByText("Impression, 8 × 8 cm")).toBeVisible();
+  await custom.getByText("Détails pour l'atelier").click();
   const face = custom.getByRole("region", { name: "Devant" });
-  await expect(face.locator("[data-print-text]")).toHaveText("Anjah");
+  await expect(face.getByText("Anjah", { exact: true })).toBeVisible();
   await expect(face.getByText("Impression", { exact: true })).toBeVisible();
   await expect(face.getByText(/^Photo 1, /)).toBeVisible();
   await expect(custom.getByRole("region")).toHaveCount(1);
 
-  const print = custom.getByRole("link", { name: "Fichier d'impression" });
-  const image = custom.getByRole("link", { name: "Image du client" });
+  const print = custom.getByRole("link", { name: "Fichier d’impression" });
+  const image = custom.getByRole("link", { name: "Photo d’Anjah" });
   await expect(print).toHaveAttribute("download", "");
   printUrl = (await print.getAttribute("href")) ?? "";
   imageUrl = (await image.getAttribute("href")) ?? "";
@@ -135,7 +137,7 @@ test("le vendeur ne peut demander que les fichiers de cet article de cette comma
   await openOrder(page);
   const [, , , orderId, , itemId] = printUrl.split("/").slice(1);
   // Autre nature de fichier, article d'une autre commande, commande inexistante, chemin forgé : 404.
-  const plainId = await page.locator("ul > li:not([data-customized])").first().getAttribute("data-item");
+  const plainId = await page.locator("li[data-item]:not([data-customized])").first().getAttribute("data-item");
   for (const url of [
     `/api/admin/orders/${orderId}/items/${itemId}/preview`,
     `/api/admin/orders/inexistante/items/${itemId}/print`,
@@ -156,7 +158,8 @@ test("un article ordinaire, de cette commande ou d'une autre, n'a aucun bloc de 
   const plain = items.and(page.locator(":not([data-customized])"));
   await expect(plain).toHaveCount(1);
   await expect(plain.getByText("Surface imprimable")).toHaveCount(0);
-  await expect(plain.getByRole("link", { name: /Fichier d'impression|Image du client/ })).toHaveCount(0);
+  await expect(plain.getByRole("link", { name: /^(Fichier|Photo) d/ })).toHaveCount(0);
+  await expect(plain.getByRole("button")).toHaveCount(0);
   await expect(page.getByText("Surface imprimable")).toHaveCount(1);
 
   // Commande de démonstration, sans personnalisation.
@@ -169,21 +172,58 @@ test("un article ordinaire, de cette commande ou d'une autre, n'a aucun bloc de 
   check();
 });
 
+test("de « À fabriquer » à « Livrée » : cocher, valider, remettre au livreur, revenir sur un clic de trop", async ({ page }) => {
+  const check = watchErrors(page);
+  await openOrder(page);
+  const etat = page.locator("#commande-etat");
+  const valider = page.getByRole("button", { name: "Valider la commande", exact: true });
+  await expect(etat).toHaveText("À fabriquer");
+  await expect(valider).toBeDisabled();
+  await page.getByRole("button", { name: /^C'est fait/ }).click();
+  await expect(etat).toHaveText("À valider");
+  await valider.click();
+  await expect(etat).toHaveText("À emballer");
+  await expect(etat).toBeFocused();
+
+  await page.getByLabel("Numéro de suivi").fill("CP-42");
+  await page.getByRole("button", { name: "Le livreur est passé" }).click();
+  await expect(etat).toHaveText("En route");
+  await page.getByRole("button", { name: /^Livré, .+ reçus$/ }).click();
+  await expect(etat).toHaveText("Livrée");
+  await expect(page.getByText(/^Reçu aujourd’hui à /)).toBeVisible();
+
+  // Chaque pas se défait, jusqu'à l'objet décoché : la commande est comme avant.
+  await page.getByRole("button", { name: "Pas encore livrée" }).click();
+  await expect(etat).toHaveText("En route");
+  await expect(page.getByText("Pas encore reçu")).toBeVisible();
+  await page.getByRole("button", { name: "Il n'est pas encore parti" }).click();
+  await expect(etat).toHaveText("À emballer");
+  await expect(page.getByLabel("Numéro de suivi")).toHaveValue("CP-42");
+  await page.getByRole("button", { name: /^Fabriqué/ }).click();
+  await expect(etat).toHaveText("À fabriquer");
+  check();
+});
+
 /** Stock de la tasse Vato, lu dans la liste des produits du back-office. */
 async function vatoStock(page: Page) {
   await page.goto("/admin/products?q=Tasse en grès Vato");
-  const row = page.getByRole("row").filter({ has: page.getByRole("link", { name: "Tasse en grès Vato", exact: true }) });
-  return Number(await row.getByRole("cell").nth(3).textContent());
+  const stock = await page.getByRole("textbox", { name: "Stock, Tasse en grès Vato", exact: true }).inputValue();
+  expect(stock).toMatch(/^\d+$/);
+  return Number(stock);
 }
 
-test("une commande livrée n'a pas de bouton « Annuler la commande » : le colis ne revient pas forcément", async ({ page }) => {
+test("une commande livrée ne s'annule que si le colis est revenu", async ({ page }) => {
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
   const { id } = await db.order.findFirstOrThrow({ where: { status: "DELIVERED" } });
   await page.goto(`/admin/orders/${id}`);
-  await expect(page.locator("#commande-statut")).toHaveText("Livrée");
-  await expect(page.getByRole("button", { name: "Enregistrer" })).toBeVisible();
+  await expect(page.locator("#commande-etat")).toHaveText("Livrée");
   await expect(page.getByRole("button", { name: "Annuler la commande" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Le colis est revenu" }).click();
+  const dialog = page.getByRole("dialog", { name: "Le colis est revenu ?" });
+  await expect(dialog).toContainText("remboursez cette somme");
+  await dialog.getByRole("button", { name: "Ne rien changer" }).click();
+  await expect(dialog).toBeHidden();
 });
 
 test("une commande payée par Mobile Money prévient que le remboursement se fait à la main", async ({ page }) => {
@@ -194,10 +234,10 @@ test("une commande payée par Mobile Money prévient que le remboursement se fai
   await page.goto(`/admin/orders/${id}`);
   await page.getByRole("button", { name: "Annuler la commande" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(dialog).toContainText(/Le client a payé .+ par (MVola|Orange Money|Airtel Money) : remboursez-le vous-même/);
+  await expect(dialog).toContainText(/ a payé .+ : remboursez cette somme depuis votre téléphone/);
   await dialog.getByRole("button", { name: "Garder la commande" }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.locator("#commande-statut")).toHaveText("Payée");
+  await expect(page.locator("#commande-etat")).toHaveText("À emballer");
 });
 
 test("le vendeur annule la commande depuis sa page : il peut renoncer, puis confirme, et le stock revient", async ({ page }) => {
@@ -206,18 +246,18 @@ test("le vendeur annule la commande depuis sa page : il peut renoncer, puis conf
   const before = await vatoStock(page);
   await page.goto(orderPath);
   const cancel = page.getByRole("button", { name: "Annuler la commande" });
-  const dialog = page.getByRole("dialog", { name: `Annuler la commande ${orderNumber} ?` });
+  const dialog = page.getByRole("dialog", { name: "Annuler pour de bon ?" });
 
   // Renoncer : la fenêtre se referme, le focus revient au bouton, rien ne change.
   await cancel.click();
-  await expect(dialog).toContainText("ses articles retournent en stock");
-  await expect(dialog).toContainText("C'est définitif");
-  await expect(dialog).not.toContainText("remboursez-le"); // payée à la livraison, rien n'a été encaissé
+  await expect(dialog).toContainText("Les objets retournent en stock.");
+  await expect(dialog).toContainText("ne pourra plus être rouverte");
+  await expect(dialog).not.toContainText("remboursez"); // payée à la livraison, rien n'a été encaissé
   await dialog.getByRole("button", { name: "Garder la commande" }).click();
   await expect(dialog).toBeHidden();
   await expect(cancel).toBeFocused();
   await page.reload();
-  await expect(page.locator("#commande-statut")).toHaveText("En attente");
+  await expect(page.locator("#commande-etat")).toHaveText("À fabriquer");
   expect(await vatoStock(page)).toBe(before);
 
   // Confirmer au clavier.
@@ -226,9 +266,9 @@ test("le vendeur annule la commande depuis sa page : il peut renoncer, puis conf
   await page.keyboard.press("Enter");
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Annuler la commande" }).click();
-  await expect(page.getByText("Commande annulée : les articles sont de retour en stock.")).toBeVisible();
-  await expect(page.locator("#commande-statut")).toHaveText("Annulée");
-  await expect(page.locator("#commande-statut")).toBeFocused();
+  await expect(page.getByText("Commande annulée.", { exact: true })).toBeVisible();
+  await expect(page.locator("#commande-etat")).toHaveText("Annulée");
+  await expect(page.locator("#commande-etat")).toBeFocused();
   await expect(cancel).toHaveCount(0);
   expect(await vatoStock(page)).toBe(before + 1);
   check();
@@ -246,7 +286,7 @@ test("le vendeur prévient le client par WhatsApp ou par SMS : message prêt, da
     await login(page, ADMIN.email, ADMIN.password);
     await page.waitForURL("**/admin");
     await page.goto(`/admin/orders/${order.id}`);
-    const notify = page.getByRole("region", { name: "Prévenir le client" });
+    const notify = page.getByRole("region", { name: /^Prévenir / });
     const whatsapp = notify.getByRole("link", { name: /^WhatsApp/ });
     const sms = notify.getByRole("link", { name: /^SMS/ });
 

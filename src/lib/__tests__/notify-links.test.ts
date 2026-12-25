@@ -30,6 +30,7 @@ const order = (extra: Partial<NotifyOrder> = {}): NotifyOrder => ({
   paymentMethod: "AIRTEL_MONEY",
   paymentReference: null,
   paidAt: null,
+  readyAt: null,
   totalCents: MAX_ORDER_CENTS,
   trackingNumber: null,
   ...extra,
@@ -44,11 +45,14 @@ const CASES: [string, Partial<NotifyOrder>][] = [
   ["en attente, référence déclarée", { paymentReference: "ABCDEF1234567890ABCD" }],
   ["en attente, paiement à la livraison", { paymentMethod: "COD" }],
   ["payée", { status: "PAID", paidAt: new Date() }],
+  ["payée, prête à partir", { status: "PAID", paidAt: new Date(), readyAt: new Date() }],
+  ["à payer au livreur, prête à partir", { paymentMethod: "COD", readyAt: new Date() }],
   ["expédiée, payée, avec suivi", { status: "SHIPPED", paidAt: new Date(), trackingNumber: LONG_TRACKING }],
   ["expédiée, payée, sans suivi", { status: "SHIPPED", paidAt: new Date() }],
   ["expédiée, à payer au livreur, avec suivi", { status: "SHIPPED", paymentMethod: "COD", trackingNumber: LONG_TRACKING }],
   ["livrée", { status: "DELIVERED", paidAt: new Date(), trackingNumber: LONG_TRACKING }],
   ["annulée", { status: "CANCELLED" }],
+  ["annulée, à rembourser", { status: "CANCELLED", paidAt: new Date() }],
   ["remboursée", { status: "REFUNDED", paidAt: new Date() }],
 ];
 
@@ -157,6 +161,31 @@ describe("customerMessage", () => {
       expect(blank).toBe(untracked);
       // Pas de libellé « numéro de suivi » sans numéro.
       expect(untracked.length).toBeLessThan(tracked.length - LONG_TRACKING.length);
+    }
+  });
+
+  it("prête à partir : ne redit pas que le paiement est arrivé, et rappelle les espèces à préparer", () => {
+    const pret = (extra: Partial<NotifyOrder>) => customerMessage(order({ readyAt: new Date(), ...extra }), ctx)!;
+    expect(pret({ status: "PAID", paidAt: new Date() })).toMatch(/^Alarobia : votre commande \S+ est fabriquée, elle va partir\.\n/);
+    expect(pret({ paymentMethod: "COD" })).toContain(`Prévoyez ${plainPrice(MAX_ORDER_CENTS, "fr")} en espèces`);
+  });
+
+  it("annulée : n'annonce un remboursement que si l'argent était arrivé", () => {
+    for (const locale of LOCALES) {
+      const montant = plainPrice(MAX_ORDER_CENTS, locale);
+      expect(customerMessage(order({ locale, status: "CANCELLED", paidAt: new Date() }), ctx)).toContain(montant);
+      expect(customerMessage(order({ locale, status: "CANCELLED", paymentReference: "ABCD1234" }), ctx)).not.toContain(montant);
+    }
+  });
+
+  it("paiement introuvable : demande de vérifier la référence, en un SMS", () => {
+    for (const locale of LOCALES) {
+      const message = customerMessage(order({ locale, paymentReference: "ABCD1234" }), ctx, { introuvable: true })!;
+      expect(message).toContain(plainPrice(MAX_ORDER_CENTS, locale));
+      expect(message).toContain(LONG_NUMBER);
+      expect(message.split("\n")[0].length).toBeLessThanOrEqual(160);
+      expect(nonGsm7(message)).toEqual([]);
+      expect(message).not.toMatch(/[{}]|admin\.notify/);
     }
   });
 

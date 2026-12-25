@@ -1,11 +1,14 @@
-import type { Db } from "../db";
+import type { Prisma } from "@prisma/client";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDatabase } from "@/test/database";
-import { canCancel, cancelOrder, changeOrderStatus, isClosed } from "../order-status";
+import { cocherArticle } from "../a-fabriquer";
+import type { Db } from "../db";
+import { figerCreation } from "../etabli/commande";
+import { avancer, repriseDuStock, type Geste } from "../order-status";
 
 /*
- * Annulation depuis le back-office (bouton « Annuler la commande ») et changement de statut par la liste :
- * un seul chemin, qui relit la commande, refuse une commande close et rend le stock une seule fois.
+ * Les gestes de la page d'une commande, contre une vraie base : chacun part d'un état précis, se refuse ailleurs, ne rend
+ * le stock qu'une fois et n'écrit au client que quand la commande avance.
  */
 let database: ReturnType<typeof createTestDatabase>;
 let db: Db;
@@ -25,212 +28,235 @@ const product = (stock: number) => {
   return db.product.create({ data: { name: sku, slug: sku.toLowerCase(), sku, description: "", priceCents: 1_000_000, stock, categoryId } });
 };
 
-const stockOf = async (id: string) => (await db.product.findUniqueOrThrow({ where: { id } })).stock;
-const statusOf = async (id: string) => (await db.order.findUniqueOrThrow({ where: { id } })).status;
+const face = (calques: unknown[]) => ({ broderie: false, calques });
+const PERSO = figerCreation({
+  template: "cushion",
+  creation: { couleur: "blanc", tressage: null, devant: face([{ type: "texte", texte: "Soa", police: "enseigne", couleur: "#111111", taille: 40, x: 50, y: 50 }]), dos: face([]) } as never,
+  surface: null,
+  fil: {},
+  print: null,
+  printBack: null,
+  previewBack: null,
+});
+const HIER = new Date("2026-12-24T06:00:00Z");
 
-const makeOrder = (status: string, productId: string, quantity: number, extra: { trackingNumber?: string; paymentMethod?: string } = {}) =>
+type Donnees = Partial<Prisma.OrderUncheckedCreateInput>;
+type Article = Partial<Prisma.OrderItemUncheckedCreateWithoutOrderInput> & { productId?: string };
+const commander = (status: string, articles: Article[] = [], data: Donnees = {}) =>
   db.order.create({
     data: {
-      number: `T-${n++}`, email: "c@x.mg", status, paymentMethod: extra.paymentMethod ?? "COD", shippingZone: "Tana", trackingNumber: extra.trackingNumber,
+      number: `T-${n++}`, email: "c@x.mg", status, paymentMethod: "MVOLA", shippingZone: "Tana",
       subtotalCents: 1, shippingCents: 0, totalCents: 1, fullName: "Rado", line1: "1 rue", city: "Tana", phone: "0340000000",
-      items: { create: [{ productId, quantity, name: "x", priceCents: 1 }] },
+      ...data,
+      items: { create: articles.map((a) => ({ quantity: 1, name: "x", priceCents: 1, ...a })) },
     },
   });
 
-describe("isClosed", () => {
-  it("annulée et remboursée sont closes, les autres statuts non", () => {
-    expect(["PENDING", "PAID", "SHIPPED", "DELIVERED", "CANCELLED", "REFUNDED"].map(isClosed)).toEqual([false, false, false, false, true, true]);
+const lire = (id: string) => db.order.findUniqueOrThrow({ where: { id }, include: { items: { orderBy: { id: "asc" } } } });
+const stockOf = async (id: string) => (await db.product.findUniqueOrThrow({ where: { id } })).stock;
+const especes = { paymentMethod: "COD" };
+
+describe("d'où part chaque geste", () => {
+  const STATUTS = ["PENDING", "PAID", "SHIPPED", "DELIVERED", "CANCELLED", "REFUNDED"];
+  const attendu: Record<Geste, Record<string, string>> = {
+    payer: { PENDING: "PAID" },
+    envoyer: { PAID: "SHIPPED" },
+    livrer: { SHIPPED: "DELIVERED" },
+    annuler: { PENDING: "CANCELLED", PAID: "CANCELLED" },
+    retour: { SHIPPED: "CANCELLED", DELIVERED: "CANCELLED" },
+    rembourser: { CANCELLED: "REFUNDED" },
+    pasPayee: { PAID: "PENDING" },
+    pasPartie: { SHIPPED: "PAID" },
+    pasLivree: { DELIVERED: "SHIPPED" },
+    pasRemboursee: { REFUNDED: "CANCELLED" },
+  };
+
+  it.each(Object.keys(attendu) as Geste[])("%s : refusé partout ailleurs, sans rien changer", async (geste) => {
+    for (const status of STATUTS) {
+      const { id } = await commander(status, [], { paidAt: status === "PENDING" ? null : HIER });
+      const vers = attendu[geste][status];
+      expect(await avancer(db, id, geste), `${geste} depuis ${status}`).toBe(vers ? "ok" : "changed");
+      expect((await lire(id)).status).toBe(vers ?? status);
+    }
+  });
+
+  it("une commande payée au livreur part sans être payée, et ne passe jamais par « payée »", async () => {
+    const { id } = await commander("PENDING", [], especes);
+    expect(await avancer(db, id, "payer")).toBe("changed");
+    expect(await avancer(db, id, "envoyer")).toBe("ok");
+    expect((await lire(id)).status).toBe("SHIPPED");
+  });
+
+  it("une commande Mobile Money pas encore payée ne part pas", async () => {
+    const { id } = await commander("PENDING");
+    expect(await avancer(db, id, "envoyer")).toBe("changed");
+  });
+
+  it("commande inexistante", async () => {
+    expect(await avancer(db, "inexistante", "annuler")).toBe("notFound");
+  });
+
+  it("une annulée jamais payée ne se rembourse pas : le client recevrait un message faux", async () => {
+    const { id } = await commander("CANCELLED");
+    expect(await avancer(db, id, "rembourser")).toBe("changed");
+    expect((await lire(id)).status).toBe("CANCELLED");
   });
 });
 
-describe("cancelOrder", () => {
-  it("annule une commande payée, rend son stock et garde le numéro de suivi", async () => {
-    const mug = await product(10);
-    const order = await makeOrder("PAID", mug.id, 3, { trackingNumber: "TR-9", paymentMethod: "MVOLA" });
-    expect(await cancelOrder(db, order.id)).toBe("ok");
-    const after = await db.order.findUniqueOrThrow({ where: { id: order.id } });
-    expect([after.status, after.trackingNumber]).toEqual(["CANCELLED", "TR-9"]);
-    expect(await stockOf(mug.id)).toBe(13);
+describe("envoyer", () => {
+  it("demande que tout soit coché et validé quand il y a quelque chose à fabriquer", async () => {
+    const { id } = await commander("PAID", [{ customization: PERSO, madeAt: HIER }]);
+    expect(await avancer(db, id, "envoyer")).toBe("notReady");
+    await db.order.update({ where: { id }, data: { readyAt: HIER } });
+    expect(await avancer(db, id, "envoyer", { trackingNumber: "COLIS-1" })).toBe("ok");
+    const apres = await lire(id);
+    expect([apres.status, apres.trackingNumber, apres.shippedAt !== null]).toEqual(["SHIPPED", "COLIS-1", true]);
   });
 
-  it("annule une commande contenant une taille et rend le stock à cette taille et au produit", async () => {
-    const sku = `TSHIRT-${n++}`;
-    const tshirt = await db.product.create({
-      data: {
-        name: sku,
-        slug: sku.toLowerCase(),
-        sku,
-        description: "",
-        priceCents: 1_000_000,
-        stock: 7,
-        categoryId,
-        variants: {
-          create: [
-            { label: "S", stock: 2, position: 0 },
-            { label: "M", stock: 5, position: 1 },
-          ],
-        },
-      },
-      include: { variants: { orderBy: { position: "asc" } } },
-    });
-    const [s, m] = tshirt.variants;
-    const order = await db.order.create({
-      data: {
-        number: `T-${n++}`,
-        email: "c@x.mg",
-        status: "PAID",
-        paymentMethod: "COD",
-        shippingZone: "Tana",
-        subtotalCents: 1,
-        shippingCents: 0,
-        totalCents: 1,
-        fullName: "Rado",
-        line1: "1 rue",
-        city: "Tana",
-        phone: "0340000000",
-        items: { create: [{ productId: tshirt.id, variantId: m.id, variantLabel: "M", quantity: 3, name: sku, priceCents: 1 }] },
-      },
-    });
-    expect(await cancelOrder(db, order.id)).toBe("ok");
-    expect([
-      (await db.productVariant.findUniqueOrThrow({ where: { id: s.id } })).stock,
-      (await db.productVariant.findUniqueOrThrow({ where: { id: m.id } })).stock,
-      await stockOf(tshirt.id),
-    ]).toEqual([2, 8, 10]);
-  });
-
-  it("refuse une commande livrée (le colis ne revient pas forcément) sans toucher au stock", async () => {
-    const mug = await product(4);
-    const order = await makeOrder("DELIVERED", mug.id, 1);
-    expect(await cancelOrder(db, order.id)).toBe("delivered");
-    expect([await statusOf(order.id), await stockOf(mug.id)]).toEqual(["DELIVERED", 4]);
-  });
-
-  it("canCancel : seules les commandes ni livrées ni closes ont le bouton", () => {
-    expect(["PENDING", "PAID", "SHIPPED", "DELIVERED", "CANCELLED", "REFUNDED"].map(canCancel)).toEqual([true, true, true, false, false, false]);
-  });
-
-  it.each(["CANCELLED", "REFUNDED"])("refuse une commande déjà close (%s) sans toucher au stock", async (status) => {
-    const mug = await product(7);
-    const order = await makeOrder(status, mug.id, 2);
-    expect(await cancelOrder(db, order.id)).toBe("closed");
-    expect([await statusOf(order.id), await stockOf(mug.id)]).toEqual([status, 7]);
-  });
-
-  it("répond notFound pour une commande inexistante", async () => {
-    expect(await cancelOrder(db, "inexistante")).toBe("notFound");
-  });
-
-  it("deux confirmations simultanées : une seule annule, le stock n'est rendu qu'une fois", async () => {
-    const mug = await product(10);
-    const order = await makeOrder("PENDING", mug.id, 2);
-    const results = await Promise.all([cancelOrder(db, order.id), cancelOrder(db, order.id)]);
-    expect(results.filter((r) => r === "ok")).toHaveLength(1);
-    expect(results.filter((r) => r !== "ok")).toHaveLength(1);
-    expect(await stockOf(mug.id)).toBe(12);
+  it("le numéro de suivi survit aux gestes suivants", async () => {
+    const { id } = await commander("SHIPPED", [], { trackingNumber: "TR-9" });
+    await avancer(db, id, "livrer");
+    expect((await lire(id)).trackingNumber).toBe("TR-9");
   });
 });
 
-describe("changeOrderStatus", () => {
-  it("refuse de rouvrir une commande annulée", async () => {
-    const mug = await product(5);
-    const order = await makeOrder("CANCELLED", mug.id, 1);
-    expect(await changeOrderStatus(db, order.id, { status: "PENDING", trackingNumber: null })).toBe("closed");
-    expect(await statusOf(order.id)).toBe("CANCELLED");
+describe("annuler et retour : le stock", () => {
+  it("un objet coché porte un nom, il ne retourne pas en stock ; les autres oui", async () => {
+    const [fait, aFaire, simple] = [await product(10), await product(10), await product(10)];
+    const { id } = await commander("PAID", [
+      { productId: fait.id, customization: PERSO, madeAt: HIER },
+      { productId: aFaire.id, customization: PERSO },
+      { productId: simple.id, quantity: 3 },
+    ]);
+    expect(await avancer(db, id, "annuler")).toBe("ok");
+    expect([await stockOf(fait.id), await stockOf(aFaire.id), await stockOf(simple.id)]).toEqual([10, 11, 13]);
   });
 
-  it("passe d'annulée à remboursée sans rendre le stock une seconde fois", async () => {
-    const mug = await product(5);
-    const order = await makeOrder("CANCELLED", mug.id, 1);
-    expect(await changeOrderStatus(db, order.id, { status: "REFUNDED", trackingNumber: null })).toBe("ok");
-    expect([await statusOf(order.id), await stockOf(mug.id)]).toEqual(["REFUNDED", 5]);
+  it("un colis revenu : l'objet au nom du client ne se revend pas, même jamais coché", async () => {
+    for (const status of ["SHIPPED", "DELIVERED"]) {
+      const [perso, simple] = [await product(10), await product(10)];
+      const { id } = await commander(status, [{ productId: perso.id, customization: PERSO }, { productId: simple.id }]);
+      expect(await avancer(db, id, "retour")).toBe("ok");
+      expect([await stockOf(perso.id), await stockOf(simple.id)], status).toEqual([10, 11]);
+    }
   });
 
-  it("enregistre le numéro de suivi donné", async () => {
-    const mug = await product(5);
-    const order = await makeOrder("PAID", mug.id, 1);
-    expect(await changeOrderStatus(db, order.id, { status: "SHIPPED", trackingNumber: "COLIS-1" })).toBe("ok");
-    expect((await db.order.findUniqueOrThrow({ where: { id: order.id } })).trackingNumber).toBe("COLIS-1");
-  });
-});
-
-/*
- * `onStatusChanged` : l'action serveur y branche l'e-mail au client (PLAN.md 7.12). Appelé avec l'ancien statut, une
- * fois la transaction validée, seulement quand le statut a réellement changé.
- */
-describe("onStatusChanged", () => {
-  it("reçoit l'ancien statut quand le statut change", async () => {
-    const mug = await product(5);
-    const order = await makeOrder("PAID", mug.id, 1);
-    const seen: string[] = [];
-    expect(await changeOrderStatus(db, order.id, { status: "SHIPPED", trackingNumber: "COLIS-2" }, { onStatusChanged: (from) => seen.push(from) })).toBe("ok");
-    expect(seen).toEqual(["PAID"]);
+  it("rend le stock à la taille et au produit", async () => {
+    const p = await product(7);
+    const m = await db.productVariant.create({ data: { productId: p.id, label: "M", stock: 5, position: 0 } });
+    const { id } = await commander("PAID", [{ productId: p.id, variantId: m.id, quantity: 3 }]);
+    await avancer(db, id, "annuler");
+    expect([(await db.productVariant.findUniqueOrThrow({ where: { id: m.id } })).stock, await stockOf(p.id)]).toEqual([8, 10]);
   });
 
-  it("n'est pas appelé quand seul le numéro de suivi change", async () => {
-    const mug = await product(5);
-    const order = await makeOrder("SHIPPED", mug.id, 1);
-    const seen: string[] = [];
-    expect(await changeOrderStatus(db, order.id, { status: "SHIPPED", trackingNumber: "COLIS-3" }, { onStatusChanged: (from) => seen.push(from) })).toBe("ok");
-    expect(seen).toEqual([]);
+  it("une seule fois : deux clics simultanés, puis rembourser et revenir", async () => {
+    const p = await product(10);
+    const { id } = await commander("PAID", [{ productId: p.id, quantity: 2 }], { paidAt: HIER });
+    const issues = await Promise.all([avancer(db, id, "annuler"), avancer(db, id, "annuler")]);
+    expect(issues.sort()).toEqual(["changed", "ok"]);
+    for (const geste of ["rembourser", "pasRemboursee", "rembourser"] as const) expect(await avancer(db, id, geste)).toBe("ok");
+    expect(await stockOf(p.id)).toBe(12);
   });
 
-  it("n'est pas appelé quand le changement est refusé", async () => {
-    const mug = await product(5);
-    const closed = await makeOrder("CANCELLED", mug.id, 1);
-    const delivered = await makeOrder("DELIVERED", mug.id, 1);
-    const seen: string[] = [];
-    const onStatusChanged = (from: string) => seen.push(from);
-    expect(await changeOrderStatus(db, closed.id, { status: "PAID" }, { onStatusChanged })).toBe("closed");
-    expect(await cancelOrder(db, delivered.id, { onStatusChanged })).toBe("delivered");
-    expect(await changeOrderStatus(db, "inexistante", { status: "PAID" }, { onStatusChanged })).toBe("notFound");
-    expect(seen).toEqual([]);
+  it("ni les étapes ni les retours en arrière ne touchent au stock", async () => {
+    const p = await product(10);
+    const { id } = await commander("PENDING", [{ productId: p.id }]);
+    for (const geste of ["payer", "pasPayee", "payer", "envoyer", "pasPartie", "envoyer", "livrer", "pasLivree"] as const) expect(await avancer(db, id, geste), geste).toBe("ok");
+    expect(await stockOf(p.id)).toBe(10);
   });
 
-  it("cancelOrder le transmet : une seule annulation sur deux simultanées le déclenche", async () => {
-    const mug = await product(5);
-    const order = await makeOrder("PENDING", mug.id, 1, { paymentMethod: "MVOLA" });
-    const seen: string[] = [];
-    const onStatusChanged = (from: string) => seen.push(from);
-    await Promise.all([cancelOrder(db, order.id, { onStatusChanged }), cancelOrder(db, order.id, { onStatusChanged })]);
-    expect(seen).toEqual(["PENDING"]);
+  it("un objet coché pendant l'annulation : soit coché et gardé, soit rendu", async () => {
+    const p = await product(10);
+    const { id } = await commander("PAID", [{ productId: p.id, customization: PERSO }]);
+    const [item] = (await lire(id)).items;
+    await Promise.all([cocherArticle(db, item.id, true), avancer(db, id, "annuler")]);
+    const [apres] = (await lire(id)).items;
+    expect(await stockOf(p.id)).toBe(apres.madeAt ? 10 : 11);
   });
 });
 
-describe("dates du suivi", () => {
-  const lire = (id: string) => db.order.findUniqueOrThrow({ where: { id }, include: { items: true } });
+describe("repriseDuStock : ce que dit la confirmation", () => {
+  const fait = { customization: PERSO, madeAt: HIER };
+  const aFaire = { customization: PERSO, madeAt: null };
+  const simple = { customization: null, madeAt: null };
+  it("tout, une partie, ou rien", () => {
+    expect(repriseDuStock("PAID", [aFaire, simple])).toBe("tout");
+    expect(repriseDuStock("PAID", [fait, aFaire])).toBe("partie");
+    expect(repriseDuStock("PAID", [fait])).toBe("rien");
+    expect(repriseDuStock("SHIPPED", [aFaire])).toBe("rien");
+    expect(repriseDuStock("DELIVERED", [aFaire, simple])).toBe("partie");
+  });
+});
+
+describe("retours en arrière", () => {
+  it("paiement pas arrivé : efface la date, refusé dès qu'un objet est coché", async () => {
+    const libre = await commander("PAID", [{ customization: PERSO }], { paidAt: HIER });
+    expect(await avancer(db, libre.id, "pasPayee")).toBe("ok");
+    expect((await lire(libre.id)).paidAt).toBeNull();
+    const commencee = await commander("PAID", [{ customization: PERSO, madeAt: HIER }, { customization: PERSO }], { paidAt: HIER });
+    expect(await avancer(db, commencee.id, "pasPayee")).toBe("started");
+    expect((await lire(commencee.id)).paidAt).toEqual(HIER);
+  });
+
+  it("pas encore parti : payée, ou en attente quand on paie au livreur ; la validation reste", async () => {
+    const mobile = await commander("SHIPPED", [], { paidAt: HIER, shippedAt: HIER, readyAt: HIER });
+    const cod = await commander("SHIPPED", [], { ...especes, shippedAt: HIER, readyAt: HIER });
+    await avancer(db, mobile.id, "pasPartie");
+    await avancer(db, cod.id, "pasPartie");
+    expect(await lire(mobile.id)).toMatchObject({ status: "PAID", shippedAt: null, paidAt: HIER, readyAt: HIER });
+    expect(await lire(cod.id)).toMatchObject({ status: "PENDING", shippedAt: null, paidAt: null, readyAt: HIER });
+  });
+
+  it("pas encore livrée : l'argent du livreur n'est plus reçu, celui du téléphone si", async () => {
+    const mobile = await commander("SHIPPED", [], { paidAt: HIER, shippedAt: HIER });
+    const cod = await commander("SHIPPED", [], { ...especes, shippedAt: HIER });
+    for (const { id } of [mobile, cod]) {
+      await avancer(db, id, "livrer");
+      const livree = await lire(id);
+      expect([livree.deliveredAt !== null, livree.paidAt !== null]).toEqual([true, true]);
+      expect(await avancer(db, id, "pasLivree")).toBe("ok");
+    }
+    expect(await lire(mobile.id)).toMatchObject({ status: "SHIPPED", deliveredAt: null, paidAt: HIER, shippedAt: HIER });
+    expect(await lire(cod.id)).toMatchObject({ status: "SHIPPED", deliveredAt: null, paidAt: null, shippedAt: HIER });
+  });
+});
+
+/** `prevenir` : l'action serveur y branche l'e-mail au client (PLAN.md 7.12). */
+describe("prevenir", () => {
+  it("à chaque pas en avant, avec l'ancien et le nouveau statut ; jamais pour un retour en arrière ni un refus", async () => {
+    const { id } = await commander("PENDING", [], { email: "c@x.mg" });
+    const vus: string[] = [];
+    const prevenir = (from: string, to: string) => vus.push(`${from} ${to}`);
+    for (const geste of ["payer", "pasPayee", "payer", "envoyer", "pasPartie", "envoyer", "livrer", "pasLivree", "livrer", "livrer", "retour", "rembourser", "pasRemboursee"] as const) await avancer(db, id, geste, { prevenir });
+    expect(vus).toEqual(["PENDING PAID", "PENDING PAID", "PAID SHIPPED", "PAID SHIPPED", "SHIPPED DELIVERED", "SHIPPED DELIVERED", "DELIVERED CANCELLED", "CANCELLED REFUNDED"]);
+  });
+
+  it("deux clics simultanés : un seul message", async () => {
+    const { id } = await commander("PENDING");
+    let messages = 0;
+    const prevenir = () => messages++;
+    await Promise.all([avancer(db, id, "payer", { prevenir }), avancer(db, id, "payer", { prevenir })]);
+    expect(messages).toBe(1);
+  });
+});
+
+describe("date promise", () => {
   const jour = (d: number) => new Date(2026, 11, d);
-  // Jeudi 24 décembre 2026, 9 h à Antananarivo.
-  const commandee = { createdAt: new Date("2026-12-24T06:00:00Z"), estimatedDelivery: jour(30) };
+  // Commandée jeudi 24 décembre 2026, 9 h à Antananarivo.
+  const base = { createdAt: HIER, estimatedDelivery: jour(30) };
 
-  it("note l'envoi et la remise, sans les réécrire pour un simple numéro de suivi", async () => {
-    const mug = await product(5);
-    const { id } = await makeOrder("PAID", mug.id, 1, { paymentMethod: "MVOLA" });
-    await changeOrderStatus(db, id, { status: "SHIPPED" });
-    const { shippedAt } = await lire(id);
-    expect(shippedAt).not.toBeNull();
-    await changeOrderStatus(db, id, { status: "SHIPPED", trackingNumber: "TR-1" });
-    expect((await lire(id)).shippedAt).toEqual(shippedAt);
-    await changeOrderStatus(db, id, { status: "DELIVERED" });
-    expect((await lire(id)).deliveredAt).not.toBeNull();
-  });
-
-  it("un paiement arrivé plus tard repousse la fabrication et la livraison d'autant", async () => {
-    const mug = await product(5);
-    const { id } = await makeOrder("PENDING", mug.id, 1, { paymentMethod: "MVOLA" });
+  it("un paiement arrivé plus tard repousse la fabrication et la livraison d'autant ; se raviser puis reconfirmer ne les repousse pas deux fois", async () => {
     // Référence indiquée le lundi 28 : vendredi, samedi et lundi, trois jours ouvrés.
-    await db.order.update({ where: { id }, data: { ...commandee, paymentDeclaredAt: new Date("2026-12-28T06:00:00Z"), items: { updateMany: { where: {}, data: { makeBy: jour(28) } } } } });
-    await changeOrderStatus(db, id, { status: "PAID" });
+    const { id } = await commander("PENDING", [{ makeBy: jour(28) }], { ...base, paymentDeclaredAt: new Date("2026-12-28T06:00:00Z") });
+    for (const geste of ["payer", "pasPayee", "payer"] as const) expect(await avancer(db, id, geste)).toBe("ok");
     const apres = await lire(id);
     expect(apres.estimatedDelivery).toEqual(new Date(2027, 0, 2));
     expect(apres.items[0].makeBy).toEqual(jour(31));
   });
 
   it("payée le jour même, la date promise ne bouge pas", async () => {
-    const mug = await product(5);
-    const { id } = await makeOrder("PENDING", mug.id, 1, { paymentMethod: "MVOLA" });
-    await db.order.update({ where: { id }, data: { ...commandee, paymentDeclaredAt: new Date("2026-12-24T18:00:00Z") } });
-    await changeOrderStatus(db, id, { status: "PAID" });
+    const { id } = await commander("PENDING", [], { ...base, paymentDeclaredAt: new Date("2026-12-24T18:00:00Z") });
+    await avancer(db, id, "payer");
     expect((await lire(id)).estimatedDelivery).toEqual(jour(30));
   });
 });

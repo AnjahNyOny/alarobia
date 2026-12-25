@@ -40,8 +40,8 @@ export function Interrupteur({ checked, action, label, textes, className }: { ch
   );
 }
 
-/** Suppression avec confirmation, puis « Rétablir » pendant dix secondes. L'action rend le jeton de la corbeille (src/lib/corbeille.ts). */
-export function Supprimer({ action, titre, description, label, children, redirectTo, className }: { action: () => Promise<ActionResult>; titre: string; description?: React.ReactNode; label?: string; children?: React.ReactNode; redirectTo?: string; className?: string }) {
+/** Suppression avec confirmation, puis « Rétablir » pendant dix secondes. L'action rend le jeton de la corbeille (src/lib/corbeille.ts). `confirmLabel` : bouton de la confirmation, « Supprimer » par défaut. */
+export function Supprimer({ action, titre, description, label, confirmLabel, children, redirectTo, className }: { action: () => Promise<ActionResult>; titre: string; description?: React.ReactNode; label?: string; confirmLabel?: string; children?: React.ReactNode; redirectTo?: string; className?: string }) {
   const t = useTranslations("admin.common");
   const router = useRouter();
   return (
@@ -68,6 +68,7 @@ export function Supprimer({ action, titre, description, label, children, redirec
       }}
       title={titre}
       description={description ?? ""}
+      confirmLabel={confirmLabel}
       cancelLabel={t("keep")}
       redirectTo={redirectTo}
       variant="link"

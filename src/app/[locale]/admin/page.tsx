@@ -1,243 +1,134 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
-import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
-import { RevenueChart } from "@/components/admin/revenue-chart";
-import { Card, EmptyState, PageHeader, td, th } from "@/components/admin/ui";
-import { OrderStatus } from "@/components/order-status";
-import { LOW_STOCK_THRESHOLD, REVENUE_STATUSES } from "@/lib/constants";
+import { BientotEpuise, HARONAS_MAX, HaronasDuJour, Ventes, type Chiffre, type HaronaDuJour } from "@/components/admin/aujourdhui";
+import { objetDuHarona } from "@/components/store/harona-rempli";
+import { EN_ATELIER, GROUPES } from "@/lib/a-fabriquer";
+import { bientotEpuises, bilanVentes, bornes, evolution, jourPromis, joursVentes, meilleursProduits, nommer, periodeDe, PERIODES, rangeeDuJour } from "@/lib/aujourdhui";
+import { requireAdmin } from "@/lib/auth";
+import { prenomClient } from "@/lib/commande";
+import { REVENUE_STATUSES } from "@/lib/constants";
 import { db } from "@/lib/db";
-import { calendarDayKey, formatDate, formatDateTime, formatPrice, madagascarDayKey } from "@/lib/format";
+import { lireCreationCommandee } from "@/lib/etabli/commande";
+import { formatDate, formatPrice } from "@/lib/format";
+import { isMobileMoney, OPERATOR_NAME } from "@/lib/payment";
 import { getSettings } from "@/lib/settings";
-import { madagascarInstant, madagascarTime } from "@/lib/shipping";
-import { cn } from "@/lib/utils";
+import { madagascarTime } from "@/lib/shipping";
 import { stockColorName } from "@/lib/variant-choice";
 import { variantText } from "@/lib/variants";
-import { requireAdmin } from "@/lib/auth";
-
-const PERIODS = [7, 30, 90];
+import { vignetteDe } from "@/lib/vignette-produit";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin.dashboard");
   return { title: t("metaTitle") };
 }
 
-type Translate = Awaited<ReturnType<typeof getTranslations<"admin.dashboard">>>;
+const MEILLEURS = 4;
+const STOCKS = 4;
+const VIGNETTE = { customTemplate: true, customColors: true, images: { orderBy: { position: "asc" }, take: 1, select: { url: true } }, variants: { select: { id: true, label: true, color: true, stock: true } } } as const;
+const majuscule = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
-function Kpi({ label, value, current, previous, days, t }: { label: string; value: string; current: number; previous: number; days: number; t: Translate }) {
-  const delta = previous === 0 ? null : ((current - previous) / previous) * 100;
-  const flat = delta != null && Math.abs(delta) < 0.5;
-  const Icon = delta == null || flat ? Minus : delta > 0 ? ArrowUpRight : ArrowDownRight;
-  return (
-    <div className="rounded-lg border bg-card p-5">
-      <p className="text-sm text-muted-foreground">{label}</p>
-      <p className="mt-2 text-[1.75rem] leading-none font-semibold tracking-tight tabular-nums">{value}</p>
-      <p className="mt-3 flex flex-wrap items-center gap-x-1 text-[0.8125rem] text-muted-foreground">
-        <span className={cn("inline-flex shrink-0 items-center gap-0.5 font-medium whitespace-nowrap tabular-nums", delta == null || flat ? "" : delta > 0 ? "text-success" : "text-destructive")}>
-          <Icon className="size-3.5" aria-hidden />
-          {delta == null ? t("notAvailable") : t("delta", { value: `${delta > 0 ? "+" : ""}${delta.toFixed(0)}` })}
-        </span>
-        {t("versus", { days })}
-      </p>
-    </div>
-  );
-}
-
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
+export default async function TodayPage({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   await requireAdmin();
-  const days = PERIODS.includes(Number((await searchParams).p)) ? Number((await searchParams).p) : 30;
-  const [{ currency }, locale, t, tc, to, colorName] = await Promise.all([getSettings(), getLocale(), getTranslations("admin.dashboard"), getTranslations("admin.common"), getTranslations("admin.orders"), getTranslations("customizer.colors")]);
-  const price = (cents: number) => formatPrice(cents, currency, locale);
-  // Les jours sont ceux de Madagascar, quel que soit le fuseau du serveur (UTC en production) : `today`, `firstDay` et
-  // `prevFirstDay` sont des dates du calendrier malgache, `start` et `prevStart` les instants de leur minuit à Antananarivo.
-  const today = madagascarTime();
-  const firstDay = new Date(today.getFullYear(), today.getMonth(), today.getDate() - (days - 1));
-  const prevFirstDay = new Date(firstDay.getFullYear(), firstDay.getMonth(), firstDay.getDate() - days);
-  const start = madagascarInstant(firstDay);
-  const prevStart = madagascarInstant(prevFirstDay);
+  const jours = periodeDe((await searchParams).p);
+  // Les jours sont ceux de Madagascar, quel que soit le fuseau du serveur (UTC en production).
+  const aujourdhui = madagascarTime();
+  const { premier, debut, avant } = bornes(jours, aujourdhui);
 
-  const [orders, newCustomers, prevCustomers, toShip, pending, lowStock, recent] = await Promise.all([
-    db.order.findMany({ where: { createdAt: { gte: prevStart }, status: { in: REVENUE_STATUSES } }, select: { createdAt: true, totalCents: true, items: { select: { productId: true, name: true, imageUrl: true, quantity: true, priceCents: true } } } }),
-    db.user.count({ where: { role: "CUSTOMER", createdAt: { gte: start } } }),
-    db.user.count({ where: { role: "CUSTOMER", createdAt: { gte: prevStart, lt: start } } }),
-    db.order.count({ where: { status: "PAID" } }),
-    db.order.count({ where: { status: "PENDING" } }),
-    db.product.findMany({
-      where: {
-        status: "ACTIVE",
-        OR: [{ variants: { none: {} }, stock: { lte: LOW_STOCK_THRESHOLD } }, { variants: { some: { stock: { lte: LOW_STOCK_THRESHOLD } } } }],
-      },
-      orderBy: { stock: "asc" },
-      take: 6,
-      include: {
-        images: { orderBy: { position: "asc" }, take: 1 },
-        variants: { where: { stock: { lte: LOW_STOCK_THRESHOLD } }, orderBy: { stock: "asc" } },
-      },
+  const [{ currency }, locale, t, couleurs, enCours, vendues, clients, clientsAvant, produits] = await Promise.all([
+    getSettings(),
+    getLocale(),
+    getTranslations("admin.dashboard"),
+    getTranslations("customizer.colors"),
+    db.order.findMany({ where: { OR: [EN_ATELIER, { ...GROUPES.paiement, paymentReference: { not: null } }] }, include: { items: { orderBy: { id: "asc" } } } }),
+    db.order.findMany({
+      where: { createdAt: { gte: avant }, status: { in: REVENUE_STATUSES } },
+      select: { createdAt: true, totalCents: true, status: true, paymentMethod: true, paymentReference: true, items: { select: { productId: true, name: true, imageUrl: true, quantity: true, priceCents: true } } },
     }),
-    db.order.findMany({ orderBy: { createdAt: "desc" }, take: 7 }),
+    db.user.count({ where: { role: "CUSTOMER", createdAt: { gte: debut } } }),
+    db.user.count({ where: { role: "CUSTOMER", createdAt: { gte: avant, lt: debut } } }),
+    db.product.findMany({ where: { status: "ACTIVE" }, select: { id: true, name: true, stock: true, ...VIGNETTE } }),
   ]);
+  const prix = (cents: number) => formatPrice(cents, currency, locale);
 
-  const cur = orders.filter((o) => o.createdAt >= start);
-  const prev = orders.filter((o) => o.createdAt < start);
-  const sum = (list: typeof orders) => list.reduce((s, o) => s + o.totalCents, 0);
-  const revenue = sum(cur);
-  const prevRevenue = sum(prev);
-  const aov = cur.length ? Math.round(revenue / cur.length) : 0;
-  const prevAov = prev.length ? Math.round(prevRevenue / prev.length) : 0;
+  const rangee = rangeeDuJour(enCours, aujourdhui);
+  const aVerifier = rangee.filter((c) => c.etat === "verifier").length;
+  const aRemplir = rangee.length - aVerifier;
+  const noms = nommer(rangee.map((c) => c.commande));
+  const haronas = await Promise.all(
+    rangee.slice(0, HARONAS_MAX).map(async ({ commande: o, etat, reste, retard }): Promise<HaronaDuJour> => {
+      const commun = {
+        id: o.id,
+        nom: noms.get(o.id)!,
+        prenom: prenomClient(o),
+        objets: o.items.flatMap((i) => objetDuHarona(i.id, i.imageUrl, lireCreationCommandee(i.customization) ? 2 : null)),
+        rang: await db.order.count({ where: { createdAt: { lt: o.createdAt } } }),
+      };
+      if (etat === "verifier") return { ...commun, type: "paiement", montant: prix(o.totalCents), moyen: isMobileMoney(o.paymentMethod) ? OPERATOR_NAME[o.paymentMethod] : "", reference: o.paymentReference ?? "" };
+      const promis = o.estimatedDelivery && jourPromis(o.estimatedDelivery, aujourdhui, locale);
+      return {
+        ...commun,
+        type: "travail",
+        travail: etat === "fabriquer" ? t("aFabriquer", { n: reste }) : t("aEmballer"),
+        promis: promis && t("promis", { proche: promis.proche ?? "non", jour: promis.jour }),
+        retard: retard && t("retard", { quoi: retard }),
+      };
+    }),
+  );
+  const br = () => <br />;
+  const titre = aRemplir > 0 ? t.rich("remplir", { n: aRemplir, br }) : aVerifier > 0 ? t.rich("verifierTitre", { n: aVerifier, br }) : t.rich("rien", { br });
+  const suite = aVerifier === 0 ? t("verifies") : aRemplir > 0 ? t("verifier", { n: aVerifier }) : "";
 
-  const byDay = new Map<string, { revenueCents: number; orders: number }>();
-  for (const o of cur) {
-    const key = madagascarDayKey(o.createdAt);
-    const e = byDay.get(key) ?? { revenueCents: 0, orders: 0 };
-    e.revenueCents += o.totalCents;
-    e.orders += 1;
-    byDay.set(key, e);
-  }
-  const series = Array.from({ length: days }, (_, i) => {
-    const d = new Date(firstDay.getFullYear(), firstDay.getMonth(), firstDay.getDate() + i);
-    const key = calendarDayKey(d);
-    return { date: key, label: formatDate(d, locale, "short"), ...(byDay.get(key) ?? { revenueCents: 0, orders: 0 }) };
-  });
+  const { periode, precedente } = bilanVentes(vendues, debut);
+  const chiffre = (label: string, valeur: string, actuel: number, precedent: number): Chiffre => {
+    const ecart = evolution(actuel, precedent);
+    const note = ecart === null ? t("sansComparaison") : ecart === 0 ? t("pareil", { jours }) : t("evolution", { valeur: `${ecart > 0 ? "+" : "−"}${Math.abs(ecart)}`, jours });
+    return { label, valeur, note };
+  };
+  const chiffres = [
+    chiffre(t("encaisse"), prix(periode.encaisse), periode.encaisse, precedente.encaisse),
+    chiffre(t("orders"), String(periode.commandes), periode.commandes, precedente.commandes),
+    chiffre(t("averageOrder"), prix(periode.moyen), periode.moyen, precedente.moyen),
+    chiffre(t("newCustomers"), String(clients), clients, clientsAvant),
+  ];
+  const parJour = joursVentes(vendues, premier, jours);
+  const meilleur = parJour.reduce((m, j) => (j.cents > m.cents ? j : m));
+  const [premierJour, dernierJour] = [formatDate(premier, locale, "day"), formatDate(aujourdhui, locale, "day")];
 
-  const top = new Map<string, { name: string; imageUrl: string | null; quantity: number; revenueCents: number }>();
-  for (const o of cur)
-    for (const it of o.items) {
-      const key = it.productId ?? it.name;
-      const e = top.get(key) ?? { name: it.name, imageUrl: it.imageUrl, quantity: 0, revenueCents: 0 };
-      e.quantity += it.quantity;
-      e.revenueCents += it.quantity * it.priceCents;
-      top.set(key, e);
-    }
-  const topProducts = [...top.values()].sort((a, b) => b.revenueCents - a.revenueCents).slice(0, 5);
-  const topMax = topProducts[0]?.revenueCents ?? 1;
-  const lowStockAlerts = lowStock
-    .flatMap((p) =>
-      p.variants.length > 0
-        ? p.variants.map((v) => ({ id: `${p.id}-${v.id}`, productId: p.id, name: p.name, variant: variantText(v.label, stockColorName(v.color, colorName)), image: p.images[0]?.url, stock: v.stock }))
-        : [{ id: p.id, productId: p.id, name: p.name, variant: "", image: p.images[0]?.url, stock: p.stock }],
-    )
-    .sort((a, b) => a.stock - b.stock)
-    .slice(0, 6);
+  const recentes = vendues.filter((c) => c.createdAt >= debut);
+  const meilleurs = meilleursProduits(recentes, MEILLEURS);
+  const fiches = await db.product.findMany({ where: { id: { in: meilleurs.flatMap((m) => m.productId ?? []) } }, select: { id: true, name: true, ...VIGNETTE } });
+
+  const bas = bientotEpuises(produits);
 
   return (
     <>
-      <PageHeader title={t("title")} description={t("range", { start: formatDate(firstDay, locale), end: formatDate(today, locale) })}>
-        <div className="inline-flex rounded-lg border bg-card p-0.5" role="group" aria-label={t("period")}>
-          {PERIODS.map((p) => (
-            <Link key={p} href={p === 30 ? "/admin" : `/admin?p=${p}`} aria-current={p === days ? "true" : undefined} className={cn("rounded-md px-3 py-1.5 text-sm transition-colors", p === days ? "bg-primary font-medium text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
-              {t("days", { count: p })}
-            </Link>
-          ))}
-        </div>
-      </PageHeader>
-
-      {(toShip > 0 || pending > 0) && (
-        <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-brand/25 bg-brand/5 px-5 py-3.5 text-sm">
-          <p className="font-medium">{t("todo")}</p>
-          {toShip > 0 && (
-            <Link href="/admin/orders?status=PAID" className="underline underline-offset-4">
-              {t("toShip", { count: toShip })}
-            </Link>
-          )}
-          {pending > 0 && (
-            <Link href="/admin/orders?status=PENDING" className="underline underline-offset-4">
-              {t("pending", { count: pending })}
-            </Link>
-          )}
-        </div>
-      )}
-
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi t={t} label={t("revenue")} value={price(revenue)} current={revenue} previous={prevRevenue} days={days} />
-        <Kpi t={t} label={t("orders")} value={String(cur.length)} current={cur.length} previous={prev.length} days={days} />
-        <Kpi t={t} label={t("averageOrder")} value={price(aov)} current={aov} previous={prevAov} days={days} />
-        <Kpi t={t} label={t("newCustomers")} value={String(newCustomers)} current={newCustomers} previous={prevCustomers} days={days} />
-      </div>
-
-      <div className="mt-4 grid gap-4 *:min-w-0 xl:grid-cols-[1.7fr_1fr]">
-        <Card title={t("revenueByDay")} description={t("revenueByDayHint")}>
-          <RevenueChart data={series} currency={currency} />
-        </Card>
-        <Card title={t("topSales")} description={t("topSalesHint")}>
-          {topProducts.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">{t("noSales")}</p>
-          ) : (
-            <ol className="grid gap-3.5">
-              {topProducts.map((p) => (
-                <li key={p.name}>
-                  <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="truncate">{p.name}</span>
-                    <span className="shrink-0 font-medium whitespace-nowrap tabular-nums">{price(p.revenueCents)}</span>
-                  </div>
-                  <div className="mt-1.5 flex items-center gap-2">
-                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
-                      <div className="h-full rounded-full bg-brand" style={{ width: `${Math.max(4, (p.revenueCents / topMax) * 100)}%` }} />
-                    </div>
-                    <span className="min-w-14 shrink-0 text-right text-xs whitespace-nowrap text-muted-foreground tabular-nums">{t("sold", { count: p.quantity })}</span>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-        </Card>
-      </div>
-
-      <div className="mt-4 grid gap-4 *:min-w-0 xl:grid-cols-[1.7fr_1fr]">
-        <Card title={t("recentOrders")} flush action={recent.length > 0 && <Link href="/admin/orders" className="shrink-0 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">{tc("viewAll")}</Link>}>
-          {/* Boutique qui vient d'ouvrir : le même message que la liste des commandes, plutôt que des en-têtes de colonnes seuls. */}
-          {recent.length === 0 ? (
-            <EmptyState title={to("emptyTitle")} text={to("emptyText")} />
-          ) : (
-            <div className="relative overflow-x-auto">
-              <table className="w-full">
-                <thead className="border-y bg-muted/40">
-                  <tr>
-                    <th className={th}>{t("colOrder")}</th>
-                    <th className={th}>{t("colCustomer")}</th>
-                    <th className={th}>{t("colStatus")}</th>
-                    <th className={cn(th, "text-right")}>{t("colTotal")}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {recent.map((o) => (
-                    <tr key={o.id} className="hover:bg-muted/40">
-                      <td className={td}>
-                        <Link href={`/admin/orders/${o.id}`} className="font-medium underline-offset-4 hover:underline">{o.number}</Link>
-                        <p className="text-xs text-muted-foreground">{formatDateTime(o.createdAt, locale)}</p>
-                      </td>
-                      <td className={td}>{o.fullName}</td>
-                      <td className={td}><OrderStatus status={o.status} /></td>
-                      <td className={cn(td, "text-right whitespace-nowrap tabular-nums")}>{price(o.totalCents)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </Card>
-        <Card title={t("lowStock")} description={t("lowStockHint", { count: LOW_STOCK_THRESHOLD })} flush>
-          {lowStockAlerts.length === 0 ? (
-            <EmptyState title={t("allInStock")} text={t("allInStockText")} />
-          ) : (
-            <ul className="divide-y border-t">
-              {lowStockAlerts.map((p) => (
-                <li key={p.id}>
-                  <Link href={`/admin/products/${p.productId}`} className="flex items-center gap-3 px-5 py-2.5 hover:bg-muted/40">
-                    <div className="relative size-9 shrink-0 overflow-hidden rounded-md bg-muted">{p.image && <Image src={p.image} alt="" fill sizes="36px" className="object-cover" />}</div>
-                    <span className="min-w-0 flex-1 text-sm">
-                      <span className="block truncate">{p.name}</span>
-                      {/* Sur sa ligne : au bout du nom, la taille et la couleur étaient coupées sur téléphone. */}
-                      {p.variant && <span className="block text-[0.8125rem] text-muted-foreground">{p.variant}</span>}
-                    </span>
-                    <span className={cn("text-sm font-medium tabular-nums", p.stock === 0 ? "text-destructive" : "text-warning")}>{p.stock === 0 ? t("outOfStock") : t("left", { count: p.stock })}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </div>
+      <HaronasDuJour titre={titre} phrase={`${majuscule(formatDate(aujourdhui, locale, "weekday"))}. ${suite}`.trim()} haronas={haronas} total={rangee.length} />
+      <Ventes
+        periode={jours}
+        periodes={PERIODES}
+        chiffres={chiffres}
+        resume={meilleur.cents > 0 ? t("resume", { total: prix(periode.encaisse), debut: premierJour, fin: dernierJour, jour: formatDate(meilleur.jour, locale, "day"), montant: prix(meilleur.cents) }) : null}
+        histogramme={{
+          jours: parJour.map((j) => ({ cle: j.jour.toISOString(), cents: j.cents, texte: majuscule(t("lecture", { jour: formatDate(j.jour, locale, "weekday"), montant: prix(j.cents) })), commandes: t("chartOrders", { count: j.commandes }) })),
+          meilleur: t("meilleurJour", { montant: prix(meilleur.cents) }),
+          debut: premierJour,
+          fin: dernierJour,
+        }}
+        meilleurs={meilleurs.map((m) => {
+          const fiche = fiches.find((f) => f.id === m.productId);
+          return { cle: m.cle, nom: fiche?.name ?? m.nom, image: fiche ? vignetteDe(fiche) : m.image ? { src: m.image, largeur: 180, hauteur: 180, detouree: false } : null, vendus: m.vendus, montant: prix(m.cents) };
+        })}
+      />
+      <BientotEpuise
+        articles={bas.slice(0, STOCKS).map(({ cle, produit, label, color, stock }) => ({
+          cle,
+          produit: produit.id,
+          nom: [produit.name, variantText(label, stockColorName(color, couleurs))].filter(Boolean).join(", "),
+          image: vignetteDe(color ? { ...produit, variants: [{ color }] } : produit),
+          stock,
+        }))}
+        reste={bas.length > STOCKS}
+      />
     </>
   );
 }

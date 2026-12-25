@@ -77,8 +77,9 @@ test("le stock a baissé et l'administrateur expédie la commande", async ({ pag
   await page.waitForURL("**/admin");
   await page.goto("/admin/orders?q=test.invite");
   // La liste signale la référence à vérifier ; la commande n'est pas payée tant que le vendeur ne l'a pas confirmé.
-  await expect(page.getByRole("row", { name: /test\.invite/ })).toContainText("Référence à vérifier");
-  await page.getByRole("link", { name: /^AL-/ }).first().click();
+  const row = page.getByRole("row", { name: /Test Invité/ });
+  await expect(row).toContainText("Paiement à vérifier");
+  await row.getByRole("link", { name: "Test Invité" }).click();
   await page.waitForURL(/\/admin\/orders\/c/);
   await expect(page.getByText("En attente").first()).toBeVisible();
   await expect(page.getByText("1234567890")).toBeVisible();
@@ -93,7 +94,7 @@ test("le stock a baissé et l'administrateur expédie la commande", async ({ pag
   await expect(page.getByText("Commande mise à jour.")).toBeVisible();
 
   await page.goto("/admin/products?q=Casque Studio");
-  await expect(page.getByRole("row", { name: /Casque Studio One/ })).toContainText("18");
+  await expect(page.getByRole("textbox", { name: "Stock, Casque Studio One" })).toHaveValue("18");
   check();
 });
 

@@ -20,7 +20,9 @@ async function ask(page: Page, email: string) {
 
 test.beforeEach(async ({ page }) => {
   // Adresse propre à chaque test : ni les comptes créés ni les demandes ne pèsent sur les limites des autres fichiers.
-  await page.setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${170 + Math.floor(Math.random() * 80)}` });
+  // Seulement vers le site : envoyé aussi à fonts.gstatic.com, l'en-tête ferait refuser les polices (voir `adressePropre`, etabli.ts).
+  const adresse = `198.51.100.${170 + Math.floor(Math.random() * 80)}`;
+  await page.route(/^http:\/\/localhost:\d+\//, (route) => route.continue({ headers: { ...route.request().headers(), "x-forwarded-for": adresse } }));
 });
 
 test("mot de passe oublié : lien reçu, nouveau mot de passe, ancien refusé, lien à usage unique", async ({ page }) => {

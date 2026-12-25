@@ -31,18 +31,18 @@ export const objetDuHarona = (cle: string, image: string | null, format: number 
 export const motDuHarona = (prenom: string | null | undefined) => (prenom && prenom.length <= PRENOM_MAX ? prenom : undefined);
 
 /** Le harona du client avec ce qu'il a commandé dedans, trois objets au plus. Décoratif : la liste est à côté. Demande `<HaronaFormes />` dans la page. */
-export function HaronaRempli({ objets, mot, coloris = "lilas", sizes, className }: { objets: ObjetDuHarona[]; mot?: string; coloris?: ColorisHarona; sizes: string; className?: string }) {
+export function HaronaRempli({ objets, mot, coloris = "lilas", encre, sizes, loading = "eager", className }: { objets: ObjetDuHarona[]; mot?: string; coloris?: ColorisHarona; encre?: string; sizes: string; loading?: "eager" | "lazy"; className?: string }) {
   const montres = objets.slice(0, PLACES.length);
   const places = PLACES[montres.length - 1] ?? [];
   return (
     <div aria-hidden className={className}>
-      <Harona coloris={coloris} mot={mot}>
+      <Harona coloris={coloris} mot={mot} encre={encre}>
         {montres.map((o, i) => {
           const { left, top, width, rotate, z } = places[i];
           return (
             <div key={o.cle} className="absolute" style={{ left: `${left}%`, top: `${top}%`, width: `${width}%`, rotate: `${rotate}deg`, zIndex: z }}>
               <div className={cn("relative aspect-square", !o.detoure && "overflow-hidden rounded-[12%] border-4 border-white bg-stone")}>
-                <Image src={o.image} alt="" fill sizes={sizes} loading="eager" className={o.detoure ? "object-contain object-bottom" : "object-cover"} />
+                <Image src={o.image} alt="" fill sizes={sizes} loading={loading} className={o.detoure ? "object-contain object-bottom" : "object-cover"} />
               </div>
             </div>
           );

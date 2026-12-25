@@ -149,7 +149,9 @@ async function checkScreen(s: Session, where: string) {
       const key = new RegExp(`(^|[^\\w@.])(${namespaces.join("|")})\\.[a-zA-Z]\\w*(\\.\\w+)*`);
       const keys = everything.filter((text) => key.test(text));
       const wholeSet = new Set(whole);
-      const page = normalize(document.body.innerText);
+      // Aperçu du bandeau dans les réglages : la phrase du vendeur, en français et marquée comme telle, n'est pas un texte de l'interface.
+      const previews = [...document.querySelectorAll<HTMLElement>('main [aria-hidden="true"][lang="fr"]')].map((el) => normalize(el.innerText)).filter(Boolean);
+      const page = previews.reduce((text, preview) => text.replace(preview, ""), normalize(document.body.innerText));
       const french = [...everything.filter((text) => wholeSet.has(text)), ...parts.filter((part) => page.includes(part))];
       const prefix = (href: string) => href === `/${locale}` || /^\/(api|uploads|_next)\//.test(href) || new RegExp(`^/${locale}[/?#]`).test(href);
       const links = [
@@ -230,7 +232,8 @@ async function vendorOpensOrder(s: Session, t: Translate, number: string) {
   await search.fill(number);
   await search.press("Enter");
   await s.page.waitForURL(new RegExp(`/${s.locale}/admin/orders\\?q=${number}$`));
-  const row = s.page.getByRole("row", { name: new RegExp(number) });
+  // Tableau sur ordinateur, lignes empilées sur téléphone.
+  const row = s.page.getByRole("main").getByRole(s.device === "mobile" ? "listitem" : "row").filter({ hasText: number });
   await expect(row).toHaveCount(1);
   return row;
 }
@@ -457,12 +460,14 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
   try {
     await test.step("le vendeur repère la commande « référence à vérifier »", async () => {
       const row = await vendorOpensOrder(vendor, t, number);
-      await expect(row).toContainText(t("admin.orders.paymentDeclared"));
-      await expect(row).toContainText(t("admin.orders.toPrint", { count: 1 }));
-      await expect(row).toContainText(t("status.PENDING"));
+      await expect(row).toContainText(t("admin.etats.verifier"));
+      if (device === "ordinateur") {
+        await expect(row).toContainText(t("admin.orders.numberItems", { number, count: 2 }));
+        await expect(row).toContainText("MVola");
+      }
       await expect(row).toContainText(space(price(totalAr, locale)));
       await checkScreen(vendor, "liste des commandes");
-      await row.getByRole("link", { name: number, exact: true }).click();
+      await row.getByRole("link", { name: "Fara Randrianarisoa", exact: true }).click();
       await vendorPage.waitForURL(new RegExp(`/${locale}/admin/orders/c\\w+$`));
     });
 
@@ -643,9 +648,10 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
   try {
     await test.step("le vendeur expédie la commande payable à la livraison", async () => {
       const row = await vendorOpensOrder(vendor, t, number);
-      await expect(row).toContainText(t("payment.cod"));
-      await expect(row).toContainText(t("status.PENDING"));
-      await row.getByRole("link", { name: number, exact: true }).click();
+      // Payable à la livraison : rien à vérifier avant de préparer le colis.
+      await expect(row).toContainText(t("admin.etats.emballer"));
+      if (device === "ordinateur") await expect(row).toContainText(t("admin.orders.onDelivery"));
+      await row.getByRole("link").click();
       await vendorPage.waitForURL(new RegExp(`/${locale}/admin/orders/c\\w+$`));
       await expect(vendorPage.getByText(t("admin.order.onDelivery"), { exact: true })).toBeVisible();
       await expect(vendorPage.getByRole("button", { name: t("admin.order.markPaid") })).toHaveCount(0);

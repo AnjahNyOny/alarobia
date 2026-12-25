@@ -47,11 +47,13 @@ const PAGES = [
   ["/admin/orders", "Commandes", "Orders", "Komandy"],
   ["/admin/products", "Produits", "Products", "Entana"],
   ["/admin/products/new", "Nouveau produit", "New product", "Entana vaovao"],
-  ["/admin/categories", "Catégories", "Categories", "Sokajy"],
+  ["/admin/categories", "Rayons", "Aisles", "Sokajy"],
   ["/admin/customers", "Clients", "Customers", "Mpanjifa"],
   ["/admin/shipping", "Livraison", "Delivery", "Fanaterana"],
   ["/admin/promotions", "Codes promo", "Promo codes", "Kaody fihenam-bidy"],
-  ["/admin/reviews", "Avis clients", "Customer reviews", "Hevitry ny mpanjifa"],
+  ["/admin/newsletter", "Lettre", "Newsletter", "Taratasy"],
+  ["/admin/wednesday", "Ce mercredi", "This Wednesday", "Ity alarobia ity"],
+  ["/admin/reviews", "Avis", "Reviews", "Hevitra"],
   ["/admin/settings", "Réglages", "Settings", "Fandrindrana"],
 ] as const;
 
@@ -87,8 +89,10 @@ test.describe("téléphone de 320 px en malgache", () => {
       await expect(menu.getByRole("link", { name: "Fandrindrana" })).toBeVisible();
       expect(await horizontalOverflow(page), "menu ouvert").toBeLessThanOrEqual(1);
       expect(await menu.evaluate((el) => el.scrollWidth - el.clientWidth), "contenu du menu").toBeLessThanOrEqual(1);
-      // Le sélecteur tient dans le menu : ses trois langues sont entièrement à l'écran.
-      for (const name of ["Français", "English", "Malagasy"]) await expect(menu.getByRole("navigation", { name: "Fiteny" }).getByRole("link", { name })).toBeInViewport({ ratio: 1 });
+      // Le menu occupe tout l'écran et défile ; en bas, les trois langues tiennent entières à l'écran.
+      const languages = menu.getByRole("navigation", { name: "Fiteny" });
+      await languages.scrollIntoViewIfNeeded();
+      for (const name of ["Français", "English", "Malagasy"]) await expect(languages.getByRole("link", { name })).toBeInViewport({ ratio: 1 });
     } finally {
       await page.goto("/fr/admin");
     }
@@ -97,7 +101,7 @@ test.describe("téléphone de 320 px en malgache", () => {
 
   test("aucune page du back-office ne déborde à 320 px en malgache", async ({ page }) => {
     const check = watchErrors(page);
-    const paths = ["/mg/admin", "/mg/admin/orders", "/mg/admin/products", "/mg/admin/products/new", "/mg/admin/categories", "/mg/admin/customers", "/mg/admin/shipping", "/mg/admin/promotions", "/mg/admin/reviews", "/mg/admin/settings"];
+    const paths = ["/mg/admin", "/mg/admin/orders", "/mg/admin/make", "/mg/admin/products", "/mg/admin/products/new", "/mg/admin/categories", "/mg/admin/customers", "/mg/admin/newsletter", "/mg/admin/wednesday", "/mg/admin/shipping", "/mg/admin/promotions", "/mg/admin/reviews", "/mg/admin/settings"];
     try {
       for (const path of paths) {
         await page.goto(path);

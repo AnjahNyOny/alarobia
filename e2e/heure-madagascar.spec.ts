@@ -36,6 +36,6 @@ test("le vendeur lit l'heure d'une commande à l'heure de Madagascar, sur un ser
   await expect(page.getByText("Passée le 18 nov. 2026, 00:30")).toBeVisible();
   // La date seule suit la même règle : la fiche du client range la commande au 18.
   await page.goto(`/admin/customers/${original.userId}`);
-  await expect(page.getByRole("row", { name: new RegExp(NUMBER) })).toContainText("18 nov. 2026");
+  await expect(page.getByRole("listitem").filter({ hasText: NUMBER })).toContainText("18 novembre");
   check();
 });
