@@ -20,6 +20,8 @@ export type LigneDuPanier = {
   prix: string[];
   visuel: ReactNode;
   details: ReactNode;
+  /** Lien qui rouvre une création dans L'établi. */
+  modifier: ReactNode;
 };
 
 type Montants = {
@@ -87,10 +89,13 @@ export function Panier({ haut, bande, lignes, montants, promo, bloque }: { haut:
                         <div className="max-lg:row-span-2">{l.visuel}</div>
                         <div className="min-w-0">
                           {l.details}
-                          <button type="button" onClick={() => retirer(l.cle)} className={cn(lien, "flex w-fit min-w-11 cursor-pointer")}>
-                            {t("remove")}
-                            <span className="sr-only"> {l.nom}</span>
-                          </button>
+                          <div className="flex flex-wrap gap-x-5">
+                            {l.modifier}
+                            <button type="button" onClick={() => retirer(l.cle)} className={cn(lien, "min-w-11 cursor-pointer")}>
+                              {t("remove")}
+                              <span className="sr-only"> {l.nom}</span>
+                            </button>
+                          </div>
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 lg:flex-col lg:items-end">
                           <b className="text-xl font-extrabold tracking-[-0.03em] whitespace-nowrap tabular-nums lg:text-2xl">{l.prix[l.quantite - 1]}</b>

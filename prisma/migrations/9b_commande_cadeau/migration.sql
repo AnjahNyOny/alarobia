@@ -3,6 +3,8 @@
 ALTER TABLE "Order" ADD COLUMN     "deliveredAt" TIMESTAMP(3),
 ADD COLUMN     "gift" BOOLEAN NOT NULL DEFAULT false,
 ADD COLUMN     "giftAnonymous" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN     "giftMessage" TEXT NOT NULL DEFAULT '',
+ADD COLUMN     "giftNoPrices" BOOLEAN NOT NULL DEFAULT false,
 ADD COLUMN     "senderName" TEXT NOT NULL DEFAULT '',
 ADD COLUMN     "senderPhone" TEXT NOT NULL DEFAULT '',
 ADD COLUMN     "shippedAt" TIMESTAMP(3);

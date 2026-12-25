@@ -55,6 +55,8 @@ const order = (extra: Partial<MailOrder> = {}): MailOrder => ({
   note: null,
   gift: false,
   giftAnonymous: false,
+  giftMessage: "",
+  giftNoPrices: false,
   senderName: "",
   senderPhone: "",
   items: [{ name: "Tasse en grès Vato", quantity: 2, priceCents: 1_200_000 }],
@@ -389,6 +391,17 @@ describe("cadeau", () => {
     expect(text).toContain("C'est un cadeau. À livrer à : Neny Soa, 034 11 222 33");
     expect(text).not.toContain("Ne pas dire");
     expect(flat(newOrderVendorMail(cadeau({ giftAnonymous: true }), settings(), ctx).text)).toContain("Ne pas dire de qui il vient.");
+  });
+
+  it("le mot à écrire et le colis sans prix sont dits aux deux, seulement s'ils sont demandés", () => {
+    const demande = cadeau({ giftMessage: "Tratry ny taona !", giftNoPrices: true });
+    const client = flat(orderReceivedMail(demande, settings(), ctx).text);
+    expect(client).toContain("Aucun prix ne sera dans le colis.");
+    expect(client).toContain("Le mot écrit à la main : « Tratry ny taona ! »");
+    const vendeur = flat(newOrderVendorMail(demande, settings(), ctx).text);
+    expect(vendeur).toContain("Ne mettre aucun prix dans le colis.");
+    expect(vendeur).toContain("Mot à recopier à la main sur une carte : « Tratry ny taona ! »");
+    for (const mail of [orderReceivedMail(cadeau(), settings(), ctx), newOrderVendorMail(cadeau(), settings(), ctx)]) expect(flat(mail.text)).not.toMatch(/aucun prix|à la main/i);
   });
 
   it("livrée : remis à la personne qui reçoit, dans les trois langues", () => {

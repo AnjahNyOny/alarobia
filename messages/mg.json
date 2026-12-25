@@ -52,6 +52,7 @@
     "colorRequired": "Mifidiana loko.",
     "colorSizeRequired": "Mifidiana loko sy habe.",
     "giftPayment": "Amin'ny Mobile Money no andoavana ny fanomezana: raha tsy izany, izay mandray azy no handoa vola amin'ny mpanatitra.",
+    "giftMessageLong": "Lava loatra ny hafatra: {max} litera no fetra.",
     "orderNotFound": "Tsy misy komandy mifanaraka amin'io laharana sy finday io. Hamarino izy roa.",
     "orderNumberInvalid": "Soraty ny laharan'ny komandy, ohatra AL-482913.",
     "contactInvalid": "Mailaka na laharana malagasy toy ny 034 12 345 67 no ampidiro.",
@@ -397,6 +398,7 @@
     "noStock": "Lany tahiry ity entana ity.",
     "onlyLeft": "{count} sisa no tavela. Ahena ny isa.",
     "blocked": "Ahitsio ny isa voamarika vao afaka manohy.",
+    "edit": "Hanova",
     "remove": "Esory",
     "quantityFor": "Isan'ny {name}",
     "discount": "Fihenam-bidy",
@@ -435,6 +437,9 @@
     "senderName": "Ny anaranao",
     "senderPhone": "Ny laharanao",
     "senderPhoneHint": "Hanoratana aminao, rehefa tonga ny vola.",
+    "giftMessage": "Hafatra soratana tanana",
+    "giftMessageHint": "Soratanay tanana amin'ny karatra izy, ary ampidirinay ao anaty entana.",
+    "giftNoPrices": "Aza asiana vidiny ao anaty entana",
     "email": "Ny mailakao",
     "emailHint": "Handraisana ny famintinana sy ny vaovaon'ny komandy.",
     "anonymous": "Aza lazaina hoe avy amin'iza",
@@ -535,6 +540,8 @@
     "gift": "Fanomezana",
     "giftFrom": "Avy amin'i {name}",
     "giftSecret": "Tsy lazainay hoe avy amin'iza",
+    "giftNoPrices": "Tsy misy vidiny ao anaty entana",
+    "giftMessage": "Ny hafatra eo amin'ny karatra: « {message} »",
     "paid": "Voaloa",
     "toPay": "Haloa",
     "total": "Vola",
@@ -1193,6 +1200,8 @@
       },
       "gift": "Fanomezana",
       "giftSecret": "Aza lazaina hoe avy amin'iza.",
+      "giftNoPrices": "Tsy asiana vidiny ao anaty entana: na faktiora na marika.",
+      "giftMessage": "Hafatra hosoratana tanana amin'ny karatra",
       "giftText": "Nomen'i {sender}. Any amin'i {recipient} ny entana, ary tsy mandoa na inona na inona izy.",
       "writeTo": "Hanoratana amin'ny mpanjifa",
       "callTo": "Hantsoina amin'ny fanaterana",
@@ -1750,6 +1759,8 @@
       },
       "gift": "Fanomezana ity. Haterina any amin'i: {name}, {phone}",
       "giftAnonymous": "Aza lazaina hoe avy amin'iza izy.",
+      "giftNoPrices": "Aza asiana vidiny ao anaty entana.",
+      "giftMessage": "Hafatra hosoratana tanana amin'ny karatra: « {message} »",
       "footerNoEmail": "Fampandrenesana mandeha ho azy, alefa any amin'ny adiresin'ny fivarotana. Tsy nametraka mailaka ny mpanjifa: anorato amin'ny WhatsApp na SMS izy avy ao amin'ny pejin'ny komandy."
     },
     "newsletter": {
@@ -1778,7 +1789,9 @@
       }
     },
     "gift": "Fanomezana ity: any amin'i {name} no haterina ny entana.",
-    "giftAnonymous": "Tsy holazainay hoe avy amin'iza izy."
+    "giftAnonymous": "Tsy holazainay hoe avy amin'iza izy.",
+    "giftNoPrices": "Tsy hisy vidiny ao anaty entana.",
+    "giftMessage": "Ny hafatra soratana tanana: « {message} »"
   },
   "boutique": {
     "titre": "Inona no hamboarina?",
@@ -1833,6 +1846,10 @@
       "personnaliser": "Amboary",
       "total": "Fitambarany",
       "conseil": "Amboary tsirairay izy ireo: miara-mandeha ao anaty fonosana iray ny rehetra."
+    },
+    "mot": {
+      "titre": "Hafatra avy aminao, tsy misy vidiny",
+      "texte": "Rehefa manafatra ianao, lazao fa fanomezana. Soraty ny hafatrao: soratanay tanana amin'ny karatra, ary ampidirinay ao anaty entana. Raha angatahinao, tsy asianay vidiny ao."
     },
     "livraison": {
       "titre": "Aterina any aminy, fa tsy aty aminao",

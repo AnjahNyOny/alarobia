@@ -52,6 +52,7 @@
     "colorRequired": "Choose a colour.",
     "colorSizeRequired": "Choose a colour and a size.",
     "giftPayment": "A gift is paid by mobile money: otherwise the person receiving it would have to pay the courier.",
+    "giftMessageLong": "The message is too long: {max} characters at most.",
     "orderNotFound": "No order matches this number and phone. Please check both.",
     "orderNumberInvalid": "Enter the order number, for example AL-482913.",
     "contactInvalid": "Enter an email address, or a Malagasy number like 034 12 345 67.",
@@ -397,6 +398,7 @@
     "noStock": "This item is no longer in stock.",
     "onlyLeft": "Only {count} left. Reduce the quantity.",
     "blocked": "Adjust the flagged quantities to continue.",
+    "edit": "Edit",
     "remove": "Remove",
     "quantityFor": "Quantity for {name}",
     "discount": "Discount",
@@ -435,6 +437,9 @@
     "senderName": "Your first name",
     "senderPhone": "Your phone",
     "senderPhoneHint": "To write to you, not to them, when the payment arrives.",
+    "giftMessage": "A handwritten note",
+    "giftMessageHint": "We copy it by hand onto a card and slip it into the parcel.",
+    "giftNoPrices": "Leave prices out of the parcel",
     "email": "Your email",
     "emailHint": "To get the summary and news of the order.",
     "anonymous": "Do not say who it is from",
@@ -535,6 +540,8 @@
     "gift": "Gift",
     "giftFrom": "From {name}",
     "giftSecret": "We don't say who it is from",
+    "giftNoPrices": "No prices in the parcel",
+    "giftMessage": "The note on the card: “{message}”",
     "paid": "Paid",
     "toPay": "To pay",
     "total": "Amount",
@@ -1193,6 +1200,8 @@
       },
       "gift": "Gift",
       "giftSecret": "Do not say who it is from.",
+      "giftNoPrices": "No prices in the parcel: no invoice, no price tag.",
+      "giftMessage": "Note to copy by hand onto a card",
       "giftText": "Given by {sender}. The parcel goes to {recipient}, who pays nothing.",
       "writeTo": "To write to the customer",
       "callTo": "To call for the delivery",
@@ -1750,6 +1759,8 @@
       },
       "gift": "This is a gift. Deliver to: {name}, {phone}",
       "giftAnonymous": "Do not say who it is from.",
+      "giftNoPrices": "Leave all prices out of the parcel.",
+      "giftMessage": "Note to copy by hand onto a card: “{message}”",
       "footerNoEmail": "Automatic notice, sent to the shop's address. The customer left no email: write to them by WhatsApp or SMS from the order page."
     },
     "newsletter": {
@@ -1778,7 +1789,9 @@
       }
     },
     "gift": "This is a gift: the parcel goes to {name}.",
-    "giftAnonymous": "We will not say who it is from."
+    "giftAnonymous": "We will not say who it is from.",
+    "giftNoPrices": "There will be no prices in the parcel.",
+    "giftMessage": "The handwritten note: “{message}”"
   },
   "boutique": {
     "titre": "What shall we personalise?",
@@ -1833,6 +1846,10 @@
       "personnaliser": "Personalise",
       "total": "In all",
       "conseil": "Personalise them one after the other: everything goes in the same parcel."
+    },
+    "mot": {
+      "titre": "A note from you, no prices",
+      "texte": "At checkout, tell us it is a gift. Write your note: we copy it by hand onto a card and slip it into the parcel. And if you ask, we leave every price out."
     },
     "livraison": {
       "titre": "Delivered to them, not to you",

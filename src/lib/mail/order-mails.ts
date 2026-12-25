@@ -29,6 +29,9 @@ export type MailOrder = AddressParts & {
   /** Cadeau : `fullName`, `phone` et l'adresse sont ceux de la personne qui reçoit, `sender*` ceux du client. */
   gift: boolean;
   giftAnonymous: boolean;
+  /** Mot à recopier à la main ; vide s'il n'y en a pas. */
+  giftMessage: string;
+  giftNoPrices: boolean;
   senderName: string;
   senderPhone: string;
   locale: string;
@@ -173,7 +176,7 @@ export function orderReceivedMail(order: MailOrder, settings: MailSettings, ctx:
         totals,
         lines(t("mail.zone", { zone: order.shippingZone }), expectedLine(order, locale, t, ctx.now ?? new Date())),
         lines(t("mail.addressTitle"), ...addressLines(order)),
-        ...(order.gift ? [lines(t("mail.gift", { name: order.fullName }), order.giftAnonymous && t("mail.giftAnonymous"))] : []),
+        ...(order.gift ? [lines(t("mail.gift", { name: order.fullName }), order.giftAnonymous && t("mail.giftAnonymous"), order.giftNoPrices && t("mail.giftNoPrices"), order.giftMessage && t("mail.giftMessage", { message: order.giftMessage }))] : []),
         ...payment,
         t("mail.received.notify"),
       ],
@@ -195,7 +198,7 @@ export function newOrderVendorMail(order: MailOrder, settings: MailSettings, ctx
       itemLines(order, t, price),
       lines(totalLines(order, t, price), payment),
       lines(t("mail.vendor.customer", { name: nomClient(order), phone: telephoneClient(order) }), t("mail.vendor.zone", { zone: order.shippingZone })),
-      ...(order.gift ? [lines(t("mail.vendor.gift", { name: order.fullName, phone: order.phone }), order.giftAnonymous && t("mail.vendor.giftAnonymous"))] : []),
+      ...(order.gift ? [lines(t("mail.vendor.gift", { name: order.fullName, phone: order.phone }), order.giftAnonymous && t("mail.vendor.giftAnonymous"), order.giftNoPrices && t("mail.vendor.giftNoPrices"), order.giftMessage && t("mail.vendor.giftMessage", { message: order.giftMessage }))] : []),
       ...(order.note?.trim() ? [t("mail.vendor.note", { note: order.note.trim() })] : []),
     ],
     button: { label: t("mail.vendor.open"), url: vendorLink(order, ctx) },

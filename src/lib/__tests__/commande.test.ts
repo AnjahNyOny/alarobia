@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { adresseCourte, etapesDe, memeTelephone, momentDe, nomClient, telephoneClient } from "../commande";
+import { GIFT_MESSAGE_MAX } from "../constants";
 import { normaliserNumero, nouveauNumero } from "../order-number";
 import { makeSchemas } from "../schemas";
 
@@ -78,9 +79,17 @@ describe("formulaire de la commande", () => {
   });
   it("un cadeau demande qui l'offre", () => {
     expect(erreurs({ gift: "on" })).toEqual([["senderName", "required"], ["senderPhone", "phoneInvalid"]]);
-    expect(order.parse({ ...base, gift: "on", senderName: "Hery", senderPhone: "0321122233", giftAnonymous: "on" })).toMatchObject({ gift: true, senderPhone: "032 11 222 33", giftAnonymous: true });
+    expect(order.parse({ ...base, gift: "on", senderName: "Hery", senderPhone: "0321122233", giftAnonymous: "on" })).toMatchObject({ gift: true, senderPhone: "032 11 222 33", giftAnonymous: true, giftMessage: "", giftNoPrices: false });
+  });
+  it("le mot à écrire à la main garde ses lignes et tient sur la carte", () => {
+    const cadeau = { gift: "on", senderName: "Hery", senderPhone: "0321122233", giftNoPrices: "on" };
+    expect(order.parse({ ...base, ...cadeau, giftMessage: "  Tratry ny taona !\r\nHery  " })).toMatchObject({ giftMessage: "Tratry ny taona !\nHery", giftNoPrices: true });
+    // Le navigateur compte un retour à la ligne pour un caractère et l'envoie en deux.
+    const plein = `${"a".repeat(100)}\r\n${"b".repeat(GIFT_MESSAGE_MAX - 101)}`;
+    expect(order.parse({ ...base, ...cadeau, giftMessage: plein }).giftMessage).toHaveLength(GIFT_MESSAGE_MAX);
+    expect(erreurs({ ...cadeau, giftMessage: `${plein}c` })).toEqual([["giftMessage", "giftMessageLong"]]);
   });
   it("sans la case, les champs du cadeau sont ignorés", () => {
-    expect(order.parse({ ...base, senderName: "Hery", senderPhone: "n'importe quoi", giftAnonymous: "on" })).toMatchObject({ gift: false, senderName: "", senderPhone: "", giftAnonymous: false });
+    expect(order.parse({ ...base, senderName: "Hery", senderPhone: "n'importe quoi", giftAnonymous: "on", giftMessage: "Bisous", giftNoPrices: "on" })).toMatchObject({ gift: false, senderName: "", senderPhone: "", giftAnonymous: false, giftMessage: "", giftNoPrices: false });
   });
 });

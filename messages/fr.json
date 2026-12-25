@@ -52,6 +52,7 @@
     "colorRequired": "Choisissez une couleur.",
     "colorSizeRequired": "Choisissez une couleur et une taille.",
     "giftPayment": "Un cadeau se paie par Mobile Money : sinon, c'est la personne qui le reçoit qui paierait le livreur.",
+    "giftMessageLong": "Le mot est trop long : {max} caractères au plus.",
     "orderNotFound": "Aucune commande ne correspond à ce numéro et à ce téléphone. Vérifiez les deux.",
     "orderNumberInvalid": "Écrivez le numéro de la commande, par exemple AL-482913.",
     "contactInvalid": "Indiquez un e-mail, ou un numéro malgache comme 034 12 345 67.",
@@ -397,6 +398,7 @@
     "noStock": "Cet article n'est plus en stock.",
     "onlyLeft": "Il n'en reste que {count}. Réduisez la quantité.",
     "blocked": "Ajustez les quantités signalées pour continuer.",
+    "edit": "Modifier",
     "remove": "Retirer",
     "quantityFor": "Quantité pour {name}",
     "discount": "Réduction",
@@ -435,6 +437,9 @@
     "senderName": "Votre prénom",
     "senderPhone": "Votre téléphone",
     "senderPhoneHint": "Pour vous écrire, à vous, quand le paiement arrive.",
+    "giftMessage": "Un mot écrit à la main",
+    "giftMessageHint": "On le recopie à la main sur une carte, glissée dans le colis.",
+    "giftNoPrices": "Ne pas mettre de prix dans le colis",
     "email": "Votre e-mail",
     "emailHint": "Pour recevoir le récapitulatif et les nouvelles de la commande.",
     "anonymous": "Ne pas dire de qui ça vient",
@@ -535,6 +540,8 @@
     "gift": "Cadeau",
     "giftFrom": "De la part de {name}",
     "giftSecret": "On ne dit pas de qui ça vient",
+    "giftNoPrices": "Aucun prix dans le colis",
+    "giftMessage": "Le mot sur la carte : « {message} »",
     "paid": "Payé",
     "toPay": "À payer",
     "total": "Montant",
@@ -1193,6 +1200,8 @@
       },
       "gift": "Cadeau",
       "giftSecret": "Ne pas dire de qui ça vient.",
+      "giftNoPrices": "Aucun prix dans le colis : ni facture, ni étiquette.",
+      "giftMessage": "Mot à recopier à la main sur une carte",
       "giftText": "Offert par {sender}. Le colis va chez {recipient}, qui ne paie rien.",
       "writeTo": "Pour écrire au client",
       "callTo": "À appeler pour la livraison",
@@ -1750,6 +1759,8 @@
       },
       "gift": "C'est un cadeau. À livrer à : {name}, {phone}",
       "giftAnonymous": "Ne pas dire de qui il vient.",
+      "giftNoPrices": "Ne mettre aucun prix dans le colis.",
+      "giftMessage": "Mot à recopier à la main sur une carte : « {message} »",
       "footerNoEmail": "Avis automatique, envoyé à l'adresse de la boutique. Le client n'a pas laissé d'e-mail : écrivez-lui par WhatsApp ou SMS depuis la page de la commande."
     },
     "newsletter": {
@@ -1778,7 +1789,9 @@
       }
     },
     "gift": "C'est un cadeau : le colis va chez {name}.",
-    "giftAnonymous": "On ne dira pas de qui il vient."
+    "giftAnonymous": "On ne dira pas de qui il vient.",
+    "giftNoPrices": "Aucun prix ne sera dans le colis.",
+    "giftMessage": "Le mot écrit à la main : « {message} »"
   },
   "boutique": {
     "titre": "Qu’est-ce qu’on personnalise ?",
@@ -1833,6 +1846,10 @@
       "personnaliser": "Personnaliser",
       "total": "En tout",
       "conseil": "Personnalisez-les l'un après l'autre : tout part dans le même colis."
+    },
+    "mot": {
+      "titre": "Un mot de vous, pas de prix",
+      "texte": "À la commande, dites que c'est un cadeau. Écrivez votre mot : on le recopie à la main sur une carte, glissée dans le colis. Et si vous le demandez, on n'y laisse aucun prix."
     },
     "livraison": {
       "titre": "Livré chez l’autre, pas chez vous",

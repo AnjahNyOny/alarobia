@@ -38,7 +38,7 @@ export function Resume({ order, currency, connecte }: { order: CommandeVisible; 
     <div className="text-lg leading-normal">
       <dl className="grid gap-4">
         <Bloc titre={t("deliverTo")} lignes={[[nom, lieu].filter(Boolean).join(", "), ...adresse]} />
-        {order.gift && <Bloc titre={t("gift")} lignes={[order.giftAnonymous ? t("giftSecret") : t("giftFrom", { name: nomClient(order) })]} />}
+        {order.gift && <Bloc titre={t("gift")} lignes={[order.giftAnonymous ? t("giftSecret") : t("giftFrom", { name: nomClient(order) }), order.giftNoPrices && t("giftNoPrices"), order.giftMessage && <span className="whitespace-pre-line">{t("giftMessage", { message: order.giftMessage })}</span>]} />}
         <Bloc titre={t("order")} lignes={[order.number, t("placed", { date: formatMoment(order.createdAt, locale) })]} />
         <Bloc
           titre={close ? t("total") : regle ? t("paid") : t("toPay")}

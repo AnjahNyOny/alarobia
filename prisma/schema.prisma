@@ -287,6 +287,8 @@ model Order {
   // Cadeau : fullName, phone et l'adresse sont ceux de la personne qui reçoit, sender* ceux de la personne qui offre et paie.
   gift              Boolean     @default(false)
   giftAnonymous     Boolean     @default(false) // ne pas dire de qui vient le cadeau
+  giftMessage       String      @default("") // mot à recopier à la main sur une carte
+  giftNoPrices      Boolean     @default(false) // aucun prix dans le colis
   senderName        String      @default("")
   senderPhone       String      @default("")
   shippedAt         DateTime?

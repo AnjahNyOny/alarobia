@@ -62,7 +62,7 @@ async function createOrder(formData: FormData): Promise<FormState | string> {
     // Les deux lectures ensemble : toutes les erreurs du formulaire sont montrées en une fois.
     return invalid(new z.ZodError([...(client.error?.issues ?? []), ...(choix.error?.issues ?? [])]), t("formInvalid"));
   const { shippingZoneId, paymentMethod } = choix.data;
-  const { email, gift, giftAnonymous, senderName, senderPhone, fullName, phone, district, line2 } = client.data;
+  const { email, gift, giftAnonymous, giftMessage, giftNoPrices, senderName, senderPhone, fullName, phone, district, line2 } = client.data;
   // Payé au livreur, un cadeau serait payé par la personne qui le reçoit.
   if (gift && !isMobileMoney(paymentMethod)) return { error: t("formInvalid"), fieldErrors: { paymentMethod: t("giftPayment") } };
 
@@ -129,6 +129,8 @@ async function createOrder(formData: FormData): Promise<FormState | string> {
           city: "",
           gift,
           giftAnonymous,
+          giftMessage,
+          giftNoPrices,
           senderName,
           senderPhone,
           // Langue des e-mails qui suivront la commande : celle de la page où le client l'a passée.

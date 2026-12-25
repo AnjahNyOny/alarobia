@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
+import { lien } from "@/components/account/styles";
 import { Creation } from "@/components/creations/creation";
 import { HaronaFormes } from "@/components/creations/harona";
 import { tailles } from "@/components/home/section";
@@ -13,6 +14,7 @@ import { Link } from "@/i18n/navigation";
 import { getUser } from "@/lib/auth";
 import { getCart } from "@/lib/cart";
 import { visibleProductWhere } from "@/lib/catalog";
+import { FORMAT_CREATION } from "@/lib/creations/format";
 import { lienFiche } from "@/lib/creations/lien";
 import { PRENOM_DEFAUT } from "@/lib/creations/prenom";
 import { db } from "@/lib/db";
@@ -70,6 +72,12 @@ export default async function CartPage() {
           max: Math.max(l.maxQuantity, 1),
           prix: Array.from({ length: Math.max(l.maxQuantity, l.quantity) }, (_, i) => prix(l.unitCents * (i + 1))),
           visuel: <Visuel image={l.image} format={l.customization?.format} sizes="120px" />,
+          modifier: l.customization?.format === FORMAT_CREATION && (
+            <Link href={`/products/${l.product.slug}?creation=${l.customization.id}`} className={lien}>
+              {t("edit")}
+              <span className="sr-only"> {l.fullName}</span>
+            </Link>
+          ),
           details: (
             <>
               <Link href={`/products/${l.product.slug}`} className="flex min-h-11 items-end text-lg leading-tight font-bold tracking-[-0.02em] wrap-anywhere underline-offset-4 hover:underline lg:text-[1.375rem]">

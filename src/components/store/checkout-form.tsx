@@ -8,6 +8,7 @@ import { grandBouton } from "@/components/home/section";
 import { Barre, BOUTON_BARRE } from "@/components/panier/barre";
 import { useCaseGardee } from "@/components/panier/case-gardee";
 import { Link } from "@/i18n/navigation";
+import { GIFT_MESSAGE_MAX } from "@/lib/constants";
 import { formatPrice } from "@/lib/format";
 import { isMobileMoney, OPERATOR_NAME, type PaymentMethod } from "@/lib/payment";
 import { cn } from "@/lib/utils";
@@ -105,6 +106,7 @@ export function CheckoutForm({
   const [choisi, setChoisi] = useState<PaymentMethod>(paymentMethods[0]);
   const [caseCadeau, setCadeau] = useCaseGardee(`${BROUILLON}-cadeau`);
   const [anonyme, setAnonyme] = useCaseGardee(`${BROUILLON}-anonyme`);
+  const [sansPrix, setSansPrix] = useCaseGardee(`${BROUILLON}-sans-prix`);
 
   // Payé au livreur, un cadeau serait payé par la personne qui le reçoit : il n'existe pas sans Mobile Money.
   const operateurs = paymentMethods.filter(isMobileMoney);
@@ -149,9 +151,17 @@ export function CheckoutForm({
                     <Field taille="grande" label={t("email")} name="email" type="email" autoComplete="email" defaultValue={defaults.email ?? ""} error={e.email} optional={ta("optional")} hint={t("emailHint")} />
                   </div>
                   {operateurs.length > 0 && (
-                    <Option type="checkbox" name="giftAnonymous" checked={anonyme} onChange={(ev) => setAnonyme(ev.target.checked)} className={cn(SI_CADEAU, "mt-2")}>
-                      {t("anonymous")}
-                    </Option>
+                    <div className={cn(SI_CADEAU, "mt-4 grid-cols-[minmax(0,1fr)] lg:mt-4.5")}>
+                      <Field taille="grande" as="textarea" rows={3} label={t("giftMessage")} name="giftMessage" maxLength={GIFT_MESSAGE_MAX} error={e.giftMessage} optional={ta("optional")} hint={t("giftMessageHint")} />
+                      <div className="mt-2">
+                        <Option type="checkbox" name="giftNoPrices" checked={sansPrix} onChange={(ev) => setSansPrix(ev.target.checked)}>
+                          {t("giftNoPrices")}
+                        </Option>
+                        <Option type="checkbox" name="giftAnonymous" checked={anonyme} onChange={(ev) => setAnonyme(ev.target.checked)}>
+                          {t("anonymous")}
+                        </Option>
+                      </div>
+                    </div>
                   )}
                 </div>
 

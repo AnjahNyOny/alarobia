@@ -57,12 +57,12 @@ test("cadeau de bout en bout : payé par Mobile Money, confirmé à la personne 
   const gift = page.getByRole("checkbox", { name: "C'est un cadeau, je ne reçois pas moi-même" });
   const why = page.getByText("Un cadeau se paie par Mobile Money : la personne qui le reçoit n'a rien à donner au livreur.");
   await cash.check();
-  for (const label of ["Votre prénom", "Votre téléphone", "Ne pas dire de qui ça vient"]) await expect(page.getByLabel(label)).toBeHidden();
+  for (const label of ["Votre prénom", "Votre téléphone", "Un mot écrit à la main", "Ne pas mettre de prix dans le colis", "Ne pas dire de qui ça vient"]) await expect(page.getByLabel(label)).toBeHidden();
   await expect(why).toBeHidden();
 
   // Cochée, la case montre la personne qui offre et retire les espèces, même déjà choisies.
   await gift.check();
-  for (const label of ["Votre prénom", "Votre téléphone", "Ne pas dire de qui ça vient"]) await expect(page.getByLabel(label)).toBeVisible();
+  for (const label of ["Votre prénom", "Votre téléphone", "Un mot écrit à la main", "Ne pas mettre de prix dans le colis", "Ne pas dire de qui ça vient"]) await expect(page.getByLabel(label)).toBeVisible();
   await expect(cash).toHaveCount(0);
   await expect(why).toBeVisible();
   await expect(page.getByRole("radio", { name: "MVola", exact: true })).toBeChecked();
@@ -77,6 +77,8 @@ test("cadeau de bout en bout : payé par Mobile Money, confirmé à la personne 
   await page.getByLabel("Votre prénom").fill("Noro");
   await page.getByLabel("Votre téléphone").fill("06 11 22 33 44");
   await page.getByLabel("Ne pas dire de qui ça vient").check();
+  await page.getByLabel("Un mot écrit à la main").fill("Tratry ny taona !\nOn pense à toi.");
+  await page.getByLabel("Ne pas mettre de prix dans le colis").check();
   const submit = page.getByRole("button", { name: "Commander et payer par MVola" });
   await submit.click();
   // Le téléphone de la personne qui offre est vérifié comme l'autre, et c'est son champ qui est refusé.
@@ -98,6 +100,8 @@ test("cadeau de bout en bout : payé par Mobile Money, confirmé à la personne 
   await card.getByRole("link", { name: "Suivre ma commande" }).click();
   await page.waitForURL(`**/fr/order/${id}`);
   await expect(page.getByText("On ne dit pas de qui ça vient")).toBeVisible();
+  await expect(page.getByText("Aucun prix dans le colis")).toBeVisible();
+  await expect(page.getByText("Le mot sur la carte : « Tratry ny taona ! On pense à toi. »")).toBeVisible();
   await expect(page.getByText("Fara Randria, Isoraka")).toBeVisible();
   await expect(page.getByText("Le livreur appelle Fara avant de passer")).toBeVisible();
 
@@ -112,6 +116,8 @@ test("cadeau de bout en bout : payé par Mobile Money, confirmé à la personne 
   expect(vendor.text).toContain(`Client : Noro, ${DONNE}`);
   expect(vendor.text).toContain(`À livrer à : Fara Randria, ${RECOIT}`);
   expect(vendor.text).toContain("Ne pas dire de qui il vient.");
+  expect(vendor.text).toContain("Ne mettre aucun prix dans le colis.");
+  expect(vendor.text).toContain("Mot à recopier à la main sur une carte : « Tratry ny taona !");
 
   const context = await browser.newContext();
   try {
@@ -123,6 +129,8 @@ test("cadeau de bout en bout : payé par Mobile Money, confirmé à la personne 
     await admin.goto(`/fr/admin/orders/${id}`);
     await expect(admin.getByText("Offert par Noro. Le colis va chez Fara Randria, qui ne paie rien.")).toBeVisible();
     await expect(admin.getByText("Ne pas dire de qui ça vient.")).toBeVisible();
+    await expect(admin.getByText("Aucun prix dans le colis : ni facture, ni étiquette.")).toBeVisible();
+    await expect(admin.getByRole("figure", { name: "Mot à recopier à la main sur une carte" })).toContainText("Tratry ny taona !\nOn pense à toi.");
     // On écrit à la personne qui offre, on appelle celle qui reçoit.
     await expect(admin.getByText("Pour écrire au client").locator("xpath=..")).toContainText(DONNE);
     await expect(admin.getByText("À appeler pour la livraison").locator("xpath=..")).toContainText(RECOIT);

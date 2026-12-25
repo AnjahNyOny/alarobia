@@ -92,6 +92,13 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             <p className="text-base font-bold">{t("gift")}</p>
             <p>{t("giftText", { sender: nomClient(order), recipient: order.fullName })}</p>
             {order.giftAnonymous && <p className="font-bold">{t("giftSecret")}</p>}
+            {order.giftNoPrices && <p className="font-bold">{t("giftNoPrices")}</p>}
+            {order.giftMessage && (
+              <figure className="mt-2">
+                <figcaption className="font-bold">{t("giftMessage")}</figcaption>
+                <blockquote className="mt-1 rounded-md bg-white px-3 py-2 text-base whitespace-pre-line">{order.giftMessage}</blockquote>
+              </figure>
+            )}
           </div>
         </div>
       )}
