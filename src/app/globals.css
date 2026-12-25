@@ -304,6 +304,9 @@ body:has([data-entete="lilas"]) .entete {
 body:has([data-entete="rose"]) .entete {
   --entete: var(--rose);
 }
+body:has([data-entete="jaune"]) .entete {
+  --entete: var(--jaune);
+}
 body:has([data-entete="bleu"]) .entete {
   --entete: var(--bleu);
   color: #ffffff;

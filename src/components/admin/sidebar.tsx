@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { usePathname } from "@/i18n/navigation";
-import { ExternalLink, FolderTree, LayoutDashboard, LogOut, Mail, Menu, MessageSquare, Package, Settings, ShoppingCart, TicketPercent, Truck, Users } from "lucide-react";
+import { CalendarDays, ExternalLink, FolderTree, LayoutDashboard, LogOut, Mail, Menu, MessageSquare, Package, Settings, ShoppingCart, TicketPercent, Truck, Users } from "lucide-react";
 import { logout } from "@/actions/auth";
 import { LogoMark } from "@/components/logo";
 import { LanguageSwitcher } from "@/components/store/language-switcher";
@@ -27,6 +27,7 @@ const groups = [
     items: [
       { href: "/admin/products", key: "products", icon: Package },
       { href: "/admin/categories", key: "categories", icon: FolderTree },
+      { href: "/admin/wednesday", key: "wednesday", icon: CalendarDays },
       { href: "/admin/reviews", key: "reviews", icon: MessageSquare },
     ],
   },

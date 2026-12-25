@@ -189,21 +189,20 @@ test("« Partout sur l'île » : les zones actives de la base, leur prix, et pas
 test("cadeaux, broderie, groupe et mercredi mènent où ils le disent", async ({ page }) => {
   const check = watchErrors(page);
   const { contactEmail } = await db.storeSettings.findUniqueOrThrow({ where: { id: 1 }, select: { contactEmail: true } });
-  // « Offrir », dans l'en-tête d'une autre page, ouvre l'accueil sur les haronas à offrir.
-  await page.goto("/fr/products");
-  await page.getByRole("banner").getByRole("link", { name: "Offrir", exact: true }).click();
-  await page.waitForURL("**/fr#offrir");
+  await page.goto("/fr");
   const gifts = section(page, "offrir");
-  await expect(gifts.getByRole("heading", { level: 2 })).toBeInViewport();
   await expect(gifts.getByRole("listitem")).toHaveCount(4);
   // Le prénom du cadeau, pas celui du champ.
   await expect(gifts.getByRole("link", { name: "Pour Neny" })).toHaveAttribute("href", /\/fr\/products\/[a-z0-9-]+\?perso=Neny$/);
+  // La page Offrir : depuis la section, et depuis l'en-tête (offrir-mercredi.spec.ts pour ce qu'elle contient).
+  await expect(gifts.getByRole("link", { name: "Composer un harona à offrir" })).toHaveAttribute("href", "/fr/gifts");
+  await expect(page.getByRole("banner").getByRole("link", { name: "Offrir", exact: true })).toHaveAttribute("href", "/fr/gifts");
 
   await expect(page.getByRole("link", { name: "Broder un objet" })).toHaveAttribute("href", "/fr/products/casquette-en-coton-masoandro");
   await expect(page.getByRole("link", { name: "Nous écrire pour un groupe" })).toHaveAttribute("href", `mailto:${contactEmail}?subject=Commande%20pour%20un%20groupe`);
   await expect(page.getByRole("link", { name: "Voir toutes les idées" })).toHaveAttribute("href", "/fr/products");
   await page.getByRole("link", { name: "Voir les nouveautés" }).click();
-  await page.waitForURL("**/fr/products?sort=newest");
+  await page.waitForURL("**/fr/wednesday");
   check();
 });
 

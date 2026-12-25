@@ -38,8 +38,8 @@ export function Header({ settings, user, cart, announcement }: ShellData) {
   const t = useTranslations("nav");
   const links = [
     { href: "/products", label: t("customize") },
-    { href: "/#offrir", label: t("gift") },
-    { href: "/products?sort=newest", label: t("wednesday") },
+    { href: "/gifts", label: t("gift") },
+    { href: "/wednesday", label: t("wednesday") },
     { href: "/help#livraison", label: t("delivery") },
   ];
 

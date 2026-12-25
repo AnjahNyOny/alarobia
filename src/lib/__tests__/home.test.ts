@@ -37,6 +37,13 @@ describe("produitsParObjet", () => {
     expect(trouves.tasse?.slug).toBe("vato");
   });
 
+  it("ne prend pas le mug magique, noir, pour une tasse", () => {
+    const trouves = produitsParObjet([produit("magique", "mug", { customColors: "charbon" })]);
+    expect(trouves.tasse).toBeUndefined();
+    expect(trouves.magique?.slug).toBe("magique");
+    expect(produitsParObjet([produit("vato", "mug")]).magique).toBeUndefined();
+  });
+
   it("puis le produit mis en avant, même plus cher", () => {
     const trouves = produitsParObjet([produit("enfant", "tshirt", { priceCents: 2_000_000 }), produit("essentiel", "tshirt", { priceCents: 2_500_000, featured: true })]);
     expect(trouves.tshirt?.slug).toBe("essentiel");

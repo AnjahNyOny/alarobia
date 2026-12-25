@@ -10,6 +10,10 @@ export type Objet = {
   zone: readonly [number, number, number, number];
   /** `customTemplate` du produit au catalogue. */
   modele: Template;
+  /** Objet noir : seul un produit proposé en charbon, et pas en blanc, le porte (le mug magique partage le gabarit de la tasse). */
+  noir?: boolean;
+  /** Objet qui garde sa couleur et sa matière : ni teinte ni tressage, et l'impression y reste franche. */
+  fixe?: boolean;
   /** Objet rond : flèche de la courbe du dessin, en part de la hauteur. */
   courbe?: number;
   /** Contour de la partie qui prend la couleur (le reste garde celle de la photo : anse, bouchon). */
@@ -45,6 +49,8 @@ export const OBJETS = {
   },
   body: { image: "/objets/body.webp", dimensions: [662, 737], zone: [0.27, 0.27, 0.46, 0.42], modele: "babybody" },
   coque: { image: "/objets/coque.webp", dimensions: [347, 703], zone: [0.1, 0.33, 0.8, 0.6], modele: "phonecase" },
+  portecles: { image: "/objets/porte-cles.webp", dimensions: [702, 265], zone: [0.4, 0.12, 0.57, 0.76], modele: "keychain", fixe: true, fil: 80 },
+  magique: { image: "/objets/magique.webp", dimensions: [558, 501], zone: [0.06, 0.2, 0.58, 0.64], modele: "mug", noir: true, fixe: true, courbe: 0.04 },
 } as const satisfies Record<string, Objet>;
 
 export type CleObjet = keyof typeof OBJETS;
