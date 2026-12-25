@@ -137,7 +137,7 @@ export function AdminSidebar(props: Props) {
         </Link>
         <Nav {...props} />
       </aside>
-      <div className="sur-noir sticky top-0 z-30 flex h-16 items-center justify-between gap-2 bg-foreground pr-2.5 pl-4 text-background lg:hidden">
+      <div data-entete-admin className="sur-noir sticky top-0 z-30 flex h-16 items-center justify-between gap-2 bg-foreground pr-2.5 pl-4 text-background lg:hidden">
         <Link href="/admin" className="flex min-h-11 items-center">
           {logo}
         </Link>

@@ -262,6 +262,8 @@ test.describe("tiroir et menus", () => {
       await page.keyboard.type(ADMIN.password);
       await page.keyboard.press("Enter");
       await page.waitForURL("**/fr/admin");
+      // Après un changement de page, Tab repart parfois du contenu : on recharge pour partir du haut, comme sur la boutique.
+      await page.reload();
       const opener = page.getByRole("button", { name: "Ouvrir le menu" });
       await tabTo(page, opener, { step: "bouton du menu" });
       await page.keyboard.press("Enter");
