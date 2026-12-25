@@ -4,6 +4,8 @@ import type { Template } from "@/lib/customization";
 export type Objet = {
   /** Photo détourée, sur fond transparent. */
   image: string;
+  /** Photo du dos, aux mêmes dimensions à peu près ; la même que `image` quand les deux faces se ressemblent. Absente : une seule face. */
+  dos?: { image: string; dimensions: readonly [number, number]; zone: readonly [number, number, number, number] };
   /** Largeur et hauteur de la photo, en pixels. */
   dimensions: readonly [number, number];
   /** Zone d'impression : gauche, haut, largeur, hauteur, en part de la photo. */
@@ -18,6 +20,8 @@ export type Objet = {
   fil?: number;
   /** Tressage : taille d'une maille, en part de la largeur (0.024 par défaut). */
   maille?: number;
+  /** Matière qui garde sa couleur (bois, cuir) : jamais teintée. */
+  fixe?: true;
 };
 
 export const OBJETS = {
@@ -29,10 +33,16 @@ export const OBJETS = {
     courbe: 0.045,
     corps: [[0, 0.085], [0.2, 0.115], [0.38, 0.12], [0.56, 0.115], [0.705, 0.085], [0.7, 0.9], [0.66, 1], [0, 1]],
   },
-  tshirt: { image: "/objets/tshirt.webp", dimensions: [631, 591], zone: [0.29, 0.2, 0.42, 0.62], modele: "tshirt" },
-  tote: { image: "/objets/tote.webp", dimensions: [460, 760], zone: [0.1, 0.44, 0.8, 0.5], modele: "totebag" },
+  tshirt: {
+    image: "/objets/tshirt.webp",
+    dimensions: [631, 591],
+    zone: [0.29, 0.2, 0.42, 0.62],
+    dos: { image: "/objets/tshirt-dos.webp", dimensions: [631, 591], zone: [0.29, 0.2, 0.42, 0.62] },
+    modele: "tshirt",
+  },
+  tote: { image: "/objets/tote.webp", dimensions: [460, 760], zone: [0.1, 0.44, 0.8, 0.5], dos: { image: "/objets/tote.webp", dimensions: [460, 760], zone: [0.1, 0.44, 0.8, 0.5] }, modele: "totebag" },
   casquette: { image: "/objets/casquette.webp", dimensions: [579, 521], zone: [0.2, 0.17, 0.6, 0.42], modele: "cap", fil: 80 },
-  coussin: { image: "/objets/coussin.webp", dimensions: [664, 637], zone: [0.13, 0.15, 0.74, 0.68], modele: "cushion" },
+  coussin: { image: "/objets/coussin.webp", dimensions: [664, 637], zone: [0.13, 0.15, 0.74, 0.68], dos: { image: "/objets/coussin.webp", dimensions: [664, 637], zone: [0.13, 0.15, 0.74, 0.68] }, modele: "cushion" },
   gourde: {
     image: "/objets/gourde.webp",
     dimensions: [217, 723],
@@ -43,14 +53,95 @@ export const OBJETS = {
     fil: 60,
     maille: 0.045,
   },
-  body: { image: "/objets/body.webp", dimensions: [662, 737], zone: [0.27, 0.27, 0.46, 0.42], modele: "babybody" },
+  body: { image: "/objets/body.webp", dimensions: [662, 737], zone: [0.27, 0.27, 0.46, 0.42], dos: { image: "/objets/body.webp", dimensions: [662, 737], zone: [0.27, 0.27, 0.46, 0.42] }, modele: "babybody" },
   coque: { image: "/objets/coque.webp", dimensions: [347, 703], zone: [0.1, 0.33, 0.8, 0.6], modele: "phonecase" },
 } as const satisfies Record<string, Objet>;
 
+/** Les autres formes du catalogue : personnalisables dans L'établi, mais jamais montrées sur l'accueil. */
+export const AUTRES_OBJETS = {
+  short: {
+    image: "/objets/short.webp",
+    dimensions: [720, 648],
+    zone: [0.057, 0.153, 0.877, 0.745],
+    dos: { image: "/objets/short-dos.webp", dimensions: [720, 647], zone: [0.057, 0.152, 0.877, 0.746] },
+    modele: "short",
+  },
+  sweat: {
+    image: "/objets/sweat.webp",
+    dimensions: [720, 709],
+    zone: [0.29, 0.336, 0.424, 0.488],
+    dos: { image: "/objets/sweat-dos.webp", dimensions: [720, 644], zone: [0.288, 0.283, 0.424, 0.537] },
+    modele: "hoodie",
+  },
+  polo: {
+    image: "/objets/polo.webp",
+    dimensions: [710, 709],
+    zone: [0.243, 0.223, 0.514, 0.643],
+    dos: { image: "/objets/polo-dos.webp", dimensions: [710, 708], zone: [0.243, 0.162, 0.514, 0.644] },
+    modele: "polo",
+  },
+  tablier: { image: "/objets/tablier.webp", dimensions: [469, 720], zone: [0.193, 0.411, 0.606, 0.487], modele: "apron" },
+  tapis: { image: "/objets/tapis.webp", dimensions: [695, 580], zone: [0.047, 0.061, 0.898, 0.88], modele: "mousepad" },
+  sacCordons: {
+    image: "/objets/sac-cordons.webp",
+    dimensions: [689, 607],
+    zone: [0.216, 0.156, 0.557, 0.791],
+    dos: { image: "/objets/sac-cordons.webp", dimensions: [689, 607], zone: [0.216, 0.156, 0.557, 0.791] },
+    modele: "drawstring",
+  },
+  sacDos: { image: "/objets/sac-dos.webp", dimensions: [460, 720], zone: [0.183, 0.25, 0.647, 0.496], modele: "backpack" },
+  carnet: { image: "/objets/carnet.webp", dimensions: [485, 699], zone: [0.066, 0.085, 0.752, 0.754], modele: "notebook" },
+  porteCles: {
+    image: "/objets/porte-cles.webp",
+    dimensions: [702, 265],
+    zone: [0.39, 0.074, 0.52, 0.857],
+    dos: { image: "/objets/porte-cles.webp", dimensions: [702, 265], zone: [0.39, 0.074, 0.52, 0.857] },
+    modele: "keychain",
+    fil: 80,
+    fixe: true,
+  },
+  bougie: { image: "/objets/bougie.webp", dimensions: [463, 612], zone: [0.126, 0.245, 0.778, 0.51], modele: "candle", courbe: 0.02 },
+  plaque: { image: "/objets/plaque.webp", dimensions: [515, 689], zone: [0.089, 0.088, 0.82, 0.832], modele: "frame", fixe: true },
+  portefeuille: { image: "/objets/portefeuille.webp", dimensions: [580, 463], zone: [0.068, 0.09, 0.861, 0.851], modele: "wallet", fixe: true },
+  cleUsb: { image: "/objets/cle-usb.webp", dimensions: [665, 216], zone: [0.527, 0.242, 0.448, 0.517], modele: "usb", fixe: true },
+} as const satisfies Record<string, Objet>;
+
 export type CleObjet = keyof typeof OBJETS;
+export type CleToutObjet = CleObjet | keyof typeof AUTRES_OBJETS;
+export const TOUS_OBJETS: Record<CleToutObjet, Objet> = { ...OBJETS, ...AUTRES_OBJETS };
+
+/** L'objet dessiné d'un gabarit de produit ; chaque gabarit a le sien (tenu à jour par donnees.test.ts). */
+export function objetDuModele(modele: string): CleToutObjet | null {
+  return (Object.keys(TOUS_OBJETS) as CleToutObjet[]).find((cle) => TOUS_OBJETS[cle].modele === modele) ?? null;
+}
+
+type Vue = Pick<Objet, "image" | "dimensions" | "zone">;
+export type FaceObjet = "devant" | "dos";
+/** Photo, dimensions et zone d'une face. */
+export const vueDe = (objet: CleToutObjet, face: FaceObjet = "devant"): Vue => (face === "dos" && TOUS_OBJETS[objet].dos) || TOUS_OBJETS[objet];
+
+/**
+ * Zone où se pose le dessin, en part de la photo. `rapport` : hauteur sur largeur de la surface que le vendeur a mesurée ;
+ * la zone est alors la plus grande à ces proportions, centrée dans celle de la photo. L'aperçu et le fichier
+ * d'impression ont ainsi exactement la même forme.
+ */
+export function zoneUtile(objet: CleToutObjet, face: FaceObjet = "devant", rapport?: number): [number, number, number, number] {
+  const { dimensions, zone } = vueDe(objet, face);
+  const [x, y, l, h] = zone;
+  if (!rapport) return [x, y, l, h];
+  const photo = (h * dimensions[1]) / (l * dimensions[0]);
+  const [largeur, hauteur] = rapport > photo ? [(l * photo) / rapport, h] : [l, (h * rapport) / photo];
+  return [x + (l - largeur) / 2, y + (h - hauteur) / 2, largeur, hauteur];
+}
+
+/** Hauteur sur largeur de la zone de la photo, quand le vendeur n'a rien mesuré. */
+export function rapportPhoto(objet: CleToutObjet, face: FaceObjet = "devant"): number {
+  const { dimensions, zone } = vueDe(objet, face);
+  return (zone[3] * dimensions[1]) / (zone[2] * dimensions[0]);
+}
 
 /** Hauteur de l'objet dessiné à cette largeur, en pixels entiers. */
-export function hauteurPour(objet: CleObjet, largeur: number): number {
-  const [l, h] = OBJETS[objet].dimensions;
+export function hauteurPour(objet: CleToutObjet, largeur: number, face: FaceObjet = "devant"): number {
+  const [l, h] = vueDe(objet, face).dimensions;
   return Math.round((largeur * h) / l);
 }

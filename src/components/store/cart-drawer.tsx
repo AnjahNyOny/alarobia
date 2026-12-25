@@ -7,13 +7,12 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { buttonVariants } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { DesignSummary } from "@/lib/customization";
 import { useCartUI } from "./cart-context";
-import { CustomSummary } from "./custom-summary";
+import { CustomSummary, thumbnailFit, type Custom } from "./custom-summary";
 import { BagIcon, iconButton } from "./icons";
 import { CartLineControls } from "./quantity";
 
-export type DrawerLine = { key: string; name: string; fullName: string; variantText: string | null; slug: string; image: string | null; priceCents: number; quantity: number; max: number; custom: DesignSummary | null };
+export type DrawerLine = { key: string; name: string; fullName: string; variantText: string | null; slug: string; image: string | null; priceCents: number; quantity: number; max: number; custom: Custom | null };
 
 export function CartButton({ count, label }: { count: number; label: string }) {
   const { setOpen } = useCartUI();
@@ -82,7 +81,7 @@ export function CartDrawer({
                 <li key={line.key} className="flex gap-4 py-4">
                   {/* Doublon du lien sur le nom, juste à côté : réservé à la souris, hors tabulation et hors lecture. */}
                   <Link href={`/products/${line.slug}`} onClick={close} tabIndex={-1} aria-hidden className="relative size-20 shrink-0 overflow-hidden rounded-sm bg-stone">
-                    {line.image && <Image src={line.image} alt="" fill sizes="80px" className="object-cover" />}
+                    {line.image && <Image src={line.image} alt="" fill sizes="80px" className={thumbnailFit(line.custom)} />}
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                     <div className="flex justify-between gap-3">

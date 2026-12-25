@@ -1,14 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { BadgeCheck } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { BuyBox, CustomizerShell as LazyCustomizerShell, Stage } from "@/components/customizer/lazy";
-// Déclarations des écritures de la personnalisation, importées ici et pas seulement par son code chargé à la demande :
-// Next les range alors dans la feuille de la page, écrite dans le HTML (`inlineCss`). Sinon elles arrivaient dans une
-// feuille à part, à télécharger avant le premier affichage (2 s de plus en 3G lente). Les fichiers des polices, eux,
-// ne sont toujours téléchargés que lorsqu'un texte les utilise. Contrôlé par e2e/performance.spec.ts.
-import "@/components/customizer/fonts";
+import { FicheEtabli } from "@/components/etabli/fiche";
 import { AddToCart } from "@/components/store/add-to-cart";
 import { Gallery } from "@/components/store/gallery";
 import { ProductCard } from "@/components/store/product-card";
@@ -19,8 +14,8 @@ import { Link } from "@/i18n/navigation";
 import { getUser } from "@/lib/auth";
 import { cardInclude, discountPercent, ratingOf, visibleProductWhere, wishedIds } from "@/lib/catalog";
 import { REVENUE_STATUSES } from "@/lib/constants";
-import { cleanText, customizerOptions, graphemes, type CustomizerOptions } from "@/lib/customization";
 import { db } from "@/lib/db";
+import { produitEtabli } from "@/lib/etabli/produit";
 import { formatDate, formatMoment, formatPrice } from "@/lib/format";
 import { CATEGORY_FIELDS, localize, PRODUCT_FIELDS } from "@/lib/localize";
 import { openOperators, operatorList } from "@/lib/payment";
@@ -28,7 +23,6 @@ import { shippingCost } from "@/lib/pricing";
 import { catalogPath, jsonLdScript, openGraphBase, pageAlternates, schemaPrice, siteBase } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 import { estimateDelivery, madagascarTime, zoneName } from "@/lib/shipping";
-import { withStockColors } from "@/lib/variant-choice";
 
 const getProduct = cache((slug: string) =>
   db.product.findFirst({
@@ -38,21 +32,24 @@ const getProduct = cache((slug: string) =>
       translations: true,
       images: { orderBy: { position: "asc" } },
       variants: { orderBy: { position: "asc" }, select: { id: true, label: true, color: true, stock: true } },
+      printAreas: true,
       reviews: { where: { status: "PUBLISHED" }, orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } },
     },
   })
 );
 
-/** Sans réglages de personnalisation, la fiche se passe de l'état partagé : le code de la personnalisation n'est pas téléchargé. */
-function CustomizerShell({ options, initialText, children }: { options: CustomizerOptions | null; initialText: string; children: React.ReactNode }) {
-  return options ? (
-    <LazyCustomizerShell options={options} initialText={initialText}>
-      {children}
-    </LazyCustomizerShell>
-  ) : (
-    children
-  );
-}
+/** Autres objets de L'établi : une entrée par produit en vente, pour passer de l'un à l'autre sans rien recharger. */
+const objetsPersonnalisables = (locale: string) =>
+  db.product
+    .findMany({
+      where: { AND: [visibleProductWhere(), { customTemplate: { not: "" } }] },
+      include: { translations: true, printAreas: true, variants: { orderBy: { position: "asc" }, select: { id: true, label: true, color: true, stock: true } } },
+      orderBy: [{ featured: "desc" }, { createdAt: "asc" }, { id: "asc" }],
+    })
+    .then((lignes) => lignes.flatMap((p) => produitEtabli(localize(p, locale, PRODUCT_FIELDS)) ?? []));
+
+/** Le clavier d'un téléphone réduit la page au lieu de la recouvrir : le prix et le bouton de L'établi restent visibles. */
+export const viewport: Viewport = { interactiveWidget: "resizes-content" };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; locale: string }> }): Promise<Metadata> {
   const { slug, locale } = await params;
@@ -72,7 +69,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string; locale: string }>; searchParams: Promise<{ perso?: string | string[] }> }) {
+export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string; locale: string }>; searchParams: Promise<{ perso?: string | string[]; idee?: string | string[] }> }) {
   const { slug, locale } = await params;
   const raw = await getProduct(slug);
   if (!raw) notFound();
@@ -107,10 +104,8 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   const details = product.details.split("\n").filter(Boolean);
   const today = madagascarTime();
   const operators = openOperators(settings);
-  const custom = withStockColors(customizerOptions(product), product.variants);
-  // Prénom écrit sur la démonstration de l'accueil (« ?perso=Anjah ») : coupé à la longueur que le produit accepte.
-  const { perso } = await searchParams;
-  const initialText = custom && typeof perso === "string" ? graphemes(cleanText(perso)).slice(0, custom.textMax).join("") : "";
+  const etabli = produitEtabli(product);
+  const [objets, { perso, idee }] = await Promise.all([etabli ? objetsPersonnalisables(locale) : [], searchParams]);
   const photos = product.images.map((i) => i.url);
   const wishlist = <WishlistButton productId={product.id} active={wished.has(product.id)} name={product.name} variant="page" />;
 
@@ -152,6 +147,43 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
 
   return (
     <>
+      {etabli ? (
+        <FicheEtabli
+          produit={etabli}
+          produits={objets.some((o) => o.id === etabli.id) ? objets : [etabli, ...objets]}
+          perso={typeof perso === "string" ? perso : ""}
+          idee={typeof idee === "string" ? idee : ""}
+          currency={currency}
+          aujourdhui={today}
+          zone={zones[0]}
+          fraisCents={zones[0] ? shippingCost(zones[0], product.priceCents, settings.freeShippingThresholdCents) : 0}
+          contact={settings.contactEmail}
+          description={product.description}
+        >
+          {details.length > 0 && (
+            <ul className="mt-5 max-w-[30rem] list-disc pl-5">
+              {details.map((d) => (
+                <li key={d}>{d}</li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-4 text-base">
+            {t("sku", { sku: product.sku })}{" "}
+            <Link href={`/products?category=${category.slug}`} className="underline underline-offset-4">
+              {category.name}
+            </Link>
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-4">
+            {wishlist}
+            {rating.count > 0 && (
+              <a href="#avis" className="inline-flex min-h-11 items-center gap-2 text-base">
+                <Stars value={rating.average} />
+                <span className="underline underline-offset-4">{t("ratingLine", { value: average, count: rating.count })}</span>
+              </a>
+            )}
+          </div>
+        </FicheEtabli>
+      ) : (
       <div className="container-page pt-6 md:pt-10">
         <nav aria-label={t("crumb")} className="text-sm">
           <Link href={`/products?category=${category.slug}`} className="text-muted-foreground underline underline-offset-4 hover:text-foreground">
@@ -159,56 +191,40 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
           </Link>
         </nav>
 
-        {/* Produit personnalisable : la colonne de photos et le bloc d'achat partagent le dessin en cours. */}
-        <CustomizerShell options={custom} initialText={initialText}>
-        <div className={custom ? "mt-5 grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:gap-12" : "mt-5 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14"}>
-          {custom ? <Stage images={photos} name={product.name} /> : <Gallery images={photos} name={product.name} />}
+        <div className="mt-5 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+          <Gallery images={photos} name={product.name} />
 
           <div className="min-w-0">
-            <div className="in-data-[custom-mode=custom]:max-lg:flex in-data-[custom-mode=custom]:max-lg:items-baseline in-data-[custom-mode=custom]:max-lg:justify-between in-data-[custom-mode=custom]:max-lg:gap-3">
-              <h1 className="display text-4xl sm:text-5xl in-data-[custom-mode=custom]:max-lg:text-xl in-data-[custom-mode=custom]:max-lg:leading-tight">{product.name}</h1>
-              {product.tagline && <p className="mt-3 text-lg text-muted-foreground in-data-[custom-mode=custom]:max-lg:hidden">{product.tagline}</p>}
+            <div>
+              <h1 className="display text-4xl sm:text-5xl">{product.name}</h1>
+              {product.tagline && <p className="mt-3 text-lg text-muted-foreground">{product.tagline}</p>}
 
-              <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums in-data-[custom-mode=custom]:max-lg:mt-0 in-data-[custom-mode=custom]:max-lg:shrink-0">
-                <span className={`display text-5xl tracking-[-0.02em] sm:text-6xl in-data-[custom-mode=custom]:max-lg:text-xl ${discount ? "text-sale" : ""}`}>{price(product.priceCents)}</span>
+              <p className="mt-6 flex flex-wrap items-baseline gap-x-3 gap-y-1 tabular-nums">
+                <span className={`display text-5xl tracking-[-0.02em] sm:text-6xl ${discount ? "text-sale" : ""}`}>{price(product.priceCents)}</span>
                 {discount > 0 && (
                   <>
-                    <s className="text-lg text-muted-foreground in-data-[custom-mode=custom]:max-lg:hidden">
+                    <s className="text-lg text-muted-foreground">
                       <span className="sr-only">{tc("oldPrice")} </span>
                       {price(product.compareAtCents!)}
                     </s>
-                    <span className="tag self-center bg-sale text-sm font-semibold text-white in-data-[custom-mode=custom]:max-lg:hidden">−{discount} %</span>
+                    <span className="tag self-center bg-sale text-sm font-semibold text-white">−{discount} %</span>
                   </>
                 )}
               </p>
             </div>
-            <p className="mt-1.5 text-sm text-muted-foreground in-data-[custom-mode=custom]:max-lg:hidden">{t("taxes")}</p>
+            <p className="mt-1.5 text-sm text-muted-foreground">{t("taxes")}</p>
 
             {rating.count > 0 && (
-              <a href="#avis" className="mt-4 inline-flex items-center gap-2 text-sm in-data-[custom-mode=custom]:max-lg:hidden">
+              <a href="#avis" className="mt-4 inline-flex items-center gap-2 text-sm">
                 <Stars value={rating.average} />
                 <span className="underline underline-offset-4">{t("ratingLine", { value: average, count: rating.count })}</span>
               </a>
             )}
 
-            <div className="mt-6 in-data-[custom-mode=custom]:max-lg:mt-3">
-              {custom ? (
-                <BuyBox
-                  productId={product.id}
-                  stock={product.stock}
-                  variants={product.variants}
-                  priceCents={product.priceCents}
-                  currency={currency}
-                  surcharge={`+ ${price(custom.surchargeCents)}`}
-                  total={price(product.priceCents + custom.surchargeCents)}
-                >
-                  {wishlist}
-                </BuyBox>
-              ) : (
-                <AddToCart productId={product.id} stock={product.stock} variants={product.variants}>
-                  {wishlist}
-                </AddToCart>
-              )}
+            <div className="mt-6">
+              <AddToCart productId={product.id} stock={product.stock} variants={product.variants}>
+                {wishlist}
+              </AddToCart>
             </div>
 
             {/* L'élément propre à cette page : quel jour le colis arrive, zone par zone, pour une commande passée maintenant. */}
@@ -248,7 +264,6 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             </section>
           </div>
         </div>
-        </CustomizerShell>
 
         <div className="mt-14 grid gap-10 border-t pt-10 md:mt-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
           <section aria-labelledby="description-titre">
@@ -273,8 +288,11 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
             </section>
           )}
         </div>
+      </div>
+      )}
 
-        <section id="avis" aria-labelledby="avis-titre" className="mt-14 scroll-mt-24 border-t pt-10 md:mt-20">
+      <div className={etabli ? "container-page pb-16 lg:pb-24" : "container-page"}>
+        <section id="avis" aria-labelledby="avis-titre" className={etabli ? "scroll-mt-24 pt-14 lg:pt-20" : "mt-14 scroll-mt-24 border-t pt-10 md:mt-20"}>
           <div className="grid gap-10 lg:grid-cols-[320px_1fr] lg:gap-14">
             <div>
               <h2 id="avis-titre" className="display text-3xl">

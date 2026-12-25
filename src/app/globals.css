@@ -84,6 +84,23 @@
   size-adjust: 93.2%;
 }
 
+/* Hauteurs de L'établi : petit téléphone, clavier ouvert, clavier ouvert sur un petit téléphone. */
+@custom-variant bas {
+  @container etabli (max-height: 40rem) {
+    @slot;
+  }
+}
+@custom-variant court {
+  @container etabli (max-height: 31rem) {
+    @slot;
+  }
+}
+@custom-variant tres-court {
+  @container etabli (max-height: 27rem) {
+    @slot;
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -293,6 +310,17 @@
  */
 body:has([data-entete="orange"]) .entete {
   --entete: var(--orange);
+  background-color: transparent;
+  position: relative;
+}
+/* Même chose sur la scène de L'établi, rose, ou jaune quand l'objet est lui-même rose. */
+body:has([data-entete="rose"]) .entete {
+  --entete: var(--rose);
+  background-color: transparent;
+  position: relative;
+}
+body:has([data-entete="jaune"]) .entete {
+  --entete: var(--jaune);
   background-color: transparent;
   position: relative;
 }

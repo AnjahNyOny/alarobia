@@ -9,6 +9,7 @@ import { db } from "@/lib/db";
 import { getUser } from "@/lib/auth";
 import { CART_COOKIE, PROMO_COOKIE, designOf, getCart } from "@/lib/cart";
 import { sideHasContent } from "@/lib/customization";
+import { figerCreation } from "@/lib/etabli/commande";
 import { availablePaymentMethods, PAYMENT_METHODS } from "@/lib/payment";
 import { MAX_ORDER_CENTS, orderWithinLimit, shippingCost } from "@/lib/pricing";
 import { formatPrice } from "@/lib/format";
@@ -111,7 +112,7 @@ async function createOrder(formData: FormData): Promise<FormState | string> {
           locale: isLocale(locale) ? locale : defaultLocale,
           items: {
             create: cart.lines.map((l) => {
-              const design = l.customization ? designOf(l.customization) : null;
+              const design = l.customization && !l.etabli ? designOf(l.customization) : null;
               const hasFront = design ? sideHasContent(design.front) : false;
               const hasBack = design ? sideHasContent(design.back) : false;
               const printFront = hasFront ? l.customization?.print ?? null : null;
@@ -127,7 +128,17 @@ async function createOrder(formData: FormData): Promise<FormState | string> {
                 quantity: l.quantity,
                 // Copie figée : la commande ne dépend plus de la personnalisation ni du produit, qui peuvent changer.
                 customization:
-                  l.customization && design
+                  l.customization && l.etabli
+                    ? figerCreation({
+                        template: l.product.customTemplate,
+                        creation: l.etabli.creation,
+                        surface: l.etabli.surface,
+                        fil: l.etabli.fil,
+                        print: l.customization.print,
+                        printBack: l.customization.printBack,
+                        previewBack: l.customization.previewBack,
+                      })
+                    : l.customization && design
                     ? JSON.stringify({
                         template: l.product.customTemplate,
                         ...design,

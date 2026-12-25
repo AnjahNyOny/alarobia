@@ -741,6 +741,8 @@ export function readOrderDesign(raw: string | null | undefined): StoredOrderDesi
   }
   if (typeof value !== "object" || value === null) return null;
   const record = value as Record<string, unknown>;
+  // Une création de L'établi se relit avec `lireCreationCommandee` (src/lib/etabli/commande.ts).
+  if (record.format === 2) return null;
   const template = TEMPLATES.find((t) => t === record.template);
   if (!template) return null;
   const parsed = parseDesign(record, { template, ...ANY_PRODUCT });
@@ -774,7 +776,7 @@ export type DesignSummary = {
 export function describeDesign(
   input:
     | Design
-    | { side?: string; color: string; text?: string; image?: string | null; data?: string | null }
+    | { side?: string; color: string; text?: string; image?: string | null; data?: string | null; format?: number }
     | string
     | null
     | undefined,
@@ -789,6 +791,7 @@ export function describeDesign(
   }
   if (typeof value !== "object" || value === null) return null;
   const r = value as Record<string, unknown>;
+  if (r.format === 2) return null;
 
   // Ligne Prisma avec colonne JSON `data`
   if (typeof r.data === "string" && r.data) {

@@ -2,11 +2,11 @@ import Image from "next/image";
 import type { Order, OrderItem } from "@prisma/client";
 import { useLocale, useTranslations } from "next-intl";
 import { addressLines } from "@/lib/address";
-import { describeDesign } from "@/lib/customization";
+import { decrireArticle } from "@/lib/etabli/commande";
 import { isMobileMoney, OPERATOR_NAME } from "@/lib/payment";
 import { formatDate, formatPrice } from "@/lib/format";
 import { stockColorName, variantLine } from "@/lib/variant-choice";
-import { CustomSummary } from "./custom-summary";
+import { CustomSummary, thumbnailFit } from "./custom-summary";
 import { TotalsRows } from "./summary";
 
 /** Détail d'une commande, partagé entre la confirmation et l'espace client. */
@@ -19,7 +19,7 @@ export function OrderView({ order, currency }: { order: Order & { items: OrderIt
   const colorName = useTranslations("customizer.colors");
   const variant = (item: OrderItem) => variantLine(tk, item.variantLabel, stockColorName(item.variantColor, colorName));
   const price = (cents: number) => formatPrice(cents, currency, locale);
-  const custom = (item: OrderItem) => describeDesign(item.customization);
+  const custom = (item: OrderItem) => decrireArticle(item.customization);
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_340px] lg:gap-12">
       <div>
@@ -27,7 +27,7 @@ export function OrderView({ order, currency }: { order: Order & { items: OrderIt
         <ul className="mt-4 divide-y border-y">
           {order.items.map((item) => (
             <li key={item.id} className="flex items-center gap-4 py-4">
-              <div className="relative size-16 shrink-0 overflow-hidden rounded-sm bg-stone">{item.imageUrl && <Image src={item.imageUrl} alt="" fill sizes="64px" className="object-cover" />}</div>
+              <div className="relative size-16 shrink-0 overflow-hidden rounded-sm bg-stone">{item.imageUrl && <Image src={item.imageUrl} alt="" fill sizes="64px" className={thumbnailFit(custom(item))} />}</div>
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{item.name}</p>
                 {variant(item) && <p className="text-sm text-muted-foreground">{variant(item)}</p>}

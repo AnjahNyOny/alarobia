@@ -2,14 +2,13 @@
 """
 Homogénéise les photos studio du catalogue personnalisable Alarobia :
 - recadrage carré 960×960 JPEG progressif optimisé (~25-60 ko) ;
-- harmonisation douce du fond studio sur #f0efea (identique à tshirt-front.jpg) ;
-- extraction optionnelle du contour `body` + polygone `silhouette` en coordonnées 0..100
-  pour calibrer `src/lib/customizer/mockup.ts`.
+- harmonisation douce du fond studio sur #f0efea ;
+- extraction optionnelle du contour de l'objet et de sa silhouette, en coordonnées 0..100.
 
 Exemples :
-  python3 scripts/preparer-images-catalogue.py prep source.png public/mockups/bottle-front.jpg
-  python3 scripts/preparer-images-catalogue.py prep source.png public/mockups/bottle-back.jpg --mirror
-  python3 scripts/preparer-images-catalogue.py contour public/mockups/bottle-front.jpg 10
+  python3 scripts/preparer-images-catalogue.py prep source.png public/products/gourde-front.jpg
+  python3 scripts/preparer-images-catalogue.py prep source.png public/products/gourde-back.jpg --mirror
+  python3 scripts/preparer-images-catalogue.py contour public/products/gourde-front.jpg 10
 """
 import json
 import math

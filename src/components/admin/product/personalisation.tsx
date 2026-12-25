@@ -228,10 +228,6 @@ export function Personalisation({
             </>
           }
         />
-        <p className={cn(hintText, "max-w-[35rem] pt-4")}>
-          {t("later")}
-          {!print.on && ` ${t("laterNoPrint")}`}
-        </p>
         <fieldset disabled={!textile} hidden={!textile} aria-labelledby="broderie-title" className="min-w-0">
           <Row
             id="broderie"
@@ -244,6 +240,7 @@ export function Personalisation({
               </>
             }
           />
+          {embroidery && <p className={cn(hintText, "max-w-[35rem] pt-4")}>{t("embroideryArea")}</p>}
           <fieldset disabled={!embroidery} hidden={!embroidery} aria-labelledby="titre-fil" className="my-4 min-w-0 rounded-[2rem] bg-rose px-5 py-5.5 sm:ml-18 sm:px-7 sm:py-6">
             <h3 id="titre-fil" className="mb-3 text-[1.1875rem] font-bold">
               {t("thread")}

@@ -6,6 +6,7 @@ import { Link } from "@/i18n/navigation";
 import { notFound } from "next/navigation";
 import { cancelOrder, markPaid } from "@/actions/admin/orders";
 import { ConfirmAction } from "@/components/admin/actions";
+import { OrderCreation, Swatch } from "@/components/admin/order-creation";
 import { OrderForm } from "@/components/admin/order-form";
 import { Card, PageHeader } from "@/components/admin/ui";
 import { OrderStatus } from "@/components/order-status";
@@ -15,6 +16,7 @@ import { addressLines } from "@/lib/address";
 import { countImages, fontLabel, isColor, isPrinted, readOrderDesign, resolveColor, sideHasContent } from "@/lib/customization";
 import { PRINT_ZONES, printPixels } from "@/lib/customizer/layout";
 import { db } from "@/lib/db";
+import { lireCreationCommandee } from "@/lib/etabli/commande";
 import { formatDate, formatDateTime, formatPrice } from "@/lib/format";
 import { translateMail } from "@/lib/mail/translate";
 import { customerMessage, notifyLocale, smsLink, whatsappLink } from "@/lib/notify-links";
@@ -29,16 +31,6 @@ import { requireAdmin } from "@/lib/auth";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin.order");
   return { title: t("metaTitle") };
-}
-
-/** Pastille de couleur suivie de son nom ou code hexadécimal. */
-function Swatch({ color, name }: { color: string; name: string }) {
-  return (
-    <span className="inline-flex items-center gap-2">
-      <span aria-hidden className="size-3.5 shrink-0 rounded-full border border-foreground/25" style={{ background: resolveColor(color) }} />
-      {name}
-    </span>
-  );
 }
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
@@ -90,6 +82,27 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                 );
                 const quantity = <p className="text-[0.8125rem] text-muted-foreground tabular-nums">{item.quantity} × {price(item.priceCents)}</p>;
                 const total = <p className="text-sm font-medium tabular-nums">{price(item.quantity * item.priceCents)}</p>;
+                const commandee = lireCreationCommandee(item.customization);
+                if (commandee)
+                  return (
+                    <OrderCreation
+                      key={item.id}
+                      item={item}
+                      commandee={commandee}
+                      download={(kind) => download(item.id, kind)}
+                      heading={
+                        <div className="flex items-start justify-between gap-4">
+                          <div className="min-w-0">
+                            {name}
+                            {quantity}
+                          </div>
+                          {total}
+                        </div>
+                      }
+                    />
+                  );
+
+                // Ancien outil de personnalisation : les commandes passées restent lisibles.
                 const custom = readOrderDesign(item.customization);
                 const variantText = variantLine(tk, item.variantLabel, stockColorName(item.variantColor, colorName));
 

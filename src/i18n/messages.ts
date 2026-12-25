@@ -14,12 +14,27 @@ export function mergeMessages(base: Messages, override: Messages | undefined): M
   return out;
 }
 
+/** Variables ICU d'un message : « {nom} », « {n, plural, …} ». Un choix d'un seul mot (« dos {ivoho} ») n'en est pas une. */
+function variablesOf(message: string): string[] {
+  const found: string[] = [];
+  // Pour chaque accolade ouverte : est-on dans du texte, où « { » ouvre une variable, ou dans la liste de ses choix ?
+  const inText = [true];
+  for (let i = 0; i < message.length; i++) {
+    if (message[i] === "}") inText.pop();
+    if (message[i] !== "{") continue;
+    const name = inText.at(-1) ? /^\{\s*(\w+)\s*[,}]/.exec(message.slice(i))?.[1] : undefined;
+    if (name) found.push(name);
+    inText.push(!inText.at(-1));
+  }
+  return found;
+}
+
 /** Liste à plat des clés ("cart.empty.title") avec leurs variables ICU, pour comparer les fichiers. */
 export function flattenMessages(messages: Messages, prefix = ""): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const [key, value] of Object.entries(messages)) {
     const path = prefix ? `${prefix}.${key}` : key;
-    if (typeof value === "string") out[path] = [...new Set([...value.matchAll(/\{\s*(\w+)\s*[,}]/g)].map((m) => m[1]))].sort();
+    if (typeof value === "string") out[path] = [...new Set(variablesOf(value))].sort();
     else Object.assign(out, flattenMessages(value, path));
   }
   return out;
@@ -40,6 +55,10 @@ export const CLIENT_NAMESPACES: readonly string[] = [
   "catalog",
   "product",
   "customizer",
+  "creation.resume",
+  "creation.formes",
+  "creation.dessins",
+  "etabli",
   "home.heros",
   "address",
   "delivery",

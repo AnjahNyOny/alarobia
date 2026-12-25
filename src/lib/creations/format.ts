@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { CUSTOM_FILE, HEX_COLOR, MAX_TEXTS_PER_SIDE, MAX_TOTAL_IMAGES, cleanText, isColor, textLength } from "@/lib/customization";
 import type { Technique } from "@/lib/techniques";
-import type { Creation } from "./creations";
 import { DESSINS, FORMES, TRESSAGES, type CleDessin, type CleForme, type CleTressage } from "./dessins";
+import { FACES, nombreDePhotos, techniquesEmployees } from "./faces";
 import { POLICES, type ClePolice } from "./polices";
+
+export * from "./faces";
 
 /**
  * Création d'un client telle qu'elle est enregistrée : `Customization.data` (avec `format` à 2), puis figée dans la ligne
@@ -14,8 +16,6 @@ import { POLICES, type ClePolice } from "./polices";
  * Le navigateur envoie cet objet, le serveur le relit toujours avec `lireCreation` avant de l'enregistrer.
  */
 export const FORMAT_CREATION = 2;
-export const FACES = ["devant", "dos"] as const;
-export type Face = (typeof FACES)[number];
 
 /** Calques d'une face, tous genres confondus. */
 export const MAX_CALQUES = 20;
@@ -39,7 +39,7 @@ const calque = z.discriminatedUnion("type", [
     epaisseur: z.number().min(0).max(100).optional(),
     ...place,
   }),
-  z.object({ type: z.literal("forme"), forme: cle<CleForme>(FORMES), couleur: teinte, taille, ...place }),
+  z.object({ type: z.literal("forme"), forme: cle<CleForme>(FORMES), couleur: teinte, contour: teinte.optional(), taille, ...place }),
   z.object({ type: z.literal("dessin"), dessin: cle<CleDessin>(DESSINS), couleur: teinte.optional(), taille, ...place }),
   z.object({ type: z.literal("photo"), source: z.string().regex(CUSTOM_FILE), decoupe: z.union([cle<CleForme>(FORMES), z.literal("libre")]), contour: teinte.optional(), taille, ...place }),
 ]);
@@ -64,18 +64,6 @@ export type ReglagesCreation = {
 };
 export type ErreurCreation = "illisible" | "vide" | "technique" | "texte" | "texteTropLong" | "photo" | "tropDeTextes" | "tropDePhotos";
 
-const remplie = (f: CreationClient[Face]) => f.calques.length > 0;
-
-/** Techniques qu'emploie une création. Les photos d'une face brodée restent imprimées. */
-export function techniquesEmployees(c: CreationClient): Technique[] {
-  const faces = FACES.map((f) => c[f]).filter(remplie);
-  const employees: Technique[] = [];
-  if (faces.some((f) => !f.broderie || f.calques.some((x) => x.type === "photo"))) employees.push("impression");
-  if (faces.some((f) => f.broderie && f.calques.some((x) => x.type !== "photo"))) employees.push("broderie");
-  if (c.tressage) employees.push("tressage");
-  return employees;
-}
-
 /** Relit une création reçue du navigateur contre les réglages du produit. Les textes vides sont retirés. */
 export function lireCreation(brut: unknown, reglages: ReglagesCreation): { ok: true; creation: CreationClient } | { ok: false; erreur: ErreurCreation } {
   const lue = creation.safeParse(brut);
@@ -95,16 +83,4 @@ export function lireCreation(brut: unknown, reglages: ReglagesCreation): { ok: t
   if (employees.length === 0) return { ok: false, erreur: "vide" };
   if (employees.some((t) => !reglages.techniques[t])) return { ok: false, erreur: "technique" };
   return { ok: true, creation: c };
-}
-
-/** Photos posées sur l'objet, les deux faces ensemble : la première est comprise dans le prix. */
-export const nombreDePhotos = (c: CreationClient) => FACES.reduce((n, f) => n + c[f].calques.filter((x) => x.type === "photo").length, 0);
-
-/** Une face pour le moteur : `adresse` donne l'adresse d'une photo à partir de son nom de fichier. */
-export function facePourMoteur(c: CreationClient, nom: Face, adresse: (fichier: string) => string): Creation {
-  return {
-    calques: c[nom].calques.map((x) => (x.type === "photo" ? { ...x, source: adresse(x.source) } : x)),
-    broderie: c[nom].broderie,
-    ...(c.tressage && { tressage: c.tressage }),
-  };
 }

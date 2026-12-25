@@ -362,3 +362,19 @@ describe("statusMail (client)", () => {
     expect(mail.text).toContain("<b>Rakoto</b>");
   });
 });
+
+describe("article créé dans L'établi", () => {
+  const texte = { type: "texte", texte: "<b>Soa</b>", police: "groovy", couleur: "#ff5a36", taille: 30, x: 50, y: 50 };
+  const customization = JSON.stringify({
+    template: "tshirt", format: 2, couleur: "blanc", tressage: null, devant: { calques: [texte], broderie: true }, dos: { calques: [], broderie: false },
+    surface: null, fil: {}, printFront: null, printBack: null, previewBack: null,
+  });
+  const items = [{ name: "T-shirt", quantity: 1, priceCents: 1_200_000, customization }];
+
+  it("rappelle la création au client dans sa langue, et au vendeur en français", () => {
+    const client = orderReceivedMail(order({ locale: "en", items }), settings(), ctx);
+    expect(flat(client.text)).toContain("Personalised: front embroidered, “<b>Soa</b>”");
+    expect(client.html).not.toContain("<b>Soa</b>");
+    expect(flat(newOrderVendorMail(order({ locale: "en", items }), settings(), ctx).text)).toContain("Personnalisé : devant brodé, « <b>Soa</b> »");
+  });
+});

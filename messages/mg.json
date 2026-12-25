@@ -606,56 +606,10 @@
       "image": "misy sary",
       "images": "sary {count}"
     },
-    "tabs": {
-      "label": "Hijery ny entana",
-      "photos": "Sary",
-      "custom": "Amboary manokana"
-    },
-    "alt": "Topi-maso ny {name}-nao, {side}",
-    "dragHint": "Tariho mivantana eo amin'ilay entana ny soratra na ny sary hametrahana azy.",
-    "emptyHint": "Manorata teny na ampidiro sary hanamboarana manokana ity entana ity.",
-    "zoneGuide": "Faritra",
-    "expandPreview": "Halebiazina ny topi-maso",
-    "collapsePreview": "Hakelezina ny topi-maso",
-    "tools": {
-      "label": "Fitaovana fanamboarana",
-      "text": "Soratra",
-      "images": "Sary",
-      "color": "Loko"
-    },
-    "invite": {
-      "title": "Asio ny anaranao",
-      "text": "Anoloana, ivoho, soratra, sary, loko: amboary manokana ity entana ity ary jereo mivantana ny vokany. {surcharge} isaky ny lafiny hatonta.",
-      "textFree": "Anoloana, ivoho, soratra, sary, loko: amboary manokana ity entana ity ary jereo mivantana ny vokany."
-    },
-    "side": "Lafiny amboarina",
-    "sideIndependent": "Anoloana sy ivoho misaraka",
     "sides": {
       "front": "Anoloana",
       "back": "Ivoho",
       "both": "Anoloana sy ivoho"
-    },
-    "objectColor": "Lokon'ny entana",
-    "customColor": "Safidy loko malalaka",
-    "resetColor": "Fotsy tany am-boalohany",
-    "text": "Ny soratrao",
-    "textAdd": "Manampy soratra",
-    "textLayerN": "Soratra {n}",
-    "textRemove": "Esory ity soratra ity",
-    "textPlaceholder": "Anarana, teny iray…",
-    "counter": "{count} / {max}",
-    "font": "Endri-tsoratra",
-    "fontSample": "Alarobia",
-    "fontSearch": "Hitady endri-tsoratra…",
-    "fontCategories": {
-      "all": "Rehetra",
-      "classic": "Mahazatra",
-      "calligraphy": "Kaligrafia",
-      "exotic": "Miavaka",
-      "street": "Street",
-      "gothic": "Gotika",
-      "retro": "Taloha",
-      "futuristic": "Hoavy"
     },
     "fonts": {
       "enseigne": "Soratra famantarana",
@@ -663,44 +617,6 @@
       "classique": "Mahazatra",
       "manuscrite": "Sora-tanana"
     },
-    "ink": "Lokon'ny soratra",
-    "lowContrastHint": "Mifanakaiky amin'ny lokon'ny entana ity loko ity: asio sisiny mba ho hita mazava kokoa.",
-    "stroke": "Sisiny soratra",
-    "strokeNone": "Tsy misy",
-    "strokeWidth": "Hateviny",
-    "textSize": "Haben'ny soratra",
-    "textX": "Havia, havanana",
-    "textY": "Haavon'ny soratra",
-    "rotation": "Fihodinana",
-    "resetRotation": "Averina 0°",
-    "image": "Ny sarinao",
-    "imageAdd": "Hampiditra sary",
-    "imageAddMore": "Hampiditra sary hafa",
-    "imageCount": "{count} / {max}",
-    "imageLayerN": "Sary {n}",
-    "extraImageRate": "+ {amount} / sary fanampiny",
-    "imageReplace": "Hanova sary",
-    "imageRemove": "Esory",
-    "imageSending": "Eo am-pandefasana…",
-    "imageYours": "Ny sarinao",
-    "imageHint": "Ampidiro sary na logo iray na maromaro (JPG, PNG, WebP). Azo esorina amin'ny tsindry iray ny loko ambadika.",
-    "imageSize": "Haben'ny sary",
-    "imageX": "Havia, havanana",
-    "imageY": "Ambony, ambany",
-    "bgTitle": "Hanala ny loko ambadika",
-    "bgSolid": "Loko tokana (avy hatrany)",
-    "bgAi": "Fanalana IA",
-    "bgAiWorking": "Fanalana IA… {percent}%",
-    "bgRestore": "Tany am-boalohany",
-    "bgTolerance": "Fandeferana",
-    "bgHint": "« Loko tokana » dia manala avy hatrany ny ambadika fotsy na mitovy loko. « Fanalana IA » dia manapaka ho azy ny sary rehetra.",
-    "bgRemoved": "Voaisotra ny loko ambadika.",
-    "bgError": "Tsy nety nesorina ny ambadik'ity sary ity. Andramo ny fomba hafa na ovao ny fandeferana.",
-    "surcharge": "Miaraka amin'ny fanontana ({surcharge})",
-    "surchargeTwoSides": "Fanontana anoloana + ivoho ({surcharge})",
-    "surchargeExtraImages": "{count, plural, one {Sary fanampiny #} other {Sary fanampiny #}} ({amount})",
-    "noReturn": "Tsy azo averina na takalozina ny entana natonta araka ny fangatahanao. Hamarino ny tsipelina alohan'ny hanafarana.",
-    "backToPhotos": "Hiverina amin'ny sary",
     "upload": {
       "missing": "Tsy nisy sary voaray. Misafidiana rakitra dia andramo indray.",
       "tooLarge": "Mihoatra ny 4 Mo ity sary ity. Misafidiana maivana kokoa.",
@@ -719,6 +635,396 @@
       "tooManyImages": "Be loatra ny sary amin'ity entana ity.",
       "empty": "Ampio soratra na sary alohan'ny hampidirana ao anaty harona.",
       "files": "Tsy voatahiry ny topi-maso. Andramo indray."
+    }
+  },
+  "creation": {
+    "resume": {
+      "label": "Namboarina manokana: {details}",
+      "devant": {
+        "impression": "anoloana vita fanontana",
+        "broderie": "anoloana vita peta-kofehy",
+        "mixte": "anoloana vita peta-kofehy misy sary natonta"
+      },
+      "dos": {
+        "impression": "ivoho vita fanontana",
+        "broderie": "ivoho vita peta-kofehy",
+        "mixte": "ivoho vita peta-kofehy misy sary natonta"
+      },
+      "tressage": {
+        "rose": "rary mavokely",
+        "bleu": "rary manga",
+        "vert": "rary maitso",
+        "lilas": "rary volomparasy",
+        "feu": "rary afo"
+      },
+      "texte": "« {texte} »",
+      "photos": "{nombre, plural, other {sary #}}",
+      "dessins": "{nombre, plural, other {kisary #}}"
+    },
+    "erreurs": {
+      "debit": "Be loatra ny fampidirana tao anatin'ny fotoana fohy. Andramo indray afaka minitra vitsy.",
+      "illisible": "Tsy voavaky ny zavatra noforoninao. Avereno sokafana ny pejy dia andramo indray.",
+      "vide": "Ampio soratra, sary, kisary na rary alohan'ny hampidirana ao anaty harona.",
+      "technique": "Tsy atolotra amin'ity entana ity intsony io fomba fanamboarana io. Misafidiana hafa.",
+      "texte": "Tsy azo asiana soratra ity entana ity. Esory izany raha hanohy.",
+      "texteTropLong": "Misy soratra lava loatra ho an'ity entana ity. Fohezo izany.",
+      "photo": "Tsy azo asiana sary ity entana ity. Esory izany raha hanohy.",
+      "tropDeTextes": "Be loatra ny soratra amin'ny lafiny iray. Manesora iray.",
+      "tropDePhotos": "Be loatra ny sary amin'ity entana ity. Manesora iray.",
+      "couleur": "Tsy atolotra intsony io loko io. Misafidiana hafa.",
+      "couleurCase": "Tsy mifanaraka amin'ny entana nofidinao io loko io. Avereno fidina ny loko.",
+      "dos": "Lafiny iray ihany no ananan'ity entana ity. Esory izay ao ivoho.",
+      "photoPerdue": "Misy sary tsy hita. Alefaso indray.",
+      "fichiers": "Tsy voatahiry ny topi-maso. Andramo indray.",
+      "prix": "Niova ny vidiny: {prix} izao ity entana ity. Hamarino, dia ampidiro indray.",
+      "plafond": "Mihoatra ny {montant} ity entana ity, izay fetra ambony indrindra amin'ny komandy an-tserasera. Ahenao ny peta-kofehy na mifandraisa aminay."
+    },
+    "formes": {
+      "coeur": "Fo",
+      "etoile": "Kintana",
+      "cercle": "Boribory",
+      "fleur": "Voninkazo",
+      "soleil": "Masoandro",
+      "eclair": "Tselatra",
+      "nuage": "Rahona",
+      "losange": "Losange",
+      "bulle": "Bolan-dresaka",
+      "couronne": "Satroboninahitra",
+      "carre": "Efamira",
+      "arche": "Andohalambo",
+      "badge": "Badge",
+      "vague": "Onja"
+    },
+    "dessins": {
+      "harona": "Harona",
+      "taxi": "Taxi-be",
+      "zebu": "Omby",
+      "gateau": "Mofomamy",
+      "anneaux": "Peratra",
+      "ballon": "Baolina",
+      "papillon": "Lolo",
+      "orchidee": "Orkide",
+      "couchant": "Filentehan'ny masoandro",
+      "letchi": "Letisy"
+    }
+  },
+  "etabli": {
+    "exemple": "Ny soratrao",
+    "prenomRepli": "Anarana",
+    "onglets": {
+      "label": "Fitaovana",
+      "idees": "Hevitra",
+      "texte": "Soratra",
+      "photo": "Saripika",
+      "dessin": "Kisary",
+      "forme": "Endrika",
+      "tressage": "Rary",
+      "objet": "Entana",
+      "taille": "Habe",
+      "combien": "Firy"
+    },
+    "scene": {
+      "vue": "{nom}, {face, select, dos {ny ivoho} other {ny anoloana}}, araka izay ho endriny",
+      "cadre": "{nom}: zana-tsipìka hamindrana azy, plus sy moins hanovana ny habeny",
+      "zone": "Eto no hapetraka ny sarinao",
+      "zoneCm": "Eto no hapetraka ny sarinao, {l} × {h} sm",
+      "zoneDos": "Mbola tsy misy ao ivoho",
+      "echec": "Tsy tafiditra ny topi-maso. Hamarino ny fifandraisanao.",
+      "reessayer": "Andramo indray"
+    },
+    "faces": {
+      "label": "Lafiny",
+      "devant": "Anoloana",
+      "dos": "Ivoho",
+      "une": "Lafiny iray ihany no azo amboarina",
+      "uneCourt": "Lafiny iray"
+    },
+    "technique": {
+      "label": "Fanamboarana",
+      "impression": "Atonta",
+      "broderie": "Peta-kofehy",
+      "tressage": "Rarìna"
+    },
+    "gestes": {
+      "annuler": "Averina",
+      "annulerLong": "Averina ny fanovana farany",
+      "plusPetit": "Kely kokoa",
+      "plusGrand": "Lehibe kokoa",
+      "copier": "Adika",
+      "retirer": "Esory",
+      "avancer": "Atao aloha",
+      "policePrecedente": "Endri-tsoratra teo aloha",
+      "policeSuivante": "Endri-tsoratra manaraka"
+    },
+    "calques": {
+      "label": "Izay eo amin’ny entana",
+      "photo": "Saripika",
+      "vide": "Soratra foana",
+      "aRevoir": "{nom}, mila jerena"
+    },
+    "idees": {
+      "pourQui": "Ho an’iza?",
+      "champ": "Anarana iray",
+      "lead": "Tsindrio ny hevitra iray, dia ovay ny teny, ny loko, ny kisary.",
+      "dada": "Dada mahafinaritra",
+      "royal": "Satroboninahitra",
+      "taxi": "Taxi-be",
+      "equipe": "Ekipa",
+      "mariage": "Mariazy",
+      "gateau": "Tsingerintaona",
+      "letchi": "Letisy",
+      "zebu": "Omby",
+      "tiako": "Tiako ianao",
+      "nosybe": "Nosy Be",
+      "joueur": "Mpilalao 1",
+      "orchidee": "Orkide",
+      "harona": "Harona",
+      "papillon": "Lolo",
+      "foot": "Baolina",
+      "tresse": "Rary mavokely",
+      "tresseb": "Rary manga"
+    },
+    "dos": {
+      "titre": "Malalaka ny ivoho",
+      "texte": "Manampy {prix} ny sary ao ivoho.",
+      "texteDes": "Manampy {prix} farafahakeliny ny sary ao ivoho.",
+      "copier": "Adika ny anoloana"
+    },
+    "texte": {
+      "lead": "Anarana, daty, vazivazim-pianakaviana.",
+      "ajouter": "Hanampy soratra",
+      "champ": "Ny soratrao",
+      "reste": "{reste, plural, =0 {(efa feno)} other {(sisa # tarehintsoratra)}}",
+      "police": "Endri-tsoratra"
+    },
+    "polices": {
+      "enseigne": "Soratra famantarana",
+      "groovy": "Groovy",
+      "tropical": "Tropikaly",
+      "festival": "Fety",
+      "calligraphie": "Kaligrafia",
+      "manuscrite": "Sora-tanana",
+      "bd": "Tantara an-tsary",
+      "marqueur": "Markera",
+      "western": "Western",
+      "bulles": "Balaonina",
+      "disco": "Disko",
+      "pixel": "Piksely",
+      "gothique": "Gotika",
+      "affiche": "Afisy",
+      "ronde": "Boribory",
+      "cyber": "Hoavy"
+    },
+    "photo": {
+      "choisir": "Misafidiana saripika",
+      "changer": "Hanova saripika",
+      "envoi": "Eo am-pandefasana…",
+      "lead": "Tarehy, biby, sarin’ankizy.",
+      "decoupe": "Fomba fanapahana",
+      "sansFond": "Tsy misy ambadika",
+      "detourage": "Esorina ny ambadika…",
+      "detourageEchec": "Tsy nety nesorina ny ambadika. Andramo saripika hafa."
+    },
+    "dessin": {
+      "choisir": "Misafidiana, dia hipetraka eo amin’ny entana",
+      "autre": "Tsindrio raha hanampy hafa",
+      "uneCouleur": "Loko tokana"
+    },
+    "reglages": {
+      "couleur": "Loko",
+      "contour": "Sisiny",
+      "taille": "Habe",
+      "rotation": "Fihodinana",
+      "arrondi": "Fiolahana",
+      "aucun": "Tsy misy",
+      "libre": "Loko malalaka",
+      "cm": "{n} sm"
+    },
+    "encres": {
+      "noir": "Mainty",
+      "blanc": "Fotsy",
+      "orange": "Volomboasary",
+      "rose": "Mavokely mazava",
+      "jaune": "Mavo",
+      "vert": "Maitso",
+      "bleu": "Manga",
+      "violet": "Voloparasy",
+      "brun": "Volontany",
+      "ciel": "Manga lanitra"
+    },
+    "tressage": {
+      "lead": "Ny rarin’ny harona, manerana ny entana. Ao ambanin’ny soratra sy ny kisarinao izy.",
+      "sans": "Tsy misy rary",
+      "rose": "Mavokely",
+      "bleu": "Manga",
+      "vert": "Maitso",
+      "lilas": "Voloparasy tanora",
+      "feu": "Mena afo"
+    },
+    "objet": {
+      "titre": "Entana",
+      "couleur": "Lokon’ny entana",
+      "epuisee": "{couleur}, lany",
+      "pasBrode": "Atonta fa tsy peta-kofehy",
+      "pasBrodeTexte": "Tsy azo atao peta-kofehy ity entana ity. Hatonta eto ny sarinao.",
+      "uneFace": "{objet, select, tasse {Ny kaopy} casquette {Ny satroka} gourde {Ny tavoahangy} coque {Ny fonon’ny finday} other {Ity entana ity}} dia manana lafiny iray ihany",
+      "uneFaceTexte": "Tsy afaka manaraka ny sary ao ivoho. Mbola voatahiry izy raha miverina amin’ny {objet, select, tshirt {T-shirt} tote {kitapo} coussin {ondana} other {entana teo aloha}} ianao.",
+      "garder": "Hitazona ny anoloana",
+      "dosDevant": "Hametraka ny ivoho eo anoloana",
+      "revenir": "Hiverina amin’ny {objet, select, tshirt {T-shirt} tote {kitapo} coussin {ondana} other {entana teo aloha}}"
+    },
+    "taille": {
+      "label": "Habe",
+      "epuise": "Lany",
+      "manque": "Mbola tsy misy ny habe",
+      "manqueTexte": "Fidio aloha mba hahafahana manohy.",
+      "guide": "Sakany {l} sm, halavany {h} sm",
+      "large": "<b>{n} sm</b> ny sakany",
+      "long": "<b>{n} sm</b> ny halavany",
+      "mesurer": "Velaro ny T-shirt antonona anao, refeso, dia ampitahao.",
+      "surface": "Velarana azo amboarina: <b>{l} × {h} sm</b>",
+      "surfaceTaille": "Velarana azo amboarina amin’ny {taille}: <b>{l} × {h} sm</b>",
+      "combien": "Firy?",
+      "combienTaille": "Firy, amin’io habe io?",
+      "moins": "Ahena iray",
+      "plus": "Ampiana iray",
+      "reste": "{n} sisa.",
+      "groupe": "Ho an’ny ekipa, fianakaviana, kilasy",
+      "groupeTexte": "Sary iray, samy manana ny anarany sy ny habeny. Manorata aminay, dia hamaly miaraka amin’ny vidiny izahay.",
+      "groupeTexteSans": "Sary iray, samy manana ny anarany. Manorata aminay, dia hamaly miaraka amin’ny vidiny izahay.",
+      "groupeBouton": "Manorata ho an’ny vondrona"
+    },
+    "alertes": {
+      "photoPetite": {
+        "titre": "Kely loatra ny saripika",
+        "texte": "{px} piksely ny {cote, select, haut {haavony} other {sakany}}. Mazava hatramin’ny {net} sm izy, nefa {voulu} sm no angatahinao."
+      },
+      "photoImprimee": {
+        "titre": "Hatonta ny saripika",
+        "texte": "Tsy azo atao peta-kofehy ny saripika. Ny ambiny kosa hatao peta-kofehy."
+      },
+      "texteLong": {
+        "titre": "Lava loatra ny soratra",
+        "texte": "{mm} mm ny haavon’ny litera. {min} no ilaina mba {fait, select, brode {ho vita tsara ny peta-kofehy} other {ho voavaky}}.{court, select, oui { Fohazy kely.} other {}}"
+      },
+      "lettresPetites": {
+        "titre": "Kely loatra ny litera",
+        "texte": "{mm} mm ny haavon’ny litera. {min} no ilaina mba {fait, select, brode {ho vita tsara ny peta-kofehy} other {ho voavaky}}."
+      },
+      "depasse": {
+        "titre": "Mihoatra ny soratra",
+        "texte": "Ho tapaka izay mivoaka ny faritra."
+      },
+      "surTressage": {
+        "titre": "Ho sarotra vakina",
+        "texte": "Mandalo ao ambadiky ny litera ny rary. Ny sisiny no mampisongadina azy."
+      },
+      "illisible": {
+        "titre": "Ho sarotra vakina",
+        "texte": "Saika mitovy loko amin’ny entana ny litera."
+      },
+      "exemple": {
+        "titre": "Mbola misy soratra santionany",
+        "texte": "Tsy hamboarina ny « Ny soratrao ». Soraty ny anao, na esory."
+      },
+      "prenom": {
+        "titre": "Mbola tsy misy ny anarana",
+        "texte": "Miandry anarana ny sarinao. Soraty, na esory io soratra io."
+      },
+      "tropDeSignes": {
+        "titre": "Lava loatra ny soratra",
+        "texte": "Tarehintsoratra {max} no farany azo atao amin’ity entana ity. Fohazy."
+      },
+      "refuse": {
+        "titre": "{genre, select, photo {Tsy azo asiana saripika} texte {Tsy azo asiana soratra} other {Tsy azo asiana kisary}}",
+        "texte": "Tsy mandray izany ity entana ity. Esory mba hahafahana manohy."
+      }
+    },
+    "remedes": {
+      "reduire": "Ahena ho {net} sm",
+      "autrePhoto": "Misafidiana saripika hafa",
+      "deuxLignes": "Atao andalana roa",
+      "imprimer": "Atonta fa tsy peta-kofehy",
+      "agrandir": "Halehibeazina araka izay ilaina",
+      "recentrer": "Averina afovoany",
+      "cerner": "Asiana sisiny",
+      "enNoir": "Atao mainty",
+      "enBlanc": "Atao fotsy"
+    },
+    "relire": {
+      "titre": "Vakio tsara",
+      "lead": "Izay voasoratra eto indrindra no {fait, select, brode {hatao peta-kofehy} tresse {harary} other {hatonta}}, anisan’izany ny tsindrimpeo.",
+      "leadSans": "Jereo tsara ny entana: araka ny aseho eto no anamboarana azy.",
+      "corriger": "Ahitsio",
+      "objet": "Entana",
+      "tressage": "Rary",
+      "tressageValeur": "{nom}, manerana ny entana",
+      "fabrication": "Fanamboarana",
+      "deuxFaces": "{fait}, anoloana sy ivoho",
+      "devantSeul": "{fait}, anoloana ihany",
+      "dosSeul": "{fait}, ivoho ihany",
+      "taille": "Habe",
+      "tailleValeur": "{taille}, {n}",
+      "quantite": "Isa",
+      "chezVous": "Any aminao",
+      "vers": "Manodidina ny {date}",
+      "changer": "Ovay",
+      "changerQuoi": "Ovay: {quoi}",
+      "nonRepris": "Vita amin’ny anaranao izy ka tsy azo averina na takalozina, afa-tsy raha misy fahadisoana avy aminay."
+    },
+    "prix": {
+      "titre": "Ny vidiny",
+      "titrePiece": "Ny vidin’ny iray",
+      "tressage": "Rary",
+      "impression": "Fanontana{face, select, devant { anoloana} dos { ivoho} other {}}",
+      "photo": "Saripika atonta{face, select, devant { anoloana} dos { ivoho} other {}}",
+      "broderie": "Peta-kofehy{face, select, devant { anoloana} dos { ivoho} other {}}",
+      "fil": "Kofehy {cm2} sm²",
+      "couleursFil": "Lokon-kofehy {n}",
+      "photos": "{n, plural, other {Saripika # fanampiny}}",
+      "enPlus": "+ {prix}",
+      "pieces": "{n} isa",
+      "comprend": "Tafiditra ao amin’ny peta-kofehy ny kofehy {cm2} sm² sy loko {n}.",
+      "detail": "{nom} {prix}",
+      "detailPlus": "{nom} {prix}, {quoi, select, broderie {peta-kofehy} tressage {rary} mixte {rary sy peta-kofehy} other {fanontana}}{faces, select, deux { anoloana sy ivoho} other {}} {plus}",
+      "detailNombre": "{n} × {prix}",
+      "detailFil": "Kofehy {cm2} sm², loko {n}",
+      "calcul": "Kajiana ny vidiny…",
+      "jour": "Any aminao manodidina ny {date}, any {zone}",
+      "jourCourt": "Any {zone} manodidina ny {date}"
+    },
+    "suite": {
+      "vide": "Asio sary aloha",
+      "texte": "Soraty aloha ny soratrao",
+      "face": "Fidio ny lafiny hotazonina",
+      "taille": "Hisafidy ny habe",
+      "relire": "Hamerina hijery ny ahy",
+      "modifier": "Hanova",
+      "telQuel": "Hanafatra amin’izao",
+      "telQuelCourt": "Amin’izao",
+      "mettre": "Hatao ao anaty haronako",
+      "mettreCourt": "Ao anaty haronako",
+      "envoi": "Omanina ny sarinao…",
+      "epuise": "Lany"
+    },
+    "erreurs": {
+      "titre": "Mbola tsy ao anaty haronanao",
+      "apercu": "Tsy voaomana ny sarinao. Hamarino ny fifandraisanao dia andramo indray."
+    },
+    "meme": {
+      "titre": "Io sary io ihany, eo amin’ny…",
+      "lead": "Manaraka anao amin’ny entana rehetra izy. Ovay any ambony, dia miova eto koa.",
+      "passer": "Hifindra amin’ny: {nom}"
+    },
+    "bande": {
+      "chezVous": "Any aminao ny {jour}",
+      "fait": "{technique, select, broderie {Peta-kofehy} tressage {Rarìna} other {Atonta}} ao anatin’ny {jours}, dia tonga manodidina ny {date} any {zone}, {prix} ny fandefasana.",
+      "faitOffert": "{technique, select, broderie {Peta-kofehy} tressage {Rarìna} other {Atonta}} ao anatin’ny {jours}, dia tonga manodidina ny {date} any {zone}, maimaim-poana ny fandefasana.",
+      "autre": "{technique, select, broderie {Raha peta-kofehy} tressage {Raha rarìna} other {Raha atonta}}, {jours} ny fanamboarana, ka manodidina ny {date}.",
+      "jours": "{max} andro",
+      "joursEntre": "{min} ka hatramin’ny {max} andro",
+      "refait": "Raha diso ny anarana noho ny fahadisoanay, dia haverinay amboarina.",
+      "ailleurs": "Hijery ny fandefasana any amin’ny toerana hafa"
     }
   },
   "admin": {
@@ -858,14 +1164,13 @@
       "threadColorPrice": "Isaky ny loko fanampiny",
       "threadExample": "Sary lehibe, kofehy 250 cm² misy loko 5, dia <b>{price}</b> no aloan'ny mpanjifa.",
       "threadIncomplete": "Fenoy ireo vola ireo raha hijery ohatra ny vidiny.",
-      "later": "Ny fanontana ihany no azon'ny mpanjifanao isafidianana ankehitriny. Hatolotra miaraka amin'ny fitaovana vaovao ny peta-kofehy sy ny rary; efa azonao apetraka dieny izao.",
-      "laterNoPrint": "Raha tsy misy fanontana dia amidy amin'izao aloha ny zavatra.",
+      "embroideryArea": "Tsy atolotra ny mpanjifanao ny peta-kofehy raha tsy voafeno ny faritra azo anontana amin'ny habe tsirairay: miankina aminy ny vidiny.",
       "image": "Sarin'ny mpanjifa",
       "imageHint": "Iray tafiditra, avy eo isaky ny sary",
       "text": "Soratra",
       "textHint": "Anarana, hafatra, laharana",
       "textMax": "Litera",
-      "daysNote": "Hampiana amin'ny andro fanaterana ny andro fanamboarana ao amin'ny daty ampanantenaina ny mpanjifa, miaraka amin'ny fitaovana vaovao."
+      "daysNote": "Tafiditra ao amin'ny daty aseho mandritra ny fanamboarana manokana ireo andro fanamboarana ireo. Mbola tsy tafiditra ao amin'ny datin'ny komandy izy ireo."
     },
     "category": {
       "name": "Anarana",
@@ -1031,6 +1336,29 @@
         "downloadPrintSide": "Fanontana ({side})",
         "downloadImage": "Sarin'ny mpanjifa",
         "downloadImageN": "Sary {n} ({side})"
+      },
+      "creation": {
+        "surface": "Faritra azo anontana",
+        "surfaceTaille": "{largeur} × {hauteur} cm",
+        "surfaceInconnue": "Mbola tsy voarefy tamin'ny fotoan'ny komandy",
+        "tressage": "Rary",
+        "technique": "Fomba fanamboarana",
+        "techniques": {
+          "impression": "Fanontana",
+          "broderie": "Peta-kofehy",
+          "mixte": "Peta-kofehy, sary natonta"
+        },
+        "texte": "Soratra",
+        "contour": "Sisiny",
+        "formes": "Endrika sy kisary",
+        "sesCouleurs": "ny lokony ihany",
+        "photos": "Sary",
+        "photoForme": "Sary {n}, voahety: {forme}",
+        "photoLibre": "Sary {n}, manontolo",
+        "large": "{largeur} cm ny sakany",
+        "fil": "Kofehy",
+        "filDetail": "{cm2} cm², {couleurs, plural, other {loko #}}",
+        "sansFichier": "Rary fotsiny: tsy misy rakitra hatonta."
       }
     },
     "notify": {
@@ -1066,7 +1394,7 @@
       "save": "Tehirizo"
     },
     "orders": {
-      "toPrint": "{count, plural, other {entana # hatonta}}",
+      "toPrint": "{count, plural, other {entana # hamboarina}}",
       "metaTitle": "Komandy",
       "title": "Komandy",
       "description": "Araho, alefaso ary averino ny vola amin'ny komandy.",

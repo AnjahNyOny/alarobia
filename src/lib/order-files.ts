@@ -4,7 +4,8 @@
  * du fichier vient toujours de la base, contrôlé ici ; rien de la requête n'atteint le disque.
  */
 
-import { CUSTOM_FILE, designImages, readOrderDesign } from "./customization";
+import { CUSTOM_FILE, designImages, readOrderDesign, type Side } from "./customization";
+import { lireCreationCommandee, photosDe } from "./etabli/commande";
 
 export const ITEM_FILES = ["print", "print-front", "print-back", "image"] as const;
 export type ItemFile = (typeof ITEM_FILES)[number] | `image-${number}`;
@@ -13,23 +14,37 @@ export function isItemFile(value: string): value is ItemFile {
   return (ITEM_FILES as readonly string[]).includes(value) || /^image-\d+$/.test(value);
 }
 
+type OrderFiles = { printFront: string | null; printBack: string | null; side: Side; images: { side: Side; file: string }[] };
+
+/** Fichiers cités par la copie figée d'un article, dans l'ancien format comme dans celui de L'établi. */
+function filesOf(customization: string | null): OrderFiles | null {
+  const commandee = lireCreationCommandee(customization);
+  if (commandee) {
+    const { creation, printFront, printBack } = commandee;
+    const images = photosDe(creation).map(({ face, fichier }) => ({ side: face === "dos" ? ("back" as const) : ("front" as const), file: fichier }));
+    return { printFront, printBack, side: creation.devant.calques.length > 0 ? "front" : "back", images };
+  }
+  const parsed = readOrderDesign(customization);
+  return parsed && { printFront: parsed.printFront, printBack: parsed.printBack, side: parsed.design.side, images: designImages(parsed.design) };
+}
+
 /** Nom du fichier à servir pour cet article, ou null s'il n'en a pas ou si le nom en base n'est pas valide. */
 export function itemFile(item: { printUrl: string | null; customization: string | null }, kind: ItemFile): string | null {
   const fromPrintUrl = item.printUrl?.match(/^\/uploads\/([^/]+)$/)?.[1] ?? null;
-  const parsed = readOrderDesign(item.customization);
+  const parsed = filesOf(item.customization);
 
   let name: string | null = null;
   if (kind === "print") {
     name = fromPrintUrl ?? parsed?.printFront ?? parsed?.printBack ?? null;
   } else if (kind === "print-front") {
-    name = parsed?.printFront ?? (parsed && !parsed.printBack && parsed.design.side === "front" ? fromPrintUrl : null);
+    name = parsed?.printFront ?? (parsed && !parsed.printBack && parsed.side === "front" ? fromPrintUrl : null);
   } else if (kind === "print-back") {
-    name = parsed?.printBack ?? (parsed && !parsed.printFront && parsed.design.side === "back" ? fromPrintUrl : null);
+    name = parsed?.printBack ?? (parsed && !parsed.printFront && parsed.side === "back" ? fromPrintUrl : null);
   } else if (kind === "image") {
-    name = parsed ? designImages(parsed.design)[0]?.file ?? null : null;
+    name = parsed?.images[0]?.file ?? null;
   } else {
     const idx = Number(kind.slice("image-".length));
-    const list = parsed ? designImages(parsed.design) : [];
+    const list = parsed?.images ?? [];
     name = Number.isInteger(idx) && idx >= 0 && idx < list.length ? list[idx].file : null;
   }
 
@@ -38,7 +53,7 @@ export function itemFile(item: { printUrl: string | null; customization: string 
 
 /** Liste de tous les fichiers téléchargeables pour cet article (impressions par face + toutes les images). */
 export function listItemFiles(item: { printUrl: string | null; customization: string | null }): { kind: ItemFile; side?: "front" | "back"; index?: number }[] {
-  const parsed = readOrderDesign(item.customization);
+  const parsed = filesOf(item.customization);
   const out: { kind: ItemFile; side?: "front" | "back"; index?: number }[] = [];
 
   if (parsed?.printFront && parsed?.printBack) {
@@ -48,7 +63,7 @@ export function listItemFiles(item: { printUrl: string | null; customization: st
     out.push({ kind: "print" });
   }
 
-  const imgs = parsed ? designImages(parsed.design) : [];
+  const imgs = parsed?.images ?? [];
   if (imgs.length === 1) {
     if (itemFile(item, "image")) out.push({ kind: "image", side: imgs[0].side, index: 1 });
   } else {

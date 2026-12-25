@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CustomSummary } from "@/components/store/custom-summary";
+import { CustomSummary, thumbnailFit } from "@/components/store/custom-summary";
 import { PromoForm } from "@/components/store/promo-form";
 import { CartLineControls } from "@/components/store/quantity";
 import { TotalsRows } from "@/components/store/summary";
@@ -45,11 +45,11 @@ export default async function CartPage() {
               {/* Doublon du lien sur le nom, juste à côté : réservé à la souris, hors tabulation et hors lecture. */}
               <Link href={`/products/${line.product.slug}`} tabIndex={-1} aria-hidden className="relative size-24 shrink-0 overflow-hidden rounded-sm bg-stone sm:size-28">
                 {/* Les premières vignettes sont visibles dès l'arrivée : chargées tout de suite, pas après la mise en page (en 3G, l'attente se voyait). */}
-                {line.image && <Image src={line.image} alt="" fill sizes="112px" loading={i < 3 ? "eager" : "lazy"} className="object-cover" />}
+                {line.image && <Image src={line.image} alt="" fill sizes="112px" loading={i < 3 ? "eager" : "lazy"} className={thumbnailFit(line.custom)} />}
               </Link>
               <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
                 <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1 basis-44">
                     <Link href={`/products/${line.product.slug}`} className="font-medium hover:underline hover:underline-offset-4">
                       {line.displayName}
                     </Link>
