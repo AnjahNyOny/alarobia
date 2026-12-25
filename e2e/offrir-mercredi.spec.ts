@@ -140,22 +140,22 @@ test("mercredi : le choix fait dans le back-office s'affiche en boutique, le fut
     const ajouter = async (date: Date, produit: string, phrase: string) => {
       await page.getByLabel("Date").fill(ecrireJour(date));
       await page.getByLabel("Produit", { exact: true }).selectOption({ label: produit });
-      await page.getByLabel(/^Phrase\s*facultatif/).fill(phrase);
+      await page.getByLabel("Phrase", { exact: true }).fill(phrase);
       await page.getByRole("button", { name: "Ajouter ce mercredi" }).click();
     };
     // Un mardi : refusé au champ, la saisie reste.
     await ajouter(new Date(mercredi().getTime() - 864e5), "Tasse en grès Vato", "La tasse du matin.");
     await expect(page.getByLabel("Date")).toHaveAccessibleDescription("Cette date n'est pas un mercredi.");
-    await expect(page.getByLabel(/^Phrase\s*facultatif/)).toHaveValue("La tasse du matin.");
+    await expect(page.getByLabel("Phrase", { exact: true })).toHaveValue("La tasse du matin.");
     await ajouter(mercredi(), "Tasse en grès Vato", "La tasse du matin.");
     await expect(page.getByText("Mercredi ajouté.")).toBeVisible();
-    await expect(page.getByRole("row", { name: /La tasse du matin/ })).toContainText("En cours");
+    await expect(page.getByRole("listitem").filter({ hasText: "La tasse du matin" })).toContainText("En cours");
     // Le formulaire propose le mercredi libre suivant.
     await expect(page.getByLabel("Date")).toHaveValue(ecrireJour(mercredi(1)));
     await ajouter(mercredi(), "Bougie Veillée", "");
     await expect(page.getByLabel("Date")).toHaveAccessibleDescription("Un objet est déjà choisi pour ce mercredi.");
     await ajouter(mercredi(1), "Bougie Veillée", "Une surprise à venir.");
-    await expect(page.getByRole("row", { name: /Une surprise à venir/ })).toContainText("À venir");
+    await expect(page.getByRole("listitem").filter({ hasText: "Une surprise à venir" })).toContainText("À venir");
 
     await page.goto("/fr/wednesday");
     const main = page.getByRole("main");
@@ -172,17 +172,18 @@ test("mercredi : le choix fait dans le back-office s'affiche en boutique, le fut
     await page.goto("/fr/admin/wednesday");
     await page.getByRole("link", { name: `Modifier le ${jour}` }).click();
     // Le formulaire du choix remplace celui de création : l'attendre avant d'écrire.
-    await expect(page.getByLabel(/^Phrase\s*facultatif/)).toHaveValue("La tasse du matin.");
-    await page.getByLabel(/^Phrase\s*facultatif/).fill("");
+    await expect(page.getByLabel("Phrase", { exact: true })).toHaveValue("La tasse du matin.");
+    await page.getByLabel("Phrase", { exact: true }).fill("");
     await page.getByRole("button", { name: "Enregistrer" }).click();
     await expect(page.getByText("Mercredi modifié.")).toBeVisible();
     await page.goto("/fr/wednesday");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ce mercredi, au marché.");
     await page.goto("/fr/admin/wednesday");
-    await page.getByRole("button", { name: `Supprimer le ${jour}` }).click();
+    await page.getByRole("link", { name: `Modifier le ${jour}` }).click();
+    await page.getByRole("button", { name: "Supprimer ce mercredi" }).click();
     await page.getByRole("button", { name: "Supprimer", exact: true }).click();
     await expect(page.getByText("Mercredi supprimé.")).toBeVisible();
-    await expect(page.getByRole("row", { name: /Tasse en grès Vato/ }).filter({ hasText: "En cours" })).toHaveCount(0);
+    await expect(page.getByRole("listitem").filter({ hasText: "Tasse en grès Vato" }).filter({ hasText: "En cours" })).toHaveCount(0);
   });
   check();
 });

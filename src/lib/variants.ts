@@ -10,7 +10,7 @@ export const MAX_SIZES = 20;
 /** Chaque taille dans chaque couleur. */
 export const MAX_VARIANTS = MAX_SIZES * STOCK_COLORS.length;
 export const MAX_VARIANT_LABEL = 30;
-const MAX_VARIANT_STOCK = 1_000_000;
+export const MAX_VARIANT_STOCK = 1_000_000;
 
 export type VariantOption = { id: string; label: string; color: string; stock: number };
 export type VariantInput = { label: string; color?: string; stock: string };

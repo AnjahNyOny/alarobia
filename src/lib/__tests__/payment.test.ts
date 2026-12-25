@@ -4,7 +4,7 @@ import { mergeMessages, type Messages } from "@/i18n/messages";
 import en from "../../../messages/en.json";
 import fr from "../../../messages/fr.json";
 import mg from "../../../messages/mg.json";
-import { availablePaymentMethods, checkMerchantNumber, isMobileMoney, merchantNumber, normalizePaymentReference, openOperators, operatorList, operatorOf, paymentState } from "../payment";
+import { announcedPayment, availablePaymentMethods, checkMerchantNumber, isMobileMoney, merchantNumber, normalizePaymentReference, openOperators, operatorList, operatorOf, paymentState } from "../payment";
 
 const allOpen = { mvolaOpen: true, orangeMoneyOpen: true, airtelMoneyOpen: true, codOpen: true };
 const numbers = { mvolaNumber: "034 00 123 45", orangeMoneyNumber: "032 00 123 45", airtelMoneyNumber: "", ...allOpen };
@@ -24,6 +24,14 @@ describe("availablePaymentMethods", () => {
   });
   it("ne propose plus la carte bancaire", () => {
     expect(availablePaymentMethods(numbers)).not.toContain("CARD");
+  });
+});
+
+describe("announcedPayment", () => {
+  it("ne promet que ce que la commande propose", () => {
+    expect(announcedPayment(numbers)).toBe("both");
+    expect(announcedPayment({ ...numbers, codOpen: false })).toBe("mobile");
+    expect(announcedPayment({ ...numbers, mvolaOpen: false, orangeMoneyOpen: false })).toBe("cod");
   });
 });
 

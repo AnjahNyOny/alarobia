@@ -9,7 +9,7 @@ import { Zones, zonesAffichees } from "@/components/store/zones";
 import { BRODERIE_DES_CENTS } from "@/lib/creations/broderie";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
-import { openOperators, operatorList } from "@/lib/payment";
+import { announcedPayment, openOperators, operatorList } from "@/lib/payment";
 import { CONTACT_MESSAGE_MAX } from "@/lib/schemas";
 import { pageAlternates, siteBase } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
@@ -50,8 +50,8 @@ export default async function HelpPage() {
   ]);
   const email = s.contactEmail;
   const prix = (cents: number) => formatPrice(cents, s.currency, locale);
-  // Seuls les opérateurs dont le vendeur a saisi le numéro : ce sont ceux que la commande propose.
-  const operators = openOperators(s);
+  // Les moyens de paiement réellement ouverts : ce sont ceux que la commande propose.
+  const annonce = announcedPayment(s);
   const ecrire = (texte: ReactNode) => (
     <a href="#ecrire" className="font-semibold underline underline-offset-4">
       {texte}
@@ -82,7 +82,7 @@ export default async function HelpPage() {
       </DeuxColonnes>
 
       <DeuxColonnes id="paiement" fond="bg-rose" titre={t("payment")}>
-        <p className="max-w-130 text-lg lg:text-[1.1875rem]">{operators.length > 0 ? t("pay", { operators: tp("operators", operatorList(operators)) }) : t("payCod")}</p>
+        <p className="max-w-130 text-lg lg:text-[1.1875rem]">{annonce === "cod" ? t("payCod") : t(annonce === "both" ? "pay" : "payMobile", { operators: tp("operators", operatorList(openOperators(s))) })}</p>
       </DeuxColonnes>
 
       <DeuxColonnes id="questions" fond="bg-white" titre={t("faq")}>

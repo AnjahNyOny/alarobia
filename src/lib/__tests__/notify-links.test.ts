@@ -78,6 +78,10 @@ describe("internationalPhone", () => {
 });
 
 describe("whatsappLink et smsLink", () => {
+  it("sans message, ouvrent la conversation vide", () => {
+    expect(whatsappLink("034 12 345 67")).toBe("https://wa.me/261341234567");
+    expect(smsLink("034 12 345 67")).toBe("sms:+261341234567");
+  });
   const text = "Alarobia : a b&c?d#e\nlivrée à Antsirabe = 100%";
   const encoded = "Alarobia%20%3A%20a%20b%26c%3Fd%23e%0Alivr%C3%A9e%20%C3%A0%20Antsirabe%20%3D%20100%25";
 

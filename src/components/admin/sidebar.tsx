@@ -107,6 +107,7 @@ function Nav({ toProcess, toMake, userName, grand = false, onNavigate }: Props &
         </Link>
         {/* Même page, mêmes paramètres, autre langue ; la courante est soulignée et annoncée par aria-current. */}
         <LanguageSwitcher
+          court={!grand}
           className={grand ? "" : "px-4.5"}
           listClassName="gap-x-4 gap-y-0"
           linkClassName="flex min-h-11 items-center text-[0.9375rem] text-white opacity-100 aria-[current]:font-bold"
@@ -127,7 +128,7 @@ const ACTIF_SURVOL = { "bg-orange": "hover:bg-orange", "bg-jaune": "hover:bg-jau
 export function AdminSidebar(props: Props) {
   const [open, setOpen] = useState(false);
   const t = useTranslations("admin.nav");
-  const logo = <Logo variant="couleur-fond-sombre" name={props.storeName} loading="eager" className="h-10 lg:h-13" />;
+  const logo = <Logo variant="couleur-fond-sombre" name={props.storeName} loading="eager" className="h-8 min-[360px]:h-10 lg:h-13" />;
   return (
     <>
       <aside className="sur-noir fixed inset-y-0 left-0 z-30 hidden w-59 overflow-y-auto bg-foreground px-4 pt-5.5 pb-6 text-background [scrollbar-color:#555_transparent] [scrollbar-width:thin] lg:block">
@@ -141,7 +142,7 @@ export function AdminSidebar(props: Props) {
           {logo}
         </Link>
         <div className="flex min-w-0 items-center">
-          <Link href="/admin/orders" className="flex min-h-11 items-center truncate rounded-full bg-jaune px-3.5 text-[0.9375rem] font-bold text-foreground">
+          <Link href="/admin/orders" className="flex min-h-11 items-center rounded-full bg-jaune px-3 whitespace-nowrap min-[360px]:px-3.5 text-[0.9375rem] font-bold text-foreground">
             {t("ordersPill", { count: props.toProcess })}
           </Link>
           <Sheet open={open} onOpenChange={setOpen}>

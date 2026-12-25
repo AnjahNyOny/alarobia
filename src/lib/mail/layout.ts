@@ -73,18 +73,26 @@ function trimUrl(url: string): string {
   }
 }
 
-/** Comme `lines`, avec les adresses http(s) en liens. Le texte autour et l'adresse sont échappés chacun. */
-function linkedLines(s: string, style: string): string {
-  let out = "";
+/** Texte découpé autour de ses adresses http(s), dans l'ordre. L'aperçu du back-office montre les mêmes liens que l'e-mail. */
+export function morceaux(s: string): { texte: string; lien?: true }[] {
+  const out: { texte: string; lien?: true }[] = [];
   let from = 0;
   for (const match of s.matchAll(URL_IN_TEXT)) {
     const url = trimUrl(match[0]);
     if (!/^https?:\/\/./i.test(url)) continue;
-    out += lines(s.slice(from, match.index)) + `<a href="${escapeHtml(url)}" style="${style}">${escapeHtml(url)}</a>`;
+    if (match.index > from) out.push({ texte: s.slice(from, match.index) });
+    out.push({ texte: url, lien: true });
     from = match.index + url.length;
   }
-  return out + lines(s.slice(from));
+  if (from < s.length) out.push({ texte: s.slice(from) });
+  return out;
 }
+
+/** Comme `lines`, avec les adresses http(s) en liens. Le texte autour et l'adresse sont échappés chacun. */
+const linkedLines = (s: string, style: string) =>
+  morceaux(s)
+    .map(({ texte, lien }) => (lien ? `<a href="${escapeHtml(texte)}" style="${style}">${escapeHtml(texte)}</a>` : lines(texte)))
+    .join("");
 
 export function renderMail(locale: Locale, content: MailContent): { html: string; text: string } {
   return { html: html(locale, content), text: text(content) };

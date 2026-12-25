@@ -60,9 +60,11 @@ test("le vendeur repère la commande à imprimer, puis y lit tout ce qu'il faut 
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
   await page.goto(`/admin/orders?q=${EMAIL}`);
-  const row = page.getByRole("row", { name: /atelier\.miora/ });
-  await expect(row).toContainText("1 article à fabriquer");
-  await row.getByRole("link", { name: /^AL-/ }).click();
+  const row = page.getByRole("row", { name: /Anjah Rakoto/ });
+  await expect(row).toContainText(/AL-\d{6}, 2 objets/);
+  await expect(row).toContainText("À fabriquer");
+  await expect(row).toContainText("À la livraison");
+  await row.getByRole("link", { name: "Anjah Rakoto" }).click();
   await page.waitForURL(/\/admin\/orders\/c/);
   orderPath = new URL(page.url()).pathname;
   orderNumber = ((await page.getByRole("heading", { level: 1 }).textContent()) ?? "").replace("Commande ", "").trim();
@@ -159,7 +161,7 @@ test("un article ordinaire, de cette commande ou d'une autre, n'a aucun bloc de 
 
   // Commande de démonstration, sans personnalisation.
   await page.goto("/admin/orders?q=AL-10");
-  await page.getByRole("link", { name: /^AL-10/ }).first().click();
+  await page.locator("tbody").getByRole("link").first().click();
   await page.waitForURL(/\/admin\/orders\/c/);
   await expect(page.locator("ul > li[data-item]").first()).toBeVisible();
   await expect(page.locator("li[data-customized]")).toHaveCount(0);
@@ -177,9 +179,8 @@ async function vatoStock(page: Page) {
 test("une commande livrée n'a pas de bouton « Annuler la commande » : le colis ne revient pas forcément", async ({ page }) => {
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
-  await page.goto("/admin/orders?status=DELIVERED");
-  await page.getByRole("link", { name: /^AL-/ }).first().click();
-  await page.waitForURL(/\/admin\/orders\/c/);
+  const { id } = await db.order.findFirstOrThrow({ where: { status: "DELIVERED" } });
+  await page.goto(`/admin/orders/${id}`);
   await expect(page.locator("#commande-statut")).toHaveText("Livrée");
   await expect(page.getByRole("button", { name: "Enregistrer" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Annuler la commande" })).toHaveCount(0);
@@ -189,9 +190,8 @@ test("une commande payée par Mobile Money prévient que le remboursement se fai
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
   // Commandes de démonstration « payées » : toutes en Mobile Money (un paiement à la livraison n'est payé qu'à la remise).
-  await page.goto("/admin/orders?status=PAID");
-  await page.getByRole("link", { name: /^AL-/ }).first().click();
-  await page.waitForURL(/\/admin\/orders\/c/);
+  const { id } = await db.order.findFirstOrThrow({ where: { status: "PAID", number: { startsWith: "AL-10" } } });
+  await page.goto(`/admin/orders/${id}`);
   await page.getByRole("button", { name: "Annuler la commande" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toContainText(/Le client a payé .+ par (MVola|Orange Money|Airtel Money) : remboursez-le vous-même/);

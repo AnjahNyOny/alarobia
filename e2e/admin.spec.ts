@@ -15,12 +15,12 @@ test("toutes les pages du back-office s'affichent", async ({ page }) => {
     ["/admin/orders", "Commandes"],
     ["/admin/products", "Produits"],
     ["/admin/products/new", "Nouveau produit"],
-    ["/admin/categories", "Catégories"],
+    ["/admin/categories", "Rayons"],
     ["/admin/customers", "Clients"],
     ["/admin/newsletter", "Lettre d'information"],
     ["/admin/shipping", "Livraison"],
     ["/admin/promotions", "Codes promo"],
-    ["/admin/reviews", "Avis clients"],
+    ["/admin/reviews", "Avis"],
     ["/admin/settings", "Réglages"],
   ]) {
     await page.goto(url);
@@ -60,18 +60,34 @@ test("création d'un produit avec photo, visible en boutique", async ({ page }) 
 test("zones de livraison : création, validation, visible à la commande, la dernière zone ouverte est protégée", async ({ page }) => {
   const check = watchErrors(page);
   await page.goto("/admin/shipping");
+  const ligne = (name: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { level: 2, name, exact: true }) });
   await page.getByLabel("Nom", { exact: true }).fill("Nosy Be");
-  await page.getByLabel(/Tarif/).fill("20 000");
-  await page.getByLabel("Délai minimal").fill("7");
-  await page.getByLabel("Délai maximal").fill("4");
+  await page.getByLabel("Prix, en Ar").fill("20 000");
+  await page.getByLabel("De, en jours").fill("7");
+  await page.getByLabel("À, en jours").fill("4");
   await page.getByRole("button", { name: "Créer la zone" }).click();
-  await expect(page.getByText("Le délai maximal ne peut pas être plus court que le délai minimal.")).toBeVisible();
+  await expect(page.getByText("Ce délai doit être au moins aussi long que le premier.")).toBeVisible();
   await expect(page.getByLabel("Nom", { exact: true })).toHaveValue("Nosy Be");
-  await page.getByLabel("Délai minimal").fill("4");
-  await page.getByLabel("Délai maximal").fill("7");
+  await page.getByLabel("De, en jours").fill("4");
+  await page.getByLabel("À, en jours").fill("7");
   await page.getByRole("button", { name: "Créer la zone" }).click();
   await expect(page.getByText("Zone créée.")).toBeVisible();
-  await expect(page.getByRole("row", { name: /Nosy Be/ })).toContainText("20 000 Ar");
+  await expect(ligne("Nosy Be")).toContainText("20 000 Ar");
+
+  // Créée en dernier, elle monte d'un cran, puis redescend.
+  const noms = page.getByRole("list", { name: "Zones de livraison" }).getByRole("heading", { level: 2 });
+  await expect(noms.last()).toHaveText("Nosy Be");
+  await page.getByRole("button", { name: "Monter Nosy Be" }).click();
+  await expect(noms.last()).not.toHaveText("Nosy Be");
+  await page.getByRole("button", { name: "Descendre Nosy Be" }).click();
+  await expect(noms.last()).toHaveText("Nosy Be");
+
+  // Fermée puis rouverte sans quitter la liste.
+  const ouverte = page.getByRole("switch", { name: "Livrer, Nosy Be" });
+  await ouverte.click();
+  await expect(ligne("Nosy Be")).toContainText("Fermée pour le moment");
+  await ouverte.click();
+  await expect(ligne("Nosy Be")).toContainText("Au plus tard");
 
   // Côté boutique : la zone est proposée, sans traduction elle garde son nom français.
   await page.goto("/products/cafe-en-grains-des-hautes-terres");
@@ -86,15 +102,77 @@ test("zones de livraison : création, validation, visible à la commande, la der
   // Suppression : la zone disparaît ; on ne peut pas fermer la boutique par mégarde en supprimant la dernière zone ouverte.
   await page.goto("/admin/shipping");
   for (const name of ["Nosy Be", "Autres localités", "Grandes villes de province", "Environs d'Antananarivo"]) {
-    await page.getByRole("button", { name: `Supprimer ${name}` }).click();
+    await page.getByRole("link", { name: `Modifier ${name}` }).click();
+    await expect(page.getByRole("heading", { level: 2, name: `Modifier « ${name} »` })).toBeVisible();
+    await page.getByRole("button", { name: "Supprimer cette zone" }).click();
     await page.getByRole("button", { name: "Supprimer", exact: true }).click();
-    await expect(page.getByText("Zone supprimée.").last()).toBeVisible();
-    await expect(page.getByRole("row", { name: new RegExp(name) })).toHaveCount(0);
+    await expect(page.getByText("Zone supprimée.").first()).toBeVisible();
+    await expect(ligne(name)).toHaveCount(0);
   }
-  await page.getByRole("button", { name: "Supprimer Antananarivo ville" }).click();
+  await page.getByRole("link", { name: "Modifier Antananarivo ville" }).click();
+  await page.getByRole("button", { name: "Supprimer cette zone" }).click();
   await page.getByRole("button", { name: "Supprimer", exact: true }).click();
   await expect(page.getByText(/C'est la seule zone ouverte/)).toBeVisible();
-  await expect(page.getByRole("row", { name: /Antananarivo ville/ })).toHaveCount(1);
+  await expect(ligne("Antananarivo ville")).toHaveCount(1);
+  check();
+});
+
+test("rayons : création, ordre, suppression puis rétablissement", async ({ page }) => {
+  const check = watchErrors(page);
+  await page.goto("/admin/categories");
+  await page.getByRole("link", { name: "Ajouter un rayon" }).click();
+  await expect(page.getByLabel("Nom en français")).toBeFocused();
+  await page.getByLabel("Nom en français").fill("Rayon du test");
+  await page.getByRole("tab", { name: /Malagasy/ }).click();
+  await page.getByLabel("Nom en malgache").fill("Sokajy andrana");
+  await page.getByRole("button", { name: "Créer le rayon" }).click();
+  await expect(page.getByText("Rayon créé.")).toBeVisible();
+
+  // Un nouveau rayon arrive en dernier ; la flèche garde le focus après le déplacement.
+  const rayons = page.getByRole("main").getByRole("listitem");
+  await expect(rayons.last()).toContainText("Rayon du test");
+  const monter = page.getByRole("button", { name: "Monter Rayon du test" });
+  await monter.click();
+  await expect(rayons.last()).not.toContainText("Rayon du test");
+  await expect(monter).toBeFocused();
+
+  // Un rayon plein ne se supprime pas : c'est dit, sans bouton.
+  await page.getByRole("link", { name: "Modifier Soin" }).click();
+  await expect(page.getByText(/^Ce rayon contient \d+ produits?\./)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Supprimer ce rayon" })).toHaveCount(0);
+
+  const supprimer = async () => {
+    await page.getByRole("link", { name: "Modifier Rayon du test" }).click();
+    await page.getByRole("button", { name: "Supprimer ce rayon" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Supprimer" }).click();
+    await expect(rayons.filter({ hasText: "Rayon du test" })).toHaveCount(0);
+  };
+  await supprimer();
+  await page.getByRole("button", { name: "Rétablir" }).click();
+  await expect(rayons.filter({ hasText: "Rayon du test" })).toHaveCount(1);
+  await supprimer();
+  check();
+});
+
+test("codes promo : majuscules pendant la saisie, exemple calculé, création", async ({ page }) => {
+  const check = watchErrors(page);
+  await page.goto("/admin/promotions");
+  const code = page.getByLabel("Le mot à taper");
+  await code.pressSequentially("tet-e2e");
+  for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowLeft");
+  await page.keyboard.type("s");
+  await expect(code).toHaveValue("TEST-E2E");
+  await expect(page.getByText("Un harona à 80 000 Ar passe à 72 000 Ar.")).toBeVisible();
+  await page.getByLabel("Combien de fois").fill("5");
+  await page.getByRole("button", { name: "Créer le code" }).click();
+  await expect(page.getByText("Code TEST-E2E créé.")).toBeVisible();
+  await expect(code).toHaveValue("");
+
+  const ligne = page.getByRole("listitem").filter({ hasText: "TEST-E2E" });
+  await expect(ligne).toContainText("Utilisé 0 fois sur 5");
+  await page.getByRole("button", { name: "Supprimer TEST-E2E" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Supprimer" }).click();
+  await expect(page.getByRole("heading", { name: "TEST-E2E" })).toHaveCount(0);
   check();
 });
 

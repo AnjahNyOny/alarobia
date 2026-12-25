@@ -48,7 +48,7 @@ export async function sortirDeLaCorbeille(db: typeof client, jeton: string): Pro
         return true;
       case "rayon": {
         const { translations, ...rayon } = ligne as Supprimes["rayon"];
-        await db.category.create({ data: { ...rayon, translations: { create: translations.map(({ locale, name, description }) => ({ locale, name, description })) } } });
+        await db.category.create({ data: { ...rayon, translations: { create: translations.map(({ id, locale, name, description }) => ({ id, locale, name, description })) } } });
         return true;
       }
       case "inscrit": {

@@ -26,7 +26,7 @@ export async function removeNewsletterSubscriber(id: string): Promise<ActionResu
   await requireAdmin();
   const inscrit = await db.newsletterSubscriber.findUnique({ where: { id }, include: { deliveries: true } });
   await db.newsletterSubscriber.deleteMany({ where: { id } });
-  revalidatePath("/admin/newsletter");
+  revalidateNewsletter();
   return { ok: true, message: (await getTranslations("admin.notices"))("newsletterRemoved"), jeton: inscrit ? await mettreALaCorbeille("inscrit", inscrit) : undefined };
 }
 

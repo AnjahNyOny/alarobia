@@ -37,14 +37,14 @@ describe("schéma d'adresse", () => {
 
 describe("schéma d'une zone de livraison (back-office)", () => {
   const zoneSchema = makeZoneSchema((key) => key);
-  const zone = { name: "Nosy Be", nameEn: "", nameMg: "", price: "20 000", minDays: "4", maxDays: "7", position: "4", active: "on" };
+  const zone = { name: "Nosy Be", nameEn: "", nameMg: "", price: "20 000", minDays: "4", maxDays: "7" };
   const zoneErrors = (input: Record<string, unknown>) => {
     const result = zoneSchema.safeParse(input);
     return result.success ? [] : result.error.issues.map((i) => i.path.join("."));
   };
-  it("convertit le tarif saisi en ariary et la case « active »", () => {
-    expect(zoneSchema.parse(zone)).toMatchObject({ name: "Nosy Be", priceCents: 2000000, minDays: 4, maxDays: 7, position: 4, active: true });
-    expect(zoneSchema.parse({ ...zone, active: undefined, price: "0" })).toMatchObject({ active: false, priceCents: 0 });
+  it("convertit le tarif saisi en ariary ; la place et l'ouverture ne viennent pas du formulaire", () => {
+    expect(zoneSchema.parse({ ...zone, position: "4", active: "on" })).toEqual({ name: "Nosy Be", nameEn: "", nameMg: "", priceCents: 2000000, minDays: 4, maxDays: 7 });
+    expect(zoneSchema.parse({ ...zone, price: "0" })).toMatchObject({ priceCents: 0 });
   });
   it("refuse un délai maximal plus court que le délai minimal", () => {
     expect(zoneErrors({ ...zone, minDays: "5", maxDays: "3" })).toEqual(["maxDays"]);
@@ -54,6 +54,10 @@ describe("schéma d'une zone de livraison (back-office)", () => {
     expect(zoneErrors({ ...zone, price: "gratuit" })).toEqual(["price"]);
     expect(zoneErrors({ ...zone, price: "25 000 000" })).toEqual(["price"]);
     expect(zoneErrors({ ...zone, minDays: "-1" })).toEqual(["minDays"]);
+  });
+  it("un champ vide n'est pas un zéro : ni tarif gratuit, ni livraison le jour même", () => {
+    expect(zoneErrors({ ...zone, price: " " })).toEqual(["price"]);
+    expect(zoneErrors({ ...zone, minDays: "" })).toEqual(["minDays"]);
   });
 });
 

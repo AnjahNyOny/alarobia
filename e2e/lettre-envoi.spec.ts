@@ -42,23 +42,42 @@ test("rédaction, essai au vendeur, envoi à trois inscrits confirmés, chacun a
   await page.getByRole("link", { name: fr("admin.newsletter.write") }).click();
   await expect(page.getByRole("heading", { level: 1, name: fr("admin.newsletter.writeTitle") })).toBeVisible();
 
+  // Rien d'enregistré : ni essai ni envoi.
+  const trialButton = page.getByRole("button", { name: fr("admin.newsletter.testButton") });
+  const sendButton = page.getByRole("button", { name: /^Envoyer à \d+ adresses?$/ });
+  await expect(trialButton).toBeDisabled();
+  await expect(sendButton).toBeDisabled();
+  await expect(page.getByText(fr("admin.newsletter.unsavedNew"))).toBeVisible();
+
   // Formulaire refusé : l'erreur est sur le champ, la saisie reste.
-  await page.getByLabel(fr("admin.newsletter.body")).fill("Bonjour,\n\nDes paniers sont arrivés : https://exemple.mg/paniers.");
-  await page.getByLabel(fr("admin.newsletter.subject")).fill("   ");
+  await page.getByLabel(fr("admin.newsletter.body"), { exact: true }).fill("Bonjour,\n\nDes paniers sont arrivés : https://exemple.mg/paniers.");
+  await page.getByLabel(fr("admin.newsletter.subject"), { exact: true }).fill("   ");
   await page.getByRole("button", { name: fr("admin.newsletter.save") }).click();
   await expect(page.getByText(fr("admin.errors.issueSubjectRequired"))).toBeVisible();
-  await expect(page.getByLabel(fr("admin.newsletter.subject"))).toBeFocused();
+  await expect(page.getByLabel(fr("admin.newsletter.subject"), { exact: true })).toBeFocused();
   await expectAccessible(page, "rédaction d'une lettre, objet refusé");
 
-  await page.getByLabel(fr("admin.newsletter.subject")).fill(subject);
+  await page.getByLabel(fr("admin.newsletter.subject"), { exact: true }).fill(subject);
   await page.getByRole("button", { name: fr("admin.newsletter.save") }).click();
   await page.waitForURL(/\/fr\/admin\/newsletter\/issues\/c[a-z0-9]+$/);
-  await expect(page.getByRole("heading", { level: 1, name: subject })).toBeVisible();
+  await expect(page.getByRole("button", { name: fr("admin.newsletter.saved") })).toBeVisible();
   const issueId = page.url().split("/").pop()!;
 
-  // Aperçu : l'e-mail lui-même, dans un cadre isolé (ni script, ni navigation), avec le lien de la lettre et le pied.
+  // L'aperçu suit la saisie ; tant qu'elle n'est pas enregistrée, l'essai et l'envoi attendent.
+  const subjectField = page.getByLabel(fr("admin.newsletter.subject"), { exact: true });
+  await subjectField.fill(`${subject} bis`);
+  await expect(page.getByRole("region", { name: fr("admin.newsletter.previewTitle") })).toContainText(`${subject} bis`);
+  await expect(trialButton).toBeDisabled();
+  await expect(sendButton).toBeDisabled();
+  await expect(page.getByText(fr("admin.newsletter.unsavedChanges"))).toBeVisible();
+  await subjectField.fill(subject);
+  await expect(trialButton).toBeEnabled();
+  await expectAccessible(page, "lettre avant l'envoi");
+
+  // L'e-mail exact, dans une fenêtre : l'e-mail lui-même, dans un cadre isolé (ni script, ni navigation), avec le lien de la lettre et le pied.
   // Lu par son attribut `srcdoc` : entrer dans un cadre `sandbox=""` (localisateurs, axe) y fait tenter un script à
   // l'outil de test, que Chrome bloque et signale en console. L'e-mail n'est pas analysé par axe (voir expectAccessible).
+  await page.getByRole("button", { name: fr("admin.newsletter.exactButton") }).click();
   const preview = page.locator("iframe[sandbox]");
   await expect(preview).toHaveAttribute("sandbox", "");
   await expect(preview).toHaveAttribute("title", fr("admin.newsletter.previewFrame", { subject }));
@@ -67,10 +86,12 @@ test("rédaction, essai au vendeur, envoi à trois inscrits confirmés, chacun a
   expect(srcdoc).toContain('<a href="https://exemple.mg/paniers"');
   expect(srcdoc).toContain(`>${fr("mail.letter.unsubscribe")}</a>`);
   await expect(preview).toBeVisible();
-  await expectAccessible(page, "lettre avant l'envoi", { exclude: ["iframe[sandbox]"] });
+  await expectAccessible(page, "e-mail exact", { exclude: ["iframe[sandbox]"] });
+  await page.keyboard.press("Escape");
+  await expect(preview).toHaveCount(0);
 
   // Essai : au vendeur seulement, objet préfixé, aucune livraison enregistrée.
-  await page.getByRole("button", { name: fr("admin.newsletter.testButton") }).click();
+  await trialButton.click();
   await expect(page.getByText(fr("admin.notices.testSent", { email: VENDOR }))).toBeVisible();
   const trial = (await readOutbox()).filter((m) => m.subject === `${fr("admin.newsletter.testPrefix")} ${subject}`);
   expect(trial).toHaveLength(1);
@@ -78,15 +99,14 @@ test("rédaction, essai au vendeur, envoi à trois inscrits confirmés, chacun a
   expect(await db.newsletterDelivery.count({ where: { issueId } })).toBe(0);
 
   // Envoi, après confirmation.
-  await page.getByRole("button", { name: /^Envoyer aux? \d+ inscrits? confirmés?$/ }).click();
-  const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("heading", { name: fr("admin.newsletter.sendConfirmTitle", { subject }) })).toBeVisible();
-  await dialog.getByRole("button", { name: fr("admin.newsletter.sendConfirm") }).click();
+  await sendButton.click();
+  await expect(page.getByText(/^Envoyer à \d+ personnes? \?$/)).toBeFocused();
+  await page.getByRole("button", { name: fr("admin.newsletter.sendYes") }).click();
   // Fin de l'envoi : la page relue montre la date d'envoi, plus de bouton d'envoi ni de formulaire.
   await expect(page.locator("#lettre-envoyee")).toContainText("Envoyée le", { timeout: 30_000 });
-  await expect(page.getByRole("button", { name: /^Envoyer aux?/ })).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: fr("admin.newsletter.editTitle") })).toHaveCount(0);
-  await expectAccessible(page, "lettre envoyée", { exclude: ["iframe[sandbox]"] });
+  await expect(sendButton).toHaveCount(0);
+  await expect(subjectField).toHaveCount(0);
+  await expectAccessible(page, "lettre envoyée");
 
   // Un message par inscrit, avec son jeton, dans sa langue, et l'en-tête de désinscription en un clic.
   const sent = (await readOutbox()).filter((m) => m.subject === subject);
@@ -107,9 +127,9 @@ test("rédaction, essai au vendeur, envoi à trois inscrits confirmés, chacun a
 
   // Historique : la lettre est envoyée.
   await page.goto("/fr/admin/newsletter");
-  const row = page.getByRole("row", { name: new RegExp(subject) });
+  const row = page.getByRole("main").getByRole("listitem").filter({ hasText: subject });
   await expect(row).toContainText("Envoyée le");
   // Le total n'est pas supposé : un test voisin peut désinscrire son adresse (et ses livraisons) entre-temps.
-  await expect(row).toContainText(/\d+ réussis sur \d+/);
+  await expect(row).toContainText(/\d+ reçues? sur \d+/);
   check();
 });

@@ -35,6 +35,12 @@ export function openOperators(settings: PaymentSettings): MobileMoney[] {
   return availablePaymentMethods(settings).filter(isMobileMoney);
 }
 
+/** Ce que la boutique annonce : les opérateurs et la livraison, ou l'un des deux. */
+export function announcedPayment(settings: PaymentSettings): "both" | "mobile" | "cod" {
+  if (openOperators(settings).length === 0) return "cod";
+  return settings.codOpen ? "both" : "mobile";
+}
+
 /**
  * Variables du message `payment.operators`, qui met un à trois opérateurs en liste dans la langue de la page
  * (« MVola, Orange Money ou Airtel Money », « MVola na Airtel Money »). Message ICU plutôt qu'Intl.ListFormat :

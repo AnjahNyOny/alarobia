@@ -1,132 +1,137 @@
 import type { Metadata } from "next";
-import { Link } from "@/i18n/navigation";
 import type { Prisma } from "@prisma/client";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Gift, Printer } from "lucide-react";
-import { Card, EmptyState, PageHeader, Pagination, SearchForm, Tabs, td, th } from "@/components/admin/ui";
-import { OrderStatus } from "@/components/order-status";
-import { nomClient, telephoneClient } from "@/lib/commande";
-import { ORDER_STATUSES } from "@/lib/constants";
-import { isPrinted, readOrderDesign } from "@/lib/customization";
-import { db } from "@/lib/db";
-import { lireCreationCommandee } from "@/lib/etabli/commande";
-import { formatDateTime, formatPrice } from "@/lib/format";
-import { isMobileMoney, OPERATOR_NAME, paymentState } from "@/lib/payment";
-import { getSettings } from "@/lib/settings";
-import { cn } from "@/lib/utils";
+import { ListeCommandes, PlusAnciennes, type LigneCommande } from "@/components/admin/commandes";
+import { Bande, boutonBord, boutonNoir, Puces, Recherche, Vide } from "@/components/admin/kit";
+import { Link } from "@/i18n/navigation";
+import { etatVendeur, GROUPES, jourCourt, rechercheCommandes, type Groupe } from "@/lib/a-fabriquer";
 import { requireAdmin } from "@/lib/auth";
+import { nomClient } from "@/lib/commande";
+import { db } from "@/lib/db";
+import { formatDate, formatPrice } from "@/lib/format";
+import { isMobileMoney, OPERATOR_NAME } from "@/lib/payment";
+import { getSettings } from "@/lib/settings";
+import { madagascarTime } from "@/lib/shipping";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("admin.orders");
   return { title: t("metaTitle") };
 }
-const PER_PAGE = 15;
+
+const PAR_PAGE = 15;
+const LISTE = Object.keys(GROUPES) as Groupe[];
+/** Anciennes adresses de la liste, une par statut : elles mènent au groupe qui le contient. */
+const ANCIENS: Record<string, Groupe> = { PENDING: "paiement", PAID: "preparer", SHIPPED: "route", DELIVERED: "finies", CANCELLED: "finies", REFUNDED: "finies" };
+const PROMISES = ["fabriquer", "emballer", "route"];
+
+async function compter(recherche: Prisma.OrderWhereInput) {
+  const nombres = await Promise.all(LISTE.map((g) => db.order.count({ where: { AND: [recherche, GROUPES[g]] } })));
+  return Object.fromEntries(LISTE.map((g, i) => [g, nombres[i]])) as Record<Groupe, number>;
+}
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string; page?: string }> }) {
   await requireAdmin();
   const sp = await searchParams;
-  const status = ORDER_STATUSES.find((s) => s === sp.status);
-  const q = sp.q?.trim() ?? "";
+  const groupe = LISTE.find((g) => g === sp.status) ?? (sp.status && Object.hasOwn(ANCIENS, sp.status) ? ANCIENS[sp.status] : undefined);
+  const q = String(sp.q ?? "").trim();
   const page = Math.max(1, Number.parseInt(sp.page ?? "1") || 1);
-  const text: Prisma.StringFilter = { contains: q, mode: "insensitive" }; // « al-1042 » trouve AL-1042
-  const search: Prisma.OrderWhereInput = q ? { OR: [{ number: text }, { email: text }, { fullName: text }, { senderName: text }, { phone: text }, { senderPhone: text }] } : {};
-  const where: Prisma.OrderWhereInput = { ...search, ...(status && { status }) };
+  const recherche = rechercheCommandes(q);
 
-  const [{ currency }, orders, total, counts, t, ts, tp, locale] = await Promise.all([
+  const [{ currency }, orders, nombres, attendus, aVerifier, aPreparer, exemple, t, locale] = await Promise.all([
     getSettings(),
-    db.order.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * PER_PAGE, take: PER_PAGE, include: { _count: { select: { items: true } }, items: { where: { customization: { not: null } }, select: { quantity: true, customization: true } } } }),
-    db.order.count({ where }),
-    db.order.groupBy({ by: ["status"], where: search, _count: true }),
+    db.order.findMany({
+      where: { AND: [recherche, groupe ? GROUPES[groupe] : {}] },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      skip: (page - 1) * PAR_PAGE,
+      take: PAR_PAGE,
+      include: { items: { orderBy: { id: "asc" } } },
+    }),
+    compter(recherche),
+    // La phrase de la bande dit tout le travail, quelle que soit la recherche.
+    db.order.count({ where: { ...GROUPES.paiement, paymentReference: null } }),
+    db.order.count({ where: { ...GROUPES.paiement, paymentReference: { not: null } } }),
+    db.order.count({ where: GROUPES.preparer }),
+    db.order.findFirst({ orderBy: { createdAt: "desc" }, select: { number: true } }),
     getTranslations("admin.orders"),
-    getTranslations("status"),
-    getTranslations("payment"),
     getLocale(),
   ]);
-  const methodName = (method: string) => (isMobileMoney(method) ? OPERATOR_NAME[method] : method === "COD" ? tp("cod") : method);
-  // Objets à fabriquer : créations de L'établi, et dessins de l'ancien outil portant un texte ou une image (un simple choix de couleur ne demande rien).
-  const toPrint = (o: (typeof orders)[number]) =>
-    o.items.reduce((sum, item) => {
-      const custom = readOrderDesign(item.customization);
-      return lireCreationCommandee(item.customization) || (custom && isPrinted(custom.design)) ? sum + item.quantity : sum;
-    }, 0);
-  const countOf = (s: string) => counts.find((c) => c.status === s)?._count ?? 0;
-  const href = (patch: Record<string, string | undefined>) => {
+
+  const aujourdhui = madagascarTime();
+  const passee = (instant: Date) => {
+    const la = madagascarTime(instant);
+    const { proche } = jourCourt(la, aujourdhui, locale);
+    const date = proche === "aujourdhui" ? t("today") : proche === "hier" ? t("yesterday") : formatDate(la, locale, la.getFullYear() === aujourdhui.getFullYear() ? "day" : "long");
+    const pad = (n: number) => String(n).padStart(2, "0");
+    return t("stamp", { date, h: locale === "fr" ? la.getHours() : pad(la.getHours()), m: pad(la.getMinutes()) });
+  };
+  const lignes: LigneCommande[] = orders.map((o) => {
+    const etat = etatVendeur(o);
+    return {
+      id: o.id,
+      numero: o.number,
+      nom: nomClient(o),
+      cadeau: o.gift ? o.fullName : null,
+      articles: o.items.map(({ id, imageUrl, customization }) => ({ id, imageUrl, customization })),
+      objets: o.items.reduce((n, i) => n + i.quantity, 0),
+      passee: passee(o.createdAt),
+      lieu: o.district.split(",")[0].trim() || o.city,
+      etat,
+      promise: o.estimatedDelivery && PROMISES.includes(etat) ? t("promised", { jour: jourCourt(o.estimatedDelivery, aujourdhui, locale).jour }) : null,
+      total: formatPrice(o.totalCents, currency, locale),
+      paiement: isMobileMoney(o.paymentMethod) ? OPERATOR_NAME[o.paymentMethod] : t("onDelivery"),
+    };
+  });
+
+  const travail = [
+    aVerifier > 0 && t("resume.verifier", { n: aVerifier }),
+    attendus > 0 && t(aVerifier > 0 ? "resume.attendusSuite" : "resume.attendus", { n: attendus }),
+    aPreparer > 0 && t("resume.preparer", { n: aPreparer }),
+  ].filter(Boolean);
+  const phrase = travail.join(", ");
+
+  const href = (patch: { status?: string; page?: number }) => {
     const next = new URLSearchParams();
-    for (const [k, v] of Object.entries({ status: status, q: q || undefined, ...patch })) if (v) next.set(k, v);
+    if (patch.status) next.set("status", patch.status);
+    if (q) next.set("q", q);
+    if (patch.page && patch.page > 1) next.set("page", String(patch.page));
     return next.size ? `/admin/orders?${next}` : "/admin/orders";
   };
+  const total = LISTE.reduce((n, g) => n + nombres[g], 0);
+  const trouvees = groupe ? nombres[groupe] : total;
+  // Hors recherche, « Toutes » et « Terminées » ne comptent que du passé : leur nombre n'aide pas.
+  const puces = [
+    { value: "", label: t("groupes.toutes"), href: href({}), count: q ? total : undefined },
+    ...LISTE.map((g) => ({ value: g, label: t(`groupes.${g}`), href: href({ status: g }), count: g === "finies" && !q ? undefined : nombres[g] })),
+  ];
 
   return (
     <>
-      <PageHeader title={t("title")} description={t("description")} />
-      <Tabs
-        current={status ?? ""}
-        tabs={[{ value: "", label: t("tabAll"), href: href({ status: undefined }), count: counts.reduce((s, c) => s + c._count, 0) }, ...ORDER_STATUSES.map((s) => ({ value: s, label: ts(s), href: href({ status: s }), count: countOf(s) }))]}
-      />
-      <Card flush className="mt-4">
-        <div className="p-3">
-          <SearchForm action="/admin/orders" placeholder={t("searchPlaceholder")} defaultValue={q} hidden={{ status: status }} />
+      <Bande fond="jaune" titre={t("title")} texte={phrase ? `${phrase.charAt(0).toUpperCase()}${phrase.slice(1)}.` : t("resume.rien")}>
+        <Link href="/admin/make" className={boutonNoir}>{t("voirFabriquer")}</Link>
+      </Bande>
+      <div className="mt-6.5 mb-2 grid grid-cols-[minmax(0,1fr)] gap-3 md:mt-9 lg:mb-7 xl:grid-cols-[minmax(0,1fr)_17rem] xl:items-center xl:gap-6">
+        {/* Une recherche se fait dans toutes les commandes : le filtre choisi n'est pas renvoyé. */}
+        <Recherche action="/admin/orders" placeholder={t("searchPlaceholder")} defaultValue={q} className="xl:order-last xl:w-full" />
+        <Puces puces={puces} current={groupe ?? ""} />
+      </div>
+      {lignes.length > 0 ? (
+        <>
+          <ListeCommandes commandes={lignes} />
+          <PlusAnciennes page={page} pages={Math.ceil(trouvees / PAR_PAGE)} href={(p) => href({ status: groupe, page: p })} />
+        </>
+      ) : q ? (
+        <div className="grid justify-items-start gap-3.5 py-10">
+          <p className="display text-[2.5rem]">{t("aucunNom")}</p>
+          <p className="max-w-130 text-[1.0625rem] leading-snug">{t("aucunNomTexte", { exemple: exemple?.number.replace(/^AL-/, "") ?? "482913" })}</p>
+          <Link href="/admin/orders" className={boutonBord}>{t("voirToutes")}</Link>
         </div>
-        {orders.length === 0 ? (
-          <div className="border-t">
-            <EmptyState title={t("emptyTitle")} text={q || status ? t("emptyFiltered") : t("emptyText")} />
-          </div>
-        ) : (
-          <>
-            <div className="relative overflow-x-auto">
-              <table className="w-full min-w-[760px]">
-                <thead className="border-y bg-muted/40">
-                  <tr>
-                    <th className={th}>{t("colOrder")}</th>
-                    <th className={th}>{t("colDate")}</th>
-                    <th className={th}>{t("colCustomer")}</th>
-                    <th className={th}>{t("colPayment")}</th>
-                    <th className={th}>{t("colStatus")}</th>
-                    <th className={cn(th, "text-right")}>{t("colTotal")}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y">
-                  {orders.map((o) => (
-                    <tr key={o.id} className="hover:bg-muted/40">
-                      <td className={td}>
-                        <Link href={`/admin/orders/${o.id}`} className="font-medium underline-offset-4 hover:underline">{o.number}</Link>
-                        <p className="text-xs text-muted-foreground">{t("items", { count: o._count.items })}</p>
-                        {toPrint(o) > 0 && (
-                          <p className="mt-0.5 flex items-center gap-1 text-xs font-medium">
-                            <Printer className="size-3.5 shrink-0" aria-hidden />
-                            {t("toPrint", { count: toPrint(o) })}
-                          </p>
-                        )}
-                      </td>
-                      <td className={cn(td, "whitespace-nowrap text-muted-foreground")}>{formatDateTime(o.createdAt, locale)}</td>
-                      <td className={td}>
-                        {nomClient(o)}
-                        <p className="text-xs text-muted-foreground">{o.email || telephoneClient(o)}</p>
-                        {o.gift && (
-                          <p className="mt-0.5 flex items-center gap-1 text-xs font-medium">
-                            <Gift className="size-3.5 shrink-0" aria-hidden />
-                            {t("gift")}
-                          </p>
-                        )}
-                      </td>
-                      <td className={cn(td, "text-muted-foreground")}>
-                        {methodName(o.paymentMethod)}
-                        {paymentState(o) === "declared" && <p className="text-xs font-medium text-brand">{t("paymentDeclared")}</p>}
-                        {paymentState(o) === "awaiting" && <p className="text-xs">{t("paymentAwaiting")}</p>}
-                      </td>
-                      <td className={td}><OrderStatus status={o.status} /></td>
-                      <td className={cn(td, "text-right font-medium tabular-nums")}>{formatPrice(o.totalCents, currency, locale)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <div className="border-t">
-              <Pagination page={page} pages={Math.ceil(total / PER_PAGE)} total={total} href={(p) => href({ page: p > 1 ? String(p) : undefined })} />
-            </div>
-          </>
-        )}
-      </Card>
+      ) : groupe || page > 1 ? (
+        <Vide titre={t("videGroupe")}>
+          <Link href="/admin/orders" className={boutonBord}>{t("voirToutes")}</Link>
+        </Vide>
+      ) : (
+        <Vide titre={t("emptyTitle")} texte={t("emptyText")} />
+      )}
     </>
   );
 }

@@ -19,6 +19,7 @@ export function LanguageTabs({
   missing = {},
   errors = {},
   response,
+  court = false,
 }: {
   panels: Record<Locale, React.ReactNode>;
   /** Nombre de champs à traduire, par langue. */
@@ -27,6 +28,8 @@ export function LanguageTabs({
   errors?: Partial<Record<Locale, boolean>>;
   /** Réponse de l'action serveur : un nouvel objet à chaque envoi. */
   response?: unknown;
+  /** Onglets « FR », « EN », « MG », pour un panneau étroit ; le nom entier et ce qui reste à traduire sont lus à voix haute. */
+  court?: boolean;
 }) {
   const t = useTranslations("admin.languages");
   const id = useId();
@@ -84,12 +87,16 @@ export function LanguageTabs({
               onClick={() => select(locale)}
               className={cn(
                 "min-h-11.5 rounded-full border-2 border-foreground px-4.5 font-semibold tabular-nums",
-                active ? "bg-foreground text-background" : "bg-background hover:bg-muted",
+                active ? "bg-foreground text-background" : court ? "hover:bg-foreground hover:text-background" : "bg-background hover:bg-muted",
               )}
             >
-              <span lang={locale}>{localeNames[locale]}</span>
+              {court && locale.toUpperCase()}
+              <span lang={locale} className={cn(court && "sr-only")}>
+                {court && " "}
+                {localeNames[locale]}
+              </span>
               {/* L'état suit le nom de la langue, séparé par une virgule : « Malagasy, 2 à traduire ». */}
-              {errors[locale] ? <span className={cn(!active && "text-destructive")}>, {t("hasErrors")}</span> : count > 0 ? <span>, {t("missing", { count })}</span> : null}
+              {errors[locale] ? <span className={cn(!active && !court && "text-destructive")}>, {t("hasErrors")}</span> : count > 0 ? <span className={cn(court && "sr-only")}>, {t("missing", { count })}</span> : null}
             </button>
           );
         })}

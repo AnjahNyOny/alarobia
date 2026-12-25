@@ -9,7 +9,8 @@ import { mettreALaCorbeille, type ActionResult } from "@/lib/corbeille";
 export async function setReviewStatus(id: string, status: "PUBLISHED" | "HIDDEN") {
   await requireAdmin();
   if (status !== "PUBLISHED" && status !== "HIDDEN") return;
-  await db.review.update({ where: { id }, data: { status } });
+  // `updateMany` : un avis supprimé dans un autre onglet n'est pas une panne, la page se met à jour.
+  await db.review.updateMany({ where: { id }, data: { status } });
   revalidatePath("/", "layout");
 }
 

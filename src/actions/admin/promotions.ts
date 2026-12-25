@@ -3,15 +3,17 @@
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
+import { MAX_ORDER_CENTS } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { endOfMadagascarDay } from "@/lib/shipping";
 import { requireAdmin } from "@/lib/auth";
 import { mettreALaCorbeille, type ActionResult } from "@/lib/corbeille";
 import { parseAmountToCents } from "@/lib/format";
 import { invalid, type FormState } from "@/lib/form";
+import { valeurPromo } from "@/lib/promo";
 
 const amount = (msg: string) =>
-  z.string().transform((v) => parseAmountToCents(v || "0")).refine((n) => Number.isInteger(n) && n >= 0, msg);
+  z.string().transform((v) => parseAmountToCents(v || "0")).refine((n) => Number.isInteger(n) && n >= 0 && n <= MAX_ORDER_CENTS, msg);
 
 type ErrorT = Awaited<ReturnType<typeof getTranslations<"admin.errors">>>;
 
@@ -32,11 +34,10 @@ export async function createPromo(_: FormState, formData: FormData): Promise<For
   const parsed = promoSchema(t).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return invalid(parsed.error, t("formInvalid"));
   const d = parsed.data;
-  const value = d.type === "PERCENT" ? Number(d.value.replace(",", ".")) : parseAmountToCents(d.value);
-  if (!Number.isInteger(value) || value <= 0 || (d.type === "PERCENT" && value > 90))
-    return { fieldErrors: { value: d.type === "PERCENT" ? t("promoPercentInvalid") : t("amountInvalid") } };
+  const value = valeurPromo(d.type, d.value);
+  if (value === null) return { fieldErrors: { value: d.type === "PERCENT" ? t("promoPercentInvalid") : t("amountInvalid") } };
   const maxUses = d.maxUses ? Number(d.maxUses) : null;
-  if (maxUses != null && (!Number.isInteger(maxUses) || maxUses < 1)) return { fieldErrors: { maxUses: t("promoMaxUsesInvalid") } };
+  if (maxUses != null && (!Number.isInteger(maxUses) || maxUses < 1 || maxUses > 1_000_000)) return { fieldErrors: { maxUses: t("promoMaxUsesInvalid") } };
   // Fin du jour à Antananarivo, pas à l'heure du serveur (UTC en production) : sinon le code resterait valable 3 h de trop.
   const expiresAt = d.expiresAt ? endOfMadagascarDay(d.expiresAt) : null;
   if (expiresAt && Number.isNaN(expiresAt.getTime())) return { fieldErrors: { expiresAt: t("dateInvalid") } };
@@ -49,7 +50,8 @@ export async function createPromo(_: FormState, formData: FormData): Promise<For
 
 export async function togglePromo(id: string, active: boolean) {
   await requireAdmin();
-  await db.promoCode.update({ where: { id }, data: { active } });
+  // `updateMany` : un code supprimé dans un autre onglet n'est pas une panne, la page se met à jour.
+  await db.promoCode.updateMany({ where: { id }, data: { active: active === true } });
   revalidatePath("/admin/promotions");
 }
 

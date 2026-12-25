@@ -41,16 +41,16 @@ export function internationalPhone(phone: string): string | null {
   return national ? `261${national.replace(/\D/g, "").slice(1)}` : null;
 }
 
-/** Lien qui ouvre WhatsApp (application ou WhatsApp Web) sur la conversation du client, message prérempli. */
-export function whatsappLink(phone: string, text: string): string | null {
+/** Lien qui ouvre WhatsApp (application ou WhatsApp Web) sur la conversation du client, message prérempli s'il y en a un. */
+export function whatsappLink(phone: string, text?: string | null): string | null {
   const number = internationalPhone(phone);
-  return number ? `https://wa.me/${number}?text=${encodeURIComponent(text)}` : null;
+  return number ? `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ""}` : null;
 }
 
-/** Lien qui ouvre l'application SMS, message prérempli. « ?&body= » : seule forme comprise à la fois par Android et iPhone. */
-export function smsLink(phone: string, text: string): string | null {
+/** Lien qui ouvre l'application SMS, message prérempli s'il y en a un. « ?&body= » : seule forme comprise à la fois par Android et iPhone. */
+export function smsLink(phone: string, text?: string | null): string | null {
   const number = internationalPhone(phone);
-  return number ? `sms:+${number}?&body=${encodeURIComponent(text)}` : null;
+  return number ? `sms:+${number}${text ? `?&body=${encodeURIComponent(text)}` : ""}` : null;
 }
 
 /** Langue du message : celle de la commande (`Order.locale`), le français pour une valeur inconnue. */

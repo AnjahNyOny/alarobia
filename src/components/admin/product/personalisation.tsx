@@ -153,6 +153,7 @@ export function Personalisation({
   setTemplate,
   print,
   setPrint,
+  unmeasured,
   errors: e,
 }: {
   product?: CustomSettings;
@@ -162,9 +163,12 @@ export function Personalisation({
   /** Tenue par la page : l'aperçu ajoute le prix de l'impression à celui de l'objet. */
   print: { on: boolean; price: string };
   setPrint: (patch: Partial<{ on: boolean; price: string }>) => void;
+  /** Tailles dont la surface imprimable reste à saisir ; [""] pour un objet sans taille. */
+  unmeasured: string[];
   errors: Errors;
 }) {
   const t = useTranslations("admin.customization");
+  const ts = useTranslations("admin.products");
   const locale = useLocale();
   const unit = currencyLabel(currency);
   const p = product ?? DEFAULTS;
@@ -240,7 +244,12 @@ export function Personalisation({
               </>
             }
           />
-          {embroidery && <p className={cn(hintText, "max-w-[35rem] pt-4")}>{t("embroideryArea")}</p>}
+          {embroidery && unmeasured.length > 0 && (
+            <div className="max-w-[35rem] pt-4">
+              <p className={errorText}>{unmeasured[0] === "" ? ts("embroideryHiddenOne") : ts("embroideryHidden", { count: unmeasured.length, sizes: unmeasured.join(", ") })}</p>
+              <p className={cn(hintText, "mt-1")}>{t("embroideryArea")}</p>
+            </div>
+          )}
           <fieldset disabled={!embroidery} hidden={!embroidery} aria-labelledby="titre-fil" className="my-4 min-w-0 rounded-[2rem] bg-rose px-5 py-5.5 sm:ml-18 sm:px-7 sm:py-6">
             <h3 id="titre-fil" className="mb-3 text-[1.1875rem] font-bold">
               {t("thread")}

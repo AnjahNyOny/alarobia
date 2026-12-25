@@ -8,7 +8,7 @@ import { deleteProduct, saveProduct } from "@/actions/admin/products";
 import { Form, FormAlert, SubmitButton } from "@/components/form";
 import { currencyLabel } from "@/lib/format";
 import { PRODUCT_FIELDS, untranslatedFields } from "@/lib/localize";
-import { mmToCm } from "@/lib/print-areas";
+import { mmToCm, parsePrintAreas } from "@/lib/print-areas";
 import { ConfirmAction } from "../actions";
 import { Bande, boutonBord } from "../kit";
 import { ImageUploader } from "../image-uploader";
@@ -109,6 +109,12 @@ export function ProductForm({ product, categories, currency, storeHref }: { prod
 
   const middle = grid.sizes[Math.floor((grid.sizes.length - 1) / 2)];
   const area = middle ? { width: middle.width, height: middle.height, size: middle.label.trim() } : { ...objectArea, size: "" };
+  // Une mesure absente, incomplète ou illisible cache la broderie aux clients.
+  const measured = (a: { width: string; height: string }) => {
+    const parsed = parsePrintAreas([{ label: "", width: a.width, height: a.height }]);
+    return parsed.ok && parsed.areas.length > 0;
+  };
+  const unmeasured = grid.sizes.length ? grid.sizes.flatMap((s, i) => (measured(s) ? [] : [s.label.trim() || `#${i + 1}`])) : measured(objectArea) ? [] : [""];
   const name = texts.fr.name.trim();
   const saveLabel = product ? t("save") : t("create");
 
@@ -222,7 +228,7 @@ export function ProductForm({ product, categories, currency, storeHref }: { prod
             {notice("color")}
           </Stock>
 
-          <Personalisation product={product} currency={currency} template={template} setTemplate={setTemplate} print={print} setPrint={(patch) => setPrint((prev) => ({ ...prev, ...patch }))} errors={e} />
+          <Personalisation product={product} currency={currency} template={template} setTemplate={setTemplate} print={print} setPrint={(patch) => setPrint((prev) => ({ ...prev, ...patch }))} unmeasured={unmeasured} errors={e} />
         </div>
 
         <div className="grid min-w-0 content-start gap-4.5 xl:col-start-2">

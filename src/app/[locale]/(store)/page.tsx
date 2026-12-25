@@ -24,7 +24,7 @@ import { db } from "@/lib/db";
 import { formatDate, formatPrice } from "@/lib/format";
 import { A_BRODER, cochesAuDepart, dateSiCommandeAujourdhui, enListe, HEROS, IDEES, LARGEUR_HEROS, prixCreation, produitsParObjet, TECHNIQUES } from "@/lib/home";
 import { localize, PRODUCT_FIELDS } from "@/lib/localize";
-import { openOperators, operatorList } from "@/lib/payment";
+import { announcedPayment, openOperators, operatorList } from "@/lib/payment";
 import { jsonLdScript, pageAlternates, siteBase } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 import { madagascarTime, zoneName } from "@/lib/shipping";
@@ -88,13 +88,14 @@ export default async function HomePage() {
   };
 
   // Les moyens de paiement réellement ouverts : un opérateur sans numéro marchand n'est pas proposé à la commande.
-  const operators = openOperators(settings);
+  const annonce = announcedPayment(settings);
+  const operateurs = { operators: tp("operators", operatorList(openOperators(settings))) };
   const etapes = [
     { titre: t("steps.s1"), textes: [t("steps.s1text")] },
     { titre: t("steps.s2"), textes: [t("steps.made")] },
     {
       titre: t("steps.s3"),
-      textes: [t("steps.s3text"), `${t("steps.pay")} ${operators.length > 0 ? t("steps.s2text", { operators: tp("operators", operatorList(operators)) }) : t("steps.s2textCod")}`],
+      textes: [t("steps.s3text"), `${t("steps.pay")} ${annonce === "cod" ? t("steps.s2textCod") : t(annonce === "both" ? "steps.s2text" : "steps.s2textMobile", operateurs)}`],
     },
   ];
   const ile = {

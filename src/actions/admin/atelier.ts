@@ -8,10 +8,9 @@ import { db } from "@/lib/db";
 import type { FormState } from "@/lib/form";
 
 async function repondre(resultat: ResultatAtelier): Promise<FormState> {
-  if (resultat !== "ok") return { error: (await getTranslations("admin.errors"))(`atelier.${resultat}`) };
-  // Le client voit l'étape « Fabriquée » dans son suivi.
+  // Le client voit l'étape « Fabriquée » dans son suivi ; après un refus, le vendeur voit ce qui a changé sans recharger.
   revalidatePath("/", "layout");
-  return { ok: true };
+  return resultat === "ok" ? { ok: true } : { error: (await getTranslations("admin.errors"))(`atelier.${resultat}`) };
 }
 
 export async function cocherObjet(itemId: string, fait: boolean): Promise<FormState> {

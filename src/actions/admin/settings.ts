@@ -5,12 +5,8 @@ import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
-import { parseAmountToCents } from "@/lib/format";
 import { invalid, type FormState } from "@/lib/form";
 import { checkMerchantNumber, OPERATOR_NAME } from "@/lib/payment";
-
-const amount = (msg: string) =>
-  z.string().transform((v) => parseAmountToCents(v || "0")).refine((n) => Number.isInteger(n) && n >= 0, msg);
 
 type ErrorT = Awaited<ReturnType<typeof getTranslations<"admin.errors">>>;
 
@@ -22,7 +18,6 @@ function settingsSchema(t: ErrorT) {
     announcement: z.string().trim().max(120, t("tooLong", { max: 120 })).default(""),
     announcementEn: z.string().trim().max(120, t("tooLong", { max: 120 })).default(""),
     announcementMg: z.string().trim().max(120, t("tooLong", { max: 120 })).default(""),
-    freeShippingThreshold: amount(t("amountInvalid")),
     mvolaNumber: z.string().default(""),
     orangeMoneyNumber: z.string().default(""),
     airtelMoneyNumber: z.string().default(""),
@@ -31,9 +26,9 @@ function settingsSchema(t: ErrorT) {
 }
 
 const NUMBER_FIELDS = [
-  ["MVOLA", "mvolaNumber"],
-  ["ORANGE_MONEY", "orangeMoneyNumber"],
-  ["AIRTEL_MONEY", "airtelMoneyNumber"],
+  ["MVOLA", "mvolaNumber", "mvolaOpen"],
+  ["ORANGE_MONEY", "orangeMoneyNumber", "orangeMoneyOpen"],
+  ["AIRTEL_MONEY", "airtelMoneyNumber", "airtelMoneyOpen"],
 ] as const;
 
 export async function saveSettings(_: FormState, formData: FormData): Promise<FormState> {
@@ -41,16 +36,18 @@ export async function saveSettings(_: FormState, formData: FormData): Promise<Fo
   const [t, tn] = await Promise.all([getTranslations("admin.errors"), getTranslations("admin.notices")]);
   const parsed = settingsSchema(t).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return invalid(parsed.error, t("formInvalid"));
-  const { freeShippingThreshold, ...rest } = parsed.data;
-  const data = { ...rest, freeShippingThresholdCents: freeShippingThreshold };
+  const on = (name: string) => formData.get(name) === "on";
+  const data = { ...parsed.data, mvolaOpen: on("mvolaOpen"), orangeMoneyOpen: on("orangeMoneyOpen"), airtelMoneyOpen: on("airtelMoneyOpen"), codOpen: on("codOpen") };
 
-  // Un numéro du mauvais réseau ferait envoyer l'argent du client à quelqu'un d'autre : on le refuse ici.
   const fieldErrors: Record<string, string> = {};
-  for (const [method, field] of NUMBER_FIELDS) {
+  for (const [method, field, open] of NUMBER_FIELDS) {
+    // Un numéro du mauvais réseau ferait envoyer l'argent du client à quelqu'un d'autre : refusé, même éteint.
     const checked = checkMerchantNumber(method, data[field]);
-    if (checked.ok) data[field] = checked.value;
-    else fieldErrors[field] = checked.reason === "invalid" ? t("numberInvalid") : t("numberWrongNetwork", { operator: OPERATOR_NAME[method], prefixes: t(`prefixes.${method}`) });
+    if (!checked.ok) fieldErrors[field] = checked.reason === "invalid" ? t("numberInvalid") : t("numberWrongNetwork", { operator: OPERATOR_NAME[method], prefixes: t(`prefixes.${method}`) });
+    else if (data[open] && !checked.value) fieldErrors[field] = t("numberMissing", { operator: OPERATOR_NAME[method] });
+    else data[field] = checked.value;
   }
+  if (!data.codOpen && NUMBER_FIELDS.every(([, , open]) => !data[open])) fieldErrors.codOpen = t("noPayment");
   if (Object.keys(fieldErrors).length > 0) return { error: t("formInvalid"), fieldErrors };
   await db.storeSettings.upsert({ where: { id: 1 }, update: data, create: { id: 1, ...data } });
   revalidatePath("/", "layout");
