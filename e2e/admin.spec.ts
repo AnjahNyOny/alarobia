@@ -79,7 +79,7 @@ test("zones de livraison : création, validation, visible à la commande, la der
   await expect(page.getByRole("heading", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.goto("/mg/checkout");
   await page.getByRole("radio", { name: /Nosy Be/ }).check();
-  await expect(page.getByText("38 000 Ar")).toBeVisible();
+  await expect(page.locator("dd[aria-live]")).toHaveText("38 000 Ar");
   await page.goto("/fr/help");
   await expect(page.locator("#livraison dl > div").filter({ hasText: "Nosy Be" })).toContainText(/20\s000\sAr\s*4 à 7 jours ouvrés/);
 

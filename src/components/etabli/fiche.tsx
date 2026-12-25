@@ -8,9 +8,7 @@ import { estimateDelivery, zoneName, type DeliveryDelay } from "@/lib/shipping";
 import { TECHNIQUES, type Days } from "@/lib/techniques";
 import { cn } from "@/lib/utils";
 import { TITRE } from "./titre";
-import { EtabliProvider } from "./contexte";
-import { Etabli } from "./etabli";
-import { MemeDessin } from "./meme-dessin";
+import { EtabliAPart } from "./a-part";
 
 type Zone = DeliveryDelay & { name: string; nameEn: string; nameMg: string };
 
@@ -53,7 +51,7 @@ export async function FicheEtabli({ produit, produits, perso, idee, creation, re
       <h1 id="etabli-titre" className="sr-only">
         {produit.nom}
       </h1>
-      <EtabliProvider
+      <EtabliAPart
         produits={produits}
         produitId={produit.id}
         depart={{ perso, idee, creation }}
@@ -61,10 +59,7 @@ export async function FicheEtabli({ produit, produits, perso, idee, creation, re
         currency={currency}
         livraison={{ aujourdhui: [aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate()], zone: zone && nomZone ? { nom: nomZone, minDays: zone.minDays, maxDays: zone.maxDays } : null }}
         groupe={`mailto:${contact}?subject=${encodeURIComponent(accueil("sujet"))}`}
-      >
-        <Etabli />
-        <MemeDessin />
-      </EtabliProvider>
+      />
       <section className="bg-jaune py-14 lg:py-19">
         <div className="mx-auto grid w-full max-w-360 grid-cols-[minmax(0,1fr)] gap-x-20 gap-y-12 px-4 sm:px-6 lg:grid-cols-2 lg:px-10">
           <div className="text-lg leading-[1.5]">

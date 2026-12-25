@@ -184,7 +184,8 @@ function Polices({ calque }: { calque: Extract<CalqueAtelier, { type: "texte" }>
               key={cle}
               type="button"
               aria-pressed={calque.police === cle}
-              aria-label={t(`polices.${cle}`)}
+              // Le bouton montre le texte du client : son nom le contient aussi (WCAG 2.5.3).
+              aria-label={[t(`polices.${cle}`), texte].filter(Boolean).join(", ")}
               title={t(`polices.${cle}`)}
               onClick={() => agir({ type: "modifier", valeurs: { police: cle } })}
               className="grid h-11.5 min-w-0 cursor-pointer place-items-center overflow-hidden rounded-[14px] px-1.5 text-lg whitespace-nowrap hover:bg-foreground/5 aria-pressed:bg-foreground aria-pressed:text-white"

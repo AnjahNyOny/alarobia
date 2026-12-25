@@ -66,8 +66,10 @@ test("changer de langue pendant la commande conserve le panier, le code promo et
   // Le récapitulatif passe lui aussi en malgache, nom du produit compris.
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Halefa aiza?");
   await expect(page.getByText("Tavoahangy mitahiry hafanana Forêt")).toBeVisible();
-  await expect(page.getByText("Namboarina manokana: anoloana vita fanontana, « Fara »")).toBeVisible();
   await expect(page.getByText(/BIENVENUE10/)).toBeVisible();
+  // Le détail de la création se lit dans le panier.
+  await page.goto("/mg/cart");
+  await expect(page.getByText("Namboarina manokana: anoloana vita fanontana, « Fara »")).toBeVisible();
 });
 
 test("les messages d'erreur suivent la langue de l'adresse", async ({ page }) => {

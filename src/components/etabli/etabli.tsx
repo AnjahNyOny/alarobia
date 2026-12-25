@@ -299,9 +299,10 @@ function Suite() {
   const suivant = !pret && !attend ? "vide" : etat.dessin.perdu ? "face" : !pret ? "texte" : epuise ? "epuise" : produit.tailles.length > 0 && !taille ? "taille" : "relire";
   const bloque = soucis.some((s) => s.alerte.bloquante);
   const grand = "min-h-13 px-4 text-[1.0625rem] lg:min-h-13.5";
-  const plein = "disabled:border-[#d9d6df] disabled:bg-[#d9d6df] disabled:text-[#5d5866]";
+  const plein = "disabled:border-[#d9d6df] disabled:bg-[#d9d6df] disabled:text-[#5d5866] aria-disabled:border-[#d9d6df] aria-disabled:bg-[#d9d6df] aria-disabled:text-[#5d5866]";
   const telQuel = (principal: boolean) => (
-    <button type="button" className={bouton(principal, cn(grand, principal && "flex-1", plein))} disabled={occupe || calcul || epuise || bloque} onClick={mettre}>
+    // Pendant l'envoi, `aria-disabled` plutôt que `disabled` : le bouton garde le focus, et le tiroir le lui rend en se fermant.
+    <button type="button" className={bouton(principal, cn(grand, principal && "flex-1", plein))} disabled={calcul || epuise || bloque} aria-disabled={occupe || undefined} onClick={occupe ? undefined : mettre}>
       {occupe ? (
         <>
           <Loader2 className="mr-2 size-5 animate-spin" aria-hidden />

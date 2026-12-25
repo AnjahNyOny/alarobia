@@ -114,12 +114,16 @@ test.describe("référencement multilingue", () => {
     });
   }
 
-  for (const locale of ["fr", "mg"] as const) {
-    test(`fiche produit (${locale}) : photo en partage, Product en MGA et fil d'Ariane`, async ({ page, request }) => {
-      await page.goto(`/${locale}/products?sort=featured`);
-      const href = await page.locator('main a[href*="/products/"]').first().getAttribute("href");
-      const path = href!.replace(`/${locale}`, "");
-      await page.goto(href!);
+  // Un objet à personnaliser (L'établi) et un article vendu tel quel n'ont pas la même page.
+  for (const [locale, slug, price] of [
+    ["fr", "tasse-en-gres-vato", '#etabli p[aria-live="polite"]'],
+    ["mg", "tasse-en-gres-vato", '#etabli p[aria-live="polite"]'],
+    ["fr", "cafe-en-grains-des-hautes-terres", "main p.tabular-nums > span"],
+    ["mg", "cafe-en-grains-des-hautes-terres", "main p.tabular-nums > span"],
+  ] as const) {
+    test(`fiche produit (${locale}, ${slug}) : photo en partage, Product en MGA et fil d'Ariane`, async ({ page, request }) => {
+      const path = `/products/${slug}`;
+      await page.goto(`/${locale}${path}`);
       const head = await readHead(page);
       expectAlternates(head, locale, path);
       // La fiche garde la langue et le nom du site dans l'Open Graph, et sa propre photo.
@@ -137,13 +141,13 @@ test.describe("référencement multilingue", () => {
       expect(product.offers!.price).toMatch(/^\d+(\.\d\d)?$/);
       expect(product.offers!.url).toBe(`${BASE}/${locale}${path}`);
       // Le prix structuré est celui affiché : « 25 000 Ar » → « 25000 ».
-      const shown = (await page.locator("main p.tabular-nums > span").first().textContent())!.replace(/\D/g, "");
+      const shown = (await page.locator(price).first().textContent())!.replace(/\D/g, "");
       expect(product.offers!.price).toBe(shown);
       for (const image of product.image!) expect(image).toMatch(/^https?:\/\//);
       expect(node(head.jsonLd, "ItemPage").inLanguage).toBe(locale);
 
       const crumbs = node(head.jsonLd, "BreadcrumbList").itemListElement!;
-      const crumb = page.locator('main nav a[href*="category="]').first();
+      const crumb = page.locator('main a[href*="/products?category="]').first();
       expect(crumbs[0].name).toBe(await crumb.textContent());
       expect(crumbs[0].item).toBe(new URL((await crumb.getAttribute("href"))!, BASE).href);
       expect(crumbs.at(-1)!.name).toBe(product.name);

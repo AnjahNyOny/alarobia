@@ -6,7 +6,7 @@ import { ADMIN, CART_ADD_TIMEOUT, CLIENT, confirmedOrderId, expectAccessible, fi
 /*
  * Commande, confirmation et suivi (PLAN.md 8.8e) : ce que les parcours d'achat ne couvrent pas. Cadeau de bout en bout,
  * commande sans e-mail, commande retrouvée par son numéro et son téléphone, étapes du suivi, axe sur les cinq pages.
- * Produit : la tasse Vato, dont aucun parcours ne suppose le stock. Sur téléphone : mobile-commande.spec.ts.
+ * Article : le café, vendu tel quel, dont aucun parcours ne suppose le stock. Sur téléphone : mobile-commande.spec.ts.
  */
 
 const db = createDb(E2E_DATABASE_URL);
@@ -17,9 +17,9 @@ const VENDOR = "vendeur@alarobia.example";
 const DONNE = "033 45 678 90";
 const RECOIT = "034 21 654 98";
 
-async function mugInCart(page: Page) {
-  await page.goto("/fr/products/tasse-en-gres-vato");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+async function coffeeInCart(page: Page) {
+  await page.goto("/fr/products/cafe-en-grains-des-hautes-terres");
+  await page.getByRole("button", { name: /^Mettre dans mon harona/ }).click();
   await expect(page.getByRole("dialog", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
 }
 
@@ -51,7 +51,7 @@ async function existingOrder(data: Partial<Parameters<typeof db.order.create>[0]
 test("cadeau de bout en bout : payé par Mobile Money, confirmé à la personne qui offre, livré à celle qui reçoit", async ({ page, browser }) => {
   test.setTimeout(90_000);
   const check = watchErrors(page);
-  await mugInCart(page);
+  await coffeeInCart(page);
   await page.goto("/fr/checkout");
   const cash = page.getByRole("radio", { name: "En espèces, à la livraison" });
   const gift = page.getByRole("checkbox", { name: "C'est un cadeau, je ne reçois pas moi-même" });
@@ -146,7 +146,7 @@ test("cadeau de bout en bout : payé par Mobile Money, confirmé à la personne 
 
 test("commande sans e-mail : elle passe, on dit de garder le numéro, aucun message ne part au client", async ({ page }) => {
   const check = watchErrors(page);
-  await mugInCart(page);
+  await coffeeInCart(page);
   await page.goto("/fr/checkout");
   await fillOrder(page, { name: "Lalao Rabe", phone: "034 77 888 99", district: "Toliara" });
   await expect(orderEmail(page)).toHaveValue("");
@@ -317,16 +317,16 @@ test("le suivi avance avec le vendeur : payée, expédiée, livrée", async ({ p
 
 test("panier : les quantités s'arrêtent à un, « Retirer » enlève la ligne, la bande propose d'autres objets", async ({ page }) => {
   const check = watchErrors(page);
-  await mugInCart(page);
+  await coffeeInCart(page);
   await page.goto("/fr/cart");
-  const line = page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("button", { name: /^Retirer Tasse en grès Vato/ }) });
+  const line = page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("button", { name: /^Retirer Café en grains/ }) });
   const less = line.getByRole("button", { name: "Diminuer la quantité" });
   await expect(less).toHaveAttribute("aria-disabled", "true");
   await line.getByRole("button", { name: "Augmenter la quantité" }).click();
-  await expect(line).toContainText("24 000 Ar");
-  await expect(page.getByText("dès 27 000 Ar")).toBeVisible();
+  await expect(line).toContainText("36 000 Ar");
+  await expect(page.getByText("dès 39 000 Ar")).toBeVisible();
   await less.click();
-  await expect(page.getByText("dès 15 000 Ar")).toBeVisible();
+  await expect(page.getByText("dès 21 000 Ar")).toBeVisible();
   await expect(less).toHaveAttribute("aria-disabled", "true");
   await less.click({ force: true });
   await expect(line.getByText("1", { exact: true })).toBeVisible();
@@ -347,7 +347,7 @@ test("panier : les quantités s'arrêtent à un, « Retirer » enlève la ligne,
 test("axe : panier, commande d'un cadeau, confirmation, suivi et recherche d'une commande", async ({ page }) => {
   const order = await existingOrder({ gift: true, senderName: "Noro", senderPhone: DONNE });
   try {
-    await mugInCart(page);
+    await coffeeInCart(page);
     await page.goto("/fr/cart");
     await page.getByText("J'ai un code promo").click();
     await expectAccessible(page, "panier, code promo déplié");

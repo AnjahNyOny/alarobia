@@ -3,7 +3,7 @@ import { createDb } from "../src/lib/db";
 import { formatPrice } from "../src/lib/format";
 import { E2E_DATABASE_URL } from "./database";
 import { adressePropre, attendrePeint, boutonMettre, boutonRelire, champTexte, choisirTaille, etabli, mettreAuPanier, onglet, ouvrirEtabli, panneau, prix, relire } from "./etabli";
-import { heavyPhoto, naturalSize, sentBytes, UPLOAD_LIMIT, watchErrors } from "./helpers";
+import { ADMIN, confirmedOrderId, fillOrder, heavyPhoto, login, naturalSize, sentBytes, UPLOAD_LIMIT, watchErrors } from "./helpers";
 
 const db = createDb(E2E_DATABASE_URL);
 test.afterAll(() => db.$disconnect());
@@ -463,7 +463,9 @@ test.describe("L'établi", () => {
     await expect(page.getByRole("group", { name: /^Quantité pour T-shirt Essentiel blanc/ })).toHaveText("2");
 
     const { id } = await db.customization.findFirstOrThrow({ where: { format: 2, data: { contains: '"Aina"' } }, orderBy: { createdAt: "desc" } });
-    await ouvrirEtabli(page, `${TSHIRT}?creation=${id}`);
+    await page.getByRole("main").getByRole("link", { name: "Modifier T-shirt Essentiel blanc" }).click();
+    await page.waitForURL(`**${TSHIRT}?creation=${id}`);
+    await attendrePeint(page);
     await expect(champTexte(page)).toHaveValue("Aina");
     await champTexte(page).fill("Ony");
     await onglet(page, "Taille");
@@ -482,6 +484,62 @@ test.describe("L'établi", () => {
     await ouvrirEtabli(page, `${TSHIRT}?creation=${id}`);
     await expect(boutonRelire(page)).toHaveCount(0);
     await expect(etabli(page).locator("[data-calque]")).toHaveCount(0);
+    check();
+  });
+
+  test("commande brodée devant, imprimée au dos : le vendeur lit chaque face et télécharge ses deux fichiers", async ({ page, browser }) => {
+    const check = watchErrors(page);
+    await ouvrirEtabli(page, `${TSHIRT}?perso=Hasina`);
+    await etabli(page).getByRole("group", { name: "Fabrication" }).getByRole("button", { name: "Brodé" }).click();
+    await etabli(page).getByRole("group", { name: "Côté" }).getByRole("button", { name: "Dos" }).click();
+    await choisirTaille(page, "M");
+    await onglet(page, "Photo");
+    await panneau(page).getByLabel("Choisir une photo").setInputFiles(await disqueOrange(page));
+    await expect(etabli(page).locator('[data-calque="photo"]')).toHaveCount(1);
+    // 1000 pixels ne suffisent pas à la largeur proposée : le remède proposé réduit la photo.
+    await panneau(page).getByRole("button", { name: "Réduire à 16 cm" }).click();
+    // Une photo ne se brode pas : l'outil prévient, sans bloquer.
+    await expect(panneau(page).getByText("La photo sera imprimée", { exact: true }).filter({ visible: true })).toBeVisible();
+    // 25 000 Ar, la broderie (5 000), une tranche de fil au-delà de 100 cm² en M (2 000), la photo imprimée au dos (5 000).
+    await expect(prix(page)).toHaveText("37 000 Ar");
+    await relire(page);
+    await expect(panneau(page).getByText("Photo imprimée au dos", { exact: true })).toBeVisible();
+    const tiroir = await mettreAuPanier(page);
+    await expect(tiroir.getByText("Personnalisé : devant brodé, dos imprimé, « Hasina », 1 photo", { exact: true })).toBeVisible();
+
+    await page.goto("/fr/checkout");
+    await fillOrder(page, { name: "Hasina Rabe", phone: "034 66 777 88", district: "Ivandry" });
+    await page.getByRole("button", { name: "Commander et payer par MVola" }).click();
+    const id = await confirmedOrderId(page);
+    await page.goto(`/fr/order/${id}`);
+    await expect(page.getByText("Personnalisé : devant brodé, dos imprimé, « Hasina », 1 photo", { exact: true })).toBeVisible();
+
+    const context = await browser.newContext();
+    try {
+      const vendeur = await context.newPage();
+      await login(vendeur, ADMIN.email, ADMIN.password);
+      await vendeur.waitForURL("**/admin");
+      await vendeur.goto(`/fr/admin/orders/${id}`);
+      const article = vendeur.locator("li[data-customized]");
+      await expect(article.getByText("30 × 41 cm")).toBeVisible();
+      await expect(article.getByRole("img", { name: /^Aperçu de l'objet personnalisé : T-shirt, (Devant|Arrière)$/ })).toHaveCount(2);
+      const [devant, dos] = ["Devant", "Arrière"].map((name) => article.getByRole("region", { name, exact: true }));
+      await expect(devant.locator("[data-print-text]")).toHaveText("Hasina");
+      await expect(devant.getByText("Broderie", { exact: true })).toBeVisible();
+      await expect(devant.getByText("112 cm² en 1 couleur", { exact: true })).toBeVisible();
+      await expect(dos.getByText("Impression", { exact: true })).toBeVisible();
+      await expect(dos.getByText("Photo 1, découpée : Cercle")).toBeVisible();
+      const fichiers: Buffer[] = [];
+      for (const name of ["Impression (Devant)", "Impression (Arrière)"]) {
+        const reponse = await vendeur.request.get((await article.getByRole("link", { name }).getAttribute("href"))!);
+        expect(reponse.status(), name).toBe(200);
+        expect(reponse.headers()["content-type"], name).toBe("image/png");
+        fichiers.push(await reponse.body());
+      }
+      expect(fichiers[0].equals(fichiers[1]), "un fichier par face").toBe(false);
+    } finally {
+      await context.close();
+    }
     check();
   });
 });

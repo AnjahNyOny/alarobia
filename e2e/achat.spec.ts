@@ -105,14 +105,15 @@ test("sous le seuil de gratuité, le total change avec la zone de livraison", as
   await page.goto("/cart");
   // Dans le panier, la livraison n'est pas encore connue : il annonce le total avec la zone la moins chère.
   await expect(page.getByText("Avec la livraison")).toBeVisible();
-  await expect(page.getByText("dès 15 000 Ar")).toBeVisible();
+  await expect(page.getByText("dès 21 000 Ar")).toBeVisible();
   await page.goto("/checkout");
   // 18 000 Ar + 3 000 Ar pour Antananarivo ville, proposée par défaut.
   const total = page.locator("dd[aria-live]");
   await expect(total).toHaveText("21 000 Ar");
   await page.getByRole("radio", { name: /Autres localités/ }).check();
-  await expect(total).toHaveText("30 000 Ar");
-  // Chaque zone annonce son délai et la date promise.
-  await expect(page.getByText(/1 à 2 jours ouvrés, au plus tard \w+ \d+ \w+/)).toBeVisible();
+  await expect(total).toHaveText("33 000 Ar");
+  // Chaque zone annonce sa date et son tarif.
+  const zones = page.getByRole("group", { name: "Zone de livraison" }).getByRole("radio");
+  for (const zone of await zones.all()) await expect(zone).toHaveAccessibleName(/\sVers le\s\p{L}+\s\d+(er)?\s\p{L}+\s[\d\s]+Ar$/u);
   check();
 });

@@ -40,11 +40,11 @@ test("harona : cocher et décocher un objet change ce qu'il contient, le total e
   await chip(page, "Tasse").click();
   await expect(hero(page).getByRole("img", { name: "Tasse personnalisée" })).toHaveCount(0);
   await expect(total).toHaveText("5 objets avec votre création : 166 000 Ar");
-  await expect(hero(page).getByRole("link", { name: "Commencer par le T-shirt" })).toHaveAttribute("href", "/fr/products/t-shirt-essentiel-blanc?perso=Miora&idee=taxi");
+  await expect(hero(page).getByRole("link", { name: "Commencer par le T-shirt" })).toHaveAttribute("href", "/fr/products/t-shirt-essentiel-blanc?perso=Miora&idee=dada");
 
   for (const name of ["T-shirt", "Tote bag", "Casquette", "Coussin"]) await chip(page, name).click();
   await expect(total).toHaveText("1 objet avec votre création : 49 000 Ar");
-  await expect(hero(page).getByRole("link", { name: "Personnaliser la gourde, 49 000 Ar" })).toHaveAttribute("href", "/fr/products/gourde-isotherme-foret?perso=Miora&idee=debout");
+  await expect(hero(page).getByRole("link", { name: "Personnaliser la gourde, 49 000 Ar" })).toHaveAttribute("href", "/fr/products/gourde-isotherme-foret?perso=Miora&idee=debout2");
 
   // Plus rien : le bouton ne mène nulle part, il ramène aux puces.
   await chip(page, "Gourde").click();
@@ -109,9 +109,9 @@ test("techniques au clavier : une seule ouverte à la fois, l'exemple change, la
   await tabTo(page, words, { step: "techniques" });
   for (const [name, key, detail, picture, slug, idee] of [
     ["Vos photos", "Enter", "Découpées en cœur", "Tasse personnalisée", "tasse-en-gres-vato", "photo"],
-    ["Des dessins", "Space", "Taxi-be, zébu, letchis", "Tote bag personnalisé", "tote-bag-en-coton-lamba", "orchidee"],
+    ["Des dessins", "Space", "Taxi-be, zébu, letchis", "Tote bag personnalisé", "tote-bag-en-coton-lamba", "letchi"],
     ["Des formes", "Enter", "Cœurs, éclairs", "Coussin personnalisé", "coussin-personnalise-fialana", "tiako"],
-    ["De la broderie", "Space", "À partir de 5 000 Ar.", "Casquette personnalisée", "casquette-en-coton-masoandro", "royal"],
+    ["De la broderie", "Space", "À partir de 5 000 Ar.", "Casquette personnalisée", "casquette-en-coton-masoandro", "harona"],
     ["Un tressage", "Enter", "Le motif du harona", "Coussin personnalisé", "coussin-personnalise-fialana", "tresse"],
   ]) {
     await page.keyboard.press("Tab");

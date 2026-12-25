@@ -306,7 +306,7 @@ test("L'établi au clavier : onglets, calque déplacé aux flèches, police, cur
   await page.keyboard.press("End");
   await page.keyboard.type(" B");
   await expect(champTexte(page)).toHaveValue("Fara B");
-  const police = panneau(page).getByRole("button", { name: "Groovy", exact: true });
+  const police = panneau(page).getByRole("button", { name: "Groovy, Fara B", exact: true });
   await tabTo(page, police, { step: "police" });
   await page.keyboard.press("Space");
   await expect(police).toHaveAttribute("aria-pressed", "true");
@@ -334,7 +334,7 @@ test("L'établi au clavier : onglets, calque déplacé aux flèches, police, cur
   const drawer = page.getByRole("dialog");
   await expect(drawer.getByText("Personnalisé : devant imprimé, « Fara B »")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   // Même enchaînement que sur une fiche ordinaire : le tiroir s'ouvre sur l'objet ajouté, le focus y entre, Échap le rend au bouton.
-  expect(await dialogOnOpen(page), "le tiroir s'ouvre sur le panier à jour, pas sur le panier vide").toContain("« Fara B »");
+  expect(await dialogOnOpen(page), "le tiroir s'ouvre sur le panier à jour, pas sur le panier vide").toMatch(/«\sFara B\s»/);
   await expectFocusInside(drawer, "le focus entre dans le tiroir");
   await page.keyboard.press("Escape");
   await expect(drawer).toHaveCount(0);

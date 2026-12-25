@@ -11,9 +11,9 @@ import { CART_ADD_TIMEOUT, confirmedOrderId, expectAccessible, fillOrder, watchE
 const db = createDb(E2E_DATABASE_URL);
 test.afterAll(() => db.$disconnect());
 
-async function mugInCart(page: Page) {
-  await page.goto("/fr/products/tasse-en-gres-vato");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
+async function coffeeInCart(page: Page) {
+  await page.goto("/fr/products/cafe-en-grains-des-hautes-terres");
+  await page.getByRole("button", { name: /^Mettre dans mon harona/ }).click();
   await expect(page.getByRole("dialog", { name: "Votre harona" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
 }
 
@@ -28,19 +28,19 @@ async function expectBar(page: Page, action: Locator, amount: string, note: stri
 
 test("barre du téléphone : total et bouton toujours visibles, du panier à la commande passée", async ({ page }) => {
   const check = watchErrors(page);
-  await mugInCart(page);
+  await coffeeInCart(page);
   await page.goto("/fr/cart");
   const toCheckout = page.getByRole("main").getByRole("link", { name: "Commander", exact: true });
-  await expectBar(page, toCheckout, "12 000 Ar", "sans la livraison");
+  await expectBar(page, toCheckout, "18 000 Ar", "sans la livraison");
   await page.getByRole("button", { name: "Augmenter la quantité" }).click();
-  await expectBar(page, toCheckout, "24 000 Ar", "sans la livraison");
+  await expectBar(page, toCheckout, "36 000 Ar", "sans la livraison");
   await toCheckout.click();
   await page.waitForURL("**/fr/checkout");
 
   const submit = page.getByRole("button", { name: "Commander", exact: true });
-  await expectBar(page, submit, "27 000 Ar", "par MVola");
+  await expectBar(page, submit, "39 000 Ar", "par MVola");
   await page.getByRole("radio", { name: "En espèces, à la livraison" }).check();
-  await expectBar(page, submit, "27 000 Ar", "en espèces, au livreur");
+  await expectBar(page, submit, "39 000 Ar", "en espèces, au livreur");
   // Au clavier du téléphone comme au doigt, un champ rempli n'est pas caché sous la barre.
   await fillOrder(page, { name: "Tiana Rabe", phone: "034 22 111 00", district: "Mahajanga" });
   const field = page.getByLabel(/^Un repère pour le livreur/);
@@ -121,7 +121,7 @@ test.describe("les cinq pages, avec un cadeau et un nom long", () => {
   test("rien ne déborde à 320 px, dans les trois langues", async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width: 320, height: 640 });
-    await mugInCart(page);
+    await coffeeInCart(page);
     for (const locale of ["fr", "en", "mg"])
       for (const [path, open] of pages()) {
         await page.goto(`/${locale}${path}`);
@@ -132,7 +132,7 @@ test.describe("les cinq pages, avec un cadeau et un nom long", () => {
 
   test("axe et cibles tactiles", async ({ page }) => {
     test.setTimeout(90_000);
-    await mugInCart(page);
+    await coffeeInCart(page);
     for (const [path, open] of pages()) {
       await page.goto(`/fr${path}`);
       await open?.(page);

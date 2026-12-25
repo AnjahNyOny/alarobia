@@ -1,28 +1,29 @@
 import { expect, test } from "@playwright/test";
 import { createDb } from "../src/lib/db";
 import { E2E_DATABASE_URL } from "./database";
-import { ADMIN, CART_ADD_TIMEOUT, confirmedOrderId, expectAccessible, fillOrder, login, readOutbox, watchErrors } from "./helpers";
+import { adressePropre, ajouterCreation, ajouterTexte, boutonMettre, boutonRelire, choisirTaille, etabli, mettreAuPanier, onglet, ouvrirEtabli, panneau, relire } from "./etabli";
+import { ADMIN, confirmedOrderId, expectAccessible, fillOrder, login, readOutbox, watchErrors } from "./helpers";
 
 const db = createDb(E2E_DATABASE_URL);
 const VENDOR = "vendeur@alarobia.example";
 
-test("t-shirt : ajout refusé sans taille (onglets Photos et Personnaliser, sans envoi de fichier)", async ({ page }) => {
+test("t-shirt sans taille : L'établi la demande avant la relecture, sans envoyer de fichier", async ({ page }) => {
   const check = watchErrors(page);
   const uploads: string[] = [];
   page.on("request", (req) => {
     if (req.url().includes("/api/customizer/upload")) uploads.push(req.url());
   });
-
-  await page.goto("/fr/products/t-shirt-essentiel-blanc");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Choisissez une taille." })).toBeVisible();
-  await expect(page.getByRole("radio", { name: "S", exact: true })).toBeFocused();
-
-  await page.getByRole("tab", { name: "Personnaliser" }).click();
-  await page.getByLabel("Votre texte").fill("Anjah");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Choisissez une taille." })).toBeVisible();
-  await expect(page.getByRole("radio", { name: "S", exact: true })).toBeFocused();
+  await ouvrirEtabli(page, "/fr/products/t-shirt-essentiel-blanc?perso=Anjah");
+  await expect(boutonRelire(page)).toHaveCount(0);
+  const next = etabli(page).getByRole("button", { name: "Choisir la taille" });
+  await next.click();
+  await expect(etabli(page).getByRole("tab", { name: "Taille", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(boutonMettre(page)).toHaveCount(0);
+  await next.click();
+  await expect(panneau(page).getByRole("alert")).toContainText("Il manque la taille");
+  await choisirTaille(page, "M");
+  await expect(panneau(page).getByRole("alert")).toHaveCount(0);
+  await expect(boutonRelire(page)).toBeVisible();
   expect(uploads).toEqual([]);
   check();
 });
@@ -36,19 +37,10 @@ test("deux tailles avec le même dessin font deux lignes, suivent jusqu'à l'e-m
   const stockS = before.variants.find((v) => v.label === "S")!.stock;
   const stockL = before.variants.find((v) => v.label === "L")!.stock;
 
-  await page.goto("/fr/products/t-shirt-essentiel-blanc");
-  await page.getByRole("tab", { name: "Personnaliser" }).click();
-  await page.getByLabel("Votre texte").fill("Anjah");
-
-  await page.getByRole("radio", { name: "S", exact: true }).check();
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("dialog").getByText("Taille : S")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
-  await page.keyboard.press("Escape");
-
-  await page.getByRole("radio", { name: "L", exact: true }).check();
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("dialog").getByText("Taille : L")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
-  await page.keyboard.press("Escape");
+  for (const size of ["S", "L"]) {
+    const drawer = await ajouterCreation(page, "t-shirt-essentiel-blanc", { prenom: "Anjah", taille: size });
+    await expect(drawer.getByText(`Taille : ${size}`, { exact: true })).toBeVisible();
+  }
 
   await page.goto("/fr/cart");
   await expect(page.getByText("Taille : S")).toBeVisible();
@@ -148,34 +140,31 @@ test("back-office et accessibilité : doublon refusé, taille épuisée désacti
   check();
 });
 
-test("short : refus sans taille, taille conservée entre onglets et ajout personnalisé au panier", async ({ page }) => {
+test("short : la taille se garde d'un onglet à l'autre et suit jusqu'au panier", async ({ page }) => {
   const check = watchErrors(page);
-  await page.goto("/fr/products/short-en-coton-tsara");
+  await adressePropre(page);
+  await ouvrirEtabli(page, "/fr/products/short-en-coton-tsara");
+  await choisirTaille(page, "M");
+  await ajouterTexte(page, "Tsara");
+  await onglet(page, "Taille");
+  await expect(panneau(page).getByRole("button", { name: "M", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expectAccessible(page, "L'établi, tailles du short");
 
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("alert").filter({ hasText: "Choisissez une taille." })).toBeVisible();
-  await expect(page.getByRole("radio", { name: "S", exact: true })).toBeFocused();
-
-  await page.getByRole("radio", { name: "M", exact: true }).check();
-  await page.getByRole("tab", { name: "Personnaliser" }).click();
-  await expect(page.getByRole("radio", { name: "M", exact: true })).toBeChecked();
-
-  await page.getByLabel("Votre texte").fill("Tsara");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  const drawer = page.getByRole("dialog");
-  await expect(drawer.getByText("Taille : M")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await relire(page);
+  const drawer = await mettreAuPanier(page);
+  await expect(drawer.getByText("Taille : M", { exact: true })).toBeVisible();
   await expect(drawer.getByRole("link", { name: "Short en coton Tsara", exact: true })).toBeVisible();
-  await expect(drawer.getByText("Personnalisé : Devant, « Tsara »")).toBeVisible();
+  await expect(drawer.getByText("Personnalisé : devant imprimé, « Tsara »", { exact: true })).toBeVisible();
 
   await page.keyboard.press("Escape");
-  await expectAccessible(page, "fiche du short avec tailles");
   await page.setViewportSize({ width: 320, height: 640 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   check();
 });
 
-test("couleurs en stock : choix complet exigé, couleur de l'objet et case liées, couleur suivie jusqu'au panier", async ({ page }) => {
+test("couleurs en stock : la couleur de l'objet choisit la case, une taille absente dans cette couleur se redemande, la couleur suit jusqu'au panier", async ({ page }) => {
   const check = watchErrors(page);
+  await adressePropre(page);
   const short = await db.product.findUniqueOrThrow({ where: { slug: "short-en-coton-tsara" }, include: { variants: true } });
   // Les tailles du short deviennent bleues (S seulement en stock), et il existe aussi en orange (M seulement).
   await db.productVariant.updateMany({ where: { productId: short.id }, data: { color: "bleu", stock: 0 } });
@@ -187,29 +176,26 @@ test("couleurs en stock : choix complet exigé, couleur de l'objet et case liée
     ],
   });
   try {
-    await page.goto("/fr/products/short-en-coton-tsara");
-    await page.getByRole("tab", { name: "Personnaliser" }).click();
-    await page.getByLabel("Votre texte").fill("Tsara");
-    await page.getByRole("tab", { name: "Couleur" }).click();
-    const tool = page.getByRole("group", { name: /^Couleur de l'objet/ });
-    const cell = page.getByRole("group", { name: /^Couleur(?! de)/ });
-    await expect(page.getByLabel("Palette libre")).toHaveCount(0);
-    await expect(tool.getByRole("radio", { name: "Noir (épuisé)" })).toBeDisabled();
+    await ouvrirEtabli(page, "/fr/products/short-en-coton-tsara?perso=Tsara");
+    await onglet(page, "Objet");
+    const colors = panneau(page).getByRole("group", { name: "Couleur de l’objet" });
+    await expect(colors.getByRole("button", { name: "Noir, épuisé" })).toBeDisabled();
+    await colors.getByRole("button", { name: "Bleu", exact: true }).click();
+    await choisirTaille(page, "S");
+    await expect(panneau(page).getByRole("button", { name: /^M/ })).toBeDisabled();
+    await expect(boutonRelire(page)).toBeVisible();
 
-    await cell.getByRole("radio", { name: "Bleu", exact: true }).check();
-    await expect(tool.getByRole("radio", { name: "Bleu", exact: true })).toBeChecked();
-    await page.getByRole("radio", { name: "S", exact: true }).check();
-    // Le S n'est pas en stock en orange : la taille se vide et l'ajout la redemande.
-    await tool.getByRole("radio", { name: "Orange", exact: true }).check();
-    await expect(cell.getByRole("radio", { name: "Orange", exact: true })).toBeChecked();
-    await expect(page.getByRole("radio", { name: "S (épuisé)", exact: true })).not.toBeChecked();
-    await page.getByRole("button", { name: "Ajouter au panier" }).click();
-    await expect(page.getByRole("alert").filter({ hasText: "Choisissez une taille." })).toBeVisible();
-    await expectAccessible(page, "personnalisation avec couleurs en stock");
-
-    await page.getByRole("radio", { name: "M", exact: true }).check();
-    await page.getByRole("button", { name: "Ajouter au panier" }).click();
-    await expect(page.getByRole("dialog").getByText("Taille : M, couleur : Orange")).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+    // Le S n'est pas en stock en orange : la taille se vide et la suite la redemande.
+    await onglet(page, "Objet");
+    await colors.getByRole("button", { name: "Orange", exact: true }).click();
+    await expect(boutonRelire(page)).toHaveCount(0);
+    await etabli(page).getByRole("button", { name: "Choisir la taille" }).click();
+    await expect(panneau(page).getByRole("button", { name: /^S/ })).toBeDisabled();
+    await expectAccessible(page, "L'établi, tailles d'une couleur en stock");
+    await choisirTaille(page, "M");
+    await relire(page);
+    const drawer = await mettreAuPanier(page);
+    await expect(drawer.getByText("Taille : M, couleur : Orange", { exact: true })).toBeVisible();
     await page.goto("/en/cart");
     await expect(page.getByText("Size: M, colour: Orange")).toBeVisible();
   } finally {
