@@ -53,7 +53,9 @@
     "messageTooLong": "{max} characters at most.",
     "contactNotSent": "Your message was not sent. Try again in a moment, or write directly to {email}.",
     "colorRequired": "Choose a colour.",
-    "colorSizeRequired": "Choose a colour and a size."
+    "colorSizeRequired": "Choose a colour and a size.",
+    "resetLinkInvalid": "This link has expired, is incomplete or has already been used. A link lasts one hour and works only once: ask for a new one.",
+    "resetNoScript": "Turn on JavaScript in your browser to choose a new password."
   },
   "notices": {
     "addedToCart": "{name} added to cart.",
@@ -66,7 +68,9 @@
     "reviewPublished": "Thank you, your review is published.",
     "newsletterDone": "Check your inbox: a confirmation email is on its way. If it does not arrive, check your spam folder.",
     "referenceSaved": "Reference saved. We are checking your payment.",
-    "contactSent": "Message sent, thank you. We will reply soon."
+    "contactSent": "Message sent, thank you. We will reply soon.",
+    "passwordLinkSent": "If an account exists for this address, the link is on its way. It is valid for one hour. Remember to check your spam folder.",
+    "passwordReset": "Your password has been changed. Sign in with the new one."
   },
   "address": {
     "fullName": "Full name",
@@ -478,7 +482,11 @@
     "haveAccount": "I have one",
     "firstName": "Your first name",
     "forgot": "Forgot your password?",
-    "guest": "Order without an account"
+    "guest": "Order without an account",
+    "sendLink": "Send me the link",
+    "backToLogin": "Back to sign in",
+    "resetTitle": "Choose a new password.",
+    "newLink": "Ask for a new link"
   },
   "account": {
     "metaTitle": "My account",
@@ -1662,6 +1670,13 @@
         "en": "English",
         "mg": "Malagasy"
       }
+    },
+    "password": {
+      "subject": "Your {shop} password",
+      "title": "Choose a new password",
+      "body": "A new password was requested for the account {email}. The link below is valid for one hour and works only once.",
+      "button": "Choose a new password",
+      "ignore": "If you didn't ask for anything, ignore this message: your password does not change."
     }
   },
   "boutique": {

@@ -53,7 +53,9 @@
     "messageTooLong": "Litera {max} farafahabetsany.",
     "contactNotSent": "Tsy lasa ny hafatrao. Andramo indray rehefa afaka kelikely, na manorata mivantana amin'ny {email}.",
     "colorRequired": "Mifidiana loko.",
-    "colorSizeRequired": "Mifidiana loko sy habe."
+    "colorSizeRequired": "Mifidiana loko sy habe.",
+    "resetLinkInvalid": "Lany daty, tsy feno na efa nampiasaina io rohy io. Adiny iray no faharetany ary indray mandeha ihany no azo ampiasana azy: mangataha rohy vaovao.",
+    "resetNoScript": "Alefaso ny JavaScript ao amin'ny navigateur-nao mba hisafidianana teny miafina vaovao."
   },
   "notices": {
     "addedToCart": "Tafiditra ao anaty harona ny {name}.",
@@ -66,7 +68,9 @@
     "reviewPublished": "Misaotra, navoaka ny hevitrao.",
     "newsletterDone": "Jereo ny boaty mailakao: vao nalefa ny mailaka fanamafisana. Raha tsy tonga izy, jereo ao amin'ny spam.",
     "referenceSaved": "Voatahiry ny référence. Hamarininay ny fandoavanao.",
-    "contactSent": "Lasa ny hafatra, misaotra. Hamaly anao haingana izahay."
+    "contactSent": "Lasa ny hafatra, misaotra. Hamaly anao haingana izahay.",
+    "passwordLinkSent": "Raha misy kaonty mampiasa io adiresy io, dia vao nalefa ny rohy. Manan-kery mandritra ny adiny iray izy. Jereo koa ny ao amin'ny spam.",
+    "passwordReset": "Voaova ny teny miafinao. Midira amin'ilay vaovao."
   },
   "address": {
     "fullName": "Anarana feno",
@@ -478,7 +482,11 @@
     "haveAccount": "Efa manana aho",
     "firstName": "Ny anaranao",
     "forgot": "Hadino ny teny miafina?",
-    "guest": "Hanafatra tsy misy kaonty"
+    "guest": "Hanafatra tsy misy kaonty",
+    "sendLink": "Handray ny rohy",
+    "backToLogin": "Hiverina hiditra",
+    "resetTitle": "Misafidiana teny miafina vaovao.",
+    "newLink": "Hangataka rohy vaovao"
   },
   "account": {
     "metaTitle": "Ny kaontiko",
@@ -1662,6 +1670,13 @@
         "en": "anglisy",
         "mg": "malagasy"
       }
+    },
+    "password": {
+      "subject": "Ny teny miafinao ao amin'ny {shop}",
+      "title": "Misafidiana teny miafina vaovao",
+      "body": "Nisy nangataka teny miafina vaovao ho an'ny kaonty {email}. Manan-kery mandritra ny adiny iray ity rohy ity ary indray mandeha ihany no azo ampiasana azy.",
+      "button": "Hisafidy teny miafina vaovao",
+      "ignore": "Raha tsy nangataka na inona na inona ianao, aza raharahiana ity hafatra ity: tsy miova ny teny miafinao."
     }
   },
   "boutique": {

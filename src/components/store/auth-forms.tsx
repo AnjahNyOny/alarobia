@@ -11,7 +11,7 @@ import { Link } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
 import { AddressFields, type AddressDefaults } from "./address-fields";
 
-const envoyer = "mt-1 h-auto min-h-14.5 w-full py-2 whitespace-normal";
+export const envoyer = "mt-1 h-auto min-h-14.5 w-full py-2 whitespace-normal";
 
 export function LoginForm({ next }: { next?: string }) {
   const t = useTranslations("auth");
@@ -22,7 +22,7 @@ export function LoginForm({ next }: { next?: string }) {
       <Field taille="grande" label={t("email")} name="email" type="email" autoComplete="email" required />
       <div className="grid gap-1">
         <Field taille="grande" label={t("password")} name="password" type="password" autoComplete="current-password" required />
-        <Link href="/help#ecrire" className={cn(lien, "justify-self-start")}>
+        <Link href="/password/forgot" className={cn(lien, "justify-self-start")}>
           {t("forgot")}
         </Link>
       </div>
