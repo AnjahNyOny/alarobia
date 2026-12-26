@@ -24,15 +24,16 @@ Résumé de la refonte au 26/12/2026 : ce qui est fait, ce qui reste, comment co
 
 **Avec Claude**
 
-1. **8.9, photos des produits.** Les consignes de `docs/redesign/images/consignes.md` visent les anciennes pistes (pousse-pousse, parasol, tampon) : les réécrire pour le harona. Sans vraies photos, on peut garder les images actuelles et passer à la suite.
+1. **8.9, photos des produits.** Consignes réécrites pour le harona (`docs/redesign/images/consignes.md`) : au propriétaire de générer les images, Claude les relit et les place.
 2. **8.10, recette.** Critères du brief un par un, suite complète des tests, mesure en 3G (`scripts/mesure-telephone.mjs`), Safari et vrai téléphone, encore jamais essayés.
-3. **Réseaux sociaux** : images de profil et gabarits à passer au nouveau logo (`scripts/marque-reseaux.mjs`).
+3. **Réseaux sociaux** : nouvelle identité et trois posts de lancement prêts, à publier après la mise en ligne (`docs/reseaux-sociaux.md`).
 4. **Mise en ligne** : fusionner `preview` dans `main`, seulement avec l'accord du propriétaire.
 
 Possible plus tard : la liste de noms pour une commande de groupe (un e-mail la remplace), l'e-mail de la lettre encore à l'ancienne allure, une fiche personnalisable plus légère.
 
 **Par le propriétaire, avant la mise en ligne**
 
+- [ ] Couleurs : le site montre des gourdes, sacs, coques, coussins et casquettes de couleur, vendus presque tous en blanc seulement. Les fournir, ou tout montrer en blanc ?
 - [ ] Numéro MVola et nom du compte, dans Réglages. Sans eux, l'option cadeau reste cachée.
 - [ ] Surface imprimable de chaque taille, sur chaque fiche produit. Sans elle, la broderie n'apparaît pas.
 - [ ] Stock par couleur, sur les mêmes fiches.
