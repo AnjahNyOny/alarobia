@@ -1,0 +1,104 @@
+{
+  "id": "lancement-atelier",
+  "objet": "tshirt",
+  "captures": {
+    "taxi": {
+      "idee": "taxi"
+    },
+    "quatre": {
+      "idee": "joueur"
+    },
+    "equipe": {
+      "idee": "equipe"
+    },
+    "tasse": {
+      "objet": "tasse",
+      "idee": "photo"
+    },
+    "tote": {
+      "objet": "tote",
+      "idee": "letchi"
+    },
+    "casquette": {
+      "objet": "casquette",
+      "idee": "royal",
+      "couleur": "#FFC933"
+    },
+    "gourde": {
+      "objet": "gourde",
+      "idee": "debout2",
+      "couleur": "#FFD0E4"
+    },
+    "coussin": {
+      "objet": "coussin",
+      "idee": "tresse"
+    }
+  },
+  "prononciation": {
+    "alarobia-shop.netlify.app": "alarobia shop, point netlify, point app"
+  },
+  "video": {
+    "voix": "siwis",
+    "scenes": [
+      {
+        "modele": "objet",
+        "fond": "rose",
+        "legende": "Écrivez\nun prénom.",
+        "frappe": {
+          "idee": "taxi",
+          "texte": "Miora"
+        },
+        "voix": "Écrivez un prénom.",
+        "duree": 2.8
+      },
+      {
+        "modele": "objet",
+        "fond": "jaune",
+        "legende": "Changez\nle dessin.",
+        "suite": [
+          "quatre",
+          "equipe",
+          "taxi"
+        ],
+        "voix": "Changez le dessin.",
+        "duree": 2.7
+      },
+      {
+        "modele": "objet",
+        "fond": "lilas",
+        "legende": "Changez\nl’objet.",
+        "suite": [
+          "tasse",
+          "casquette",
+          "coussin",
+          "tote"
+        ],
+        "voix": "Changez l’objet.",
+        "duree": 3.2
+      },
+      {
+        "modele": "titre",
+        "fond": "orange",
+        "titre": "Remplissez\nvotre harona.",
+        "objets": [
+          "gourde",
+          "tote",
+          "coussin",
+          "tasse",
+          "casquette"
+        ],
+        "mot": "Miora",
+        "voix": "Vous le voyez avant de le commander.",
+        "duree": 2.6
+      },
+      {
+        "modele": "fin",
+        "fond": "bleu",
+        "titre": "Alarobia.",
+        "texte": "Votre prénom, sur l’objet que vous choisissez.",
+        "voix": "Alarobia, livré partout à Madagascar.",
+        "duree": 2.6
+      }
+    ]
+  }
+}

@@ -2,6 +2,22 @@
 
 Suivi de la promotion de la boutique sur les réseaux, commencée le 28/11/2026. À lire avant de reprendre ce chantier. Les décisions datées sont aussi dans `PROGRESS.md`.
 
+## Nouvelle identité (26/12/2026) : prête, à publier après la mise en ligne
+
+Le propriétaire a jugé les visuels obsolètes. Tout est passé à l'identité du site refait (« le harona qu'on remplit ») :
+
+- **Images de marque** refaites : 4 photos de profil, 2 couvertures pour 4 réseaux, 5 stories à la une (« Images de marque » ci-dessous).
+- **Gabarits de posts** refaits (`navigateur.js`) : aplats, titres énormes, objets détourés peints par le moteur du site. Plus de serveur à lancer.
+- **Trois posts de lancement** : `lancement-boutique` (carrousel de 6), `lancement-dessins` (carrousel de 5), `lancement-atelier` (vidéo de 15 s, voix siwis).
+
+**Rien n'est publié ni déposé dans le Drive ou le Sheet.** Le site en ligne montre encore l'ancienne boutique : ces images promettraient ce qu'il ne fait pas. Dans l'ordre :
+
+- [ ] Propriétaire : dire ce qu'il pense des rendus, choisir la photo de profil (proposée : `profil-orange`).
+- [ ] Mise en ligne de la refonte (`main`, avec son accord).
+- [ ] Claude : vérifier que chaque objet et chaque couleur montrés sont en vente, et les tarifs de livraison ; dater les posts, ajouter leurs lignes au Sheet (« Rédigé »), déposer les images.
+- [ ] Propriétaire : changer photo de profil, couvertures et stories à la une sur les comptes, et les bios (elles parlent encore d'« objets du quotidien » et de la seule tasse ; propositions dans « Fiche des comptes »).
+- [ ] Désépingler les posts de présentation P-007 à P-009, à l'ancienne identité, quand `lancement-boutique` est publié.
+
 ## État au 28/11/2026 (fin de session du soir)
 
 Fait :
@@ -33,6 +49,7 @@ Claude :
 - [x] **Semaine du 07/12 préparée** (28/11, skill `post-reseaux`) : P-011 à P-017 au Sheet en « Rédigé », colonne Image vide. Fichiers `docs/reseaux/posts/s0712-mots.json` (carrousel Neny, Dada, Bebe, Dadabe), `s0912-placer.json` (vidéo 24,6 s : taille, position, face), `s1212-ecritures.json` (image : quelle écriture pour Hery ?). Revue : https://claude.ai/artifact/8UQdkpSkL8ic9fieprhVhA
 - [x] Visuels de la semaine du 07/12 déposés par Claude dans le Drive (sous-dossiers `s0712-mots`, `s0912-placer`, `s1212-ecritures`) et liens mis dans la colonne Image (lignes 13 à 19), le 28/11 après accord du propriétaire. « en 3D » retiré du texte de P-003 et P-004 (statut « Validé » gardé, accord du propriétaire).
 - [ ] Propriétaire : passer P-011 à P-017 en « Validé » dans le Sheet (Muse ne programme que ce statut).
+- [ ] **Sound design / bruitages (vidéos morphing)** : travailler un vrai habillage sonore dédié (whooshes, clics, transitions) dans une session dédiée — pour l'instant, exporter les vidéos morphing sans bruitages (`--sans-sfx`, voix off seule).
 
 En attente d'une décision du propriétaire :
 - [x] **2D en ligne** le 28/11 (avec le t-shirt et le short, publiés et personnalisables). P-003 et P-004 (« en 3D ») deviennent faux : à repasser en « À corriger ». P-011 à P-015 parlent de la position et de la face, qui n'existent qu'en 2D.
@@ -56,11 +73,16 @@ Une présentation par réseau, en plus de P-001 à P-006 laissés tels quels. El
 
 ## Fabriquer un post (décidé le 28/11/2026)
 
-Méthode complète dans le skill `.claude/skills/post-reseaux/SKILL.md` (« prépare la semaine »). Les visuels sortent de gabarits en code, pas d'un outil de dessin : un post se décrit dans `docs/reseaux/posts/<id>.json` (format dans `docs/reseaux/posts/LISEZMOI.md`), puis `node scripts/reseaux/fabriquer.mjs docs/reseaux/posts/<id>.json` fait les captures de la 2D, le carrousel, la vidéo avec voix off et sous-titres, et une planche de contrôle. L'artefact Design de Claude sert à chercher une nouvelle direction visuelle ; une fois choisie, elle devient un modèle de `scripts/reseaux/navigateur.js`.
+Méthode complète dans le skill `.claude/skills/post-reseaux/SKILL.md` (« prépare la semaine »). Deux moteurs coexistent sur le même format `docs/reseaux/posts/<id>.json` (format dans `docs/reseaux/posts/LISEZMOI.md`), et **l'assistant demande toujours avant chaque rendu quelle méthode utiliser** :
+
+- **Méthode Claude** (`node scripts/reseaux/fabriquer.mjs docs/reseaux/posts/<id>.json`) : peint les objets avec le moteur du site, sans serveur, et compose le carrousel dans l'identité harona (`scripts/reseaux/navigateur.js`), la vidéo à images fixes et la voix off Piper (`docs/reseaux/sorties/<id>/`).
+- **Méthode Gemini** (`node scripts/reseaux/fabriquer-gemini.mjs docs/reseaux/posts/<id>.json`) : dessine avec le moteur du site (`scripts/reseaux/atelier.mjs`), hors-serveur (tasse, t-shirt, short), garde le décor photo lifestyle calibré (`bois-matin`, `fetes-raphia`, avant et arrière) en continu du début à la fin (ou `--decor studio`), compose le carrousel (`scripts/reseaux/studio-gemini.js`), génère une vidéo fluide à 30 i/s sans sous-titres par défaut (`--sous-titres` pour les activer) et un aperçu interactif `apercu.html` avec zones sûres (`docs/reseaux/sorties/<id>-gemini/`). Voix off via Gemini TTS si `GEMINI_API_KEY` est configuré, sinon repli automatique sur Piper local (prononciation corrigée pour « ariary »).
+
+L'artefact Design sert à chercher une nouvelle direction visuelle ; une fois choisie, elle devient un modèle de `navigateur.js` ou `studio-gemini.js`.
 
 - Voix : Piper (`uv tool install piper-tts`), en français, voix dans `~/.local/share/piper-voices` (fichiers `.onnx` et `.onnx.json` sur huggingface.co/rhasspy/piper-voices). Utilisables pour une boutique : `siwis` (femme, CC-BY 4.0, base SIWIS de l'université d'Édimbourg), `jessica` et `pierre` (UPMC, CC-BY-SA 4.0). Écartée : `tom` (AGPL). Échantillons dans `docs/reseaux/sorties/voix/`.
 - Musique : pas dans la vidéo ; elle s'ajoute dans l'appli Instagram ou TikTok, sous la voix.
-- Drive : le script copie les fichiers dans « Alarobia – Réseaux sociaux/<id> » si l'appli Google Drive pour ordinateur tourne (absente du Mac le 28/11). Sinon, glisser le dossier à la main. Claude met ensuite les liens dans la colonne Image avec le connecteur Drive.
+- Drive : avec `--drive`, le script copie les fichiers dans « Alarobia – Réseaux sociaux/<id> » si l'appli Google Drive pour ordinateur tourne (absente du Mac le 28/11). Jamais avant d'avoir montré le rendu au propriétaire. Sinon, glisser le dossier à la main. Claude met ensuite les liens dans la colonne Image avec le connecteur Drive.
 - Instagram : Muse a fini par publier P-008 et P-009, après un premier refus de programmation (403).
 
 ## Le circuit
@@ -131,11 +153,11 @@ Ton : vouvoiement, phrases courtes et concrètes, un emoji au plus. Facebook : l
 
 ## Images de marque
 
-Fabriquées par `node scripts/marque-reseaux.mjs` (fichiers dans `docs/marque/reseaux/`, aperçus avec `node scripts/marque-reseaux.mjs <dossier>`). Planche de comparaison : https://claude.ai/artifact/MjnUcVF7ouasexwXwW3usX
+Refaites le 26/12/2026 avec le logo du harona. `node scripts/marque-reseaux.mjs` les fabrique toutes en quelques secondes dans `docs/marque/reseaux/` ; un mot en argument n'en refait qu'une partie. Les anciennes (étiquette « Ar », latérite et indigo) sont dans l'historique git.
 
-- Photo de profil : **indigo en principal, raphia en second**. Blanc, latérite et ficelle sont gardés pour les occasions, au cas par cas.
-- Couvertures, toutes validées, pour Facebook, X, YouTube et LinkedIn : A la semaine, B l'enseigne, C la tasse (à remplacer quand le catalogue s'ouvre), D la ficelle.
-- Stories à la une, validées : séries latérite et blanc (Livraison 6j/7, Paiement Ar, Personnaliser Aa, Nouveautés +, Questions ?).
+- **Photo de profil** : `profil-orange`, proposée en principal (le panier lilas et jaune s'y détache le mieux en petit). `profil-lilas`, `profil-jaune` (« Ce mercredi ») et `profil-blanc` en réserve.
+- **Couvertures**, pour Facebook, X, YouTube et LinkedIn : `harona` (« Remplissez votre harona. », le panier plein) et `etal` (les objets rangés d'un bord à l'autre). Les zones cachées par la photo de profil sont évitées.
+- **Stories à la une** : personnaliser (T-shirt), nouveautés (letchis), livraison (taxi-be), paiement (harona « Ar »), questions (maki).
 
 ## Fiche des comptes
 
@@ -157,5 +179,10 @@ Bios :
 - **TikTok** (80 caractères) : « Objets du quotidien livrés partout à Madagascar. Tasse à votre prénom. »
 - **WhatsApp Business** : « Objets du quotidien livrés partout à Madagascar, du lundi au samedi. Commandez sur alarobia-shop.netlify.app, payez en espèces à la livraison. Le livreur vous appelle avant de passer. »
 - **À propos de la Page Facebook** : le premier paragraphe de la page « Qui sommes-nous » du site (Alarobia veut dire mercredi…).
+
+Propositions pour après la mise en ligne de la refonte, à valider par le propriétaire :
+- **Facebook** : « Votre prénom, votre photo ou votre phrase, sur l'objet de votre choix. Livré partout à Madagascar. »
+- **Instagram** : « Votre prénom sur un T-shirt, une tasse, un sac… / Vous le voyez avant de commander. / Livré partout à Madagascar. »
+- **TikTok** : « Votre prénom, votre photo, votre phrase. Livré partout à Madagascar. »
 
 Instagram doit être un compte professionnel de type Entreprise, lié à la Page Facebook : sans ce lien, Muse ne peut pas publier. Sur chaque compte, activer la double authentification. Ne jamais mettre de mot de passe dans le Sheet.

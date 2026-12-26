@@ -2,38 +2,37 @@
 // carrousel 1080 × 1350 et vidéo verticale 1080 × 1920 avec voix off (Piper, français) et sous-titres.
 //
 //   node scripts/reseaux/fabriquer.mjs docs/reseaux/posts/presentation.json
-//   BASE=http://localhost:3001 …        serveur à photographier pour les captures (par défaut localhost:3001)
-//   --captures                           reprend les captures même si elles existent
 //   --sans-video / --sans-carrousel      ne fabrique qu'une partie
+//   --drive                              copie aussi les fichiers finaux dans « Alarobia – Réseaux sociaux/<id> » (appli
+//                                        Google Drive) : seulement une fois le rendu montré au propriétaire
 //
-// Sorties dans docs/reseaux/sorties/<id>/ (non suivi par git) : carrousel-N.png, video.mp4, planche.jpg
-// (planche de contrôle à relire), captures/. Si l'appli Google Drive tourne, copie aussi les fichiers finaux
-// dans « Alarobia – Réseaux sociaux/<id> ».
+// Les objets sont peints par le moteur des créations du site (page.mjs, dessin.js), les images composées par
+// navigateur.js : ni serveur Next, ni base de données, mais il faut Internet (écritures de Google Fonts).
+//
+// Sorties dans docs/reseaux/sorties/<id>/ (non suivi par git) : carrousel-N.png, video.mp4, et deux planches à relire,
+// planche-carrousel.jpg et planche-video.jpg.
 //
 // Prérequis : ffmpeg (Homebrew), Piper (`uv tool install piper-tts`) et ses voix dans PIPER_VOIX
 // (par défaut ~/.local/share/piper-voices) : voir docs/reseaux-sociaux.md, « Fabriquer un post ».
 // Format du fichier de post : docs/reseaux/posts/LISEZMOI.md.
 
 import { readFile, writeFile, mkdir, readdir, copyFile, access, rm } from "node:fs/promises";
-import { join, extname, dirname } from "node:path";
+import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import { homedir } from "node:os";
-import { chromium } from "playwright";
+import { ouvrir, parGroupes, RACINE as ROOT } from "./page.mjs";
 
-const ROOT = new URL("../..", import.meta.url).pathname;
 const args = process.argv.slice(2);
 const fichier = args.find((a) => !a.startsWith("--"));
 if (!fichier) throw new Error("Donner le fichier du post : node scripts/reseaux/fabriquer.mjs docs/reseaux/posts/<id>.json");
 const post = JSON.parse(await readFile(fichier, "utf8"));
-const BASE = process.env.BASE ?? "http://localhost:3001";
 const OUT = join(ROOT, "docs/reseaux/sorties", post.id);
-const CAP = join(OUT, "captures");
 const TMP = join(OUT, ".travail");
 const FPS = 30;
 const existe = (p) => access(p).then(() => true, () => false);
 const ffmpeg = (a) => execFileSync("ffmpeg", ["-loglevel", "error", "-y", ...a], { stdio: "inherit" });
 
-await mkdir(CAP, { recursive: true });
+await mkdir(OUT, { recursive: true });
 await rm(TMP, { recursive: true, force: true });
 await mkdir(TMP, { recursive: true });
 
@@ -94,88 +93,30 @@ function ecrireWav(pcm, rate) {
   return Buffer.concat([h, Buffer.from(pcm.buffer)]);
 }
 
-// ---------- Captures de la personnalisation ----------
-const captures = { ...(post.captures ?? {}) };
-// Une scène « frappe » demande une capture par lettre tapée.
+// ---------- Objets et images du post ----------
+// `captures` : objets peints par le moteur du site ; `images` : fichiers du dépôt (public/, docs/reseaux/, docs/marque/).
+const vues = { ...(post.images ?? {}) };
+for (const [nom, c] of Object.entries(post.captures ?? {})) vues[nom] = { ...(post.objet ? { objet: post.objet } : {}), ...c };
+// Une scène « frappe » demande un objet par lettre tapée ; avant la première, l'objet nu.
 for (const [i, sc] of (post.video?.scenes ?? []).entries()) {
   if (!sc.frappe) continue;
-  const { texte, ...style } = sc.frappe;
-  for (let n = 0; n <= texte.length; n++) captures[`frappe-${i}-${n}`] = { ...style, texte: texte.slice(0, n) };
+  const { texte, ...style } = { ...(post.objet ? { objet: post.objet } : {}), ...sc.frappe };
+  for (let n = 0; n <= texte.length; n++) vues[`frappe-${i}-${n}`] = n === 0 ? { ...style, idee: "vide" } : style.idee || style.calques ? { ...style, nom: texte.slice(0, n) } : { ...style, texte: texte.slice(0, n) };
 }
-const aPrendre = [];
-for (const [k, c] of Object.entries(captures)) {
-  const f = join(CAP, k + ".png"), meta = join(CAP, k + ".json"), sig = JSON.stringify({ produit: post.produit, ...c });
-  if (args.includes("--captures") || !(await existe(f)) || (await readFile(meta, "utf8").catch(() => "")) !== sig) aPrendre.push([k, c, f, meta, sig]);
-}
-const browser = await chromium.launch();
-if (aPrendre.length) {
-  if (!post.produit) throw new Error("Le post a des captures mais pas de « produit » (slug de la fiche).");
-  console.log(`${aPrendre.length} capture(s) sur ${BASE}/fr/products/${post.produit}`);
-  const p = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 2 });
-  await p.goto(`${BASE}/fr/products/${post.produit}`, { waitUntil: "networkidle" });
-  await p.getByText("Personnaliser", { exact: true }).first().click();
-  const champ = p.getByPlaceholder(/Un prénom/);
-  for (const [, c, f, meta, sig] of aPrendre) {
-    await p.locator(`input[name=face][value=${c.face ?? "front"}]`).check({ force: true });
-    await champ.fill(c.texte ?? "");
-    if (c.texte) {
-      await p.locator(`input[name=police][value=${c.police ?? "enseigne"}]`).check({ force: true });
-      await p.locator(`input[name=encre][value=${c.encre ?? "indigo"}]`).check({ force: true });
-      const r = p.locator("input[type=range]");
-      await r.nth(0).fill(String(c.taille ?? 85));
-      await r.nth(1).fill(String(c.x ?? 50));
-      await r.nth(2).fill(String(c.y ?? 50));
-    }
-    await p.waitForTimeout(700);
-    await writeFile(f, await p.locator('canvas[aria-label^="Aperçu"]').screenshot());
-    await writeFile(meta, sig);
-  }
-  await p.close();
-}
-
-// ---------- Images disponibles pour les modèles ----------
-const MIME = { ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp" };
-const img = {};
-for (const k of Object.keys(captures)) img[k] = "data:image/png;base64," + (await readFile(join(CAP, k + ".png"))).toString("base64");
-for (const [k, chemin] of Object.entries(post.images ?? {})) img[k] = `data:${MIME[extname(chemin)]};base64,` + (await readFile(join(ROOT, chemin))).toString("base64");
 
 // ---------- Rendu d'une image ----------
-const [fontD, fontT, code] = await Promise.all([
-  readFile(join(ROOT, "assets/fonts/Archivo-ExtraBold-Narrow.ttf")).then((b) => b.toString("base64")),
-  readFile(join(ROOT, "assets/fonts/Archivo-Medium.ttf")).then((b) => b.toString("base64")),
-  readFile(join(dirname(new URL(import.meta.url).pathname), "navigateur.js"), "utf8"),
-]);
-const ctx = await browser.newContext({ deviceScaleFactor: 1 });
-async function rendre(format, { modele, ...d }, sousTitre, fichierSortie) {
+const atelier = await ouvrir();
+async function rendre(format, { modele, ...d }, sousTitre, fichierSortie, pontAvant) {
   const [W, H] = format === "video" ? [1080, 1920] : [1080, 1350];
-  const utiles = Object.fromEntries(Object.entries(img).filter(([k]) => JSON.stringify(d).includes(`"${k}"`)));
-  const spec = { format, W, H, modele, d, img: utiles, sousTitre };
-  const page = `<!doctype html><html><head><meta charset="utf-8"><style>
-@font-face{font-family:D;src:url(data:font/ttf;base64,${fontD});font-weight:800}
-@font-face{font-family:T;src:url(data:font/ttf;base64,${fontT});font-weight:500}
-*{margin:0;padding:0;box-sizing:border-box}html,body{width:${W}px;height:${H}px;overflow:hidden}
-body{position:relative;-webkit-font-smoothing:antialiased}
-.d{font-family:D;font-weight:800;letter-spacing:-.01em;line-height:.92}
-.t{font-family:T;font-weight:500;line-height:1.3;text-wrap:pretty}.abs{position:absolute}svg{display:block;overflow:visible}
-</style></head><body><script>window.SPEC=${JSON.stringify(spec).replace(/</g, "\\u003c")}</script><script>${code}</script></body></html>`;
-  const p = await ctx.newPage();
-  p.on("pageerror", (e) => console.log("ERREUR", fichierSortie, e.message));
-  await p.setViewportSize({ width: W, height: H });
-  await p.setContent(page);
-  await p.waitForFunction(() => window.__done === true, null, { timeout: 15000 });
-  await writeFile(fichierSortie, await p.screenshot({ type: "png" }));
-  await p.close();
+  await writeFile(fichierSortie, await atelier.dessiner("navigateur.js", { format, modele, d, vues, sousTitre, pontAvant }, { W, H }));
 }
 
 const finaux = [];
 
 // ---------- Carrousel ----------
 if (post.carrousel && !args.includes("--sans-carrousel")) {
-  for (const [i, slide] of post.carrousel.entries()) {
-    const f = join(OUT, `carrousel-${i + 1}.png`);
-    await rendre("carrousel", slide, null, f);
-    finaux.push(f);
-  }
+  await parGroupes(post.carrousel, (slide, i) => rendre("carrousel", slide, null, join(OUT, `carrousel-${i + 1}.png`), post.carrousel[i - 1]?.pont));
+  finaux.push(...post.carrousel.map((_, i) => join(OUT, `carrousel-${i + 1}.png`)));
   ffmpeg([...post.carrousel.flatMap((_, i) => ["-i", join(OUT, `carrousel-${i + 1}.png`)]), "-filter_complex", post.carrousel.length > 1 ? `${post.carrousel.map((_, i) => `[${i}]`).join("")}hstack=${post.carrousel.length},scale=-1:600` : "[0]scale=-1:600", join(OUT, "planche-carrousel.jpg")]);
   console.log(`carrousel : ${post.carrousel.length} images`);
 }
@@ -219,17 +160,16 @@ if (post.video && !args.includes("--sans-video")) {
     t0 += duree;
   }
   // Images, réutilisées quand deux intervalles se ressemblent.
-  const vues = new Map(), liste = [];
+  const distinctes = new Map(), liste = [];
   for (const m of morceaux) {
     const cle = JSON.stringify([m.d, m.sousTitre]);
-    if (!vues.has(cle)) {
-      const f = join(TMP, `image-${vues.size}.png`);
-      await rendre("video", m.d, m.sousTitre, f);
-      vues.set(cle, f);
+    if (!distinctes.has(cle)) {
+      distinctes.set(cle, { ...m, f: join(TMP, `image-${distinctes.size}.png`) });
     }
-    liste.push(`file '${vues.get(cle)}'\nduration ${m.dur.toFixed(4)}`);
+    liste.push(`file '${distinctes.get(cle).f}'\nduration ${m.dur.toFixed(4)}`);
   }
-  liste.push(`file '${vues.get(JSON.stringify([morceaux.at(-1).d, morceaux.at(-1).sousTitre]))}'`);
+  await parGroupes([...distinctes.values()], (m) => rendre("video", m.d, m.sousTitre, m.f));
+  liste.push(`file '${distinctes.get(JSON.stringify([morceaux.at(-1).d, morceaux.at(-1).sousTitre])).f}'`);
   await writeFile(join(TMP, "liste.txt"), liste.join("\n") + "\n");
   // Piste de la voix : chaque phrase posée à son instant.
   const total = morceaux.reduce((s, m) => s + m.dur, 0), pcm = new Int16Array(Math.ceil(total * rate));
@@ -239,16 +179,16 @@ if (post.video && !args.includes("--sans-video")) {
   ffmpeg(["-f", "concat", "-safe", "0", "-i", join(TMP, "liste.txt"), "-i", join(TMP, "voix.wav"), "-vf", `fps=${FPS},format=yuv420p`, "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-c:a", "aac", "-b:a", "128k", "-af", "loudnorm=I=-16:TP=-1.5", "-shortest", "-movflags", "+faststart", f]);
   finaux.push(f);
   // Planche : une image par intervalle distinct, en réduction.
-  const imgs = [...vues.values()];
+  const imgs = [...distinctes.values()].map((m) => m.f);
   ffmpeg([...imgs.flatMap((x) => ["-i", x]), "-filter_complex", imgs.map((_, k) => `[${k}]scale=216:-1[v${k}]`).join(";") + ";" + imgs.map((_, k) => `[v${k}]`).join("") + `xstack=inputs=${imgs.length}:layout=${imgs.map((_, k) => `${(k % 10) * 216}_${Math.floor(k / 10) * 384}`).join("|")}:fill=white`, join(OUT, "planche-video.jpg")]);
   console.log(`vidéo : ${total.toFixed(1)} s, ${imgs.length} images distinctes, voix ${voix}`);
 }
-await browser.close();
+await atelier.fermer();
 await rm(TMP, { recursive: true, force: true });
 
 // ---------- Copie dans le Drive (appli Google Drive pour ordinateur) ----------
 const cloud = join(homedir(), "Library/CloudStorage");
-const drives = (await readdir(cloud).catch(() => [])).filter((n) => n.startsWith("GoogleDrive-"));
+const drives = !args.includes("--drive") ? [] : (await readdir(cloud).catch(() => [])).filter((n) => n.startsWith("GoogleDrive-"));
 let copie = false;
 for (const dr of drives) for (const racine of ["Mon Drive", "My Drive"]) {
   const dossier = join(cloud, dr, racine, "Alarobia – Réseaux sociaux");
@@ -259,4 +199,5 @@ for (const dr of drives) for (const racine of ["Mon Drive", "My Drive"]) {
   console.log(`copié dans le Drive : ${cible}`);
   copie = true;
 }
-if (!copie) console.log("Drive : dossier introuvable (l'appli Google Drive tourne-t-elle ?). Fichiers dans " + OUT);
+if (args.includes("--drive") && !copie) console.log("Drive : dossier introuvable (l'appli Google Drive tourne-t-elle ?). Fichiers dans " + OUT);
+console.log("Fichiers dans " + OUT);

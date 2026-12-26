@@ -1,0 +1,79 @@
+{
+  "id": "lancement-dessins",
+  "captures": {
+    "taxi": {
+      "objet": "tshirt",
+      "idee": "taxi"
+    },
+    "letchi": {
+      "objet": "tote",
+      "idee": "letchi",
+      "nom": "Soa"
+    },
+    "baobabs": {
+      "objet": "tshirt",
+      "idee": "nosybe"
+    },
+    "maki": {
+      "objet": "body",
+      "idee": "maki",
+      "nom": "Tiana"
+    },
+    "papillon": {
+      "objet": "coque",
+      "idee": "papillon",
+      "couleur": "#1F2547"
+    },
+    "zebu": {
+      "objet": "tshirt",
+      "idee": "zebu"
+    },
+    "gourde": {
+      "objet": "gourde",
+      "idee": "debout",
+      "nom": "Hery",
+      "couleur": "#FFC933"
+    }
+  },
+  "carrousel": [
+    {
+      "modele": "titre",
+      "fond": "bleu",
+      "titre": "Des dessins\nde chez nous.",
+      "image": "taxi",
+      "pont": {
+        "image": "gourde",
+        "y": 68,
+        "largeur": 21,
+        "angle": 11
+      }
+    },
+    {
+      "modele": "produit",
+      "fond": "rose",
+      "titre": "Les letchis\nde décembre.",
+      "image": "letchi",
+      "angle": -3
+    },
+    {
+      "modele": "produit",
+      "fond": "orange",
+      "titre": "Le maki,\nqui vous voit.",
+      "image": "maki"
+    },
+    {
+      "modele": "produit",
+      "fond": "ciel",
+      "titre": "Mora mora,\nbrodé.",
+      "image": "zebu",
+      "angle": 3
+    },
+    {
+      "modele": "fin",
+      "fond": "jaune",
+      "titre": "Et votre prénom\nen dessous.",
+      "texte": "Touchez une idée sur le site, puis changez les mots et les couleurs.",
+      "mot": "Vous"
+    }
+  ]
+}

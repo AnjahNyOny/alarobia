@@ -1,0 +1,150 @@
+{
+  "id": "lancement-boutique",
+  "captures": {
+    "gourde": {
+      "objet": "gourde",
+      "idee": "debout2",
+      "couleur": "#FFD0E4"
+    },
+    "tote": {
+      "objet": "tote",
+      "idee": "letchi"
+    },
+    "coussin": {
+      "objet": "coussin",
+      "idee": "tiako"
+    },
+    "tasse": {
+      "objet": "tasse",
+      "idee": "photo"
+    },
+    "casquette": {
+      "objet": "casquette",
+      "idee": "royal",
+      "couleur": "#FFC933"
+    },
+    "quatre": {
+      "objet": "tshirt",
+      "idee": "joueur"
+    },
+    "tresse": {
+      "objet": "coussin",
+      "idee": "tresse"
+    },
+    "maki": {
+      "objet": "body",
+      "idee": "maki"
+    },
+    "debout": {
+      "objet": "gourde",
+      "idee": "debout",
+      "couleur": "#B9A8F6"
+    },
+    "hery": {
+      "objet": "tshirt",
+      "idee": "equipe",
+      "nom": "Hery"
+    },
+    "soa": {
+      "objet": "tshirt",
+      "idee": "equipe",
+      "nom": "Soa"
+    },
+    "rivo": {
+      "objet": "tshirt",
+      "idee": "equipe",
+      "nom": "Rivo"
+    },
+    "miora": {
+      "objet": "tshirt",
+      "idee": "equipe",
+      "nom": "Miora"
+    },
+    "tahina": {
+      "objet": "tshirt",
+      "idee": "equipe",
+      "nom": "Tahina"
+    }
+  },
+  "carrousel": [
+    {
+      "modele": "titre",
+      "fond": "orange",
+      "titre": "Remplissez\nvotre harona.",
+      "texte": "Votre prénom, votre photo ou votre phrase, sur l’objet que vous choisissez.",
+      "objets": [
+        "gourde",
+        "tote",
+        "coussin",
+        "tasse",
+        "casquette"
+      ],
+      "mot": "Miora"
+    },
+    {
+      "modele": "grille",
+      "fond": "rose",
+      "titre": "Miora, de\nquatre façons.",
+      "images": [
+        "quatre",
+        "tresse",
+        "maki",
+        "debout"
+      ]
+    },
+    {
+      "modele": "produit",
+      "fond": "vert",
+      "titre": "Du fil,\npas de l’encre.",
+      "image": "casquette",
+      "texte": "Votre prénom brodé, en relief.\nFabriqué en 2 à 3 jours."
+    },
+    {
+      "modele": "rangee",
+      "fond": "bleu",
+      "titre": "Le même dessin,\nun nom chacun.",
+      "images": [
+        "hery",
+        "miora",
+        "soa",
+        "rivo",
+        "tahina"
+      ],
+      "texte": "Équipe, classe, réunion de famille : écrivez-nous la liste des noms."
+    },
+    {
+      "modele": "tableau",
+      "fond": "jaune",
+      "titre": "Partout\nsur l’île.",
+      "lignes": [
+        [
+          "Antananarivo ville",
+          "1 à 2 jours ouvrés",
+          "3 000 Ar"
+        ],
+        [
+          "Environs d’Antananarivo",
+          "2 à 3 jours ouvrés",
+          "5 000 Ar"
+        ],
+        [
+          "Grandes villes de province",
+          "3 à 5 jours ouvrés",
+          "10 000 Ar"
+        ],
+        [
+          "Autres localités",
+          "5 à 8 jours ouvrés",
+          "15 000 Ar"
+        ]
+      ],
+      "pied": "Livraison offerte dès 150 000 Ar d’achat."
+    },
+    {
+      "modele": "fin",
+      "fond": "lilas",
+      "titre": "C’est mercredi,\njour de marché.",
+      "texte": "Alarobia veut dire mercredi en malgache."
+    }
+  ]
+}

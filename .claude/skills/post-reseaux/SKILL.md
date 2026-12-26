@@ -5,7 +5,7 @@ description: Préparer des posts Facebook, Instagram et TikTok pour Alarobia, du
 
 # Préparer des posts pour les réseaux d'Alarobia
 
-Un post se décrit dans un fichier JSON. `scripts/reseaux/fabriquer.mjs` en tire le carrousel (1080 × 1350), la vidéo verticale (1080 × 1920, voix off et sous-titres) et des planches de contrôle. Claude rédige, le propriétaire valide dans le Sheet, Muse (l'agent de Meta) programme. Claude ne publie jamais lui-même.
+Un post se décrit dans un fichier JSON. Deux moteurs lisent ce même fichier : la **méthode Claude** (`scripts/reseaux/fabriquer.mjs`) et la **méthode Gemini** (`scripts/reseaux/fabriquer-gemini.mjs`, sans serveur local, avec décors lifestyle `docs/reseaux/decors/` et vidéo 30 i/s). Les deux produisent le carrousel (1080 × 1350), la vidéo verticale (1080 × 1920, voix off et sous-titres) et des planches de contrôle. L'assistant rédige, le propriétaire valide dans le Sheet, Muse (l'agent de Meta) programme. L'assistant ne publie jamais lui-même.
 
 Références à lire, dans cet ordre :
 - `docs/reseaux-sociaux.md` : état du chantier, « À faire à la prochaine session », circuit, comptes ;
@@ -34,10 +34,11 @@ Pistes qui collent à la marque : un usage concret (cadeau, mot de la maison en 
 
 `docs/reseaux/posts/<id>.json`, avec `id` = `sJJMM-<sujet>` (date du post). Un fichier par post ; le carrousel et la vidéo d'un même sujet peuvent partager le fichier.
 
-- `captures` : une entrée par vue de la tasse. Champs : `texte`, `police` (enseigne, ronde, classique, manuscrite), `encre` (laterite, lagon, foret, indigo, charbon), `taille` (85 par défaut), `x`, `y` (0 à 100, 50 par défaut), `face` (front, back).
+- `captures` : un objet personnalisé par nom, `{ "objet": "tote", "idee": "letchi", "nom": "Soa" }`. Les idées sont celles du site (`src/lib/creations/creations.ts`). Tous les champs et modèles : `docs/reseaux/posts/LISEZMOI.md`. Exemples à suivre : `lancement-boutique.json`, `lancement-dessins.json`, `lancement-atelier.json`.
+- Composition : un aplat franc par image, un titre de deux lignes courtes, un objet en très grand, presque pas de texte. Changer d'aplat à chaque image, varier les objets, montrer d'autres prénoms que Miora.
 - Pièges :
-  - `x` est sans effet quand le texte occupe toute la largeur : pour montrer un déplacement, descendre `taille` vers 45 ;
-  - `grille` n'affiche aucune légende sous ses 4 images : si le texte du post les désigne, le faire par leur place (« en haut : … ») ;
+  - n'employer qu'un objet, une couleur et une idée **en ligne ce jour-là** : les idées du 26/12/2026 n'y sont qu'après la mise en ligne de la refonte ;
+  - `grille` : si le texte désigne les objets, mettre des `legendes` ;
   - `etapes` numérote : seulement pour une vraie suite d'actions ;
   - une image seule = un `carrousel` d'une seule page ;
   - dans `voix`, les montants « 12 000 Ar » sont lus en toutes lettres tout seuls ; une adresse web va dans `prononciation`.
@@ -45,20 +46,36 @@ Pistes qui collent à la marque : un usage concret (cadeau, mot de la maison en 
 
 ## 4. Fabriquer
 
+**Toujours demander au propriétaire avant de lancer le rendu s'il souhaite utiliser la méthode Claude (`fabriquer.mjs`) ou la méthode Gemini (`fabriquer-gemini.mjs`).**
+
+### Option A — Méthode Claude (`fabriquer.mjs`)
+
 ```bash
 export PATH=~/.nvm/versions/node/v22.16.0/bin:$PATH
-lsof -ti tcp:3001 -sTCP:LISTEN || npm run dev -- -p 3001   # avec run_in_background ; seulement si des captures sont à prendre
 node scripts/reseaux/fabriquer.mjs docs/reseaux/posts/<id>.json
 ```
 
-- Les captures sont prises sur la fiche du produit de la base locale (`produit` = slug) : elle doit avoir la même personnalisation que le site en ligne. Une capture déjà prise est reprise tant que ses réglages ne changent pas ; `--captures` force à les refaire.
+- Les objets sont peints par le moteur du site : ni serveur ni base, mais Internet (écritures de Google Fonts). Un carrousel prend moins de dix secondes.
 - Prérequis : ffmpeg, Piper (`uv tool install piper-tts`) et la voix `siwis` dans `~/.local/share/piper-voices`.
 - Ne pas lancer pendant un `npm run test:e2e` ou une mesure de temps (machine à 8 Go).
-- Sorties dans `docs/reseaux/sorties/<id>/` (non suivi par git) : `carrousel-N.png`, `video.mp4`, `planche-carrousel.jpg`, `planche-video.jpg`. Arrêter le serveur ensuite : `lsof -ti tcp:3001 -sTCP:LISTEN | xargs kill` (jamais `pkill -f`).
+- Sorties dans `docs/reseaux/sorties/<id>/` (non suivi par git) : `carrousel-N.png`, `video.mp4`, `planche-carrousel.jpg`, `planche-video.jpg`.
+- `--drive` copie les fichiers dans le Drive (appli Google Drive sur le Mac) : seulement une fois le rendu montré au propriétaire.
+
+### Option B — Méthode Gemini (`fabriquer-gemini.mjs`)
+
+```bash
+export PATH=~/.nvm/versions/node/v22.16.0/bin:$PATH
+node scripts/reseaux/fabriquer-gemini.mjs docs/reseaux/posts/<id>.json --decor bois-matin
+```
+
+- Rendu produit direct hors-serveur par le moteur du site (`scripts/reseaux/atelier.mjs`) (aucun `npm run dev` ni base locale requis), auto-cadré pour tasse, t-shirt et short.
+- Décors lifestyle continus de la première à la dernière image (face avant et arrière comprises) : `bois-matin`, `fetes-raphia`, ou `studio` (fond studio neutre).
+- Vidéo fluide à 30 i/s sans sous-titres par défaut (`--sous-titres` pour les afficher), voix off Gemini TTS (si `GEMINI_API_KEY` est défini) avec repli automatique sur Piper local corrigé pour « ariary » (`--voix-locale` pour forcer Piper).
+- Sorties dans `docs/reseaux/sorties/<id>-gemini/` (non suivi par git) : `carrousel-N.png`, `video.mp4`, `planche-carrousel.jpg`, `planche-video.jpg`, `apercu.html` (zones sûres Reels/TikTok).
 
 ## 5. Relire, puis montrer
 
-1. Ouvrir chaque planche avec Read et la critiquer : texte coupé ou trop près d'un bord, étiquette qui masque la tasse, contraste, prénom illisible, sous-titre qui couvre le sujet, faute de frappe. Corriger le JSON et refabriquer tant que ce n'est pas propre.
+1. Ouvrir chaque planche avec Read et la critiquer : texte coupé ou trop près d'un bord, objet qui couvre un texte, contraste, prénom illisible, sous-titre qui couvre le sujet, faute de frappe. Corriger le JSON et refabriquer tant que ce n'est pas propre.
 2. Montrer le rendu au propriétaire : une page de revue (Artifact) avec les images du carrousel, les planches et le texte de chaque ligne. Pour une vidéo, donner aussi le chemin complet de `video.mp4`.
 
 ## 6. Sheet et Drive

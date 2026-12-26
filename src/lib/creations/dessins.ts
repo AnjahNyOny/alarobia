@@ -200,7 +200,7 @@ export const DESSINS = {
     { couleur: "#FF5A36", trace: "M8.4 69.4H91.6L86.4 77.6H13.6Z" },
     { couleur: "#D92C5C", trace: "M17.4 82H82.6Q68 96 50 96 32 96 17.4 82Z" },
   ],
-  letchi: letchis([{ x: 50, y: 48, echelle: 1.86 }]),
+  letchi: letchis([{ x: 50, y: 51.5, echelle: 1.68 }]),
   /** Letchis semés en haut et en bas : le milieu reste libre pour un nom. */
   verger: letchis([
     { x: 18, y: 17, angle: -14, echelle: 0.74 }, { x: 50, y: 14, angle: 8, echelle: 0.74 }, { x: 82, y: 17, angle: -6, echelle: 0.74 },
