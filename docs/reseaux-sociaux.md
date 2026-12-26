@@ -12,7 +12,7 @@ Le propriétaire a jugé les visuels obsolètes. Tout est passé à l'identité 
 
 **Rien n'est publié ni déposé dans le Drive ou le Sheet.** Le site en ligne montre encore l'ancienne boutique : ces images promettraient ce qu'il ne fait pas. Dans l'ordre :
 
-- [ ] Propriétaire : dire ce qu'il pense des rendus, choisir la photo de profil (proposée : `profil-orange`).
+- [ ] Propriétaire : dire ce qu'il pense des rendus (page de relecture, privée : https://claude.ai/artifact/7VCzPGy2LhHDwr4t1g3SGV), choisir la photo de profil (proposée : `profil-orange`).
 - [ ] Mise en ligne de la refonte (`main`, avec son accord).
 - [ ] Claude : vérifier que chaque objet et chaque couleur montrés sont en vente, et les tarifs de livraison ; dater les posts, ajouter leurs lignes au Sheet (« Rédigé »), déposer les images.
 - [ ] Propriétaire : changer photo de profil, couvertures et stories à la une sur les comptes, et les bios (elles parlent encore d'« objets du quotidien » et de la seule tasse ; propositions dans « Fiche des comptes »).
