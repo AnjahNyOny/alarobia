@@ -8,7 +8,9 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 
 **Redesign (phase 8, sur `preview`, commencée le 09/12/2026)** : audit fait (`docs/redesign/audit.md`), brief créatif fait (`docs/redesign/brief.md`). **Ne plus fusionner `preview` dans `main` avant la fin de la phase 8.**
 
-**Prochaine action** : les six parties de la « Suite de la phase 8 » (`PLAN.md`) sont construites et fusionnées dans `preview` (administration comprise, le 25/12/2026) ; viennent ensuite 8.9 (photos) et 8.10 (recette et mise en ligne). Pour reprendre le travail : [REPRENDRE.md](REPRENDRE.md). Les maquettes validées ([docs/redesign/maquettes](docs/redesign/maquettes/LISEZMOI.md)) font référence pour toute page.
+**Prochaine action (26/12/2026, demande du propriétaire)** : faire entrer la collection « univers » dans la boutique et remplir le catalogue ; plan et décisions dans `docs/redesign/univers/SUITE.md`. La recette 8.10 reprend ensuite.
+
+**Avant cette demande** : les six parties de la « Suite de la phase 8 » (`PLAN.md`) sont construites et fusionnées dans `preview` (administration comprise, le 25/12/2026) ; viennent ensuite 8.9 (photos) et 8.10 (recette et mise en ligne). Pour reprendre le travail : [REPRENDRE.md](REPRENDRE.md). Les maquettes validées ([docs/redesign/maquettes](docs/redesign/maquettes/LISEZMOI.md)) font référence pour toute page.
 
 ## Décisions en attente
 
@@ -923,3 +925,4 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Jugement** (sous-agent, deux passages) : 7,0 puis 7,5 sur 10. Trois refus au second passage (héroïne trop proche d'un personnage existant, arbres coupés de la tasse noire, prénom barré par un anneau) corrigés ensuite, relus par l'architecte mais pas rejugés.
 - **Manque selon le juge** : personnages d'anime en pied et en action, sport, K-pop, super-héros, Paris, Séoul, Londres.
 - **À trancher par le propriétaire** : lesquels entrent dans L'établi, et quelles couleurs d'objets seront vendues. Rien n'est intégré au site ni publié. Japonais à faire relire.
+- **Validé par le propriétaire le 26/12/2026** : les 22 designs, tous à utiliser, et la méthode, pour toute recherche de style. Photos d'objets vierges à faire avec Gemini Neon par `~/.gemini/bin/agy` (essayé : une image en 37 s). Suite dans `docs/redesign/univers/SUITE.md`.
