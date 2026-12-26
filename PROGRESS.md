@@ -8,7 +8,7 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 
 **Redesign (phase 8, sur `preview`, commencée le 09/12/2026)** : audit fait (`docs/redesign/audit.md`), brief créatif fait (`docs/redesign/brief.md`). **Ne plus fusionner `preview` dans `main` avant la fin de la phase 8.**
 
-**Prochaine action** : les six parties de la « Suite de la phase 8 » (`PLAN.md`) sont construites, la partie F (administration) attend sa fusion dans `preview` ; viennent ensuite 8.9 (photos) et 8.10 (recette et mise en ligne). Les maquettes validées (https://claude.ai/artifact/SwCARMN6Ahnowz2J7HmTRM) font référence pour toute page.
+**Prochaine action** : les six parties de la « Suite de la phase 8 » (`PLAN.md`) sont construites et fusionnées dans `preview` (administration comprise, le 25/12/2026) ; viennent ensuite 8.9 (photos) et 8.10 (recette et mise en ligne). Pour reprendre le travail : [REPRENDRE.md](REPRENDRE.md). Les maquettes validées ([docs/redesign/maquettes](docs/redesign/maquettes/LISEZMOI.md)) font référence pour toute page.
 
 ## Décisions en attente
 
@@ -63,8 +63,8 @@ Le plan est dans [PLAN.md](PLAN.md). Ce fichier dit où on en est. Il est mis à
 | 28/11/2026 | Variantes de produit (tâche 7.18) : le propriétaire choisit l'option complète (table `ProductVariant` avec stock suivi par taille) et commence par le T-shirt Essentiel blanc (`S`, `M`, `L`, `XL`), avec choix de taille obligatoire sans présélection. `contactEmail` mis à jour en production par le propriétaire. |
 | 09/12/2026 | Redesign de la boutique et de la marque (phase 8) sur `preview` (la branche `redesign` créée le même jour a été rabattue sur `preview`, dont les déploiements ne coûtent rien). Positionnement : spécialiste de l'objet personnalisé, le reste du catalogue en complément. Ambition : moderne et attirant, minimaliste mais original, oser (le site actuel « fait design de 2012 »). On garde le nom Alarobia et l'idée du marché. Images générées par le propriétaire dans Google Flow (Nano Banana 3, gratuit), sur consignes de Claude. Périmètre : la boutique, pas le back-office. Diaspora : cible secondaire. Ton : « vous » principalement. Référence : concept « Velour » (Dribbble), pas de cases carrées partout. |
 | 24/12/2026 | Direction « le harona qu'on remplit » et toutes les maquettes validées, boutique et administration (le back-office entre donc dans la phase 8). Outil de personnalisation : « L'établi ». Alarobia fabrique tout elle-même : impression, broderie (textiles seulement, dès 5 000 Ar), tressage. |
-| 25/12/2026 | Budget de poids de l'accueil relevé de 371 à 463 ko (441 mesurés) par Claude, à confirmer par le propriétaire : la page validée montre sept objets dès le premier écran. Le JavaScript garde son budget (228 ko sur 238). |
-| 25/12/2026 | Option cadeau de la commande : un mot écrit à la main et un colis sans prix, demandés par le propriétaire. Proposés gratuitement (hypothèse de Claude, à confirmer). |
+| 25/12/2026 | Budget de poids de l'accueil relevé de 371 à 463 ko (441 mesurés) par Claude, à confirmer par le propriétaire : la page validée montre sept objets dès le premier écran. Le JavaScript garde son budget (228 ko sur 238). Accepté « pour l'instant » par le propriétaire le même jour. |
+| 25/12/2026 | Option cadeau de la commande : un mot écrit à la main et un colis sans prix, demandés par le propriétaire. Gratuits, confirmé par le propriétaire le même jour. |
 | 25/12/2026 | Un cadeau se paie seulement par Mobile Money (Claude) : payé au livreur, il le serait par la personne qui le reçoit. Sans numéro Mobile Money dans les réglages, l'option n'est donc proposée nulle part. |
 
 ## Avancement
@@ -171,8 +171,8 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
 - [x] 8.4 Identité : pistes parasol, pousse-pousse, tampon, étiquette abandonnées. Le propriétaire choisit le **harona**, panier tressé vu à plat, avec « ar » sur sa face (24/12/2026), et la direction « le harona qu'on remplit ». Tours précédents dans `docs/redesign/logo/`
 - [x] 8.5 Identité finale dans le code : `public/logo/`, `src/components/logo.tsx`, icônes, image de partage. Reste `scripts/marque-reseaux.mjs` (réseaux sociaux), encore à l'ancienne identité : à faire en 8.10
 - [x] 8.6 Design system en code : jetons (lilas, jaune, noir, blanc et couleurs vives), Archivo en largeurs 100, 80 et 78 %, boutons, contraste testé (`contraste.test.ts`)
-- [x] 8.7 Maquettes de toutes les pages, boutique et administration, validées par le propriétaire le 24/12/2026 : https://claude.ai/artifact/SwCARMN6Ahnowz2J7HmTRM
-- [ ] 8.8 Construction page par page
+- [x] 8.7 Maquettes de toutes les pages, boutique et administration, validées par le propriétaire le 24/12/2026 : captures dans `docs/redesign/maquettes/`, version cliquable (compte du propriétaire) https://claude.ai/artifact/SwCARMN6Ahnowz2J7HmTRM
+- [x] 8.8 Construction page par page
   - [x] 8.8a En-tête, menu du téléphone, pied de page
   - [x] 8.8b Accueil
   - [x] 8.8c (partie B) Catalogue, fiche sans personnalisation, Offrir, Ce mercredi
@@ -181,7 +181,6 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
   - [x] 8.8e (partie E) Panier, commande, confirmation, suivi, option cadeau
   - [x] 8.8f (partie F) Administration
   - [x] Suite, partie A : schéma commun et fiche produit de l'administration
-  - [ ] Suite : voir « Suite de la phase 8 » dans `PLAN.md`
 - [ ] 8.9 Photos produit Nano Banana 3
 - [ ] 8.10 Recette et mise en ligne
 
@@ -886,3 +885,9 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Vérifié** : lint et types propres, 1 395 tests unitaires, compilation de production, 240 parcours navigateur sur 240. Ensuite, un défaut trouvé sur captures et corrigé : sur téléphone, un changement de page laissait le haut du titre sous l'en-tête (`scroll-padding-top` dans `admin.css`, test ajouté) ; 102 parcours relancés (téléphone, administration, clavier, poids), dont deux tests corrigés puis repassés. Captures relues à 390 et 1440 px, débordement contrôlé à 320 px. Pas vérifié : vrai téléphone, Safari, envoi réel d'e-mails, téléchargement de plusieurs fichiers à la fois hors de Chromium.
 - **Reste possible** : l'e-mail de la lettre a encore l'ancien habillage (« Voir l'e-mail exact » le montre).
 - **Malgache à relire** : tout ce qui est nouveau dans l'espace `admin` (surtout `dashboard`, `order`, `make`, `etats`, `notify`, `settings`, `shipping`, `newsletter`), `home.steps.s2textMobile`, `product.payMobileOnly`, `help.payMobile`, `about.payMobile`, `order.cancelledPaidCash`, `mail.status.CANCELLED.refundCash`.
+
+### 26/12/2026 : maquettes, logo et décisions dans le dépôt
+
+- **À la demande du propriétaire**, pour continuer en local sans les fichiers ni la mémoire du projet en ligne : `REPRENDRE.md` (fait, à faire, comment repartir), `docs/redesign/decisions.md`, 90 captures et sources dans `docs/redesign/maquettes/`, logo complet dans `docs/redesign/logo/harona/`.
+- **Changé dans les captures** : photo de plante à la place du chat et du chien, dont les auteurs sont inconnus (le dépôt est public).
+- **Corrigé en passant** : ce fichier disait l'administration en attente de fusion ; `README.md` et `CLAUDE.md` disaient qu'aucun e-mail ne partait. Aucun code changé.

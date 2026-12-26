@@ -4,7 +4,7 @@ Plateforme e-commerce pour Madagascar, spécialiste de l'objet personnalisé (d�
 
 « Alarobia » signifie mercredi en malgache. Le projet a d'abord été construit sous le nom provisoire « Sève » (boutique généraliste en français, en euros) ; il est en cours de refonte.
 
-**Avant de coder, lire [PLAN.md](PLAN.md) et [PROGRESS.md](PROGRESS.md).** Le plan dit quoi faire et dans quel ordre ; le suivi dit où on en est. Ce fichier décrit les règles qui valent pour tout le projet.
+**Avant de coder, lire [PLAN.md](PLAN.md) et [PROGRESS.md](PROGRESS.md).** Le plan dit quoi faire et dans quel ordre ; le suivi dit où on en est. Ce fichier décrit les règles qui valent pour tout le projet. Pour reprendre après une pause ou sur une autre machine, commencer par [REPRENDRE.md](REPRENDRE.md) ; les choix du propriétaire sur la refonte sont dans [docs/redesign/decisions.md](docs/redesign/decisions.md).
 
 ## Façon de travailler
 
@@ -122,7 +122,7 @@ scripts/                 mesures (poids, 3G, hydratation), icône, police
 
 ## Règles de design
 
-Identité voulue : l'étal du marché malgache qui grave, brode ou imprime un nom, en ligne. Moderne, minimaliste mais original, qui ose ; pas une boutique « lifestyle » internationale. Direction choisie le 24/12/2026 : « le harona qu'on remplit », panier tressé dessiné à plat, aplats lilas, jaune, noir et couleurs vives, objets détourés sans carte. Les maquettes validées (https://claude.ai/artifact/SwCARMN6Ahnowz2J7HmTRM) font référence pour chaque page ; le brief est dans `docs/redesign/brief.md`.
+Identité voulue : l'étal du marché malgache qui grave, brode ou imprime un nom, en ligne. Moderne, minimaliste mais original, qui ose ; pas une boutique « lifestyle » internationale. Direction choisie le 24/12/2026 : « le harona qu'on remplit », panier tressé dessiné à plat, aplats lilas, jaune, noir et couleurs vives, objets détourés sans carte. Les maquettes validées (captures dans `docs/redesign/maquettes/`, une par écran, ordinateur et téléphone) font référence pour chaque page ; le brief est dans `docs/redesign/brief.md`.
 
 À ne pas refaire, ce sont les signes d'un design générique relevés par le skill `frontend-design` et présents dans la première version :
 
@@ -177,4 +177,4 @@ Une seule audace par page, le reste sobre. Plancher de qualité non négociable 
 
 ## Limites actuelles (voir phase 7)
 
-Paiement Mobile Money confirmé à la main par le vendeur (pas d'API opérateur), aucun e-mail envoyé, limites de débit en mémoire et adresse du client forgeable sans proxy de confiance, mentions légales à compléter, malgache à faire relire.
+Paiement Mobile Money confirmé à la main par le vendeur (pas d'API opérateur), aucun SMS envoyé par le site, limites de débit en mémoire et adresse du client forgeable sans proxy de confiance, mentions légales à compléter, malgache à faire relire.
