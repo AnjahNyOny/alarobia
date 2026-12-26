@@ -124,6 +124,8 @@ test("back-office et accessibilité : doublon refusé, taille épuisée désacti
   await page.getByLabel("Stock pour M").fill("3");
   await page.getByRole("button", { name: "Enregistrer" }).last().click();
   await page.waitForURL(/\/admin\/products(\?|$)/);
+  // La liste d'abord : Safari refuse d'ouvrir une adresse pendant qu'une autre s'affiche encore.
+  await expect(page.getByRole("row").first()).toBeVisible();
   await page.goto("/fr/admin/products?q=T-shirt Atelier noir");
   const row = page.getByRole("row", { name: /T-shirt Atelier noir/ });
   await expect(row).toContainText("S 0, M 3");

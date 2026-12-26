@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-import { CART_ADD_TIMEOUT } from "./helpers";
+import { CART_ADD_TIMEOUT, estSafari } from "./helpers";
 
 // Gestes communs sur L'établi, l'écran où le client compose son objet (src/components/etabli/), en français.
 
@@ -78,8 +78,11 @@ export async function ajouterCreation(page: Page, slug: string, { prenom = "Fara
  * Donne au test sa propre adresse : les envois d'images (60) et les ajouts au panier (30) sont comptés par adresse, en
  * dix minutes, et toute la suite partage la même. Seulement sur les requêtes comptées : posé partout, l'en-tête part
  * aussi vers fonts.gstatic.com, qui refuse alors les polices de L'établi (contrôle préalable CORS).
+ * Rien à faire dans WebKit : le relais (e2e/relais-https.mjs) s'en charge, et y intercepter une requête, même sans la
+ * modifier, vide par moments le corps des envois de fichiers (défaut de Playwright, mesuré le 26/12/2026).
  */
 export async function adressePropre(page: Page) {
+  if (estSafari(page)) return;
   const adresse = `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 250) + 1).join(".")}`;
   await page.route(/^http:\/\/localhost:\d+\/(api\/customizer\/upload|\w\w\/products\/)/, (route) => route.continue({ headers: { ...route.request().headers(), "x-forwarded-for": adresse } }));
 }

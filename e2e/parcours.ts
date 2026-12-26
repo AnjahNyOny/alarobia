@@ -22,7 +22,7 @@ import mgMessages from "../messages/mg.json";
 import { createDb } from "../src/lib/db";
 import { E2E_DATABASE_URL } from "./database";
 import { attendrePeint, etabli, panneau, prix } from "./etabli";
-import { ADMIN, CLIENT, CART_ADD_TIMEOUT, orderState, paymentCard } from "./helpers";
+import { ADMIN, CLIENT, CART_ADD_TIMEOUT, orderState, paymentCard, requeteCoupee } from "./helpers";
 
 /** Base du serveur de test, pour ce que l'écran ne montre pas (la langue enregistrée avec une commande). */
 const db = createDb(E2E_DATABASE_URL);
@@ -113,7 +113,7 @@ function computeLeftovers(locale: Locale): { whole: string[]; parts: string[] } 
 /** Relève, au fil du parcours, les erreurs JavaScript, les erreurs de console et les réponses 5xx d'une page. */
 function errorLog(page: Page) {
   const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(`pageerror ${page.url()} : ${String(e).slice(0, 300)}`));
+  page.on("pageerror", (e) => !requeteCoupee(page, String(e)) && errors.push(`pageerror ${page.url()} : ${String(e).slice(0, 300)}`));
   page.on("console", (m) => m.type() === "error" && errors.push(`console ${page.url()} : ${m.text().slice(0, 300)}`));
   page.on("response", (r) => r.status() >= 500 && errors.push(`HTTP ${r.status()} ${r.url()}`));
   return () => errors.splice(0);

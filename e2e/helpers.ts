@@ -5,10 +5,18 @@ import { expect, type Locator, type Page, type Request } from "@playwright/test"
 import type { OutboxMessage } from "../src/lib/mail/transport";
 import { E2E_MAIL_OUTBOX } from "./database";
 
+export const estSafari = (page: Page) => page.context().browser()?.browserType().name() === "webkit";
+
+/**
+ * WebKit signale comme une erreur toute requête coupée par un changement de page : les préchargements de Next (`_rsc`) et
+ * « Load failed ». Chrome n'en dit rien. Un envoi vraiment perdu se voit autrement : le test attend son résultat.
+ */
+export const requeteCoupee = (page: Page, message: string) => estSafari(page) && (/_rsc=.* due to access control checks/.test(message) || /^(TypeError: )?Load failed$/.test(message));
+
 /** Échoue le test si la page émet une erreur JavaScript, une erreur console ou une réponse 5xx. */
 export function watchErrors(page: Page) {
   const errors: string[] = [];
-  page.on("pageerror", (e) => errors.push(`pageerror ${page.url()} : ${String(e).slice(0, 300)}`));
+  page.on("pageerror", (e) => !requeteCoupee(page, String(e)) && errors.push(`pageerror ${page.url()} : ${String(e).slice(0, 300)}`));
   page.on("console", (m) => m.type() === "error" && errors.push(`console ${page.url()} : ${m.text().slice(0, 300)}`));
   page.on("response", (r) => r.status() >= 500 && errors.push(`HTTP ${r.status()} ${r.url()}`));
   return () => expect(errors, "aucune erreur navigateur ou serveur").toEqual([]);
@@ -178,6 +186,8 @@ export async function expectAccessible(page: Page, where: string, { rules, exclu
   await settle(page);
   const builder = new AxeBuilder({ page });
   for (const selector of exclude) builder.exclude(selector);
+  // Base UI donne `role="button"` à ses gardes de focus dans Safari seulement, pour VoiceOver : voulu, sans nom.
+  if (estSafari(page)) builder.exclude("[data-base-ui-focus-guard]");
   if (rules) builder.withRules(rules);
   else builder.withTags(WCAG);
   const { violations } = await builder.analyze();

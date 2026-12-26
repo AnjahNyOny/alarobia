@@ -63,6 +63,7 @@ npx tsc --noEmit
 npm test                 # tests unitaires (Vitest)
 npm run test:e2e         # tests navigateur (Playwright) : compile en production sur le port 3100, base alarobia_test
 node scripts/e2e-parties.mjs   # la même suite en 3 parties parallèles : une compilation, ports 3100 à 3102, bases alarobia_test, _2 et _3
+E2E_PARTIE=2 npx playwright test -c playwright.safari.config.ts   # parcours du client dans WebKit (Safari), sur la dernière compilation de test ; `npx playwright install webkit` une fois
 PROD_URL=https://… PROD_ADMIN_EMAIL=… PROD_ADMIN_PASSWORD=… npm run test:prod   # contrôle du site en ligne (e2e/production.spec.ts), aucun serveur lancé
 npm run db:reset         # recrée la base et recharge les données de démonstration (efface tout)
 npm run db:seed
@@ -162,11 +163,13 @@ Une seule audace par page, le reste sobre. Plancher de qualité non négociable 
 - **CSS écrite dans le HTML** (`experimental.inlineCss`, `next.config.ts`) : seule la feuille de la route l'est. Une règle importée seulement par un composant chargé par `next/dynamic` (une police `next/font` par exemple) revient en `<link rel="stylesheet">` et retarde l'affichage de 2 s en 3G : l'importer aussi depuis la page. `e2e/performance.spec.ts` le contrôle, avec les budgets de poids.
 - **L'établi se charge à part** : `fiche.tsx` passe par `a-part.tsx` (`next/dynamic` dans un composant client). L'importer directement depuis la page alourdirait toutes les fiches simples : `next/dynamic` posé dans un composant serveur ne sépare rien. Le moteur des créations, lui, s'importe par `import()`.
 - **Prix d'une broderie** : le navigateur et le serveur mesurent le fil avec le même calcul (`src/lib/etabli/fil.ts`), sans canevas ni police, à partir de tables de contours (`glyphes/`, fabriquées par `scripts/glyphes.mjs`). Tout changement de `dessinerCalque` ou `boiteTexte` (`creations/moteur.ts`), ou d'une police, se reporte là, sinon le prix ne suit plus le dessin. Côté client, attendre `chargerGlyphes` ; côté serveur, passer par `prix-serveur.ts`.
+- **Polices de L'établi dans Safari** : la feuille de Google est annoncée chargée avant que ses polices soient connues, `document.fonts.load` rend alors une liste vide. Passer par `facesPretes` (`src/lib/creations/polices.ts`), qui redemande.
 - **Créations (`Customization.format`)** : 2 pour L'établi (`src/lib/creations/format.ts`), 1 pour l'ancien outil, qu'on n'écrit plus mais que paniers et commandes relisent. Un nouveau champ qui cite un fichier envoyé doit être connu de `src/lib/cleanup.ts`, sinon le nettoyage efface la photo d'un client.
 - **L'établi et les tests** : la photo du serveur est là avant le moteur ; un test attend `attendrePeint` (`e2e/etabli.ts`) avant d'agir.
 - **Tests navigateur** :
   - le projet `mobile` (Pixel 7) ne prend que les fichiers dont le nom contient `mobile`, le projet `ordinateur` les ignore ;
   - toute la suite partage une adresse (`::1`) pour les limites de débit : marge la plus faible, 30 échecs de connexion par 15 min. Un test qui en provoque beaucoup envoie son propre `x-forwarded-for` ;
+  - WebKit : pas de `page.route` (même sans rien modifier, il vide par moments le corps des envois de fichiers) ; `adressePropre` ne fait rien dans Safari, le relais `e2e/relais-https.mjs` donne les adresses. HTTPS obligatoire : Safari refuse les cookies `Secure` sur http://localhost ;
   - sur Mac, la touche « Fin » fait défiler la page au lieu d'aller au bout d'un champ : dans un test, `ArrowRight` après une arrivée par Tab ;
   - `admin.spec.ts` supprime des zones de livraison sans les recréer : ne pas supposer les zones du seed ;
   - une compilation dans un `NEXT_DIST_DIR` que git n'ignore pas modifie `tsconfig.json` et fait lire ses fichiers à Tailwind : compiler dans `.next-e2e` ou un dossier ignoré, et rendre `tsconfig.json` après usage ;
