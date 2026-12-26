@@ -915,3 +915,11 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **À trancher par le propriétaire** : la plupart des produits ne sont vendus qu'en blanc alors que le site montre des gourdes, sacs, coques, coussins et casquettes de couleur. Fournir ces couleurs, ou tout montrer en blanc ?
 - **Malgache à relire** : noms des nouvelles idées, polices, dessins et du blason (`messages/mg.json`).
 - **Constaté, pas traité** : liseré gris de 3 à 4 px au bord des photos `public/objets/*.webp` ; photos de 500 à 700 px, courtes pour un visuel plein cadre.
+
+### 26/12/2026 : collection « univers », 22 images de produits
+
+- **Demande du propriétaire** : trop de sujets malgaches ; il veut des designs populaires (anime, manga, films, séries, jeux, romans, franchises, marques, sociétés, villes, pays). Images seulement, pas de vidéo, jugées par un agent.
+- **Fait** : 22 designs dans `docs/redesign/univers/` (`planche.jpg` pour tout voir), dessinés par le code dans `scripts/univers/`. Designs originaux dans les codes de chaque genre : aucune licence tierce, contrefaçon sinon.
+- **Jugement** (sous-agent, deux passages) : 7,0 puis 7,5 sur 10. Trois refus au second passage (héroïne trop proche d'un personnage existant, arbres coupés de la tasse noire, prénom barré par un anneau) corrigés ensuite, relus par l'architecte mais pas rejugés.
+- **Manque selon le juge** : personnages d'anime en pied et en action, sport, K-pop, super-héros, Paris, Séoul, Londres.
+- **À trancher par le propriétaire** : lesquels entrent dans L'établi, et quelles couleurs d'objets seront vendues. Rien n'est intégré au site ni publié. Japonais à faire relire.
