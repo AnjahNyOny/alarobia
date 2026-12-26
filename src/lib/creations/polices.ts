@@ -70,6 +70,21 @@ function feuille(cle: ClePolice): Promise<void> {
   return chargement;
 }
 
+/**
+ * Faces d'une police dont la feuille vient d'arriver. Safari annonce la feuille chargée un peu avant d'en connaître les
+ * polices : `document.fonts.load` rend alors une liste vide (78 fois sur 96 dans WebKit, prêtes 250 ms plus tard, mesuré
+ * le 26/12/2026). On redemande donc, trois secondes au plus, avant de conclure que la police manque.
+ */
+export async function facesPretes(charger: () => Promise<FontFace[]>): Promise<FontFace[]> {
+  const fin = Date.now() + 3000;
+  let faces = await charger();
+  while (faces.length === 0 && Date.now() < fin) {
+    await new Promise((r) => setTimeout(r, 40));
+    faces = await charger();
+  }
+  return faces;
+}
+
 /** Charge les polices demandées, avec les caractères de `texte`. Rejette si l'une d'elles manque. */
 export async function chargerPolices(cles: readonly ClePolice[], texte: string): Promise<void> {
   await Promise.all(
@@ -80,7 +95,7 @@ export async function chargerPolices(cles: readonly ClePolice[], texte: string):
       // Seulement la vraie police : une police de remplacement locale absente de l'appareil ferait tout échouer.
       const seule = duSite ? duSite.split(",")[0] : `"${famille}"`;
       // « A » en plus : Google découpe ses polices par alphabet, un prénom hors de tous ne chargerait rien.
-      const faces = await document.fonts.load(`${graisse} ${largeur} 40px ${seule}`, `${texte}A`);
+      const faces = await facesPretes(() => document.fonts.load(`${graisse} ${largeur} 40px ${seule}`, `${texte}A`));
       if (!faces.length) throw new Error(`Police « ${POLICES[cle].nom} » introuvable`);
     }),
   );
