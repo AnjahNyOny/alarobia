@@ -1,6 +1,10 @@
 # Suite : la collection « univers » entre dans la boutique
 
-Point de reprise écrit le 26/12/2026. Rien de ce qui suit n'est commencé, sauf l'essai de Neon.
+Point de reprise écrit le 26/12/2026.
+
+**Où on en est (26/12/2026, soir)** : étape 1 faite (`PRODUITS.md`, avec l'architecture de l'étape 4). Étape 2 commencée : T-shirt devant et dos, tote et polo photographiés. Étape 3 : dix images sur 22 refaites sur ces photos, les douze autres montrent encore les anciennes. Étape 4 confiée à un sous-agent.
+
+**Quota de Neon** : une dizaine d'images, puis refus pendant environ cinq heures. `node scripts/univers/vierges.mjs` ne refait que ce qui manque et s'arrête seul au quota : le relancer jusqu'à ce qu'il annonce « 0 à faire ». Ensuite `node scripts/univers/detourer.mjs`, regarder les photos, puis changer `photo` et `zone` dans `scripts/univers/collection.js` et lancer `node scripts/univers/fabriquer.mjs [filtre]`.
 
 ## Décidé par le propriétaire (26/12/2026)
 
@@ -18,7 +22,7 @@ mkdir -p <dossier vide> && cd <dossier vide>
 ~/.gemini/bin/agy --model gemini-4-neon-medium --mode accept-edits --print-timeout 150s -p "Generate exactly one image with your image generation tool and save it in the current directory as tshirt-oversize-noir.png. Do not write code, do not draw it with a script. Image: e-commerce product photo of a blank black oversized heavyweight cotton t-shirt, back view, ghost mannequin laid perfectly flat and symmetrical, facing the camera straight on, whole garment visible with margin, soft even studio light that keeps the folds visible, plain pure white background, no logo, no text, no label, no person, no hanger. Square, highest resolution available. When done, reply only with the file path and its pixel size."
 ```
 
-Résultat : `vierges/tshirt-oversize-noir.png`, propre, plus net que les photos de `public/objets` (500 à 700 px). Neon fait l'objet **vierge** ; le dessin et le prénom restent posés par notre code, pour que l'orthographe et le motif soient exacts. Deux ou trois lancements à la fois au plus. Ne mettre aucune donnée personnelle dans une consigne. Regarder chaque image avant de l'employer.
+Résultat : `vierges/tshirt-oversize-noir.png`, propre, plus net que les photos de `public/objets` (500 à 700 px). Neon fait l'objet **vierge** ; le dessin et le prénom restent posés par notre code, pour que l'orthographe et le motif soient exacts. Le fond gris ou blanc se détoure mal (ombres de la même couleur) : `vierges.mjs` demande un fond vert. Deux ou trois lancements à la fois au plus. Ne mettre aucune donnée personnelle dans une consigne. Regarder chaque image avant de l'employer.
 
 ## À faire, dans l'ordre
 

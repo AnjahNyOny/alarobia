@@ -926,3 +926,10 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Manque selon le juge** : personnages d'anime en pied et en action, sport, K-pop, super-héros, Paris, Séoul, Londres.
 - **À trancher par le propriétaire** : lesquels entrent dans L'établi, et quelles couleurs d'objets seront vendues. Rien n'est intégré au site ni publié. Japonais à faire relire.
 - **Validé par le propriétaire le 26/12/2026** : les 22 designs, tous à utiliser, et la méthode, pour toute recherche de style. Photos d'objets vierges à faire avec Gemini Neon par `~/.gemini/bin/agy` (essayé : une image en 37 s). Suite dans `docs/redesign/univers/SUITE.md`.
+
+### 26/12/2026 : collection « univers », photos d'objets et premières images refaites
+
+- **Liste des produits et architecture** dans `docs/redesign/univers/PRODUITS.md` : 14 objets pour les 22 designs, dix objets nouveaux pour remplir le catalogue. Dans L'établi, le dessin sera une image fabriquée à l'avance et le prénom un texte vivant posé dans sa boîte.
+- **Photos vierges** (Gemini Neon, `scripts/univers/vierges.mjs`, puis `detourer.mjs`) : T-shirt coupe ample devant et dos, tote, polo. Le dos est tiré de la photo du devant (silhouettes superposées à 99,3 %) ; les couleurs, noir compris, se teintent. Pas de liseré gris au bord.
+- **Images refaites sur ces photos** : dix sur 22, regardées une par une par l'architecte, pas encore jugées.
+- **Bloqué par le quota** de Neon (une dizaine d'images, recharge en cinq heures) : les autres objets, donc les douze autres images. `planche.jpg` montre encore l'ancienne série.

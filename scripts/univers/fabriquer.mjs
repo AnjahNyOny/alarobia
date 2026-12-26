@@ -1,5 +1,6 @@
 // Fabrique les images de la collection « univers » : dessin (designs*.js) → PNG transparent → photo d'objet.
 //   node scripts/univers/fabriquer.mjs [filtre…]      demande Node 22.13 ou plus et un accès à Google Fonts
+// Les photos d'objets viennent de detourer.mjs, à lancer avant.
 //   SORTIE=/chemin node …                             autre dossier que docs/redesign/univers
 import { createServer } from "node:http";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
@@ -17,7 +18,7 @@ const serveur = createServer(async (q, r) => {
   try {
     if (chemin === "/") return r.writeHead(200, { "Content-Type": "text/html; charset=utf-8" }).end('<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><body style="margin:0">');
     if (dessins.has(chemin)) return r.writeHead(200, { "Content-Type": "image/png" }).end(dessins.get(chemin));
-    const fichier = chemin.startsWith("/objets/") ? join(RACINE, "public", chemin) : join(ICI, chemin);
+    const fichier = chemin.startsWith("/objets/") ? join(RACINE, "public", chemin) : chemin.startsWith("/detourees/") ? join(RACINE, "docs/redesign/univers", chemin) : join(ICI, chemin);
     return r.writeHead(200, { "Content-Type": TYPES[chemin.split(".").pop()] }).end(await readFile(fichier));
   } catch { r.writeHead(404).end(); }
 });
