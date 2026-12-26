@@ -34,3 +34,7 @@ Ce sont des tics de mode qui contredisent les règles de design de `CLAUDE.md` o
 - les étiquettes décoratives `//FASHION`, `[Other]`, `©velour - jacket momento` ;
 - la flèche dans chaque bouton et chaque lien ;
 - le gris clair et l'orange tels quels : ce sont ceux de Velour, pas les nôtres.
+
+## Pinterest (26/12/2026)
+
+Créations personnalisées, mise en scène des produits et posts : [pinterest-2026-12.md](pinterest-2026-12.md).

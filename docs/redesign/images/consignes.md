@@ -1,107 +1,99 @@
-# Consignes d'images pour Nano Banana 3 (Google Flow)
+# Consignes de photos pour Nano Banana 3 (Google Flow)
 
-Tâche 8.3 de `PLAN.md`. Claude écrit les consignes, le propriétaire génère les images dans Google Flow, puis les dépose dans `docs/redesign/images/recues/` sous le numéro de la consigne (`A1.png`, `A1-b.png` pour une deuxième version…). Claude relit chaque image et corrige la consigne si besoin. Les corrections sont notées en bas de ce fichier.
+Tâches 8.3 et 8.9 de `PLAN.md`, réécrites le 26/12/2026 pour l'identité retenue, « le harona qu'on remplit ». Les consignes des pistes abandonnées (pousse-pousse, parasol, tampon) sont dans l'historique git.
 
-Les consignes sont en anglais : c'est la langue que le modèle suit le mieux.
+Claude écrit les consignes, le propriétaire génère dans Google Flow et dépose les images dans `docs/redesign/images/recues/` sous leur numéro (`H1.png`, `H1-b.png`…). Claude relit et corrige la consigne si besoin. Les consignes sont en anglais, la langue que le modèle suit le mieux.
 
-Chaque piste a quatre images : le geste en situation, l'objet seul, une matière d'ambiance, et un portrait studio à détourer, autour duquel le titre de l'accueil sera composé (grammaire tirée de la référence Velour, voir `../references/LISEZMOI.md`).
+## À quoi servent ces photos
+
+Le site montre déjà chaque objet détouré, dessiné par son propre moteur : ces images-là restent, elles sont exactes. Il manque **la vie autour** : la taille réelle, la matière, quelqu'un qui s'en sert. Règles tirées des références ([pinterest-2026-12.md](../references/pinterest-2026-12.md)) : des mains, un vrai lieu, la lumière du jour, l'objet près de l'objectif, un seul sujet.
+
+**Une photo générée n'est pas une photo du produit vendu.** Elle sert d'ambiance (accueil, réseaux). Sur une fiche produit, rien ne vaut une vraie photo de l'objet fabriqué : dès les premières tasses et les premiers T-shirts sortis de l'atelier, les photographier au téléphone selon les mêmes consignes, et remplacer.
 
 ## Mode d'emploi dans Flow
 
-1. Copier le bloc **Base commune**, puis coller à la suite le bloc de l'image voulue.
-2. Choisir le format indiqué (portrait 3:4, carré 1:1 ou paysage 16:9).
-3. Générer 2 à 4 variantes et garder **les deux meilleures** : il vaut mieux avoir à choisir.
-4. Si un nom écrit sur l'objet est mal orthographié, regénérer : on n'en garde aucune avec une faute.
+1. **Joindre l'image de référence** indiquée, prise dans `public/creations/` : c'est elle qui fixe le dessin et le nom. Sans elle, le modèle invente les lettres.
+2. Coller la **base commune**, puis la consigne de l'image.
+3. Choisir le format indiqué, générer 2 à 4 variantes, garder les deux meilleures.
+4. Écarter toute image où le nom est mal orthographié, où le dessin a changé, ou dont les mains sont fausses. Ne pas la retoucher : regénérer.
 
-## Base commune (à coller avant chaque consigne)
+## Base commune
 
 ```
-Photorealistic photograph, shot on a full-frame camera with a 50mm lens, natural light, true-to-life colors, crisp detail. Set in Madagascar today. People are Malagasy, with natural skin texture and realistic hands with five fingers. Any text written on objects must be spelled exactly as given, in the exact letters, and nothing else may be written anywhere in the image: no logos, no brand names, no watermarks, no extra captions. Avoid: baobabs, lemurs, tourist postcard scenery, flags, stock-photo smiles looking at the camera, plastic-looking skin, oversaturated HDR look.
-```
-
----
-
-## Piste A — Pousse-pousse (couleur peinte)
-
-Couleurs à respecter : rose `#FF7AA8`, jaune `#FFD23F`, bleu `#7CC6FE`, vert bouteille `#0E3B2E`.
-
-**A1 — Accueil, objet personnalisé en situation** (portrait 3:4)
-```
-A young Malagasy woman in Antsirabe holds a white ceramic mug at chest height, the name "Miora" printed on it in bold rounded bottle-green letters. Behind her, slightly out of focus, the back of a hand-painted pousse-pousse rickshaw in flat bright pink, sunflower yellow and sky blue. Bright late-morning sun, crisp shadows. The mug is the sharpest thing in the frame and occupies the lower centre. Her face is partly cropped by the top of the frame, she looks at the mug, not at the camera.
+Photorealistic photograph, full-frame camera, natural daylight, true-to-life colours, crisp detail. Set in Madagascar today. People are Malagasy, with natural skin texture, relaxed real expressions and realistic hands with five fingers. Any text on an object must be spelled exactly as given and nothing else may be written anywhere in the image: no logos, no brand names, no watermarks, no captions. The printed design follows the folds and the curve of the object, with the fabric or glaze texture showing through the ink. Avoid: baobabs, lemurs, tourist postcard scenery, flags, stock-photo smiles, studio props, dried flowers, beige linen styling, heavy background blur, HDR look.
 ```
 
-**A2 — Objet seul, pour détourage** (carré 1:1)
+## H1 — Les mains autour de la tasse (portrait 4:5)
+
+Référence à joindre : `tasse-tiako.webp`
+
 ```
-Studio product photograph of a plain white cotton t-shirt, laid perfectly flat and seen from directly above, with the name "HERY" printed large across the chest in chunky bottle-green letters. Background: a single flat seamless colour, bright pink #FF7AA8, no texture, no props. Soft even light, very subtle contact shadow. The t-shirt fills 80 % of the frame, centred.
+Close view of two hands wrapped around the exact mug from the reference image, held just above a worn wooden table at breakfast. The design faces the camera and is fully readable. On the table: a half-eaten mofo gasy on a small enamel plate, nothing else. Low morning sun from a window on the left, a soft shadow of the hands on the table. Framed from the chest down, no face. The mug fills a third of the frame.
 ```
 
-**A3 — Ambiance, matière de marque** (paysage 16:9)
+## H2 — Le T-shirt porté, de face (portrait 4:5)
+
+Référence à joindre : `tshirt-taxi-miora.webp`
+
 ```
-Close-up of the hand-painted back panel of a pousse-pousse rickshaw in Antsirabe: flat bright pink, yellow and sky-blue paint with visible brush strokes and slight wear, a painted decorative border, and no readable text at all. Shallow depth of field, warm sunlight raking across the paint so the texture shows. Abstract enough to be used as a background.
+A young Malagasy woman laughing mid-step on a paved street in Antananarivo, wearing the exact t-shirt from the reference image, slightly loose fit. Framed from mid-thigh to just above the head. The design is flat to the camera and fully readable. Behind her, a plain painted wall in warm orange, sunlit, with a hard diagonal shadow. She looks at someone outside the frame, not at the camera.
 ```
 
-**A4 — Portrait studio à détourer, pour le titre de l'accueil** (portrait 3:4)
+## H3 — Le T-shirt vu de dos, en équipe (paysage 16:9)
+
+Référence à joindre : `tshirt-equipe-hery.webp`, `tshirt-equipe-soa.webp`, `tshirt-equipe-rivo.webp`
+
 ```
-Studio portrait of a young Malagasy man, from mid-thigh up, standing relaxed and turned slightly to the side, wearing a plain white cotton t-shirt with the name "HERY" printed large across the chest in chunky bottle-green letters. He looks off-frame, not at the camera, with a calm confident expression. Plain seamless background in flat light grey #E9E9E6, no texture, no props, no shadow on the background, so the figure can be cut out cleanly. Soft frontal light with a gentle edge light, sharp fabric detail.
+Three friends seen from behind, arms over each other's shoulders, standing at the edge of a dirt football pitch at the end of the afternoon. Each wears one of the exact t-shirts from the reference images, the design printed on the back: from left to right "Hery 10", "Soa 10", "Rivo 10". The three backs fill the width of the frame, all three names sharp and readable. Warm low sun from the right.
 ```
 
----
+## H4 — Le harona qu'on remplit (portrait 4:5)
 
-## Piste B — Parasol (lumière blanche, cercles)
+Référence à joindre : harona réel : photo du propriétaire, `si possible ; tote-letchi-soa.webp`, `coussin-tresse-neny.webp`
 
-Couleurs à respecter : blanc, noir, ombre `#EEF0EC`, une seule touche piment `#FF4B12`.
-
-**B1 — Accueil, le marché vu d'en haut** (paysage 16:9, et une version portrait 3:4)
 ```
-Drone photograph looking straight down at the Analakely market in Antananarivo: a dense pattern of round white parasols seen from above, small gaps between them showing stalls and people. Exactly one parasol, slightly off-centre, is bright chili orange #FF4B12; all others are white. Bright overcast midday light, almost no shadows, very clean and graphic, like a pattern of circles.
+A real woven Malagasy harona basket in lilac and yellow plaited straw with black handles, standing on a concrete doorstep. The exact cushion and tote bag from the reference images stick out of the top, their designs readable. A hand reaches in from the right edge to add a wrapped gift. Bright open shade, flat lilac painted wall behind. Seen slightly from above.
 ```
 
-**B2 — Objet seul sur disque** (carré 1:1)
+## H5 — La broderie de tout près (carré 1:1)
+
+Référence à joindre : `casquette-royal-miora-ffc933.webp`
+
 ```
-Studio product photograph of a natural cotton tote bag standing upright on a low round white plinth, the name "Fanja" printed on the bag in a single line of clean black wide sans-serif letters. Pure white background, the plinth is a perfect circle seen at a slight high angle. One small chili-orange detail: the bag's stitched label. Soft diffused light from above as if under a white parasol, gentle round shadow under the plinth.
+Macro photograph of the embroidered name on the exact cap from the reference image: thick satin stitches in navy thread, raised above the yellow cotton twill, individual threads catching the light, a few tiny irregularities that show it was really stitched. Raking daylight from the left. The name "Miora" is complete and readable, the edges of the cap run out of the frame.
 ```
 
-**B3 — Le geste de l'étal** (portrait 3:4)
+## H6 — Le sac au marché (portrait 4:5)
+
+Référence à joindre : `tote-letchi-miora.webp`
+
 ```
-Under a white market parasol in Antananarivo, the hands of a Malagasy craftsman press a heat-transfer print onto a white mug resting on a small wooden table. The name "Tiana" is visible on the mug in black letters. The light is soft and white, filtered through the parasol fabric. Only the hands, the mug and the edge of the table are sharp; the busy market behind is a bright, pale blur. No faces.
+The exact tote bag from the reference image hanging from the shoulder of a Malagasy woman in a plain indigo dress, walking between the stalls of a market. Framed from shoulder to knee, no face. Real lychees with leaves show at the top of the bag. The design is fully readable. Midday light under white parasols, soft and even; the stalls behind are recognisable but softer than the bag.
 ```
 
-**B4 — Portrait studio à détourer, pour le titre de l'accueil** (portrait 3:4)
+## H7 — Le cadeau qu'on ouvre (paysage 16:9)
+
+Référence à joindre : `coussin-mariage.webp`
+
 ```
-Studio portrait of a young Malagasy woman, from the waist up, holding a natural cotton tote bag against her chest with both hands, the name "Fanja" printed on the bag in clean black wide sans-serif letters. She looks slightly down at the bag with a small smile, not at the camera. Plain seamless pure white background, no props, no shadow on the background, so the figure can be cut out cleanly. Soft bright overhead light as if under a white parasol.
+A couple in their late twenties on a simple sofa at home, just after opening a parcel: she holds up the exact cushion from the reference image towards the camera, he laughs and looks at her. Kraft paper on their knees. The design on the cushion is square to the camera and fully readable. Afternoon daylight from a window, an ordinary lived-in room with a green painted wall.
 ```
 
----
+## H8 — Le bébé et son body (carré 1:1)
 
-## Piste C — Tampon (encre violette)
+Référence à joindre : `body-maki-miora.webp`
 
-Couleurs à respecter : papier `#FAFAF7`, violet tampon `#5B2EE5`, kraft `#C9A27A`, encre `#1E1A2E`.
-
-**C1 — Accueil, le geste de marquer** (portrait 3:4)
 ```
-Top-down photograph of a wooden market table in Madagascar. A Malagasy hand presses a round rubber stamp onto a brown kraft gift box. Next to it, already stamped, a white ceramic mug with the name "Mamy" in violet ink, slightly imperfect like a real stamp impression. A purple ink pad, a few sheets of off-white paper, a piece of twine. Soft morning light from a window, calm and orderly composition with generous empty space.
+Seen from directly above: a Malagasy baby of about five months lying on a plain sky-blue cotton sheet, wearing the exact bodysuit from the reference image, one fist in the mouth, looking up. The design is fully readable, not hidden by the arms. Soft window light, no toys, no props.
 ```
 
-**C2 — Objet seul, pour détourage** (carré 1:1)
-```
-Studio product photograph, seen from directly above, of a closed hardcover notebook with an off-white cover. The name "Soa" is stamped in the centre in violet ink #5B2EE5, with the slightly uneven edges of a real rubber-stamp impression. Background: flat off-white paper #FAFAF7, no props. Soft even light, very subtle shadow.
-```
+## Ordre conseillé
 
-**C3 — Ambiance, matière de marque** (paysage 16:9)
-```
-Extreme close-up of violet rubber-stamp ink on off-white paper: several overlapping round stamp impressions, the ink uneven and slightly bleeding into the paper fibres, with no readable text and no numbers. Shallow depth of field, soft side light showing the paper texture. Abstract enough to be used as a background.
-```
-
-**C4 — Portrait studio à détourer, pour le titre de l'accueil** (portrait 3:4)
-```
-Studio portrait of a Malagasy woman in her thirties, from the waist up, holding an off-white hardcover notebook facing the camera, the name "Soa" stamped on its cover in violet ink #5B2EE5 with the uneven edges of a real rubber stamp. She looks at the notebook, not at the camera. Plain seamless off-white paper background #FAFAF7, no props, no shadow on the background, so the figure can be cut out cleanly. Soft window light from the side.
-```
-
----
+H1, H2 et H5 d'abord : une tasse, un vêtement porté, la matière du fil. Elles suffisent pour l'accueil et les premiers posts. H3 sert à la commande de groupe, H7 et H8 aux cadeaux.
 
 ## Relecture des images reçues
 
-Pour chaque image : le nom est-il bien écrit, les mains ont-elles l'air vraies, l'objet est-il fidèle à ce qu'on vend, la couleur suit-elle la palette, peut-on détourer l'objet facilement, et y a-t-il un cliché ?
+Le nom est-il exact, le dessin est-il celui du site, les mains ont-elles l'air vraies, l'objet est-il fidèle à ce qu'on vend (forme, couleur, matière), y a-t-il un cliché ?
 
 | Image | Version gardée | Remarques | Consigne corrigée |
 | --- | --- | --- | --- |
