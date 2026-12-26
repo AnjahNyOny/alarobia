@@ -3,13 +3,13 @@ import { Creation } from "@/components/creations/creation";
 import { cn } from "@/lib/utils";
 import { cqw, grandBouton, Section, tailles, TITRE } from "./section";
 
-/** Une équipe : même maillot, un nom et une couleur chacun. `tel` : place sur téléphone, en % ; les deux derniers n'y sont pas. */
+/** Une équipe : même maillot, un nom chacun. `tel` : place sur téléphone, en % ; les deux derniers n'y sont pas. */
 const EQUIPE = [
-  { nom: "Hery", couleur: "#0E8F5B", y: 40, rotation: -5, tel: { x: -3, y: 0, rotation: -6 } },
-  { nom: "Miora", couleur: "#FF5A36", y: 0, rotation: 3, tel: { x: 42, y: 7, rotation: 5 } },
-  { nom: "Tahina", couleur: "#2F5BEA", y: 56, rotation: -2, tel: { x: 17, y: 44, rotation: -2 } },
-  { nom: "Soa", couleur: "#7A5CF0", y: 10, rotation: 4, tel: null },
-  { nom: "Rivo", couleur: "#1B1B1B", y: 46, rotation: -4, tel: null },
+  { nom: "Hery", y: 40, rotation: -5, tel: { x: -3, y: 0, rotation: -6 } },
+  { nom: "Miora", y: 0, rotation: 3, tel: { x: 42, y: 7, rotation: 5 } },
+  { nom: "Tahina", y: 56, rotation: -2, tel: { x: 17, y: 44, rotation: -2 } },
+  { nom: "Soa", y: 10, rotation: 4, tel: null },
+  { nom: "Rivo", y: 46, rotation: -4, tel: null },
 ];
 
 export function Groupe({ titre, texte, bouton, href, alts }: { titre: string; texte: string; bouton: string; href: string; alts: Record<string, string> }) {
@@ -27,7 +27,7 @@ export function Groupe({ titre, texte, bouton, href, alts }: { titre: string; te
             className={cn("absolute top-(--ty) left-(--tx) w-[65.7%] rotate-(--tr) lg:top-(--y) lg:left-(--x) lg:w-[25cqw] lg:rotate-(--r)", !m.tel && "hidden lg:block")}
             style={{ "--x": cqw(-20 + i * 278), "--y": cqw(m.y), "--r": `${m.rotation}deg`, "--tx": `${m.tel?.x}%`, "--ty": `${m.tel?.y}%`, "--tr": `${m.tel?.rotation}deg` } as CSSProperties}
           >
-            <Creation objet="tshirt" creation="equipe" couleur={m.couleur} nom={m.nom} alt={alts[m.nom]} sizes={tailles(360, "(min-width: 540px) 315px, 62vw")} />
+            <Creation objet="tshirt" creation="equipe" nom={m.nom} alt={alts[m.nom]} sizes={tailles(360, "(min-width: 540px) 315px, 62vw")} />
           </div>
         ))}
       </div>

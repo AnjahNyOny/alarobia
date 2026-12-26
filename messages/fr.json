@@ -208,11 +208,11 @@
       "titre": "Un nom, et tout le reste.",
       "ouvrir": "Ouvrir l'atelier",
       "texte": "Des mots",
-      "texteDetail": "Seize polices, toutes les couleurs, un contour, un arrondi. Un prénom, une date, une blague de famille.",
+      "texteDetail": "Vingt et une polices, toutes les couleurs, un contour, un arrondi. Un prénom, une date, une blague de famille.",
       "photo": "Vos photos",
       "photoDetail": "Découpées en cœur, en fleur, en rond, ou sans leur fond.",
       "dessin": "Des dessins",
-      "dessinDetail": "Taxi-be, zébu, letchis, gâteau, alliances. Ils changent de taille et de couleur.",
+      "dessinDetail": "Taxi-be, zébu, maki, letchis, baobabs. Ils changent de taille et de couleur.",
       "forme": "Des formes",
       "formeDetail": "Cœurs, éclairs, soleils et étoiles, à empiler comme vous voulez.",
       "brode": "De la broderie",
@@ -228,8 +228,8 @@
       "zebu": "Mora mora, brodé",
       "tiako": "À poser au petit-déjeuner",
       "orchidee": "L'orchidée, au fil",
-      "joueur": "Joueur 1",
-      "papillon": "Papillon gothique",
+      "joueur": "Votre nom, quatre fois",
+      "papillon": "Le papillon comète",
       "letchi": "Doux comme un letchi"
     },
     "offrir": {
@@ -244,7 +244,7 @@
       "textiles": "Sur {liste}, à partir de {prix}.",
       "prix": "À partir de {prix}.",
       "bouton": "Broder un objet",
-      "alt": "Écusson brodé d'un harona"
+      "alt": "Écusson brodé de baobabs au coucher du soleil"
     },
     "groupe": {
       "titre": "Le même dessin, un nom chacun.",
@@ -862,7 +862,8 @@
       "carre": "Carré",
       "arche": "Arche",
       "badge": "Badge",
-      "vague": "Vague"
+      "vague": "Vague",
+      "blason": "Blason"
     },
     "dessins": {
       "harona": "Harona",
@@ -874,7 +875,14 @@
       "papillon": "Papillon",
       "orchidee": "Orchidée",
       "couchant": "Coucher de soleil",
-      "letchi": "Letchis"
+      "letchi": "Letchis",
+      "ravinala": "Ravinala",
+      "baobabs": "Baobabs",
+      "maki": "Maki",
+      "verger": "Semis de letchis",
+      "marguerites": "Marguerites",
+      "rameaux": "Rameaux",
+      "paraphe": "Trait de base-ball"
     }
   },
   "etabli": {
@@ -936,7 +944,7 @@
       "champ": "Un prénom",
       "lead": "Touchez une idée, puis changez les mots, les couleurs, les dessins.",
       "dada": "Dada cool",
-      "royal": "Couronne",
+      "royal": "Base-ball",
       "taxi": "Taxi-be",
       "equipe": "Équipe",
       "mariage": "Mariage",
@@ -945,13 +953,14 @@
       "zebu": "Zébu",
       "tiako": "Tiako ianao",
       "nosybe": "Nosy Be",
-      "joueur": "Joueur 1",
+      "joueur": "En écho",
       "orchidee": "Orchidée",
       "harona": "Harona",
       "papillon": "Papillon",
-      "foot": "Ballon",
+      "foot": "Votre club",
       "tresse": "Tressage rose",
-      "tresseb": "Tressage bleu"
+      "tresseb": "Tressage bleu",
+      "maki": "Maki"
     },
     "dos": {
       "titre": "Le dos est libre",
@@ -982,7 +991,12 @@
       "gothique": "Gothique",
       "affiche": "Affiche",
       "ronde": "Ronde",
-      "cyber": "Futur"
+      "cyber": "Futur",
+      "haute": "Haute",
+      "bloc": "Université",
+      "baseball": "Base-ball",
+      "beignet": "Beignet",
+      "elegante": "Élégante"
     },
     "photo": {
       "choisir": "Choisir une photo",

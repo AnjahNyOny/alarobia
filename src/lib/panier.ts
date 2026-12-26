@@ -23,11 +23,11 @@ export function quiRetient<A extends { fabrication: Days }>(articles: readonly A
 export const SUGGESTIONS = [
   { objet: "tote", creation: "letchi", largeur: 150 },
   { objet: "gourde", creation: "debout2", couleur: "#FFD0E4", largeur: 84 },
-  { objet: "casquette", creation: "royal", couleur: "#2F5BEA", largeur: 220 },
+  { objet: "casquette", creation: "royal", couleur: "#FFC933", largeur: 220 },
   { objet: "tasse", creation: "photo", largeur: 180 },
-  { objet: "tshirt", creation: "taxi", couleur: "#FFD0E4", largeur: 240 },
+  { objet: "tshirt", creation: "taxi", largeur: 240 },
   { objet: "body", creation: "letchi", largeur: 200 },
-  { objet: "coque", creation: "papillon", couleur: "#FFC933", largeur: 120 },
+  { objet: "coque", creation: "papillon", couleur: "#1F2547", largeur: 120 },
   // Le tressage pèse trois fois plus que les autres images : proposé seulement quand il en manque.
   { objet: "coussin", creation: "tresse", largeur: 220 },
 ] as const satisfies readonly { objet: CleObjet; creation: CleCreation; couleur?: string; largeur: number }[];

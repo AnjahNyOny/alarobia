@@ -1,7 +1,7 @@
 import type { Creation } from "./creations";
 
 /**
- * Les seize écritures des créations. Chacune n'est téléchargée que si une création l'emploie, au moment de peindre.
+ * Les vingt et une écritures des créations. Chacune n'est téléchargée que si une création l'emploie, au moment de peindre.
  * « Enseigne » est l'Archivo du site : on reprend le fichier déjà chargé (variable CSS --font-archivo).
  */
 type Police = { famille: string; graisse: number; nom: string; largeur?: "condensed" | "normal" };
@@ -23,6 +23,11 @@ export const POLICES = {
   affiche: { famille: "Abril Fatface", graisse: 400, nom: "Affiche" },
   ronde: { famille: "Baloo 2", graisse: 700, nom: "Ronde" },
   cyber: { famille: "Orbitron", graisse: 700, nom: "Futur" },
+  haute: { famille: "Anton", graisse: 400, nom: "Haute" },
+  bloc: { famille: "Alfa Slab One", graisse: 400, nom: "Université" },
+  baseball: { famille: "Yellowtail", graisse: 400, nom: "Base-ball" },
+  beignet: { famille: "Bagel Fat One", graisse: 400, nom: "Beignet" },
+  elegante: { famille: "DM Serif Display", graisse: 400, nom: "Élégante" },
 } as const satisfies Record<string, Police>;
 export type ClePolice = keyof typeof POLICES;
 

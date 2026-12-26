@@ -11,10 +11,10 @@ export const EXEMPLES: Record<CleObjet, { creation: CleCreation; nom: string; co
   tote: { creation: "letchi", nom: "Soa" },
   tasse: { creation: "foot", nom: "Dada" },
   coussin: { creation: "tresse", nom: "Neny" },
-  tshirt: { creation: "taxi", nom: "Miora", couleur: "#FFD0E4" },
-  casquette: { creation: "royal", nom: "Miora", couleur: "#2F5BEA" },
+  tshirt: { creation: "taxi", nom: "Miora" },
+  casquette: { creation: "royal", nom: "Miora", couleur: "#FFC933" },
   body: { creation: "letchi", nom: "Miora" },
-  coque: { creation: "papillon", nom: "Miora", couleur: "#B9A8F6" },
+  coque: { creation: "papillon", nom: "Miora", couleur: "#1F2547" },
   portecles: { creation: "cle", nom: "Miora" },
   magique: { creation: "tiako", nom: "" },
 };

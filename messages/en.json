@@ -208,11 +208,11 @@
       "titre": "A name, and all the rest.",
       "ouvrir": "Open the workshop",
       "texte": "Words",
-      "texteDetail": "Sixteen fonts, every colour, an outline, a curve. A name, a date, a family joke.",
+      "texteDetail": "Twenty-one fonts, every colour, an outline, a curve. A name, a date, a family joke.",
       "photo": "Your photos",
       "photoDetail": "Cut into a heart, a flower or a circle, or without their background.",
       "dessin": "Drawings",
-      "dessinDetail": "Taxi-be, zebu, lychees, cake, wedding rings. Change their size and colour.",
+      "dessinDetail": "Taxi-be, zebu, lemur, lychees, baobabs. Change their size and colour.",
       "forme": "Shapes",
       "formeDetail": "Hearts, lightning bolts, suns and stars, stacked any way you like.",
       "brode": "Embroidery",
@@ -228,8 +228,8 @@
       "zebu": "Mora mora, embroidered",
       "tiako": "For the breakfast table",
       "orchidee": "The orchid, in thread",
-      "joueur": "Player 1",
-      "papillon": "Gothic butterfly",
+      "joueur": "Your name, four times",
+      "papillon": "The comet moth",
       "letchi": "Sweet as a lychee"
     },
     "offrir": {
@@ -244,7 +244,7 @@
       "textiles": "On {liste}, from {prix}.",
       "prix": "From {prix}.",
       "bouton": "Embroider an item",
-      "alt": "Embroidered badge showing a harona"
+      "alt": "Embroidered badge showing baobabs at sunset"
     },
     "groupe": {
       "titre": "Same design, a name each.",
@@ -862,7 +862,8 @@
       "carre": "Square",
       "arche": "Arch",
       "badge": "Badge",
-      "vague": "Wave"
+      "vague": "Wave",
+      "blason": "Shield"
     },
     "dessins": {
       "harona": "Harona",
@@ -874,7 +875,14 @@
       "papillon": "Butterfly",
       "orchidee": "Orchid",
       "couchant": "Sunset",
-      "letchi": "Lychees"
+      "letchi": "Lychees",
+      "ravinala": "Traveller's palm",
+      "baobabs": "Baobabs",
+      "maki": "Lemur",
+      "verger": "Scattered lychees",
+      "marguerites": "Daisies",
+      "rameaux": "Leafy branches",
+      "paraphe": "Baseball swash"
     }
   },
   "etabli": {
@@ -936,7 +944,7 @@
       "champ": "A first name",
       "lead": "Tap an idea, then change the words, the colours, the drawings.",
       "dada": "Cool dad",
-      "royal": "Crown",
+      "royal": "Baseball",
       "taxi": "Taxi-be",
       "equipe": "Team",
       "mariage": "Wedding",
@@ -945,13 +953,14 @@
       "zebu": "Zebu",
       "tiako": "Tiako ianao",
       "nosybe": "Nosy Be",
-      "joueur": "Player 1",
+      "joueur": "Echo",
       "orchidee": "Orchid",
       "harona": "Harona",
       "papillon": "Butterfly",
-      "foot": "Football",
+      "foot": "Your club",
       "tresse": "Pink weave",
-      "tresseb": "Blue weave"
+      "tresseb": "Blue weave",
+      "maki": "Lemur"
     },
     "dos": {
       "titre": "The back is free",
@@ -982,7 +991,12 @@
       "gothique": "Gothic",
       "affiche": "Poster",
       "ronde": "Round",
-      "cyber": "Future"
+      "cyber": "Future",
+      "haute": "Tall",
+      "bloc": "Varsity",
+      "baseball": "Baseball",
+      "beignet": "Doughnut",
+      "elegante": "Elegant"
     },
     "photo": {
       "choisir": "Choose a photo",

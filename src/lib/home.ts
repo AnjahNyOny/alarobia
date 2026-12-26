@@ -70,10 +70,10 @@ export function dateSiCommandeAujourdhui(aujourdhui: Date, zone: DeliveryDelay) 
 export const enListe = (elements: readonly string[], et: string) =>
   elements.length < 2 ? elements.join("") : `${elements.slice(0, -1).join(", ")} ${et} ${elements.at(-1)}`;
 
-const BLEU = "#2F5BEA";
 const JAUNE = "#FFC933";
 const ROSE = "#FFD0E4";
 const VERT = "#0E8F5B";
+const NUIT = "#1F2547";
 
 export type Modele = { objet: CleObjet; creation: CleCreation; couleur?: string };
 
@@ -82,18 +82,18 @@ export const HEROS = [
   { objet: "tasse", creation: "photo", x: 216, y: 58, largeur: 190, rotation: -6, plan: 4 },
   { objet: "tshirt", creation: "dada", x: 40, y: -292, largeur: 300, rotation: -4, plan: 1 },
   { objet: "tote", creation: "letchi", x: 6, y: -196, largeur: 232, rotation: -10, plan: 2 },
-  { objet: "casquette", creation: "royal", couleur: BLEU, x: 404, y: 46, largeur: 220, rotation: 9, plan: 5 },
+  { objet: "casquette", creation: "royal", couleur: JAUNE, x: 404, y: 46, largeur: 220, rotation: 9, plan: 5 },
   { objet: "coussin", creation: "tiako", x: 376, y: -160, largeur: 262, rotation: 11, plan: 1 },
   { objet: "gourde", creation: "debout2", couleur: ROSE, x: 272, y: -216, largeur: 98, rotation: 4, plan: 3 },
 ] as const satisfies readonly (Modele & { x: number; y: number; largeur: number; rotation: number; plan: number })[];
 export const LARGEUR_HEROS = 640;
 
 export const TECHNIQUES = [
-  { cle: "texte", objet: "tshirt", creation: "taxi", couleur: ROSE },
+  { cle: "texte", objet: "tshirt", creation: "taxi" },
   { cle: "photo", objet: "tasse", creation: "photo" },
   { cle: "dessin", objet: "tote", creation: "letchi" },
   { cle: "forme", objet: "coussin", creation: "tiako", couleur: JAUNE },
-  { cle: "brode", objet: "casquette", creation: "harona", couleur: JAUNE },
+  { cle: "brode", objet: "casquette", creation: "harona", couleur: ROSE },
   { cle: "tresse", objet: "coussin", creation: "tresse" },
 ] as const satisfies readonly (Modele & { cle: string })[];
 
@@ -101,11 +101,11 @@ export const TECHNIQUES = [
 export const IDEES = [
   { cle: "dada", objet: "tshirt", creation: "dada", x: 40, y: 330, largeur: 360 },
   { cle: "mariage", objet: "coussin", creation: "mariage", x: 450, y: 300, largeur: 330 },
-  { cle: "zebu", objet: "tshirt", creation: "zebu", couleur: "#F6E7C8", x: 850, y: 90, largeur: 330 },
+  { cle: "zebu", objet: "tshirt", creation: "zebu", x: 850, y: 90, largeur: 330 },
   { cle: "tiako", objet: "tasse", creation: "tiako", x: 1200, y: 250, largeur: 200 },
   { cle: "orchidee", objet: "tote", creation: "orchidee", couleur: VERT, x: 70, y: 800, largeur: 235 },
-  { cle: "joueur", objet: "tshirt", creation: "joueur", couleur: "#1B1B1B", x: 380, y: 800, largeur: 350 },
-  { cle: "papillon", objet: "coque", creation: "papillon", couleur: JAUNE, x: 1215, y: 640, largeur: 150 },
+  { cle: "joueur", objet: "tshirt", creation: "joueur", x: 380, y: 800, largeur: 350 },
+  { cle: "papillon", objet: "coque", creation: "papillon", couleur: NUIT, x: 1215, y: 640, largeur: 150 },
   { cle: "letchi", objet: "body", creation: "letchi", x: 810, y: 730, largeur: 320 },
 ] as const satisfies readonly (Modele & { cle: string; x: number; y: number; largeur: number })[];
 
@@ -130,7 +130,7 @@ export const CADEAUX: readonly Cadeau[] = [
     encre: "#ffffff",
     largeur: 290,
     objets: [
-      { objet: "casquette", creation: "royal", couleur: BLEU, x: -6, y: -34, rotation: -8, largeur: 164 },
+      { objet: "casquette", creation: "royal", couleur: JAUNE, x: -6, y: -34, rotation: -8, largeur: 164 },
       { objet: "tasse", creation: "foot", x: 168, y: -4, rotation: 8, largeur: 112 },
     ],
   },
@@ -140,7 +140,7 @@ export const CADEAUX: readonly Cadeau[] = [
     encre: "#ffffff",
     largeur: 380,
     objets: [
-      { objet: "tshirt", creation: "equipe", couleur: "#FF5A36", x: 44, y: -88, rotation: -5, largeur: 250 },
+      { objet: "tshirt", creation: "equipe", x: 44, y: -88, rotation: -5, largeur: 250 },
       { objet: "gourde", creation: "debout2", couleur: ROSE, x: 262, y: -128, rotation: 9, largeur: 66 },
     ],
   },

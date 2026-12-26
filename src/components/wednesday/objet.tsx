@@ -8,8 +8,8 @@ import { EXEMPLES } from "./exemples";
 const EVENTAIL = [
   { nom: "Soa", creation: "debout", rotation: -8, y: 6 },
   { nom: "Miora", creation: "debout2", couleur: "#FFD0E4", rotation: -3, y: 1.2 },
-  { nom: "Hery", creation: "debout", couleur: "#0E8F5B", rotation: 2, y: 0 },
-  { nom: "Tahina", creation: "debout", couleur: "#2F5BEA", rotation: 6, y: 2 },
+  { nom: "Hery", creation: "debout", couleur: "#B9A8F6", rotation: 2, y: 0 },
+  { nom: "Tahina", creation: "debout", couleur: "#EADFC4", rotation: 6, y: 2 },
   { nom: "Zoky", creation: "debout", couleur: "#FFC933", rotation: 10, y: 8 },
 ] as const;
 

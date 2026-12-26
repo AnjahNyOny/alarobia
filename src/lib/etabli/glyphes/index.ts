@@ -21,4 +21,9 @@ export const TABLES: Record<ClePolice, () => Promise<{ default: TableGlyphes }>>
   affiche: () => import("./affiche.json"),
   ronde: () => import("./ronde.json"),
   cyber: () => import("./cyber.json"),
+  haute: () => import("./haute.json"),
+  bloc: () => import("./bloc.json"),
+  baseball: () => import("./baseball.json"),
+  beignet: () => import("./beignet.json"),
+  elegante: () => import("./elegante.json"),
 };

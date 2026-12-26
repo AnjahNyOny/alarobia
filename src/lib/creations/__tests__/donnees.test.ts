@@ -64,8 +64,8 @@ describe("créations", () => {
 
 describe("polices", () => {
   it("ne retient que les polices des textes d'une création, une fois chacune", () => {
-    expect(policesDe(CREATIONS.tiako)).toEqual(["groovy"]);
-    expect(policesDe(CREATIONS.taxi).sort()).toEqual(["enseigne", "marqueur"]);
+    expect(policesDe(CREATIONS.tiako)).toEqual(["beignet"]);
+    expect(policesDe(CREATIONS.taxi).sort()).toEqual(["baseball", "enseigne"]);
     expect(policesDe(CREATIONS.ecusson)).toEqual([]);
   });
 
@@ -90,14 +90,14 @@ describe("imageCreation", () => {
 
 describe("images fabriquées", () => {
   it("ne propose une image que pour le prénom écrit exactement ainsi", () => {
-    expect(imageFabriquee("casquette", "royal", "Miora", "#2F5BEA")).toBe("/creations/casquette-royal-miora-2f5bea.webp");
-    expect(imageFabriquee("casquette", "royal", "miora", "#2F5BEA")).toBeNull();
+    expect(imageFabriquee("casquette", "royal", "Miora", "#FFC933")).toBe("/creations/casquette-royal-miora-ffc933.webp");
+    expect(imageFabriquee("casquette", "royal", "miora", "#FFC933")).toBeNull();
     expect(imageFabriquee("casquette", "royal", "Miora")).toBeNull();
     expect(imageFabriquee("tshirt", "dada", "Voahirana")).toBe("/creations/tshirt-dada.webp");
   });
 
   it("donne les images d'une création par prénom", () => {
-    expect(Object.keys(imagesParNom("tshirt", "equipe", "#FF5A36")).sort()).toEqual(["Miora", "Zoky"]);
+    expect(Object.keys(imagesParNom("gourde", "debout2", "#FFD0E4")).sort()).toEqual(["Miora", "Zoky"]);
   });
 
   it("chaque image de la liste a son propre fichier", () => {

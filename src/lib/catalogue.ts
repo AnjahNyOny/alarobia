@@ -47,14 +47,14 @@ export const COLONNE = 330;
 
 /** La création montrée sur chaque objet, dans l'ordre de la maquette. */
 export const CREATIONS_BOUTIQUE: readonly Modele[] = [
-  { objet: "tshirt", creation: "taxi", couleur: "#FFD0E4", largeur: 310 },
+  { objet: "tshirt", creation: "taxi", largeur: 310 },
   { objet: "tasse", creation: "photo", largeur: 230 },
   { objet: "tote", creation: "letchi", largeur: 205 },
   { objet: "coussin", creation: "tresse", largeur: 290 },
-  { objet: "casquette", creation: "royal", couleur: "#2F5BEA", largeur: 250 },
+  { objet: "casquette", creation: "royal", couleur: "#FFC933", largeur: 250 },
   { objet: "gourde", creation: "debout2", couleur: "#FFD0E4", largeur: 98 },
-  { objet: "body", creation: "harona", largeur: 250 },
-  { objet: "coque", creation: "papillon", couleur: "#B9A8F6", largeur: 138 },
+  { objet: "body", creation: "maki", largeur: 250 },
+  { objet: "coque", creation: "papillon", couleur: "#1F2547", largeur: 138 },
   { objet: "portecles", creation: "cle", largeur: 220 },
   { objet: "magique", creation: "tiako", largeur: 230 },
 ];
@@ -62,9 +62,9 @@ export const CREATIONS_BOUTIQUE: readonly Modele[] = [
 export const OCCASIONS = [
   { cle: "naissance", objet: "body", creation: "letchi", fond: "bg-bleu text-white" },
   { cle: "mariage", objet: "coussin", creation: "mariage", fond: "bg-rose" },
-  { cle: "equipe", objet: "tshirt", creation: "equipe", couleur: "#0E8F5B", fond: "bg-jaune" },
+  { cle: "equipe", objet: "tshirt", creation: "equipe", fond: "bg-jaune" },
   { cle: "anniversaire", objet: "tshirt", creation: "gateau", fond: "bg-vert text-white" },
-] as const satisfies readonly { cle: string; objet: CleObjet; creation: CleCreation; couleur?: string; fond: string }[];
+] as const satisfies readonly { cle: string; objet: CleObjet; creation: CleCreation; fond: string }[];
 
 export type CarteVitrine<P> = {
   produit: P;

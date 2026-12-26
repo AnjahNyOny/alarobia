@@ -208,11 +208,11 @@
       "titre": "Anarana, sy ny ambiny rehetra.",
       "ouvrir": "Sokafy ny atelier",
       "texte": "Soratra",
-      "texteDetail": "Endri-tsoratra enina ambin'ny folo, ny loko rehetra, sisiny, fiolahana. Anarana, daty, vazivazim-pianakaviana.",
+      "texteDetail": "Endri-tsoratra iraika amby roapolo, ny loko rehetra, sisiny, fiolahana. Anarana, daty, vazivazim-pianakaviana.",
       "photo": "Ny sarinao",
       "photoDetail": "Hetezana ho fo, ho voninkazo, ho boribory, na esorina ny ao ambadiny.",
       "dessin": "Kisary",
-      "dessinDetail": "Taxi-be, omby, letisy, mofomamy, peratra. Azo ovana ny habeny sy ny lokony.",
+      "dessinDetail": "Taxi-be, omby, maky, letisy, baobaba. Azo ovaina ny habeny sy ny lokony.",
       "forme": "Endrika",
       "formeDetail": "Fo, tselatra, masoandro ary kintana, ampifanongoavina araka izay tianao.",
       "brode": "Peta-kofehy",
@@ -228,8 +228,8 @@
       "zebu": "Mora mora, peta-kofehy",
       "tiako": "Ho an'ny sakafo maraina",
       "orchidee": "Ny orkide, amin'ny kofehy",
-      "joueur": "Mpilalao 1",
-      "papillon": "Lolo gothique",
+      "joueur": "Ny anaranao, in-efatra",
+      "papillon": "Ny lolobe misy rambo",
       "letchi": "Mamy toy ny letisy"
     },
     "offrir": {
@@ -244,7 +244,7 @@
       "textiles": "Eo amin'ny {liste}, manomboka amin'ny {prix}.",
       "prix": "Manomboka amin'ny {prix}.",
       "bouton": "Hanao peta-kofehy",
-      "alt": "Mari-pamantarana peta-kofehy misy sarina harona"
+      "alt": "Peta-kofehy misy baobaba sy masoandro milentika"
     },
     "groupe": {
       "titre": "Sary iray, samy manana ny anarany.",
@@ -862,7 +862,8 @@
       "carre": "Efamira",
       "arche": "Andohalambo",
       "badge": "Badge",
-      "vague": "Onja"
+      "vague": "Onja",
+      "blason": "Ampinga"
     },
     "dessins": {
       "harona": "Harona",
@@ -874,7 +875,14 @@
       "papillon": "Lolo",
       "orchidee": "Orkide",
       "couchant": "Filentehan'ny masoandro",
-      "letchi": "Letisy"
+      "letchi": "Letisy",
+      "ravinala": "Ravinala",
+      "baobabs": "Baobaba",
+      "maki": "Maky",
+      "verger": "Letisy miparitaka",
+      "marguerites": "Voninkazo",
+      "rameaux": "Sampana misy ravina",
+      "paraphe": "Tsipika baseball"
     }
   },
   "etabli": {
@@ -936,7 +944,7 @@
       "champ": "Anarana iray",
       "lead": "Tsindrio ny hevitra iray, dia ovay ny teny, ny loko, ny kisary.",
       "dada": "Dada mahafinaritra",
-      "royal": "Satroboninahitra",
+      "royal": "Baseball",
       "taxi": "Taxi-be",
       "equipe": "Ekipa",
       "mariage": "Mariazy",
@@ -945,13 +953,14 @@
       "zebu": "Omby",
       "tiako": "Tiako ianao",
       "nosybe": "Nosy Be",
-      "joueur": "Mpilalao 1",
+      "joueur": "Averimberina",
       "orchidee": "Orkide",
       "harona": "Harona",
       "papillon": "Lolo",
-      "foot": "Baolina",
+      "foot": "Ny klobanao",
       "tresse": "Rary mavokely",
-      "tresseb": "Rary manga"
+      "tresseb": "Rary manga",
+      "maki": "Maky"
     },
     "dos": {
       "titre": "Malalaka ny ivoho",
@@ -982,7 +991,12 @@
       "gothique": "Gotika",
       "affiche": "Afisy",
       "ronde": "Boribory",
-      "cyber": "Hoavy"
+      "cyber": "Hoavy",
+      "haute": "Avo",
+      "bloc": "Oniversite",
+      "baseball": "Baseball",
+      "beignet": "Mofo",
+      "elegante": "Kanto"
     },
     "photo": {
       "choisir": "Misafidiana saripika",

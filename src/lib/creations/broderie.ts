@@ -8,9 +8,8 @@ export const BRODERIE_DES_CENTS = 500_000;
 const MONTANTS: Partial<Record<`${CleObjet} ${CleCreation}`, number>> = {
   "casquette royal": 500_000,
   "casquette harona": 600_000,
-  "tshirt zebu": 800_000,
+  "tshirt zebu": 900_000,
   "tote orchidee": 700_000,
-  "body harona": 600_000,
   "coussin royal": 700_000,
 };
 

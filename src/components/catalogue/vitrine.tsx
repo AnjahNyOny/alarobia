@@ -137,7 +137,7 @@ export async function Vitrine({ produits, reste, rayons, currency, wished }: Pro
                       <span className="display text-[min(2.5rem,17cqi)] underline-offset-8 group-hover:underline lg:text-[min(3.125rem,17cqi)]">{t(`occasion.${o.cle}`)}</span>
                     </span>
                     <span className="block w-full max-w-50 lg:max-w-67.5">
-                      <Creation objet={o.objet} creation={o.creation} couleur={"couleur" in o ? o.couleur : undefined} alt={th(`objets.${o.objet}.alt`)} sizes="(min-width: 1240px) 270px, (min-width: 1024px) 220px, 200px" />
+                      <Creation objet={o.objet} creation={o.creation} alt={th(`objets.${o.objet}.alt`)} sizes="(min-width: 1240px) 270px, (min-width: 1024px) 220px, 200px" />
                     </span>
                   </LienPrenom>
                 </li>

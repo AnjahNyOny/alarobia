@@ -7,8 +7,8 @@ import { DESSINS, FORMES, TRESSAGES, type CleDessin, type CleForme, type CleTres
 import { TOUS_OBJETS, vueDe } from "@/lib/creations/objets";
 import { chargerPolices, POLICES, type ClePolice } from "@/lib/creations/polices";
 import {
-  calqueChoisi, couleurDe, ideesPour, MAX_PRENOM, peutAjouter, prendUnDessin, produitCourant, quantiteMax, stockDeTaille, teinte, zoneDe,
-  type CalqueAtelier, type Remede,
+  calqueChoisi, couleurDe, ideesPour, MAX_PRENOM, peutAjouter, prendUnDessin, produitCourant, quantiteMax, rapportIdee, stockDeTaille, teinte, zoneDe,
+  type CalqueAtelier, type CleIdee, type Remede,
 } from "@/lib/etabli/atelier";
 import { cleanText, COLORS, graphemes, textLength } from "@/lib/customization";
 import { formatPrice } from "@/lib/format";
@@ -106,10 +106,15 @@ const COLONNES = "grid grid-cols-[repeat(auto-fit,minmax(min(100%,12.5rem),1fr))
 
 // ---------------------------------------------------------------- Idées
 
+/** Lettres claires : leur vignette prend la couleur d'objet pour laquelle elles sont pensées. */
+const FOND_IDEE: Partial<Record<CleIdee, string>> = { orchidee: "bg-[#0e8f5b]", papillon: "bg-[#1f2547]" };
+
 function Idees() {
   const t = useTranslations("etabli");
   const { etat, agir, produit, ctx } = useEtabli();
   const prenom = useDeferredValue(cleanText(etat.dessin.prenom) || ctx.prenom);
+  const { L, H } = zoneDe(etat, ctx, etat.face);
+  const rapportIdees = rapportIdee(H / L);
   return (
     <>
       {produit.texteMax > 0 && (
@@ -134,8 +139,8 @@ function Idees() {
       <ul className="mt-4.5 grid grid-cols-[repeat(auto-fill,minmax(7.875rem,1fr))] gap-1.5">
         {ideesPour(produit).map((cle) => (
           <li key={cle} className="contents">
-            <button type="button" aria-label={t(`idees.${cle}`)} title={t(`idees.${cle}`)} onClick={() => agir({ type: "idee", idee: cle })} className={cn(CASE, "aspect-square", cle === "equipe" && "bg-[#0e8f5b]")}>
-              <Vignette cle={`${cle} ${prenom}`} peindre={(m, toile, densite) => m.peindreSeule(toile, { creation: cle, nom: prenom }, { largeur: 118, densite })} className="size-29.5" />
+            <button type="button" aria-label={t(`idees.${cle}`)} title={t(`idees.${cle}`)} onClick={() => agir({ type: "idee", idee: cle })} className={cn(CASE, "aspect-square", FOND_IDEE[cle])}>
+              <Vignette cle={`${cle} ${prenom} ${rapportIdees}`} peindre={(m, toile, densite) => m.peindreSeule(toile, { creation: cle, nom: prenom, rapport: rapportIdees }, { largeur: 108, densite })} className="size-27" />
             </button>
           </li>
         ))}
@@ -148,7 +153,7 @@ function Idees() {
 
 const CLES_POLICES = Object.keys(POLICES) as ClePolice[];
 
-/** Le texte du client dans chaque écriture. Les seize polices ne sont téléchargées qu'ici. */
+/** Le texte du client dans chaque écriture. Les polices ne sont téléchargées qu'ici. */
 function Polices({ calque }: { calque: Extract<CalqueAtelier, { type: "texte" }> }) {
   const t = useTranslations("etabli");
   const { agir } = useEtabli();

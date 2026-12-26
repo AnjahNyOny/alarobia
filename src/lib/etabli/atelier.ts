@@ -191,10 +191,10 @@ export function zoneDe(e: Etat, ctx: Contexte, face: Face): { L: number; H: numb
 // ---------------------------------------------------------------- Idées
 
 /** Dans l'ordre où l'onglet les montre. Jamais de photo d'exemple. */
-const IDEES = ["dada", "royal", "taxi", "equipe", "mariage", "gateau", "letchi", "zebu", "tiako", "nosybe", "joueur", "orchidee", "harona", "papillon", "foot", "tresse", "tresseb"] as const satisfies readonly CleCreation[];
+const IDEES = ["taxi", "joueur", "dada", "royal", "gateau", "letchi", "equipe", "mariage", "tiako", "nosybe", "papillon", "foot", "maki", "zebu", "orchidee", "harona", "tresse", "tresseb"] as const satisfies readonly CleCreation[];
 export type CleIdee = (typeof IDEES)[number];
 /** Couleur d'objet sur laquelle l'idée a été pensée. */
-const COULEUR_IDEE: Partial<Record<CleCreation, ColorKey>> = { equipe: "vert", joueur: "noir" };
+const COULEUR_IDEE: Partial<Record<CleCreation, ColorKey>> = { papillon: "indigo", orchidee: "vert" };
 
 /** L'idée tient-elle sur cet objet, quitte à l'imprimer au lieu de la broder ? */
 function ideePossible(p: ProduitEtabli, cle: CleCreation): boolean {
@@ -231,10 +231,13 @@ function adapter<C extends Calque>(calques: readonly C[], de: number, vers: numb
 
 /** Zones où une idée se pose telle quelle ; ailleurs, elle garde les proportions du T-shirt. */
 const [PLATE, HAUTE] = [0.8, 1.45];
+const tientTelleQuelle = (r: number) => r >= PLATE && r <= HAUTE;
+/** Proportions de la zone où une idée est posée, pour sa vignette. */
+export const rapportIdee = (r: number) => (tientTelleQuelle(r) ? r : rapportPhoto("tshirt"));
 function calquesIdee(p: ProduitEtabli, taille: string, face: Face, cle: CleCreation): readonly Calque[] {
   const { calques }: Creation = CREATIONS[cle];
   const r = rapport(p, taille, face);
-  return r >= PLATE && r <= HAUTE ? calques : adapter(calques, rapportPhoto("tshirt"), r);
+  return tientTelleQuelle(r) ? calques : adapter(calques, rapportPhoto("tshirt"), r);
 }
 
 /** Création du devant telle qu'elle serait sur un autre produit, pour la peindre. */
@@ -340,7 +343,7 @@ function appliquerIdee(e: Etat, ctx: Contexte, cle: CleCreation): Etat {
   const poses = calques.map((c): CalqueAtelier => {
     if (c.type !== "texte") return c;
     // Lettres pensées pour un objet d'une autre couleur : elles s'y fondraient.
-    const couleur = !formes && contrast(c.couleur, matiere) < LISIBLE ? encreSur(matiere) : c.couleur;
+    const couleur = !formes && seFond(c, matiere) ? encreSur(matiere) : c.couleur;
     return { ...c, couleur, ...(c.texte.includes("@") && { suit: c.texte, texte: avecPrenom(c.texte, e.dessin.prenom, p, ctx) }) };
   });
   const posee = poser(numerotee, poses);
@@ -598,6 +601,8 @@ const LISIBLE = 1.5;
 const MATIERES: Partial<Record<CleToutObjet, string>> = { portecles: "#e6c79c", magique: "#1b1b1b", portefeuille: "#8a5a3c", cleUsb: "#c99a6b", plaque: "#d9b184" };
 const matiereDe = (e: Pick<Etat, "dessin">, ctx: Contexte) => MATIERES[produitCourant(e, ctx).objet] ?? teinte(couleurDe(e, ctx));
 const encreSur = (matiere: string) => (contrast(NOIR, matiere) > contrast(BLANC, matiere) ? NOIR : BLANC);
+/** Lettres qui se perdent dans la matière : ni leur couleur ni leur contour ne s'en détachent. */
+const seFond = (c: { couleur: string; contour?: string }, matiere: string) => contrast(c.couleur, matiere) < LISIBLE && !(c.contour && contrast(c.contour, matiere) >= LISIBLE);
 /** Noir ou blanc, le plus lisible sur l'objet : le cadre « Votre dessin se pose ici ». */
 export const encreDuFond = (e: Pick<Etat, "dessin">, ctx: Contexte) => encreSur(matiereDe(e, ctx));
 
@@ -675,7 +680,7 @@ export function alerte(e: Etat, ctx: Contexte, c: CalqueAtelier | null, mesurer:
     return { cle: "surTressage", valeurs: {}, remedes: [{ cle: "cerner", action: { type: "modifier", valeurs: { contour: encreSur(c.couleur), epaisseur: 22 } } }] };
   }
   const matiere = matiereDe(e, ctx);
-  if (contrast(c.couleur, matiere) >= LISIBLE || (c.contour && contrast(c.contour, matiere) >= LISIBLE)) return null;
+  if (!seFond(c, matiere)) return null;
   const encre = encreSur(matiere);
   return { cle: "illisible", valeurs: {}, remedes: [{ cle: encre === NOIR ? "enNoir" : "enBlanc", action: { type: "modifier", valeurs: { couleur: encre } } }] };
 }

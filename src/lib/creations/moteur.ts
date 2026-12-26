@@ -191,9 +191,11 @@ function dessinerCalque(g: CanvasRenderingContext2D, calque: Calque, L: number, 
     }
   } else if (calque.type === "dessin") {
     const { couleur } = calque;
-    DESSINS[calque.dessin].forEach((couche: Couche, i: number) => {
+    const couches: readonly Couche[] = DESSINS[calque.dessin];
+    couches.forEach((couche, i) => {
       g.fillStyle = couleur ?? couche.couleur;
-      g.globalAlpha = couleur && i % 2 ? 0.55 : 1;
+      // En une seule teinte, une couche sur deux est plus claire ; pas celles d'un dessin à une seule encre.
+      g.globalAlpha = couleur && i % 2 && couche.couleur !== couches[0].couleur ? 0.55 : 1;
       g.fill(cheminCouche(couche));
     });
   } else if (image) {
@@ -402,13 +404,18 @@ export function peindre(canvas: HTMLCanvasElement, demande: Demande, sortie: Sor
   return poserSur(canvas, creation, demande.nom, [vueDe(demande.objet, demande.face).image], (chargees) => composer(demande, creation, pixels(sortie), chargees));
 }
 
-/** Peint une création seule, sans objet, dans un carré (gros plan de broderie, vignette). */
-export function peindreSeule(canvas: HTMLCanvasElement, { creation: demandee, nom }: Pick<Demande, "creation" | "nom">, sortie: Sortie): Promise<boolean> {
+/**
+ * Peint une création seule, sans objet, au milieu d'un carré (gros plan de broderie, vignette). `rapport` : hauteur sur
+ * largeur de la zone pour laquelle elle est pensée ; sans lui, elle remplit le carré.
+ */
+export function peindreSeule(canvas: HTMLCanvasElement, { creation: demandee, nom, rapport = 1 }: Pick<Demande, "creation" | "nom" | "rapport">, sortie: Sortie): Promise<boolean> {
   const creation = resoudre(demandee);
   return poserSur(canvas, creation, nom, [], (chargees) => {
     const c = pixels(sortie);
     const t = toile(c, c);
-    for (const calque of creation.calques) dessinerCalque(t.g, calque, c, c, nom, chargees);
+    const [L, H] = rapport > 1 ? [c / rapport, c] : [c, c * rapport];
+    t.g.translate((c - L) / 2, (c - H) / 2);
+    for (const calque of creation.calques) dessinerCalque(t.g, calque, L, H, nom, chargees);
     if (!creation.broderie) return t.canvas;
     const final = toile(c, c);
     final.g.shadowColor = "rgba(0,0,0,.4)";

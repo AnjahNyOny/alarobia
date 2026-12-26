@@ -143,7 +143,7 @@ describe("prénom et idées", () => {
 
   it("remplace la face entière, technique et tressage compris", () => {
     let e = jouer(depart(), { type: "ajouterForme", forme: "coeur" }, { type: "idee", idee: "royal" });
-    expect(e.dessin.faces.devant.map((c) => c.type)).toEqual(["forme", "texte"]);
+    expect(e.dessin.faces.devant.map((c) => c.type)).toEqual(["texte", "dessin"]);
     expect(estBrode(e, ctx)).toBe(true);
     e = jouer(e, { type: "idee", idee: "tresse" });
     expect(versCreation(e, ctx)).toMatchObject({ tressage: "rose", devant: { broderie: false } });
@@ -159,9 +159,21 @@ describe("prénom et idées", () => {
   });
 
   it("des lettres blanches passent au noir sur un objet blanc, ou l'objet prend la couleur de l'idée", () => {
-    expect(couleurDe(jouer(depart(), { type: "idee", idee: "equipe" }), ctx)).toBe("vert");
-    const e = jouer(depart("tasse"), { type: "idee", idee: "equipe" });
-    expect(e.dessin.faces.devant.map((c) => "couleur" in c && c.couleur)).toEqual(["#111111", "#111111"]);
+    expect(couleurDe(jouer(depart(), { type: "idee", idee: "orchidee" }), ctx)).toBe("vert");
+    const e = jouer(depart("tasse"), { type: "idee", idee: "orchidee" });
+    expect(e.dessin.faces.devant.map((c) => "couleur" in c && c.couleur)).toEqual([false, "#111111"]);
+  });
+});
+
+describe("encre d'une idée sur la matière", () => {
+  const encres = (idee: string) => depart("tshirt", { idee }).dessin.faces.devant.flatMap((c) => (c.type === "texte" ? [c.couleur.toUpperCase()] : []));
+
+  it("garde des lettres claires que leur contour rend lisibles, comme sur la vignette", () => {
+    expect(encres("joueur")).toEqual(["#FFFFFF", "#FFFFFF", "#7A5CF0", "#FFFFFF"]);
+  });
+
+  it("remplace des lettres claires sans contour, qui se fondraient dans l'objet", () => {
+    expect(encres("orchidee")).not.toContain("#FFFFFF");
   });
 });
 
@@ -170,7 +182,7 @@ describe("faces et techniques", () => {
     let e = jouer(depart(), { type: "idee", idee: "dada" }, { type: "face", face: "dos" });
     expect(e.onglet).toBe("idees");
     e = jouer(e, { type: "copierDevant" });
-    expect(mots(e, "dos")).toEqual(["Dada cool", "depuis 1978"]);
+    expect(mots(e, "dos")).toEqual(["DADA", "COOL", "depuis 1978", "Antananarivo"]);
     expect(e.dessin.faces.dos[0].id).not.toBe(e.dessin.faces.devant[0].id);
   });
 
@@ -184,7 +196,7 @@ describe("changer d'objet", () => {
   const avecDos = () => jouer(depart(), { type: "idee", idee: "dada" }, { type: "face", face: "dos" }, { type: "idee", idee: "taxi" });
 
   it("garde les proportions du dessin et revient sans perte", () => {
-    const avant = jouer(depart(), { type: "taille", taille: "M" }, { type: "idee", idee: "dada" });
+    const avant = jouer(depart(), { type: "taille", taille: "M" }, { type: "idee", idee: "zebu" });
     const chez = jouer(avant, { type: "objet", produitId: "casquette" });
     // Un dessin carré garde sa place par rapport au texte : même rapport entre corps et largeur, en millimètres.
     const rapport = (e: Etat, L: number, H: number) => (e.dessin.faces.devant[1].taille * H) / (e.dessin.faces.devant[0].taille * L);
@@ -201,7 +213,7 @@ describe("changer d'objet", () => {
     expect(versCreation(e, ctx).dos.calques).toEqual([]);
     e = jouer(e, { type: "garderDevant" });
     expect(e.dessin.perdu).toBeNull();
-    expect(mots(e)).toEqual(["Dada cool", "depuis 1978"]);
+    expect(mots(e)).toEqual(["DADA", "COOL", "depuis 1978", "Antananarivo"]);
     e = jouer(e, { type: "objet", produitId: "tshirt" });
     expect(mots(e, "dos")).toEqual(["Direction la plage", "Prénom"]);
   });
@@ -231,9 +243,9 @@ describe("changer d'objet", () => {
   });
 
   it("montre le devant sur un autre objet sans rien changer", () => {
-    const e = jouer(depart(), { type: "idee", idee: "dada" });
+    const e = jouer(depart(), { type: "idee", idee: "zebu" });
     const vue = vueAdaptee(e, ctx, casquette);
-    expect(vue.calques).toHaveLength(3);
+    expect(vue.calques).toHaveLength(2);
     expect(vue.calques[0].taille).not.toBe(e.dessin.faces.devant[0].taille);
     expect(vue.calques[0]).not.toHaveProperty("id");
   });
@@ -326,7 +338,7 @@ describe("ce qui part à la commande", () => {
     expect(versCreation(attente, ctx).devant.calques.map((c) => c.type)).toEqual(["dessin", "texte"]);
     const e = jouer(attente, { type: "prenom", prenom: " Miora " });
     const creation = versCreation(e, ctx);
-    expect(creation.devant.calques[2]).toEqual({ type: "texte", texte: "Miora", police: "enseigne", couleur: "#4a3596", taille: 14, x: 50, y: 10 });
+    expect(creation.devant.calques[2]).toEqual({ type: "texte", texte: "Miora", police: "enseigne", couleur: "#1f2547", taille: 13, x: 50, y: 32.6, largeurMax: 58 });
     const lue = lireCreation(creation, tshirt);
     expect(lue).toEqual({ ok: true, creation });
   });

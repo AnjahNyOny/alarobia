@@ -18,7 +18,7 @@ export function MenuHarona() {
             <Creation objet="coussin" creation="tresseb" nom="Miora" alt="" sizes="135px" />
           </div>
           <div className="absolute z-2 rotate-8" style={{ left: "51.6%", top: "-8.2%", width: "42%" }}>
-            <Creation objet="casquette" creation="royal" couleur="#2F5BEA" nom="Miora" alt="" sizes="135px" />
+            <Creation objet="casquette" creation="royal" couleur="#FFC933" nom="Miora" alt="" sizes="135px" />
           </div>
         </Harona>
       </div>

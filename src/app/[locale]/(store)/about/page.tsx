@@ -63,7 +63,7 @@ export default async function AboutPage() {
             <Creation objet="tasse" creation="debout" nom="Hery" alt={t("cupAlt")} sizes={tailles(300, "46vw")} />
           </div>
           <div className="w-[38cqw] max-w-65 lg:w-[18cqw] lg:max-w-none">
-            <Creation objet="casquette" creation="harona" couleur="#FFC933" nom="Soa" alt={t("capAlt")} sizes={tailles(260, "38vw")} />
+            <Creation objet="casquette" creation="harona" couleur="#FFD0E4" nom="Soa" alt={t("capAlt")} sizes={tailles(260, "38vw")} />
           </div>
         </div>
         <div>

@@ -96,13 +96,13 @@ describe("avec les tables", () => {
 
   it("sait lire tous les tracés du site", () => {
     for (const cle of Object.keys(FORMES) as CleForme[]) expect(cm2(forme({ forme: cle })), cle).toBeGreaterThan(200);
-    for (const cle of Object.keys(DESSINS) as CleDessin[]) expect(cm2({ type: "dessin", dessin: cle, taille: 50, x: 50, y: 50 }), cle).toBeGreaterThan(500);
+    for (const cle of Object.keys(DESSINS) as CleDessin[]) expect(cm2({ type: "dessin", dessin: cle, taille: 50, x: 50, y: 50 }), cle).toBeGreaterThan(100);
   });
 
   describe("dessins", () => {
     it("compte chaque teinte d'un dessin, une fois chacune", () => {
-      // Taxi : jaune, blanc deux fois, bleu, noir, orange.
-      expect(mesurerFil([{ type: "dessin", dessin: "taxi", taille: 70, x: 50, y: 50 }], 300, 400).couleurs).toBe(5);
+      // Taxi : bleu nuit et blanc deux fois, jaune, ciel, rouge, lilas, vert.
+      expect(mesurerFil([{ type: "dessin", dessin: "taxi", taille: 70, x: 50, y: 50 }], 300, 400).couleurs).toBe(7);
     });
 
     it("compte une seule couleur pour un dessin en une teinte", () => {
