@@ -38,6 +38,7 @@ Couleurs de base : lilas `#B9A8F6`, jaune `#FFC933`, noir `#111111`, blanc. Poli
 - **Gardés bien qu'absents des maquettes** : icône du compte sur ordinateur, inscription à la lettre, bandeau d'annonce.
 - **Poids acceptés pour l'instant** : accueil 441 ko, fiche personnalisable 532 ko.
 - **Panier tressé Soa** : l'ancienne photo montrait un sac de marque. Pas d'autre photo pour l'instant, un dessin neutre la remplace.
+- **Collection « univers »** (26/12/2026) : prix des nouveaux produits acceptés (`univers/PRODUITS.md`) ; un produit sans fournisseur reste en brouillon.
 
 ## Façon de travailler
 

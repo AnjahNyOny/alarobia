@@ -57,6 +57,30 @@ export function onlyOnline(slug) {
   return (productSlug) => (productSlug === slug ? "ACTIVE" : "DRAFT");
 }
 
+/** Champs d'un produit du catalogue, sans son statut, sa référence ni sa date. */
+function productData(p, categoryId) {
+  return {
+    name: p.name, tagline: p.tagline, description: p.description, details: p.details, stock: p.stock, featured: p.featured ?? false,
+    slug: slugify(p.name),
+    // Montants en unités mineures : 1 Ar = 100.
+    priceCents: p.priceAr * 100,
+    compareAtCents: p.compareAtAr ? p.compareAtAr * 100 : null,
+    categoryId,
+    ...(p.custom && {
+      customTemplate: p.custom.template,
+      customColors: p.custom.colors.join(","),
+      customTextMax: p.custom.textMax,
+      customImage: p.custom.image,
+      customSurchargeCents: p.custom.surchargeAr * 100,
+      customImageSurchargeCents: (p.custom.imageSurchargeAr ?? 0) * 100,
+      customEmbroidery: EMBROIDERED.includes(p.custom.template),
+    }),
+    images: { create: p.images.map((n, position) => ({ url: img(n), position })) },
+    ...(p.variants?.length && { variants: { create: p.variants.map((v, position) => ({ label: v.label, stock: v.stock, position })) } }),
+    translations: translations(p, ["name", "tagline", "description", "details"]),
+  };
+}
+
 /**
  * Rayons puis produits. Renvoie les produits créés, avec leurs photos, dans l'ordre de `catalog.mjs`.
  * `status(slug)` choisit le statut de chaque produit ; sans lui, le statut par défaut du schéma (ACTIVE, en ligne).
@@ -74,32 +98,33 @@ export async function writeCatalog(db, { status } = {}) {
     created.push(
       await db.product.create({
         data: {
-          name: p.name, tagline: p.tagline, description: p.description, details: p.details, stock: p.stock, featured: p.featured ?? false,
-          slug,
+          ...productData(p, cats[p.category].id),
           ...(status && { status: status(slug) }),
           sku: `AL-${p.category.slice(0, 3).toUpperCase()}-${String(i + 1).padStart(3, "0")}`,
-          // Montants en unités mineures : 1 Ar = 100.
-          priceCents: p.priceAr * 100,
-          compareAtCents: p.compareAtAr ? p.compareAtAr * 100 : null,
-          categoryId: cats[p.category].id,
           // Dates de création étalées (deux jours d'écart) : l'ordre des nouveautés suit celui du catalogue.
           createdAt: new Date(Date.now() - (products.length - i) * 2 * 864e5),
-          ...(p.custom && {
-            customTemplate: p.custom.template,
-            customColors: p.custom.colors.join(","),
-            customTextMax: p.custom.textMax,
-            customImage: p.custom.image,
-            customSurchargeCents: p.custom.surchargeAr * 100,
-            customImageSurchargeCents: (p.custom.imageSurchargeAr ?? 0) * 100,
-            customEmbroidery: EMBROIDERED.includes(p.custom.template),
-          }),
-          images: { create: p.images.map((n, position) => ({ url: img(n), position })) },
-          ...(p.variants?.length && { variants: { create: p.variants.map((v, position) => ({ label: v.label, stock: v.stock, position })) } }),
-          translations: translations(p, ["name", "tagline", "description", "details"]),
         },
         include: { images: true, variants: { orderBy: { position: "asc" } } },
       })
     );
   }
   return created;
+}
+
+/**
+ * Ajoute à une base en service les produits de `liste` qu'elle n'a pas encore, comparés par adresse : toujours en
+ * brouillon, sans toucher à ceux qui existent. Renvoie les adresses ajoutées et celles déjà présentes. `essai` : n'écrit rien.
+ */
+export async function addMissingProducts(db, liste, { essai = false } = {}) {
+  const [rayons, presents] = await Promise.all([
+    db.category.findMany({ select: { id: true, slug: true } }),
+    db.product.findMany({ where: { slug: { in: liste.map((p) => slugify(p.name)) } }, select: { slug: true } }),
+  ]);
+  const ids = new Map(rayons.map((c) => [c.slug, c.id])), deja = presents.map((p) => p.slug);
+  const absents = liste.filter((p) => !deja.includes(slugify(p.name)));
+  const sansRayon = absents.filter((p) => !ids.has(p.category));
+  if (sansRayon.length) throw new Error(`rayon introuvable dans la base : ${[...new Set(sansRayon.map((p) => p.category))].join(", ")}.`);
+  // La référence reprend l'adresse : un numéro d'ordre pourrait être déjà pris par un produit du vendeur.
+  if (!essai) for (const p of absents) await db.product.create({ data: { ...productData(p, ids.get(p.category)), status: "DRAFT", featured: false, sku: `AL-${slugify(p.name).toUpperCase()}` } });
+  return { ajoutes: absents.map((p) => slugify(p.name)), deja };
 }

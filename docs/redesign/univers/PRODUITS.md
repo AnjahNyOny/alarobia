@@ -1,6 +1,6 @@
 # Collection « univers » : produits et architecture
 
-Écrit par Claude le 26/12/2026. Les prix plus bas sont une proposition : rien n'est décidé tant que le propriétaire n'a pas répondu.
+Écrit par Claude le 26/12/2026. Prix validés par le propriétaire le 26/12/2026.
 
 ## Produits
 
@@ -25,11 +25,11 @@ Un objet = une photo blanche par face, teintée par le moteur dans chaque couleu
 
 Objets ajoutés pour remplir le catalogue, tous **nouveaux** : sweat col rond, T-shirt enfant, bob, bonnet, gobelet isotherme, trousse, plaid, sous-verre, badge, grand tapis de bureau.
 
-## Prix proposés (étape 5, à trancher par le propriétaire)
+## Prix (validés le 26/12/2026)
 
 Placés par rapport aux prix actuels du catalogue, sans connaître les prix d'achat : à vérifier avec le fournisseur. Prix de l'objet nu ; l'impression s'ajoute, comme aujourd'hui.
 
-| Nouveau produit | Prix proposé | Impression | Repère dans le catalogue |
+| Nouveau produit | Prix | Impression | Repère dans le catalogue |
 | --- | --- | --- | --- |
 | T-shirt coupe ample | 35 000 Ar | 5 000 Ar | T-shirt Essentiel 25 000 Ar |
 | Sweat col rond | 60 000 Ar | 6 000 Ar | Sweat à capuche 68 000 Ar |
@@ -45,7 +45,7 @@ Placés par rapport aux prix actuels du catalogue, sans connaître les prix d'ac
 
 Le T-shirt enfant existe déjà (Kely, 20 000 Ar) : seule sa photo change.
 
-Mise en base : la production est déjà initialisée, `init-production.mjs` refuse d'y repasser. Prévoir un script à part qui ajoute les produits absents (comparés par adresse), en brouillon, sans toucher aux autres ; à lancer par le propriétaire. Un bonnet et un bob demandent un nouveau gabarit, comme l'affiche, le gobelet, la trousse, le plaid, le sous-verre, le badge et le grand tapis.
+Un produit sans fournisseur reste en brouillon, stock à zéro (décision du même jour). Textes et prix dans `prisma/catalog-univers.mjs`, pas encore réunis à `catalog.mjs`. Mise en base : `node --env-file=.env.secrets.local prisma/ajouter-produits.mjs`, à lancer par le propriétaire ; il montre d'abord, puis ajoute avec `--ecrire`, et laisse de côté les produits sans photo. Un bonnet et un bob demandent un nouveau gabarit, comme l'affiche, le gobelet, la trousse, le plaid, le sous-verre, le badge et le grand tapis.
 
 ## Architecture dans L'établi (étape 4)
 

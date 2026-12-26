@@ -38,8 +38,9 @@ Résultat : `vierges/tshirt-oversize-noir.png`, propre, plus net que les photos 
 
 ## À demander au propriétaire avant la mise en ligne
 
-- Un produit qu'il n'a pas encore peut être commandé et payé : le mettre en ligne avec un délai « fabriqué sur commande », ou le garder en brouillon jusqu'à ce que le fournisseur soit trouvé ? D'ici là, brouillon en production.
-- Prix de vente et délais.
+Tranché le 26/12/2026 : prix de `PRODUITS.md` acceptés ; un produit sans fournisseur reste en brouillon. Restent les délais et les relectures.
+
+- Délais de fabrication.
 - Relecture du japonais et du malgache.
 
 ## La méthode de recherche de style
