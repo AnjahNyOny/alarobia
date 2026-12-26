@@ -307,7 +307,8 @@ test("L'établi au clavier : onglets, calque déplacé aux flèches, police, cur
   await expect(taille).toHaveValue(String(depart - 2));
 
   await tabTo(page, champTexte(page), { step: "texte" });
-  await page.keyboard.press("End");
+  // Arrivé par Tab, tout le texte est sélectionné. La flèche passe à la fin partout ; sur Mac, « Fin » fait défiler la page.
+  await page.keyboard.press("ArrowRight");
   await page.keyboard.type(" B");
   await expect(champTexte(page)).toHaveValue("Fara B");
   const police = panneau(page).getByRole("button", { name: "Groovy, Fara B", exact: true });

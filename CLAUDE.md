@@ -62,6 +62,7 @@ npm run lint
 npx tsc --noEmit
 npm test                 # tests unitaires (Vitest)
 npm run test:e2e         # tests navigateur (Playwright) : compile en production sur le port 3100, base alarobia_test
+node scripts/e2e-parties.mjs   # la même suite en 3 parties parallèles : une compilation, ports 3100 à 3102, bases alarobia_test, _2 et _3
 PROD_URL=https://… PROD_ADMIN_EMAIL=… PROD_ADMIN_PASSWORD=… npm run test:prod   # contrôle du site en ligne (e2e/production.spec.ts), aucun serveur lancé
 npm run db:reset         # recrée la base et recharge les données de démonstration (efface tout)
 npm run db:seed
@@ -166,6 +167,7 @@ Une seule audace par page, le reste sobre. Plancher de qualité non négociable 
 - **Tests navigateur** :
   - le projet `mobile` (Pixel 7) ne prend que les fichiers dont le nom contient `mobile`, le projet `ordinateur` les ignore ;
   - toute la suite partage une adresse (`::1`) pour les limites de débit : marge la plus faible, 30 échecs de connexion par 15 min. Un test qui en provoque beaucoup envoie son propre `x-forwarded-for` ;
+  - sur Mac, la touche « Fin » fait défiler la page au lieu d'aller au bout d'un champ : dans un test, `ArrowRight` après une arrivée par Tab ;
   - `admin.spec.ts` supprime des zones de livraison sans les recréer : ne pas supposer les zones du seed ;
   - une compilation dans un `NEXT_DIST_DIR` que git n'ignore pas modifie `tsconfig.json` et fait lire ses fichiers à Tailwind : compiler dans `.next-e2e` ou un dossier ignoré, et rendre `tsconfig.json` après usage ;
   - machine à 8 Go de mémoire, souvent en swap : un ajout au panier (action serveur qui redessine la mise en page) a été mesuré jusqu'à 9 s. La première attente qui suit un ajout au panier prend `{ timeout: CART_ADD_TIMEOUT }` (`e2e/helpers.ts`, 15 s) ; ne pas relever le délai global de Playwright ;
