@@ -49,7 +49,7 @@ beforeEach(async () => {
 describe("removeNewsletterSubscriber", () => {
   it("retire l'adresse et laisse les autres", async () => {
     const [a, b] = await Promise.all([subscriber("a@exemple.mg"), subscriber("b@exemple.mg")]);
-    expect(await removeNewsletterSubscriber(a.id)).toEqual({ ok: true, message: "newsletterRemoved" });
+    expect(await removeNewsletterSubscriber(a.id)).toMatchObject({ ok: true, message: "newsletterRemoved" });
     expect((await db.newsletterSubscriber.findMany()).map((s) => s.id)).toEqual([b.id]);
   });
   it("ne fait rien sans session administrateur", async () => {

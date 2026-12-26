@@ -1,0 +1,8 @@
+/*
+ * Feuille de toutes les pages : `globals.css`, sans les classes que seul le back-office emploie. Elle est écrite dans le
+ * HTML de chaque page (`experimental.inlineCss`) : l'administration alourdirait sinon toute la boutique. Le back-office
+ * charge en plus `admin.css`, complète.
+ */
+@import "./globals.css";
+@source not "../components/admin";
+@source not "./*/admin";

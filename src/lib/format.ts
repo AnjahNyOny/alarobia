@@ -3,6 +3,8 @@ import { madagascarTime } from "./shipping";
 export type FormatLocale = "fr" | "en" | "mg";
 
 const NBSP = "\u00a0";
+/** Intl sépare les milliers par une espace fine insécable, presque invisible en Archivo : « 15000 Ar ». */
+const spaced = (amount: string) => amount.replace(/\u202f/g, NBSP);
 const intlLocale = (locale: string) => (locale === "en" ? "en-GB" : "fr-FR");
 
 /**
@@ -11,14 +13,16 @@ const intlLocale = (locale: string) => (locale === "en" ? "en-GB" : "fr-FR");
  */
 export function formatPrice(cents: number, currency = "MGA", locale: string = "fr") {
   if (currency === "MGA") {
-    const amount = new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 0 }).format(Math.round(cents / 100));
+    const amount = spaced(new Intl.NumberFormat(intlLocale(locale), { maximumFractionDigits: 0 }).format(Math.round(cents / 100)));
     return locale === "en" ? `Ar${NBSP}${amount}` : `${amount}${NBSP}Ar`;
   }
-  return new Intl.NumberFormat(locale === "en" ? "en-US" : "fr-FR", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
-  }).format(cents / 100);
+  return spaced(
+    new Intl.NumberFormat(locale === "en" ? "en-US" : "fr-FR", {
+      style: "currency",
+      currency,
+      minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
+    }).format(cents / 100),
+  );
 }
 
 // Le malgache est écrit à la main : tous les navigateurs ne le connaissent pas, et un rendu
@@ -26,12 +30,13 @@ export function formatPrice(cents: number, currency = "MGA", locale: string = "f
 const MG_WEEKDAYS = ["Alahady", "Alatsinainy", "Talata", "Alarobia", "Alakamisy", "Zoma", "Sabotsy"];
 const MG_MONTHS = ["Janoary", "Febroary", "Martsa", "Aprily", "Mey", "Jona", "Jolay", "Aogositra", "Septambra", "Oktobra", "Novambra", "Desambra"];
 
-export type DateStyle = "long" | "medium" | "short" | "weekday";
+export type DateStyle = "long" | "medium" | "short" | "day" | "weekday";
 
 const STYLES: Record<DateStyle, Intl.DateTimeFormatOptions> = {
   long: { day: "numeric", month: "long", year: "numeric" },
   medium: { day: "numeric", month: "short", year: "numeric" },
   short: { day: "numeric", month: "short" },
+  day: { day: "numeric", month: "long" },
   weekday: { weekday: "long", day: "numeric", month: "long" },
 };
 
@@ -56,6 +61,7 @@ export function formatDate(date: Date, locale: string = "fr", style: DateStyle =
     const month = MG_MONTHS[date.getMonth()];
     const day = date.getDate();
     if (style === "weekday") return `${MG_WEEKDAYS[date.getDay()]} ${day} ${month}`;
+    if (style === "day") return `${day} ${month}`;
     if (style === "short") return `${day} ${month.slice(0, 3)}`;
     return `${day} ${style === "medium" ? month.slice(0, 3) : month} ${date.getFullYear()}`;
   }

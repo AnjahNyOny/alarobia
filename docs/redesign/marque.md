@@ -31,8 +31,8 @@ Jusqu'ici, le nom n'était expliqué que par une frise des jours. Proposition : 
 
 - Le nom se comprend par l'usage, sans explication.
 - Cela donne un rythme naturel aux réseaux sociaux.
-- **Décidé le 09/12/2026 : le rituel est tenu.** Le propriétaire publie chaque mercredi un nouvel objet, une police, un motif ou une palette à personnaliser.
-- Conséquences pour le design (8.7) : l'accueil a une place « Ce mercredi » qui montre la nouveauté de la semaine ; une nouveauté se reconnaît sans badge « Nouveau » collé sur chaque carte. Pour les réseaux : le post du mercredi annonce la nouveauté.
+- Décidé le 09/12/2026 : le rituel est tenu, avec une nouveauté chaque mercredi. **Annulé par le propriétaire le 25/12/2026** : le site ne promet plus de nouveauté chaque semaine. Le mercredi reste le jour du marché, et l'objet mis en avant se choisit dans l'administration.
+- Conséquences pour le design (8.7) : l'accueil a une place « Ce mercredi » qui montre un objet mis en avant ; une nouveauté se reconnaît sans badge « Nouveau » collé sur chaque carte. Pour les réseaux : le post du mercredi annonce une nouveauté quand il y en a une.
 
 ## Ton
 

@@ -25,7 +25,7 @@ export function WishlistButton({ productId, active, name, variant = "card" }: { 
       }
       className={cn(
         "grid place-items-center transition-colors",
-        variant === "card" ? "absolute top-2 right-2 z-10 size-9 rounded-full bg-background text-foreground hover:bg-muted" : "size-12 shrink-0 rounded-md border border-input bg-card hover:bg-muted"
+        variant === "card" ? "absolute top-2 right-2 z-10 size-9 rounded-full bg-background text-foreground hover:bg-muted" : "size-12 shrink-0 rounded-full border border-input bg-card hover:bg-muted"
       )}
     >
       <Heart className={cn("size-[1.125rem]", optimistic && "fill-brand text-brand")} strokeWidth={1.75} aria-hidden />

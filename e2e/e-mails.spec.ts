@@ -6,7 +6,7 @@ import { mergeMessages } from "../src/i18n/messages";
 import { createDb } from "../src/lib/db";
 import { formatPrice } from "../src/lib/format";
 import { E2E_DATABASE_URL } from "./database";
-import { ADMIN, CART_ADD_TIMEOUT, login, readOutbox, watchErrors } from "./helpers";
+import { ADMIN, CART_ADD_TIMEOUT, confirmedOrderId, login, orderState, paymentCard, readOutbox, watchErrors } from "./helpers";
 
 /*
  * E-mails de commande (PLAN.md 7.12), lus dans l'outbox du serveur de test (`MAIL_OUTBOX`) : une commande passée en
@@ -38,22 +38,19 @@ const mailsOf = async (to: string) => (await readOutbox()).filter((m) => m.to ==
 
 test("commande Mobile Money en malgache : un e-mail au client, en malgache, et un avis au vendeur, en français", async ({ page }) => {
   const check = watchErrors(page);
-  await page.goto("/mg/products/tasse-en-gres-vato");
-  await page.getByRole("button", { name: mg("product.add"), exact: true }).click();
+  await page.goto("/mg/products/cafe-en-grains-des-hautes-terres");
+  await page.getByRole("button", { name: mg("fiche.achat.ajouter", { prix: formatPrice(1_800_000, "MGA", "mg") }), exact: true }).click();
   await expect(page.getByRole("heading", { name: mg("cart.title") })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
   await page.goto("/mg/checkout");
   const field = (key: string) => page.getByLabel(mg(key), { exact: true });
-  await field("checkout.email").fill(email);
-  await field("address.fullName").fill("Fanja Rakotomalala");
-  await field("address.phone").fill("034 21 654 98");
-  await field("address.line1").fill("Lot IVD 27 bis");
-  await field("address.district").fill("Ambatonakanga");
-  await field("address.city").fill("Antananarivo");
-  await field("address.province").selectOption("Antananarivo");
+  await field("checkout.fullName").fill("Fanja Rakotomalala");
+  await field("checkout.phone").fill("034 21 654 98");
+  await page.getByRole("main").getByLabel(new RegExp(`^${mg("checkout.email")}`)).fill(email);
+  await field("checkout.district").fill("Ambatonakanga");
   await page.getByRole("radio", { name: /MVola/ }).check();
-  await page.getByRole("button", { name: mg("payment.submit"), exact: true }).click();
-  await page.waitForURL(/\/mg\/order\/c/);
-  orderId = new URL(page.url()).pathname.split("/").pop()!;
+  await page.getByRole("button", { name: mg("payment.submit", { operator: "MVola" }), exact: true }).click();
+  orderId = await confirmedOrderId(page);
+  expect(new URL(page.url()).pathname).toBe(`/mg/order/${orderId}/thanks`);
 
   const order = await db.order.findUniqueOrThrow({ where: { id: orderId } });
   const settings = await db.storeSettings.findUniqueOrThrow({ where: { id: 1 } });
@@ -80,10 +77,11 @@ test("commande Mobile Money en malgache : un e-mail au client, en malgache, et u
 test("le client indique sa référence : un avis au vendeur, rien au client", async ({ page }) => {
   const check = watchErrors(page);
   await page.goto(`/mg/order/${orderId}`);
-  const panel = page.getByRole("region", { name: mg("payment.title", { operator: "MVola" }) });
+  const panel = paymentCard(page);
+  await panel.getByText(mg("order.pay.sent"), { exact: true }).click();
   await panel.getByLabel(mg("payment.referenceLabel")).fill(reference);
   await panel.getByRole("button", { name: mg("payment.referenceSubmit") }).click();
-  await expect(panel.getByText(new RegExp(reference))).toBeVisible();
+  await expect(panel.getByText(new RegExp(reference)).first()).toBeVisible();
 
   await expect.poll(async () => (await mailsOf(VENDOR)).length).toBe(2);
   const declared = (await mailsOf(VENDOR))[1];
@@ -94,14 +92,13 @@ test("le client indique sa référence : un avis au vendeur, rien au client", as
   check();
 });
 
-test("« Paiement reçu » : un e-mail au client, dans la langue de sa commande", async ({ page }) => {
+test("« C'est arrivé » : un e-mail au client, dans la langue de sa commande", async ({ page }) => {
   const check = watchErrors(page);
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
   await page.goto(`/fr/admin/orders/${orderId}`);
-  await page.getByRole("button", { name: "Paiement reçu" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Paiement reçu" }).click();
-  await expect(page.getByText("Paiement confirmé : la commande est à préparer.")).toBeVisible();
+  await page.getByRole("button", { name: "C'est arrivé" }).click();
+  await expect(orderState(page)).toHaveText("À emballer");
 
   await expect.poll(async () => (await mailsOf(email)).length).toBe(2);
   const paid = (await mailsOf(email))[1];
@@ -112,22 +109,32 @@ test("« Paiement reçu » : un e-mail au client, dans la langue de sa commande"
   check();
 });
 
-test("numéro de suivi ajouté seul : pas d'e-mail ; passage à « expédiée » : un e-mail avec le numéro", async ({ page }) => {
+test("départ du colis : un e-mail avec le numéro de suivi ; numéro corrigé ensuite : pas d'e-mail, mais le client le voit", async ({ page }) => {
   const check = watchErrors(page);
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
   await page.goto(`/fr/admin/orders/${orderId}`);
-  await page.getByLabel("Numéro de suivi").fill(tracking);
-  await page.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(page.getByText("Commande mise à jour.")).toBeVisible();
-
-  await page.getByLabel("Statut").selectOption("SHIPPED");
-  await page.getByRole("button", { name: "Enregistrer" }).click();
+  const suivi = page.getByLabel("Numéro de suivi");
+  await suivi.fill(tracking);
+  await page.getByRole("button", { name: "Le livreur est passé" }).click();
+  await expect(orderState(page)).toHaveText("En route");
   const shippedSubject = mg("mail.status.SHIPPED.subject", { number });
   await expect.poll(async () => (await mailsOf(email)).map((m) => m.subject)).toContain(shippedSubject);
-  // Reçu, payé, expédié : l'enregistrement du seul numéro de suivi, fait avant, n'a rien envoyé.
+  const envoyes = [mg("mail.received.subject", { number }), mg("mail.status.PAID.subject", { number }), shippedSubject];
   const mails = await mailsOf(email);
-  expect(mails.map((m) => m.subject)).toEqual([mg("mail.received.subject", { number }), mg("mail.status.PAID.subject", { number }), shippedSubject]);
+  expect(mails.map((m) => m.subject)).toEqual(envoyes);
   expect(mails[2].text).toContain(tracking);
+
+  const corrige = tracking.replace("6A", "6Z");
+  await page.getByText(`Numéro de suivi : ${tracking}`, { exact: true }).click();
+  await suivi.fill(corrige);
+  await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
+  await expect(page.getByText("Numéro de suivi enregistré.")).toBeVisible();
+  await expect(page.getByText(`Numéro de suivi : ${corrige}`, { exact: true })).toBeVisible();
+  // Rien à attendre à l'écran : on laisse à un message envoyé à tort le temps d'arriver.
+  await page.waitForTimeout(1500);
+  expect((await mailsOf(email)).map((m) => m.subject)).toEqual(envoyes);
+  await page.goto(`/mg/order/${orderId}`);
+  await expect(page.getByText(corrige)).toBeVisible();
   check();
 });

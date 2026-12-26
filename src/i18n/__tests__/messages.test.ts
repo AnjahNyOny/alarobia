@@ -17,6 +17,12 @@ describe("mergeMessages", () => {
   });
 });
 
+describe("flattenMessages", () => {
+  it("lit les variables d'un message, jusque dans ses choix, sans prendre un choix d'un mot pour une variable", () => {
+    expect(flattenMessages({ a: { b: "{n, plural, one {# de {nom}} other {beaucoup}} le { jour }" }, c: "rien" })).toEqual({ "a.b": ["jour", "n", "nom"], c: [] });
+  });
+});
+
 describe("fichiers de messages", () => {
   const reference = flattenMessages(fr);
   for (const [name, file] of [["en", en], ["mg", mg]] as const) {

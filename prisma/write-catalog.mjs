@@ -17,6 +17,30 @@ const translations = (record, fields) => ({
   create: ["en", "mg"].map((locale) => ({ locale, ...Object.fromEntries(fields.map((f) => [f, record[locale]?.[f] ?? ""])) })),
 });
 
+/** Formes brodées dès le départ (confirmées par le propriétaire le 24/12/2026), au barème par défaut du schéma. */
+export const EMBROIDERED = ["tshirt", "babybody", "totebag", "cap", "cushion"];
+
+// Surfaces imprimables d'exemple, en millimètres, par gabarit puis par taille ; « "" » vaut pour toutes les tailles.
+const DEMO_AREAS = {
+  tshirt: { S: [280, 383], M: [300, 410], L: [320, 437], XL: [340, 464] },
+  mug: { "": [80, 80] },
+  cushion: { "": [320, 282] },
+  cap: { "": [110, 67] },
+  totebag: { "": [280, 289] },
+};
+
+/**
+ * Surfaces d'un produit de démonstration (`labels` : ses tailles, vide s'il n'en a pas). Seul `seed.mjs` les écrit : en
+ * production, c'est au vendeur de mesurer ses objets.
+ */
+export function demoAreas(template, labels) {
+  const sizes = DEMO_AREAS[template] ?? {};
+  return (labels.length ? labels : [""]).flatMap((label) => {
+    const area = sizes[label] ?? sizes[""];
+    return area ? [{ label, widthMm: area[0], heightMm: area[1] }] : [];
+  });
+}
+
 /** Zones de livraison, dans l'ordre de `catalog.mjs` (la première sert d'exemple sur l'accueil). */
 export async function writeShippingZones(db) {
   await db.shippingZone.createMany({ data: shippingZones.map((z, position) => ({ ...z, position })) });
@@ -67,6 +91,7 @@ export async function writeCatalog(db, { status } = {}) {
             customImage: p.custom.image,
             customSurchargeCents: p.custom.surchargeAr * 100,
             customImageSurchargeCents: (p.custom.imageSurchargeAr ?? 0) * 100,
+            customEmbroidery: EMBROIDERED.includes(p.custom.template),
           }),
           images: { create: p.images.map((n, position) => ({ url: img(n), position })) },
           ...(p.variants?.length && { variants: { create: p.variants.map((v, position) => ({ label: v.label, stock: v.stock, position })) } }),

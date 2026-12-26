@@ -2,19 +2,17 @@
 
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
-import { ShoppingBag } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { buttonVariants } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
-import type { DesignSummary } from "@/lib/customization";
-import { itemDisplayName } from "@/lib/variants";
 import { useCartUI } from "./cart-context";
-import { CustomSummary } from "./custom-summary";
+import { CustomSummary, thumbnailFit, type Custom } from "./custom-summary";
+import { BagIcon, iconButton } from "./icons";
 import { CartLineControls } from "./quantity";
 
-export type DrawerLine = { key: string; name: string; variantLabel: string | null; slug: string; image: string | null; priceCents: number; quantity: number; max: number; custom: DesignSummary | null };
+export type DrawerLine = { key: string; name: string; fullName: string; variantText: string | null; slug: string; image: string | null; priceCents: number; quantity: number; max: number; custom: Custom | null };
 
 export function CartButton({ count, label }: { count: number; label: string }) {
   const { setOpen } = useCartUI();
@@ -22,12 +20,12 @@ export function CartButton({ count, label }: { count: number; label: string }) {
     <button
       type="button"
       onClick={() => setOpen(true)}
-      className="relative grid size-10 place-items-center rounded-md transition-colors hover:bg-muted"
+      className={iconButton}
       aria-label={label}
     >
-      <ShoppingBag className="size-5" strokeWidth={1.75} aria-hidden />
+      <BagIcon />
       {count > 0 && (
-        <span className="absolute top-1 right-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-brand px-1 text-[0.6875rem] font-semibold text-brand-foreground tabular-nums">
+        <span className="pastille absolute top-px right-px grid h-4.5 min-w-4.5 place-items-center rounded-full bg-primary px-1 text-xs font-bold text-primary-foreground tabular-nums">
           {count}
         </span>
       )}
@@ -83,7 +81,7 @@ export function CartDrawer({
                 <li key={line.key} className="flex gap-4 py-4">
                   {/* Doublon du lien sur le nom, juste à côté : réservé à la souris, hors tabulation et hors lecture. */}
                   <Link href={`/products/${line.slug}`} onClick={close} tabIndex={-1} aria-hidden className="relative size-20 shrink-0 overflow-hidden rounded-sm bg-stone">
-                    {line.image && <Image src={line.image} alt="" fill sizes="80px" className="object-cover" />}
+                    {line.image && <Image src={line.image} alt="" fill sizes="80px" className={thumbnailFit(line.custom)} />}
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
                     <div className="flex justify-between gap-3">
@@ -91,12 +89,12 @@ export function CartDrawer({
                         <Link href={`/products/${line.slug}`} onClick={close} className="leading-snug font-medium hover:underline hover:underline-offset-4">
                           {line.name}
                         </Link>
-                        {line.variantLabel && <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">{t("size", { size: line.variantLabel })}</p>}
+                        {line.variantText && <p className="mt-0.5 text-[0.8125rem] text-muted-foreground">{line.variantText}</p>}
                         {line.custom && <CustomSummary custom={line.custom} className="mt-0.5 text-[0.8125rem]" />}
                       </div>
                       <span className="font-medium whitespace-nowrap tabular-nums">{price(line.priceCents * line.quantity)}</span>
                     </div>
-                    <CartLineControls lineKey={line.key} quantity={line.quantity} max={line.max} name={itemDisplayName(line.name, line.variantLabel)} />
+                    <CartLineControls lineKey={line.key} quantity={line.quantity} max={line.max} name={line.fullName} />
                   </div>
                 </li>
               ))}

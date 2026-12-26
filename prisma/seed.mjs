@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { customers as customerSeeds, promoCodes, settings, shippingZones } from "./catalog.mjs";
-import { writeCatalog, writeShippingZones } from "./write-catalog.mjs";
+import { demoAreas, writeCatalog, writeShippingZones } from "./write-catalog.mjs";
 
 const db = new PrismaClient();
 
@@ -19,6 +19,24 @@ function addBusinessDays(from, days) {
 let state = 42;
 const rand = () => ((state = (state * 1664525 + 1013904223) % 4294967296) / 4294967296);
 const pick = (arr) => arr[Math.floor(rand() * arr.length)];
+
+/**
+ * « Ce mercredi » : le mercredi courant et les trois d'avant, au jour de Madagascar (UTC+3), à minuit UTC comme la colonne
+ * sans heure (src/lib/wednesday.ts). Aucun tirage de rand().
+ */
+async function writeWednesdays(products) {
+  const today = Math.floor((Date.now() + 3 * 36e5) / 864e5); // jours depuis le 1er janvier 1970, un jeudi
+  const wednesday = today - ((today + 1) % 7);
+  const picks = [
+    { slug: "gourde-isotherme-foret", title: "Ce mercredi, elle tient debout.", titleEn: "This Wednesday, it stands up.", titleMg: "Ity alarobia ity, mitsangana izy." },
+    { slug: "tote-bag-en-coton-lamba" },
+    { slug: "tasse-en-gres-vato" },
+    { slug: "coussin-personnalise-fialana" },
+  ];
+  await db.wednesdayPick.createMany({
+    data: picks.map(({ slug, ...titles }, weeks) => ({ ...titles, date: new Date((wednesday - weeks * 7) * 864e5), productId: products.find((p) => p.slug === slug).id })),
+  });
+}
 
 async function main() {
   await db.orderItem.deleteMany();
@@ -64,6 +82,8 @@ async function main() {
   // Rayons et produits, partagés avec init-production.mjs. Aucun tirage de rand() dedans : la suite des tirages
   // (avis, commandes) reste la même.
   const created = await writeCatalog(db);
+
+  await writeWednesdays(created);
 
   const comments = [
     [5, "Conforme à la description, la qualité est au rendez-vous. Livraison rapide et colis soigné."],
@@ -135,7 +155,20 @@ async function main() {
     }
   }
 
+  await writeDemoSettings(created);
+
   console.log(`Base initialisée : ${created.length} produits, ${customers.length} clients, ${seq - 1000} commandes.`);
+}
+
+/** Ce que le vendeur règle lui-même en production : surfaces mesurées, et un stock par couleur sur la casquette. */
+async function writeDemoSettings(created) {
+  for (const p of created) {
+    const areas = demoAreas(p.customTemplate, p.variants.map((v) => v.label));
+    if (areas.length) await db.printArea.createMany({ data: areas.map((a) => ({ productId: p.id, ...a })) });
+  }
+  const cap = created.find((p) => p.customTemplate === "cap");
+  const cells = [["blanc", 8], ["jaune", 5], ["bleu", 0]].map(([color, stock], position) => ({ label: "", color, stock, position }));
+  await db.product.update({ where: { id: cap.id }, data: { stock: cells.reduce((sum, c) => sum + c.stock, 0), variants: { create: cells } } });
 }
 
 main().finally(() => db.$disconnect());

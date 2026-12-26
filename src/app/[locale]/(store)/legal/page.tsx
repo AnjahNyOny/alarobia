@@ -14,20 +14,22 @@ export default async function LegalPage() {
     [t("s1"), t("s1text", { name: s.storeName })],
     [t("s2"), t("s2text")],
     [t("s3"), t("s3text")],
+    [t("photos"), t("photosText")],
     [t("s4"), t("s4text", { email: s.contactEmail })],
     [t("s5"), t("s5text")],
   ];
   return (
-    <div className="container-page pt-10 md:pt-16">
-      <div className="max-w-3xl">
-        <h1 className="display text-5xl md:text-6xl">{t("title")}</h1>
-        <p className="mt-6 bg-highlight px-4 py-3 text-sm font-medium text-highlight-foreground">{t("notice")}</p>
-        {sections.map(([title, text]) => (
-          <section key={title} className="mt-10">
-            <h2 className="display-sm text-2xl">{title}</h2>
-            <p className="mt-3 leading-relaxed text-muted-foreground">{text}</p>
-          </section>
-        ))}
+    <div className="@container mx-auto w-full max-w-[1440px]">
+      <div className="px-4 pt-5 sm:px-6 lg:px-10 lg:pt-9">
+        <h1 className="display max-w-[15ch] text-[clamp(2.5rem,12.8cqw,5rem)] break-words lg:text-[6.95cqw]">{t("title")}</h1>
+        <div className="mt-12 lg:mt-17">
+          {sections.map(([title, text]) => (
+            <section key={title} className="grid grid-cols-[minmax(0,1fr)] gap-2 py-4.5 lg:grid-cols-2 lg:gap-20 lg:py-6.5">
+              <h2 className="text-[1.5625rem] leading-[1.1] font-extrabold tracking-[-0.03em] lg:text-[2.125rem]">{title}</h2>
+              <p className="max-w-150 text-lg break-words">{text}</p>
+            </section>
+          ))}
+        </div>
       </div>
     </div>
   );

@@ -53,6 +53,12 @@ const order = (extra: Partial<MailOrder> = {}): MailOrder => ({
   totalCents: 2_700_000,
   trackingNumber: null,
   note: null,
+  gift: false,
+  giftAnonymous: false,
+  giftMessage: "",
+  giftNoPrices: false,
+  senderName: "",
+  senderPhone: "",
   items: [{ name: "Tasse en grès Vato", quantity: 2, priceCents: 1_200_000 }],
   ...extra,
 });
@@ -172,6 +178,13 @@ describe("orderReceivedMail (client)", () => {
     expect(flat(clientMail.text)).toContain("2 × T-shirt Essentiel blanc (M)");
     expect(clientMail.html).toContain("2 × T-shirt Essentiel blanc (M)");
     expect(flat(vendorMail.text)).toContain("2 × T-shirt Essentiel blanc (M)");
+  });
+
+  it("traduit la couleur dans la langue du lecteur : le client dans la sienne, le vendeur en français", () => {
+    const colored = order({ locale: "en", items: [{ name: "T-shirt", variantLabel: "M", variantColor: "jaune", quantity: 1, priceCents: 2_500_000 }, { name: "Tasse", variantLabel: null, variantColor: "noir", quantity: 1, priceCents: 2_500_000 }] });
+    expect(flat(orderReceivedMail(colored, settings(), ctx).text)).toContain("1 × T-shirt (M, Yellow)");
+    expect(flat(orderReceivedMail(colored, settings(), ctx).text)).toContain("1 × Tasse (Black)");
+    expect(flat(newOrderVendorMail(colored, settings(), ctx).text)).toContain("1 × T-shirt (M, Jaune)");
   });
 
   it("Reply-To : l'adresse de contact des réglages, sauf l'adresse d'exemple", () => {
@@ -332,13 +345,14 @@ describe("statusMail (client)", () => {
     expect(mail.html).not.toContain("<script>");
   });
 
-  it("annulée : phrase de remboursement seulement si le paiement Mobile Money avait été confirmé", () => {
+  it("annulée : phrase de remboursement seulement si l’argent était arrivé", () => {
     const refund = "Vous aviez payé 27 000 Ar par MVola : nous vous remboursons.";
     const cancel = (method: string, from: string) => flat(statusMail(order({ status: "CANCELLED", paymentMethod: method }), { from, to: "CANCELLED" }, settings(), ctx)!.text);
     expect(cancel("MVOLA", "PAID")).toContain(refund);
     expect(cancel("MVOLA", "SHIPPED")).toContain(refund);
     expect(cancel("MVOLA", "PENDING")).not.toContain("rembours");
-    expect(cancel("COD", "DELIVERED")).not.toContain("rembours");
+    expect(cancel("COD", "SHIPPED")).not.toContain("rembours");
+    expect(cancel("COD", "DELIVERED")).toContain("Vous aviez payé 27 000 Ar au livreur : nous vous remboursons.");
     expect(cancel("COD", "PENDING")).toContain("La commande AL-TEST1 est annulée.");
   });
 
@@ -353,5 +367,80 @@ describe("statusMail (client)", () => {
     expect(mail.html).toContain("&lt;b&gt;Rakoto&lt;/b&gt;");
     expect(mail.html).not.toContain("<b>Rakoto</b>");
     expect(mail.text).toContain("<b>Rakoto</b>");
+  });
+});
+
+describe("article créé dans L'établi", () => {
+  const texte = { type: "texte", texte: "<b>Soa</b>", police: "groovy", couleur: "#ff5a36", taille: 30, x: 50, y: 50 };
+  const customization = JSON.stringify({
+    template: "tshirt", format: 2, couleur: "blanc", tressage: null, devant: { calques: [texte], broderie: true }, dos: { calques: [], broderie: false },
+    surface: null, fil: {}, printFront: null, printBack: null, previewBack: null,
+  });
+  const items = [{ name: "T-shirt", quantity: 1, priceCents: 1_200_000, customization }];
+
+  it("rappelle la création au client dans sa langue, et au vendeur en français", () => {
+    const client = orderReceivedMail(order({ locale: "en", items }), settings(), ctx);
+    expect(flat(client.text)).toContain("Personalised: front embroidered, “<b>Soa</b>”");
+    expect(client.html).not.toContain("<b>Soa</b>");
+    expect(flat(newOrderVendorMail(order({ locale: "en", items }), settings(), ctx).text)).toContain("Personnalisé : devant brodé, « <b>Soa</b> »");
+  });
+});
+
+describe("cadeau", () => {
+  const cadeau = (extra: Partial<MailOrder> = {}) => order({ gift: true, fullName: "Neny Soa", senderName: "Hery Rabe", senderPhone: "032 55 666 77", ...extra });
+
+  it("la personne qui offre est saluée, et sait chez qui va le colis", () => {
+    const text = flat(orderReceivedMail(cadeau(), settings(), ctx).text);
+    expect(text).toContain("Bonjour Hery Rabe,");
+    expect(text).toContain("C'est un cadeau : le colis va chez Neny Soa.");
+    expect(text).not.toContain("de qui il vient");
+    expect(flat(orderReceivedMail(cadeau({ giftAnonymous: true }), settings(), ctx).text)).toContain("On ne dira pas de qui il vient.");
+  });
+
+  it("aucune mention de cadeau pour une commande ordinaire", () => {
+    expect(flat(orderReceivedMail(order(), settings(), ctx).text)).not.toContain("cadeau");
+    expect(flat(newOrderVendorMail(order(), settings(), ctx).text)).not.toContain("cadeau");
+  });
+
+  it("vendeur : qui offre, avec quel téléphone, qui reçoit, et s'il faut se taire", () => {
+    const text = flat(newOrderVendorMail(cadeau(), settings(), ctx).text);
+    expect(text).toContain("Client : Hery Rabe, 032 55 666 77");
+    expect(text).toContain("C'est un cadeau. À livrer à : Neny Soa, 034 11 222 33");
+    expect(text).not.toContain("Ne pas dire");
+    expect(flat(newOrderVendorMail(cadeau({ giftAnonymous: true }), settings(), ctx).text)).toContain("Ne pas dire de qui il vient.");
+  });
+
+  it("le mot à écrire et le colis sans prix sont dits aux deux, seulement s'ils sont demandés", () => {
+    const demande = cadeau({ giftMessage: "Tratry ny taona !", giftNoPrices: true });
+    const client = flat(orderReceivedMail(demande, settings(), ctx).text);
+    expect(client).toContain("Aucun prix ne sera dans le colis.");
+    expect(client).toContain("Le mot écrit à la main : « Tratry ny taona ! »");
+    const vendeur = flat(newOrderVendorMail(demande, settings(), ctx).text);
+    expect(vendeur).toContain("Ne mettre aucun prix dans le colis.");
+    expect(vendeur).toContain("Mot à recopier à la main sur une carte : « Tratry ny taona ! »");
+    for (const mail of [orderReceivedMail(cadeau(), settings(), ctx), newOrderVendorMail(cadeau(), settings(), ctx)]) expect(flat(mail.text)).not.toMatch(/aucun prix|à la main/i);
+  });
+
+  it("livrée : remis à la personne qui reçoit, dans les trois langues", () => {
+    for (const locale of LOCALES) {
+      const text = statusMail(cadeau({ status: "DELIVERED", locale }), { from: "SHIPPED", to: "DELIVERED" }, settings(), ctx)!.text;
+      expect(text).toContain("Neny Soa");
+      expect(text).toContain("Hery Rabe");
+    }
+    expect(flat(statusMail(order({ status: "DELIVERED" }), { from: "SHIPPED", to: "DELIVERED" }, settings(), ctx)!.text)).toContain("vous a été remis");
+  });
+});
+
+describe("client sans e-mail", () => {
+  it("aucun message de statut", () => {
+    expect(statusMail(order({ email: "" }), { from: "PENDING", to: "PAID" }, settings(), ctx)).toBeNull();
+  });
+
+  it("avis au vendeur : pas de Reply-To, et le pied dit comment lui écrire", () => {
+    for (const mail of [newOrderVendorMail(order({ email: "" }), settings(), ctx), paymentDeclaredVendorMail(order({ email: "", paymentReference: "PP1234" }), settings(), ctx)]) {
+      expect(mail.replyTo).toBeUndefined();
+      expect(flat(mail.text)).toContain("n'a pas laissé d'e-mail");
+      expect(flat(mail.text)).not.toContain("écrit directement au client");
+    }
   });
 });

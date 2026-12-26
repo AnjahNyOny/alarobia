@@ -1,35 +1,35 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, CLIENT, expectAccessible, login, CART_ADD_TIMEOUT } from "./helpers";
+import { createDb } from "../src/lib/db";
+import enMessages from "../messages/en.json";
+import mgMessages from "../messages/mg.json";
+import { E2E_DATABASE_URL } from "./database";
+import { adressePropre, ajouterCreation, champTexte, choisirTaille, etabli, onglet, ouvrirEtabli, panneau, relire } from "./etabli";
+import { ADMIN, CLIENT, confirmedOrderId, expectAccessible, fillOrder, login, orderEmail } from "./helpers";
 
 // Analyse axe (WCAG 2.0 et 2.1, A et AA) de chaque page, au repos et dans les états où se cachent les défauts :
-// tiroir ouvert, personnalisation, formulaire refusé, onglet de langue. Les adresses portent toujours leur langue
+// tiroir ouvert, chaque onglet de L'établi, formulaire refusé, onglet de langue. Les adresses portent toujours leur langue
 // (une visite en /en ou /mg change la langue des adresses sans préfixe).
 // Produit acheté : le sac à dos Transit (40 en stock), qu'aucun autre parcours ne vérifie.
 
 const SAC = "/fr/products/sac-a-dos-transit";
 const TASSE = "/fr/products/tasse-en-gres-vato";
+const TSHIRT = "/fr/products/t-shirt-essentiel-blanc";
 
-/** Remplit l'adresse de livraison (par sélecteurs : ce fichier vérifie le rendu, pas la saisie au clavier). */
-async function fillAddress(page: Page, email: string) {
-  await page.getByLabel("Adresse e-mail").fill(email);
-  await page.getByLabel("Nom complet").fill("Voahangy Rasoa");
-  await page.getByLabel("Téléphone", { exact: true }).fill("034 22 333 44");
-  await page.getByLabel("Adresse ou lot").fill("Lot IVG 8");
-  await page.getByLabel("Quartier").fill("Isotry");
-  await page.getByLabel("Ville", { exact: true }).fill("Antananarivo");
-  await page.getByLabel("Province", { exact: true }).selectOption("Antananarivo");
-}
+const db = createDb(E2E_DATABASE_URL);
+test.afterAll(() => db.$disconnect());
 
 test("boutique sans session : chaque page au repos", async ({ page }) => {
   const pages: [string, string][] = [
     ["accueil", "/fr"],
-    ["catalogue", "/fr/products"],
+    ["catalogue, vitrine", "/fr/products"],
+    ["catalogue, liste", "/fr/products?sort=newest"],
     ["recherche avec résultats", "/fr/products?q=tasse"],
     ["recherche sans résultat", "/fr/products?q=zzzzintrouvable"],
     ["rayon", "/fr/products?category=cuisine"],
     ["fiche produit", SAC],
     ["fiche personnalisable", TASSE],
     ["panier vide", "/fr/cart"],
+    ["recherche d'une commande", "/fr/order"],
     ["connexion", "/fr/login"],
     ["inscription", "/fr/register"],
     ["aide", "/fr/help"],
@@ -46,6 +46,20 @@ test("boutique sans session : chaque page au repos", async ({ page }) => {
   await expectAccessible(page, "page 404");
 });
 
+test("accueil : autre technique ouverte, recherche ouverte, harona vidé, prénom effacé", async ({ page }) => {
+  await page.goto("/fr");
+  await page.getByRole("button", { name: "De la broderie" }).click();
+  await page.getByRole("button", { name: "Rechercher", exact: true }).click();
+  await expect(page.getByRole("banner").getByRole("searchbox")).toBeVisible();
+  await expectAccessible(page, "accueil, technique et recherche ouvertes");
+
+  await page.getByLabel("Votre prénom, ou celui de quelqu'un").fill("");
+  const chips = page.getByRole("list", { name: "Objets à mettre dans le harona" }).getByRole("button", { pressed: true });
+  while ((await chips.count()) > 0) await chips.first().click();
+  await expect(page.getByRole("button", { name: "Choisissez un objet" })).toBeVisible();
+  await expectAccessible(page, "accueil, harona vide");
+});
+
 test("connexion refusée : le message d'erreur est accessible", async ({ page }) => {
   await login(page, CLIENT.email, "mauvais");
   await expect(page.getByText("E-mail ou mot de passe incorrect.")).toBeVisible();
@@ -53,9 +67,7 @@ test("connexion refusée : le message d'erreur est accessible", async ({ page })
 });
 
 test("panier, commande refusée puis acceptée, confirmation Mobile Money", async ({ page }) => {
-  await page.goto(SAC);
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await ajouterCreation(page, "sac-a-dos-transit");
   await expectAccessible(page, "tiroir du panier ouvert");
   await page.keyboard.press("Escape");
 
@@ -66,43 +78,75 @@ test("panier, commande refusée puis acceptée, confirmation Mobile Money", asyn
   await expectAccessible(page, "commande");
 
   // Le navigateur bloquerait l'envoi (champs requis) : on le laisse passer pour voir les erreurs du serveur sur chaque champ.
-  await page.locator("form", { has: page.getByRole("button", { name: "Valider la commande" }) }).evaluate((form: HTMLFormElement) => (form.noValidate = true));
-  await page.getByRole("button", { name: "Valider la commande" }).click();
-  await expect(page.getByLabel("Nom complet")).toHaveAttribute("aria-invalid", "true");
+  await page.locator("form", { has: page.getByLabel("Prénom et nom") }).evaluate((form: HTMLFormElement) => (form.noValidate = true));
+  // L'e-mail est facultatif : seul un e-mail mal écrit est refusé.
+  await orderEmail(page).fill("pas-un-e-mail");
+  await page.getByRole("button", { name: /^Commander/ }).click();
+  await expect(page.getByLabel("Prénom et nom")).toHaveAttribute("aria-invalid", "true");
   // Chaque erreur est reliée à son champ.
-  for (const label of ["Adresse e-mail", "Nom complet", "Adresse ou lot", "Quartier"]) {
-    const field = page.getByLabel(label, { exact: true });
-    await expect(field, label).toHaveAttribute("aria-invalid", "true");
-    await expect(field, label).toHaveAccessibleDescription(/.+/);
+  for (const field of [orderEmail(page), page.getByLabel("Prénom et nom", { exact: true }), page.getByLabel("Téléphone", { exact: true }), page.getByLabel("Quartier ou ville", { exact: true })]) {
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription(/.+/);
   }
   await expectAccessible(page, "commande refusée");
 
-  await fillAddress(page, "voahangy.a11y@example.com");
+  await fillOrder(page, { name: "Voahangy Rasoa", phone: "034 22 333 44", district: "Isotry", landmark: "Lot IVG 8", email: "voahangy.a11y@example.com" });
   await page.getByRole("radio", { name: /MVola/ }).check();
-  await page.getByRole("button", { name: "Valider la commande" }).click();
-  await page.waitForURL(/\/fr\/order\/c/);
-  await expect(page.getByRole("region", { name: "Paiement MVola" })).toBeVisible();
+  await page.getByRole("button", { name: "Commander et payer par MVola" }).click();
+  await confirmedOrderId(page);
+  await expect(page.getByRole("region", { name: /^Il reste à payer/ })).toBeVisible();
   await expectAccessible(page, "confirmation de commande");
 });
 
-test("personnalisation de la tasse : devant et arrière", async ({ page }) => {
-  await page.goto(TASSE);
-  await page.getByRole("tab", { name: "Personnaliser" }).click();
-  const canvas = page.locator('[data-view="mockup"]');
-  await expect(canvas).toHaveAccessibleName(/.+/);
-  await expect(canvas).toBeVisible();
-  await page.getByLabel("Votre texte").fill("Anjah");
-  await expectAccessible(page, "personnalisation devant");
-  await page.getByRole("radio", { name: "Arrière" }).check();
-  await expect(canvas).toHaveAttribute("data-side", "back");
-  await expectAccessible(page, "personnalisation arrière");
+test("L'établi : chaque onglet, le dos vide, une alerte, la face perdue, puis la relecture", async ({ page }) => {
+  await adressePropre(page);
+  // Le tressage s'ouvre dans le back-office : on l'active le temps du test, pour voir aussi son onglet.
+  const where = { slug: "t-shirt-essentiel-blanc" };
+  await db.product.update({ where, data: { customWeaving: true } });
+  try {
+    await ouvrirEtabli(page, `${TSHIRT}?perso=Anjah`);
+    await expect(etabli(page).locator("canvas[role=img]")).toHaveAccessibleName("T-shirt Essentiel blanc, le devant, comme il sera");
+    for (const nom of ["Idées", "Texte", "Photo", "Dessin", "Forme", "Tressage", "Objet", "Taille"]) {
+      await onglet(page, nom);
+      await expectAccessible(page, `L'établi, onglet ${nom}`);
+    }
+    await onglet(page, "Dessin");
+    await panneau(page).getByRole("button", { name: "Taxi-be", exact: true }).click();
+    await expectAccessible(page, "L'établi, réglages d'un dessin");
+    await etabli(page).getByRole("group", { name: "Côté" }).getByRole("button", { name: "Dos" }).click();
+    await expect(panneau(page).getByRole("heading", { name: "Le dos est libre" })).toBeVisible();
+    await expectAccessible(page, "L'établi, dos vide");
+
+    // Lettres blanches sur un T-shirt blanc : l'encadré jaune et son remède.
+    await onglet(page, "Texte");
+    await panneau(page).getByRole("button", { name: "Ajouter un texte" }).first().click();
+    await champTexte(page).fill("Dos");
+    await panneau(page).getByRole("group", { name: "Couleur", exact: true }).getByRole("button", { name: "Blanc", exact: true }).click();
+    await expect(panneau(page).getByText("On le lira mal").filter({ visible: true })).toBeVisible();
+    await expectAccessible(page, "L'établi, alerte sur un texte");
+    await panneau(page).getByRole("button", { name: "Mettre en noir" }).filter({ visible: true }).click();
+
+    await onglet(page, "Objet");
+    await panneau(page).getByRole("button", { name: "Tasse en grès Vato", exact: true }).click();
+    await page.waitForURL("**/fr/products/tasse-en-gres-vato");
+    await expect(etabli(page).getByText("La tasse n’a qu’une face")).toBeVisible();
+    await expectAccessible(page, "L'établi, face à garder");
+    await panneau(page).getByRole("button", { name: "Revenir au T-shirt" }).click();
+    await page.waitForURL("**/fr/products/t-shirt-essentiel-blanc");
+
+    await choisirTaille(page, "M");
+    await relire(page);
+    await expectAccessible(page, "L'établi, relecture des deux faces");
+  } finally {
+    await db.product.update({ where, data: { customWeaving: false } });
+  }
 });
 
 test("espace client", async ({ page }) => {
   await login(page, CLIENT.email, CLIENT.password);
   await page.waitForURL("**/account");
   await expectAccessible(page, "compte");
-  const order = await page.locator('a[href*="/account/orders/"]').first().getAttribute("href");
+  const order = await page.locator('a[href*="/order/c"]').first().getAttribute("href");
   expect(order).toBeTruthy();
   await page.goto(order!);
   await expectAccessible(page, "commande du client");
@@ -174,11 +218,9 @@ test.describe("back-office", () => {
   });
 });
 
-test("anglais et malgache : accueil, fiche personnalisable, commande", async ({ page }) => {
+test("anglais et malgache : accueil, L'établi onglet par onglet, commande", async ({ page }) => {
   // Un article dans le panier, sans quoi la commande renvoie au panier.
-  await page.goto(SAC);
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await ajouterCreation(page, "sac-a-dos-transit");
   try {
     for (const locale of ["en", "mg"] as const) {
       for (const path of ["", "/products/tasse-en-gres-vato", "/checkout"]) {
@@ -186,6 +228,15 @@ test("anglais et malgache : accueil, fiche personnalisable, commande", async ({ 
         await expect(page.locator("html")).toHaveAttribute("lang", locale);
         await expectAccessible(page, `${locale}${path || " accueil"}`);
       }
+      const { onglets, suite, relire: mots } = { en: enMessages, mg: mgMessages }[locale].etabli;
+      await ouvrirEtabli(page, `/${locale}/products/tasse-en-gres-vato?perso=Anjah`);
+      for (const nom of [onglets.idees, onglets.texte, onglets.photo, onglets.dessin, onglets.forme, onglets.objet, onglets.combien]) {
+        await onglet(page, nom);
+        await expectAccessible(page, `${locale}, L'établi, onglet ${nom}`);
+      }
+      await etabli(page).getByRole("button", { name: suite.relire }).click();
+      await expect(panneau(page).getByRole("heading", { name: mots.titre })).toBeVisible();
+      await expectAccessible(page, `${locale}, L'établi, relecture`);
     }
   } finally {
     await page.goto("/fr");

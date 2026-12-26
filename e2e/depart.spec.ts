@@ -25,10 +25,10 @@ async function withNumbers(numbers: Numbers, run: () => Promise<void>) {
   }
 }
 
-/** « Commander en trois temps », sur l'accueil, dans toutes les langues. */
+/** « En trois gestes », sur l'accueil, dans toutes les langues. */
 const steps = (page: Page) => page.locator('section[aria-labelledby="etapes-titre"]');
-/** Réponse de la question fréquente sur les moyens de paiement. */
-const paymentAnswer = (page: Page) => page.locator("dt", { hasText: "Quels moyens de paiement acceptez-vous ?" }).locator("xpath=following-sibling::dd[1]");
+/** Section « Paiement » de l'aide. */
+const paymentAnswer = (page: Page) => page.locator("#paiement p");
 
 test("seuls les opérateurs dont le numéro est saisi sont annoncés", async ({ page }) => {
   const check = watchErrors(page);
@@ -38,14 +38,14 @@ test("seuls les opérateurs dont le numéro est saisi sont annoncés", async ({ 
     await expect(steps(page)).not.toContainText("Orange Money");
 
     await page.goto("/fr/help");
-    await expect(paymentAnswer(page)).toHaveText(/^MVola ou Airtel Money : après la commande, vous envoyez le montant au numéro indiqué/);
-    await expect(paymentAnswer(page)).toContainText("Vous pouvez aussi payer en espèces à la livraison.");
+    await expect(paymentAnswer(page)).toHaveText(/^MVola ou Airtel Money\s: vous envoyez la somme, on commence à fabriquer\./);
+    await expect(paymentAnswer(page)).toContainText("Ou en espèces, au livreur, en échange du harona.");
     await expect(paymentAnswer(page)).not.toContainText("Orange Money");
 
     await page.goto("/fr/about");
-    await expect(page.getByText("Par MVola ou Airtel Money, ou en espèces quand le colis arrive.")).toBeVisible();
+    await expect(page.getByText("Vous payez par MVola ou Airtel Money, ou en espèces quand le colis arrive.")).toBeVisible();
 
-    await page.goto("/fr/products/tasse-en-gres-vato");
+    await page.goto("/fr/products/cafe-en-grains-des-hautes-terres");
     await expect(page.getByText("Paiement par MVola ou Airtel Money, ou à la livraison.")).toBeVisible();
 
     // La liste se forme dans chaque langue.
@@ -66,14 +66,19 @@ test("sans numéro Mobile Money, seul le paiement à la livraison est annoncé",
     await expect(steps(page)).not.toContainText(operators);
 
     await page.goto("/fr/help");
-    await expect(paymentAnswer(page)).toHaveText("En espèces, à la livraison : vous payez le livreur quand il vous remet le colis.");
+    await expect(paymentAnswer(page)).toHaveText("En espèces, au livreur, en échange du harona.");
+    // Les remboursements passent par Mobile Money : seule la section du paiement ne doit citer aucun opérateur.
+    await expect(paymentAnswer(page)).not.toContainText(operators);
 
     await page.goto("/fr/about");
-    await expect(page.getByText("En espèces, quand le colis arrive.")).toBeVisible();
+    await expect(page.getByText("Vous payez en espèces, quand le colis arrive.")).toBeVisible();
     await expect(page.getByRole("main")).not.toContainText(operators);
 
-    await page.goto("/fr/products/tasse-en-gres-vato");
+    await page.goto("/fr/products/cafe-en-grains-des-hautes-terres");
     await expect(page.getByText("Paiement à la livraison.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("main")).not.toContainText(operators);
+    // L'établi ne parle pas du paiement.
+    await page.goto("/fr/products/tasse-en-gres-vato");
     await expect(page.getByRole("main")).not.toContainText(operators);
 
     await page.goto("/en");
@@ -153,7 +158,7 @@ test("sans article à prix réduit, la page Promotions le dit ; avec un autre fi
 
 test("un catalogue sans article en ligne le dit, sans lien vers lui-même", async ({ page }) => {
   const check = watchErrors(page);
-  // SQL brut : `updatedAt` ne bouge pas, l'accueil (trié par mise à jour) retrouve exactement son ordre.
+  // SQL brut : `updatedAt` ne bouge pas, le reste de la suite retrouve la base telle quelle.
   const online = await db.$queryRaw<{ id: string }[]>`SELECT id FROM "Product" WHERE status = 'ACTIVE'`;
   await db.$executeRaw`UPDATE "Product" SET status = 'DRAFT' WHERE status = 'ACTIVE'`;
   try {
@@ -163,6 +168,17 @@ test("un catalogue sans article en ligne le dit, sans lien vers lui-même", asyn
     await expect(main.getByText("Le catalogue est en préparation. Revenez bientôt.", { exact: true })).toBeVisible();
     await expect(main.getByText("Aucun article ne correspond")).toHaveCount(0);
     await expect(main.getByRole("link", { name: "Voir tous les produits" })).toHaveCount(0);
+
+    // L'accueil garde sa promesse et son harona, avec le mot du visiteur ; tout ce qui montre un objet à vendre disparaît.
+    await page.goto("/fr");
+    await expect(page.getByRole("heading", { level: 1, name: "Remplissez votre harona." })).toBeVisible();
+    await main.getByLabel("Votre prénom, ou celui de quelqu'un").fill("Tsiky");
+    await expect(main.getByText("Tsiky", { exact: true })).toBeVisible();
+    await expect(main.getByRole("link", { name: "Voir tous les produits" })).toHaveAttribute("href", "/fr/products");
+    await expect(main.getByRole("heading", { level: 2 })).toHaveText(["Du fil, pas de l’encre.", "Mercredi, jour de marché.", "En trois gestes", "Partout sur l’île"]);
+    await expect(main.locator('a[href*="/products/"]')).toHaveCount(0);
+    await expect(main.getByRole("button")).toHaveCount(0);
+    await expect(main.getByText(/Un T-shirt imprimé commandé aujourd'hui/)).toHaveCount(0);
   } finally {
     const ids = online.map((p) => p.id);
     await db.$executeRaw`UPDATE "Product" SET status = 'ACTIVE' WHERE id = ANY(${ids})`;
@@ -170,24 +186,21 @@ test("un catalogue sans article en ligne le dit, sans lien vers lui-même", asyn
   check();
 });
 
-/** Graduations de l'axe des montants du graphique, une fois le graphique dessiné. */
-async function revenueTicks(page: Page) {
-  const ticks = page.locator(".recharts-yAxis-tick-labels .recharts-cartesian-axis-tick-value");
-  await expect(ticks.first()).toBeVisible();
-  return ticks.allTextContents();
-}
-
-test("tableau de bord : des commandes, puis aucune", async ({ page }) => {
+test("« Aujourd'hui » : des commandes, puis aucune", async ({ page }) => {
   const check = watchErrors(page);
   await login(page, ADMIN.email, ADMIN.password);
   await page.waitForURL("**/admin");
-  const recent = page.locator("section").filter({ has: page.getByRole("heading", { name: "Dernières commandes" }) });
+  const ventes = page.getByRole("region", { name: "Les ventes" });
+  const graphique = ventes.getByRole("slider", { name: "Ventes par jour" });
+  const chiffre = (nom: string) => ventes.locator("dt").getByText(nom, { exact: true }).locator("xpath=following-sibling::dd[1]");
+  const meilleurs = page.getByRole("region", { name: "Ce qui part le mieux" });
 
-  // Avec les commandes du seed : des lignes, et un axe dont chaque graduation est différente.
-  await expect(recent.locator("tbody tr")).not.toHaveCount(0);
-  const ticks = await revenueTicks(page);
-  expect(ticks.length).toBeGreaterThan(1);
-  expect(new Set(ticks).size, `graduations : ${ticks.join(" | ")}`).toBe(ticks.length);
+  // Avec les commandes du seed : un harona par commande à préparer, des ventes, et les objets qui partent.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/haronas? ?à remplir\.$/);
+  await expect(page.getByRole("main").getByRole("link", { name: /^Pour / })).not.toHaveCount(0);
+  await expect(graphique).toHaveCount(1);
+  await expect(chiffre("Encaissé")).toHaveText(/^[1-9][\d\s]*Ar$/);
+  await expect(meilleurs.getByRole("listitem")).not.toHaveCount(0);
 
   // Sans commande : les commandes partent dans un schéma de sauvegarde, puis reviennent telles quelles (seule la table OrderItem en dépend).
   await db.$executeRawUnsafe(`DROP SCHEMA IF EXISTS e2e_depart_commandes CASCADE`);
@@ -198,11 +211,20 @@ test("tableau de bord : des commandes, puis aucune", async ({ page }) => {
   try {
     await db.$executeRawUnsafe(`DELETE FROM public."Order"`);
     await page.reload();
-    await expect(recent.getByText("Aucune commande", { exact: true })).toBeVisible();
-    await expect(recent.getByText("Les commandes apparaîtront ici dès le premier achat.", { exact: true })).toBeVisible();
-    await expect(recent.getByRole("table")).toHaveCount(0);
-    // Toutes les valeurs sont nulles : un seul « 0 », au pied du graphique.
-    expect(await revenueTicks(page)).toEqual(["0"]);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Rien à remplir ?aujourd'hui\.$/);
+    await expect(page.getByText("Tous les paiements sont vérifiés.")).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: /^Pour / })).toHaveCount(0);
+    await expect(ventes.getByText("Aucune vente encaissée sur la période.", { exact: true })).toBeVisible();
+    await expect(graphique).toHaveCount(0);
+    await expect(meilleurs).toHaveCount(0);
+    // Des zéros, jamais « NaN » ni un pourcentage sans base.
+    for (const [nom, valeur] of [["Encaissé", "0 Ar"], ["Commandes payées", "0"], ["Harona moyen", "0 Ar"]]) await expect(chiffre(nom)).toHaveText(valeur);
+    await expect(ventes).not.toContainText(/NaN|Infinity/);
+    // La liste des commandes aussi dit qu'il n'y en a pas encore.
+    await page.goto("/admin/orders");
+    await expect(page.getByText("Aucune commande", { exact: true })).toBeVisible();
+    await expect(page.getByText("Les commandes apparaîtront ici dès le premier achat.", { exact: true })).toBeVisible();
+    await expect(page.getByRole("table")).toHaveCount(0);
   } finally {
     await db.$transaction([
       db.$executeRawUnsafe(`DELETE FROM public."Order"`),

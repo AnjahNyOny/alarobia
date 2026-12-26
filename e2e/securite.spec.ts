@@ -11,7 +11,7 @@ test("connexion : après huit échecs sur un compte, même le bon mot de passe e
   const email = `verrou.${Date.now()}@example.com`;
   const password = "motdepasse1";
   await page.goto("/register");
-  await page.getByLabel("Nom complet").fill("Rado Verrou");
+  await page.getByLabel("Votre prénom").fill("Rado Verrou");
   await page.getByLabel("Adresse e-mail").fill(email);
   await page.getByLabel("Mot de passe").fill(password);
   await page.getByRole("button", { name: "Créer mon compte" }).click();
@@ -23,7 +23,7 @@ test("connexion : après huit échecs sur un compte, même le bon mot de passe e
   const submit = async (pass: string) => {
     await page.getByLabel("Mot de passe").fill(pass);
     const answered = page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname.endsWith("/login"));
-    await page.getByRole("button", { name: "Se connecter" }).click();
+    await page.getByRole("button", { name: "Me connecter" }).click();
     await answered;
   };
   await login(page, email, "mauvais1");

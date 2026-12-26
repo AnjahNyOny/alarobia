@@ -139,6 +139,29 @@ describe("cleanupCustomizations", () => {
   });
 });
 
+describe("photos d'une création de L'établi (format 2)", () => {
+  const photo = (n: number) => ({ type: "photo", source: name(n), decoupe: "libre", taille: 50, x: 50, y: 50 });
+  const data = (devant: number, dos: number) => ({ couleur: "blanc", tressage: null, devant: { calques: [photo(devant)], broderie: false }, dos: { calques: [photo(dos)], broderie: true } });
+
+  it("garde celles d'une commande et d'une création commandée, supprime celles d'une création abandonnée", async () => {
+    const now = new Date();
+    await situation(now);
+    const old = new Date(now.getTime() - 30 * DAY);
+    await db.customization.create({ data: { productId, color: "blanc", format: 2, data: JSON.stringify(data(11, 12)), createdAt: old, orderedAt: old } });
+    await db.customization.create({ data: { productId, color: "blanc", format: 2, data: JSON.stringify(data(13, 14)), createdAt: old } });
+    await db.orderItem.updateMany({
+      data: { printUrl: null, customization: JSON.stringify({ template: "tshirt", format: 2, ...data(15, 16), surface: null, fil: {}, printFront: name(17), printBack: name(18), previewBack: name(19) }) },
+    });
+    for (let n = 11; n <= 19; n++) {
+      await writeFile(path.join(dir, name(n)), "image");
+      await utimes(path.join(dir, name(n)), old, old);
+    }
+    await cleanupCustomizations({ dryRun: false, now });
+    const left = await readdir(dir);
+    expect([11, 12, 13, 14, 15, 16, 17, 18, 19].filter((n) => left.includes(name(n)))).toEqual([11, 12, 15, 16, 17, 18, 19]);
+  });
+});
+
 describe("GET /api/cron/nettoyage", () => {
   const SECRET = "secret-de-test-pour-le-nettoyage";
   const call = (query = "", authorization?: string) => GET(new Request(`http://localhost/api/cron/nettoyage${query}`, { headers: authorization ? { authorization } : {} }));

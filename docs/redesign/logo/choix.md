@@ -1,5 +1,7 @@
 # Logo Alarobia : ce qui est décidé (10/12/2026)
 
+> **Dépassé** : le 24/12/2026, le propriétaire a choisi le harona (`harona/`, voir `docs/redesign/decisions.md`). Gardé pour mémoire, comme les palettes de `docs/redesign/palettes/`.
+
 Résumé pour la charte (tâche 8.5). Les dessins sont dans les dossiers `etiquette-v1` à `etiquette-v6` ; le dernier jeu à jour est `etiquette-v6/` (Bricolage Grotesque).
 
 ## Décidé par le propriétaire

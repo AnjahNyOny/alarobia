@@ -21,7 +21,8 @@ import frMessages from "../messages/fr.json";
 import mgMessages from "../messages/mg.json";
 import { createDb } from "../src/lib/db";
 import { E2E_DATABASE_URL } from "./database";
-import { ADMIN, CLIENT, CART_ADD_TIMEOUT } from "./helpers";
+import { attendrePeint, etabli, panneau, prix } from "./etabli";
+import { ADMIN, CLIENT, CART_ADD_TIMEOUT, orderState, paymentCard } from "./helpers";
 
 /** Base du serveur de test, pour ce que l'écran ne montre pas (la langue enregistrée avec une commande). */
 const db = createDb(E2E_DATABASE_URL);
@@ -41,6 +42,9 @@ function translator(locale: Locale): Translate {
   return (key, values) => t(key, values);
 }
 
+/** Titre du suivi : le malgache y garde un mot sur une seule ligne par une balise, invisible à l'écran. */
+const heading = (locale: Locale, moment: keyof typeof frMessages.order.moment) => (messagesFor(locale) as typeof frMessages).order.moment[moment].replace(/<\/?mot>/g, "");
+
 const space = (text: string) => text.replace(/\s+/g, " ").trim();
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
@@ -59,11 +63,11 @@ function pattern(t: Translate, key: string, groups: Record<string, string>) {
 const ariary = (text: string) => Number(text.replace(/\D/g, "") || "0");
 const price = (ar: number, locale: Locale) => formatPrice(ar * 100, "MGA", locale);
 
-type CatalogEntry = { name: string; priceAr: number; variants?: { label: string; stock: number }[]; custom?: { colors: string[]; surchargeAr: number }; en?: { name?: string }; mg?: { name?: string } };
+type CatalogEntry = { name: string; priceAr: number; custom?: { colors: string[]; surchargeAr: number }; en?: { name?: string }; mg?: { name?: string } };
 function product(frenchName: string, locale: Locale) {
   const p = (products as unknown as CatalogEntry[]).find((candidate) => candidate.name === frenchName);
   if (!p) throw new Error(`produit absent du catalogue : ${frenchName}`);
-  return { name: (locale !== "fr" && p[locale]?.name) || p.name, slug: slugify(p.name), priceAr: p.priceAr, variants: p.variants, custom: p.custom };
+  return { name: (locale !== "fr" && p[locale]?.name) || p.name, slug: slugify(p.name), priceAr: p.priceAr, custom: p.custom };
 }
 function aisle(slug: string, locale: Locale) {
   const c = categories.find((candidate) => candidate.slug === slug)!;
@@ -145,7 +149,9 @@ async function checkScreen(s: Session, where: string) {
       const key = new RegExp(`(^|[^\\w@.])(${namespaces.join("|")})\\.[a-zA-Z]\\w*(\\.\\w+)*`);
       const keys = everything.filter((text) => key.test(text));
       const wholeSet = new Set(whole);
-      const page = normalize(document.body.innerText);
+      // Aperçu du bandeau dans les réglages : la phrase du vendeur, en français et marquée comme telle, n'est pas un texte de l'interface.
+      const previews = [...document.querySelectorAll<HTMLElement>('main [aria-hidden="true"][lang="fr"]')].map((el) => normalize(el.innerText)).filter(Boolean);
+      const page = previews.reduce((text, preview) => text.replace(preview, ""), normalize(document.body.innerText));
       const french = [...everything.filter((text) => wholeSet.has(text)), ...parts.filter((part) => page.includes(part))];
       const prefix = (href: string) => href === `/${locale}` || /^\/(api|uploads|_next)\//.test(href) || new RegExp(`^/${locale}[/?#]`).test(href);
       const links = [
@@ -187,6 +193,15 @@ async function storeNav(s: Session, t: Translate): Promise<Locator> {
   return s.page.getByRole("banner");
 }
 
+/** Ouvre la recherche de la boutique (bouton de l'en-tête, sur ordinateur comme sur téléphone) et renvoie son champ. */
+async function storeSearch(s: Session, t: Translate): Promise<Locator> {
+  const header = s.page.getByRole("banner");
+  await header.getByRole("button", { name: t("nav.openSearch"), exact: true }).click();
+  const box = header.getByRole("searchbox", { name: t("nav.search") });
+  await expect(box).toBeFocused();
+  return box;
+}
+
 /** Même chose dans le back-office : la barre latérale sur ordinateur, le menu sur téléphone. */
 async function adminNav(s: Session, t: Translate): Promise<Locator> {
   if (s.device === "mobile") {
@@ -203,12 +218,21 @@ async function signIn(s: Session, t: Translate, account: { email: string; passwo
   await s.page.waitForURL(new RegExp(`/${s.locale}${landing}$`));
 }
 
+/** Titres possibles de l'accueil du back-office, écrits dans la langue du parcours. */
+function dashboardTitles(locale: Locale) {
+  const { markup } = createTranslator({ locale, messages: messagesFor(locale) as typeof frMessages });
+  const br = () => " ";
+  const counts = Array.from({ length: 200 }, (_, i) => i + 1);
+  return [markup("admin.dashboard.rien", { br }), ...counts.flatMap((n) => [markup("admin.dashboard.remplir", { n, br }), markup("admin.dashboard.verifierTitre", { n, br })])].map(space);
+}
+
 /** Le vendeur, sur son propre appareil : connexion, puis la commande retrouvée par son numéro dans la liste. */
 async function vendorOpensOrder(s: Session, t: Translate, number: string) {
   await s.page.goto(`/${s.locale}/login`);
   await checkScreen(s, "connexion");
   await signIn(s, t, ADMIN, "/admin");
-  await expect(s.page.getByRole("heading", { level: 1 })).toHaveText(t("admin.dashboard.title"));
+  // Le titre compte les haronas à remplir, ou les paiements à vérifier : leur nombre dépend des autres parcours.
+  expect(dashboardTitles(s.locale)).toContain(space(await s.page.getByRole("heading", { level: 1 }).innerText()));
   await checkScreen(s, "tableau de bord");
 
   await (await adminNav(s, t)).getByRole("link", { name: new RegExp(`^${escape(t("admin.nav.orders"))}`) }).click();
@@ -217,45 +241,66 @@ async function vendorOpensOrder(s: Session, t: Translate, number: string) {
   await search.fill(number);
   await search.press("Enter");
   await s.page.waitForURL(new RegExp(`/${s.locale}/admin/orders\\?q=${number}$`));
-  const row = s.page.getByRole("row", { name: new RegExp(number) });
+  // Tableau sur ordinateur, lignes empilées sur téléphone.
+  const row = s.page.getByRole("main").getByRole(s.device === "mobile" ? "listitem" : "row").filter({ hasText: number });
   await expect(row).toHaveCount(1);
   return row;
 }
 
-async function vendorShips(s: Session, t: Translate, tracking: string) {
-  await s.page.getByLabel(t("admin.orderForm.status"), { exact: true }).selectOption("SHIPPED");
-  await s.page.getByLabel(new RegExp(`^${escape(t("admin.orderForm.tracking"))}`)).fill(tracking);
-  await s.page.getByRole("button", { name: t("admin.orderForm.save"), exact: true }).click();
-  await expect(s.page.getByText(t("admin.notices.orderUpdated"), { exact: true })).toBeVisible();
-  const header = s.page.locator("header", { has: s.page.getByRole("heading", { level: 1 }) });
-  await expect(header.getByText(t("status.SHIPPED"), { exact: true })).toBeVisible();
+/** Le colis est prêt : le vendeur le remet au livreur, avec le numéro de suivi. */
+async function vendorShips({ page }: Session, t: Translate, tracking: string) {
+  await expect(orderState(page)).toHaveText(t("admin.order.emballer.titre"));
+  await page.getByLabel(t("admin.order.emballer.suivi"), { exact: true }).fill(tracking);
+  await page.getByRole("button", { name: t("admin.order.emballer.parti"), exact: true }).click();
+  await expect(orderState(page)).toHaveText(t("admin.order.route.titre"));
+  await expect(page.getByText(t("admin.order.route.suiviNumero", { numero: tracking }), { exact: true })).toBeVisible();
 }
 
 /** Remplit l'adresse de livraison d'un client sans compte, avec une adresse malgache. */
 async function fillGuestAddress(page: Page, t: Translate, email: string) {
-  const field = (key: string) => page.getByLabel(t(key), { exact: true });
-  await field("checkout.email").fill(email);
-  await field("address.fullName").fill("Fara Randrianarisoa");
-  await field("address.phone").fill("034 21 654 98");
-  await field("address.line1").fill("Lot IVD 27 bis");
-  await field("address.district").fill("Ambatonakanga");
-  // Champ facultatif : son nom accessible se termine par « facultatif » dans la langue de la page.
-  await page.getByLabel(new RegExp(`^${escape(t("address.landmark"))}`)).fill("Portail vert");
-  await field("address.city").fill("Antananarivo");
-  await field("address.province").selectOption("Antananarivo");
+  await orderField(page, t, "checkout.fullName").fill("Fara Randrianarisoa");
+  await orderField(page, t, "checkout.phone").fill("034 21 654 98");
+  await orderField(page, t, "checkout.email").fill(email);
+  await orderField(page, t, "checkout.district").fill("Ambatonakanga");
+  await orderField(page, t, "checkout.landmark").fill("Lot IVD 27 bis, portail vert");
+}
+
+/** Champ du formulaire de commande. Facultatif, son nom accessible se termine par « facultatif » dans la langue de la page. */
+function orderField(page: Page, t: Translate, key: string) {
+  const optional = key === "checkout.email" || key === "checkout.landmark";
+  return page.getByRole("main").getByLabel(optional ? new RegExp(`^${escape(t(key))}`) : t(key), { exact: true });
+}
+
+/** Le bouton du formulaire : il dit le moyen de paiement sur ordinateur ; dans la barre du téléphone, le montant et ce moyen sont à côté. */
+async function placeOrder({ page, device }: Session, t: Translate, label: string, by: string, total: string) {
+  if (device === "ordinateur") return page.getByRole("button", { name: label, exact: true }).click();
+  const button = page.getByRole("button", { name: t("checkout.order"), exact: true });
+  await expect(button).toBeInViewport();
+  await expect(button.locator("xpath=..")).toContainText(space(total));
+  await expect(button.locator("xpath=..")).toContainText(space(by));
+  await button.click();
+}
+
+/** Attend la confirmation et renvoie l'adresse du suivi, celle des e-mails. */
+async function orderPlaced(page: Page, locale: Locale) {
+  await page.waitForURL(new RegExp(`/${locale}/order/c\\w+/thanks$`));
+  return page.url().replace(/\/thanks$/, "");
 }
 
 /** Zone et total de la page de commande : la première zone proposée est choisie d'office. */
 async function checkoutTotals(page: Page, t: Translate) {
   const zones = page.getByRole("group", { name: t("delivery.legend") });
   await expect(zones.getByRole("radio").first()).toBeChecked();
-  const summary = page.getByRole("complementary");
-  const shipping = await summary.getByText(t("cart.shipping"), { exact: true }).locator("xpath=following-sibling::dd[1]").innerText();
-  const total = await summary.locator("dd[aria-live]").innerText();
+  const main = page.getByRole("main");
+  const shipping = await main.getByText(t("cart.shipping"), { exact: true }).locator("xpath=following-sibling::dd[1]").innerText();
+  const total = await main.locator("dd[aria-live]").innerText();
   return { shippingAr: shipping.trim() === t("delivery.free") ? 0 : ariary(shipping), totalAr: ariary(total) };
 }
 
 // ── Parcours A : client sans compte, Mobile Money, puis le vendeur ───────────────────────────────────────────
+
+/** Bouton d'achat d'un produit vendu tel quel : il écrit le total. */
+const addButton = (page: Page, t: Translate, item: { priceAr: number }, locale: Locale) => page.getByRole("button", { name: t("fiche.achat.ajouter", { prix: price(item.priceAr, locale) }), exact: true });
 
 /** Un mot de la langue pour trouver le café par la recherche de l'en-tête. */
 const COFFEE_WORD: Record<Locale, string> = { fr: "café", en: "coffee", mg: "kafe" };
@@ -270,7 +315,7 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
   const mugUnitAr = mug.priceAr + mug.custom!.surchargeAr;
   const subtotalAr = coffee.priceAr + mugUnitAr;
   const side = t("customizer.sides.front");
-  const design = `${side}, ${t("customizer.summary.text", { text: firstName })}`;
+  const design = space(t("creation.resume.label", { details: `${t("creation.resume.devant.impression")}, ${t("creation.resume.texte", { texte: firstName })}` }));
   let number = "";
   let totalAr = 0;
   let merchantNumber = "";
@@ -285,7 +330,7 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
     await page.goto(`/${locale}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("home.title"));
     await checkScreen(client, "accueil");
-    const search = (await storeNav(client, t)).getByRole("searchbox", { name: t("nav.search") });
+    const search = await storeSearch(client, t);
     await search.fill(COFFEE_WORD[locale]);
     await search.press("Enter");
     await page.waitForURL(new RegExp(`/${locale}/products\\?q=`));
@@ -299,7 +344,7 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(coffee.name);
     await expect(page.getByText(price(coffee.priceAr, locale), { exact: true }).first()).toBeVisible();
     await checkScreen(client, "fiche du café");
-    await page.getByRole("button", { name: t("product.add"), exact: true }).click();
+    await addButton(page, t, coffee, locale).click();
     const drawer = page.getByRole("dialog", { name: t("cart.title") });
     await expect(drawer.getByRole("link", { name: coffee.name, exact: true })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
     await checkScreen(client, "tiroir du panier, café ajouté");
@@ -309,7 +354,10 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
 
   await test.step("tasse personnalisable : un prénom, ajout au panier", async () => {
     const kitchen = aisle("cuisine", locale);
-    await (await storeNav(client, t)).getByRole("link", { name: kitchen, exact: true }).click();
+    // Les rayons sont dans le catalogue, où mène la navigation de l'en-tête.
+    await (await storeNav(client, t)).getByRole("link", { name: t("nav.customize"), exact: true }).click();
+    await page.waitForURL(new RegExp(`/${locale}/products$`));
+    await page.getByRole("navigation", { name: t("catalog.aisles") }).getByRole("link", { name: kitchen, exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/products\\?category=cuisine$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(kitchen);
     await checkScreen(client, "rayon Cuisine");
@@ -318,20 +366,24 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(mug.name);
     await checkScreen(client, "fiche de la tasse");
 
-    await page.getByRole("tab", { name: t("customizer.tabs.custom"), exact: true }).click();
-    await expect(page.locator("[data-view]")).toBeVisible();
-    await page.getByLabel(t("customizer.text"), { exact: true }).fill(firstName);
-    await expect(page.getByRole("img", { name: `${t("customizer.alt", { name: mug.name, side })}, ${t("customizer.summary.text", { text: firstName })}`, exact: true })).toBeVisible();
-    // Le supplément d'impression et le prix final de la tasse, sur la même ligne.
-    const surcharge = page.getByText(t("customizer.surcharge", { surcharge: `+ ${price(mug.custom!.surchargeAr, locale)}` }), { exact: true });
-    await expect(surcharge).toBeVisible();
-    await expect(surcharge.locator("xpath=..")).toContainText(space(price(mugUnitAr, locale)));
-    await expect(page.getByText(t("customizer.noReturn"), { exact: true })).toBeVisible();
-    await checkScreen(client, "onglet Personnaliser, prénom saisi");
-
-    await page.getByRole("button", { name: t("product.add"), exact: true }).click();
+    await attendrePeint(page);
+    const workbench = etabli(page);
+    await workbench.getByRole("tab", { name: t("etabli.onglets.texte"), exact: true }).click();
+    await panneau(page).getByRole("button", { name: t("etabli.texte.ajouter"), exact: true }).click();
+    await panneau(page).getByLabel(new RegExp(`^${escape(t("etabli.texte.champ"))}`)).fill(firstName);
+    // La tasse et son impression : le prix final, avant d'aller plus loin.
+    await expect(prix(page)).toHaveText(space(price(mugUnitAr, locale)));
+    await checkScreen(client, "L'établi, prénom écrit");
+    await workbench.getByRole("button", { name: t("etabli.suite.relire"), exact: true }).click();
+    const review = page.getByRole("region", { name: t("etabli.relire.titre"), exact: true });
+    await expect(review.getByText(firstName, { exact: true })).toBeVisible();
+    await expect(review.getByText(price(mug.custom!.surchargeAr, locale))).toBeVisible();
+    await expect(review.getByText(t("etabli.relire.nonRepris"), { exact: true })).toBeVisible();
+    await checkScreen(client, "L'établi, relecture");
+    // Le bouton est plus court sur un écran étroit.
+    await workbench.getByRole("button", { name: t(device === "mobile" ? "etabli.suite.mettreCourt" : "etabli.suite.mettre"), exact: true }).click();
     const drawer = page.getByRole("dialog", { name: t("cart.title") });
-    await expect(drawer.getByText(t("customizer.summary.label", { details: design }), { exact: true })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+    await expect(drawer.getByText(design, { exact: true })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
     await expect(drawer.getByRole("listitem")).toHaveCount(2);
     // L'aperçu dessiné remplace la photo du produit dans la ligne personnalisée.
     await expect(drawer.locator('img[src*="perso-"]')).toHaveCount(1);
@@ -342,19 +394,22 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
 
   await test.step("panier : deux lignes, aperçu de la tasse, totaux", async () => {
     await page.waitForURL(new RegExp(`/${locale}/cart$`));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("cart.pageTitle"));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("cart.title"));
     const lines = page.getByRole("main").getByRole("listitem").filter({ has: page.getByRole("link", { name: new RegExp(`^(${escape(coffee.name)}|${escape(mug.name)})$`) }) });
     await expect(lines).toHaveCount(2);
     const mugLine = lines.filter({ hasText: mug.name });
-    await expect(mugLine.getByText(t("customizer.summary.label", { details: design }), { exact: true })).toBeVisible();
+    await expect(mugLine.getByText(design, { exact: true })).toBeVisible();
     await expect(mugLine.locator('img[src*="perso-"]')).toBeVisible();
     await expect(mugLine.getByText(price(mugUnitAr, locale), { exact: true })).toBeVisible();
     await expect(lines.filter({ hasText: coffee.name }).getByText(price(coffee.priceAr, locale), { exact: true })).toBeVisible();
-    const summary = page.getByRole("complementary");
-    await expect(summary.getByText(t("cart.shippingLater"), { exact: true })).toBeVisible();
-    await expect(summary.getByText(price(subtotalAr, locale), { exact: true })).toHaveCount(2);
+    const main = page.getByRole("main");
+    // Le total des objets une seule fois : dans le panneau sur ordinateur, dans la barre du bas sur téléphone.
+    await expect(main.getByText(price(subtotalAr, locale), { exact: true }).filter({ visible: true })).toHaveCount(1);
+    await expect(main.getByText(t("cart.withDelivery"), { exact: true })).toBeVisible();
     await checkScreen(client, "panier");
-    await summary.getByRole("link", { name: t("cart.checkout"), exact: true }).click();
+    const checkout = main.getByRole("link", { name: t("cart.checkout"), exact: true });
+    if (device === "mobile") await expect(checkout).toBeInViewport();
+    await checkout.click();
   });
 
   await test.step("commande sans compte : adresse malgache, première zone, MVola", async () => {
@@ -367,37 +422,45 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
     totalAr = totals.totalAr;
     expect(totalAr, "total de la commande = articles + livraison de la première zone").toBe(subtotalAr + totals.shippingAr);
     await checkScreen(client, "commande, formulaire rempli");
-    await page.getByRole("button", { name: t("payment.submit"), exact: true }).click();
-    await page.waitForURL(new RegExp(`/${locale}/order/c\\w+$`));
-    orderUrl = page.url();
+    await placeOrder(client, t, t("payment.submit", { operator: "MVola" }), t("checkout.payBy", { operator: "MVola" }), price(totalAr, locale));
+    orderUrl = await orderPlaced(page, locale);
     // Les e-mails de la commande partiront dans la langue où elle a été passée (PLAN.md 7.11).
     const saved = await db.order.findUniqueOrThrow({ where: { id: new URL(orderUrl).pathname.split("/").pop() }, select: { locale: true } });
     expect(saved.locale, "langue enregistrée avec la commande").toBe(locale);
   });
 
   await test.step("confirmation : montant, numéro du vendeur, référence", async () => {
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("order.thanks"));
-    await expect(page.getByText(t("payment.confirmationMobile", { operator: "MVola" }), { exact: false })).toBeVisible();
-    await expect(page.getByText(t("order.notify", { email }), { exact: false })).toBeVisible();
-    const panel = page.getByRole("region", { name: t("payment.title", { operator: "MVola" }) });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`${t("order.thanks")} ${t("order.thanksName", { name: "Fara" })}`);
+    const panel = paymentCard(page);
+    await expect(panel.getByRole("heading")).toHaveText(t("order.pay.title", { amount: price(totalAr, locale) }));
+    // La tasse porte un prénom : on la fabrique.
+    await expect(panel.getByText(t("order.pay.lead", { operator: "MVola", custom: "yes" }), { exact: true })).toBeVisible();
     const keyValue = (label: string) => panel.getByText(label, { exact: true }).locator("xpath=following-sibling::dd[1]/span[1]");
-    await expect(keyValue(t("payment.amount"))).toHaveText(price(totalAr, locale));
-    merchantNumber = space(await keyValue(t("payment.number", { operator: "MVola" })).innerText());
+    merchantNumber = space(await keyValue(t("order.pay.number")).innerText());
     // Réseau MVola : 034 ou 038, écrit sous sa forme nationale.
     expect(merchantNumber).toMatch(/^03[48] \d\d \d\d\d \d\d$/);
-    const step2 = await panel.getByText(pattern(t, "payment.step2", { order: "AL-[A-Z0-9]+" })).innerText();
-    number = step2.match(/AL-[A-Z0-9]+/)![0];
-    await expect(page.getByText(number, { exact: true })).toBeVisible();
-    await expect(page.getByRole("main").getByText(price(totalAr, locale), { exact: true }).last()).toBeVisible();
+    number = (await keyValue(t("order.pay.reference")).innerText()).trim();
+    expect(number).toMatch(/^AL-\d{6}$/);
+    for (const name of ["order.pay.copyNumber", "order.pay.copyReference"]) await expect(panel.getByRole("button", { name: t(name), exact: true })).toBeVisible();
+    await expect(panel.getByText(pattern(t, "order.pay.byIfPaid", { date: ".+" }))).toBeVisible();
     await checkScreen(client, "confirmation");
     await capture(page, `A-${locale}-${device}-confirmation`);
 
+    await panel.getByText(t("order.pay.sent"), { exact: true }).click();
     await panel.getByLabel(t("payment.referenceLabel"), { exact: true }).fill(reference.toLowerCase());
     await panel.getByRole("button", { name: t("payment.referenceSubmit"), exact: true }).click();
     await expect(panel.getByText(t("notices.referenceSaved"), { exact: true })).toBeVisible();
-    await expect(panel.getByText(pattern(t, "payment.declared", { reference, date: ".+" }))).toBeVisible();
+    await expect(panel.getByRole("heading")).toHaveText(t("order.pay.checkTitle", { amount: price(totalAr, locale), operator: "MVola" }));
+    await expect(panel.getByText(reference).first()).toBeVisible();
     await expect(panel.getByRole("button", { name: t("payment.referenceUpdate"), exact: true })).toBeVisible();
     await checkScreen(client, "référence déclarée");
+
+    await panel.getByRole("link", { name: t("order.follow"), exact: true }).click();
+    await page.waitForURL(orderUrl);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("order.moment.aVerifier"));
+    await expect(page.getByText(email)).toHaveCount(0);
+    await expect(page.getByText(design, { exact: true })).toBeVisible();
+    await checkScreen(client, "suivi, paiement à vérifier");
   });
 
   const vendorContext = await browser.newContext();
@@ -406,47 +469,56 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
   try {
     await test.step("le vendeur repère la commande « référence à vérifier »", async () => {
       const row = await vendorOpensOrder(vendor, t, number);
-      await expect(row).toContainText(t("admin.orders.paymentDeclared"));
-      await expect(row).toContainText(t("admin.orders.toPrint", { count: 1 }));
-      await expect(row).toContainText(t("status.PENDING"));
+      await expect(row).toContainText(t("admin.etats.verifier"));
+      if (device === "ordinateur") {
+        await expect(row).toContainText(t("admin.orders.numberItems", { number, count: 2 }));
+        await expect(row).toContainText("MVola");
+      }
       await expect(row).toContainText(space(price(totalAr, locale)));
       await checkScreen(vendor, "liste des commandes");
-      await row.getByRole("link", { name: number, exact: true }).click();
+      await row.getByRole("link", { name: "Fara Randrianarisoa", exact: true }).click();
       await vendorPage.waitForURL(new RegExp(`/${locale}/admin/orders/c\\w+$`));
     });
 
     await test.step("détail : article personnalisé et fichier d'impression", async () => {
-      await expect(vendorPage.getByRole("heading", { level: 1 })).toHaveText(t("admin.order.title", { number }));
+      await expect(vendorPage.getByRole("heading", { level: 1 })).toHaveText("Fara Randrianarisoa");
+      await expect(vendorPage.getByText(space(t("admin.order.phrase", { number, count: 2 })))).toBeVisible();
+      await expect(orderState(vendorPage)).toHaveText(t("admin.order.verifier.titre"));
       await expect(vendorPage.locator("li[data-item]")).toHaveCount(2);
       const custom = vendorPage.locator("li[data-customized]");
       await expect(custom).toHaveCount(1);
       const template = t("admin.customization.templates.mug");
       await expect(custom.getByRole("img", { name: t("admin.order.custom.preview", { template, side }), exact: true })).toBeVisible();
       await expect(custom.locator("[data-print-text]")).toHaveText(firstName);
-      await expect(custom.getByText(template, { exact: true })).toBeVisible();
-      await expect(custom.getByText(t("customizer.fonts.enseigne"), { exact: true })).toBeVisible();
+      await expect(custom.getByRole("heading", { level: 2 })).toHaveText("Tasse en grès Vato");
+      await custom.getByText(t("admin.order.article.details"), { exact: true }).click();
+      await expect(custom.getByRole("region", { name: side, exact: true }).getByText(t("admin.order.creation.techniques.impression"), { exact: true })).toBeVisible();
       await expect(custom.getByText(price(mugUnitAr, locale), { exact: true })).toBeVisible();
-      const download = custom.getByRole("link", { name: t("admin.order.custom.downloadPrint"), exact: true });
+      const download = custom.getByRole("link", { name: t("admin.make.fichiers.print", { broderie: "non" }), exact: true });
       const printed = await vendorPage.request.get((await download.getAttribute("href"))!);
       expect(printed.status()).toBe(200);
       expect(printed.headers()["content-type"]).toBe("image/png");
       // Signature PNG : c'est bien une image, pas une page d'erreur servie avec le bon type.
       expect((await printed.body()).subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
       await expect(vendorPage.getByText(reference, { exact: true })).toBeVisible();
-      await expect(vendorPage.getByText(t("admin.order.declaredCheck"), { exact: true })).toBeVisible();
+      await expect(vendorPage.getByText(t("admin.order.verifier.regarder"), { exact: true })).toBeVisible();
       await checkScreen(vendor, "détail de la commande");
       await capture(vendorPage, `A-${locale}-${device}-back-office`);
     });
 
-    await test.step("le vendeur confirme le paiement, puis expédie", async () => {
-      await vendorPage.getByRole("button", { name: t("admin.order.markPaid"), exact: true }).click();
-      const dialog = vendorPage.getByRole("alertdialog").or(vendorPage.getByRole("dialog"));
-      await expect(dialog.getByText(t("admin.order.confirmTitle"), { exact: true })).toBeVisible();
-      await dialog.getByRole("button", { name: t("admin.order.markPaid"), exact: true }).click();
-      await expect(vendorPage.getByText(t("admin.notices.paymentConfirmed"), { exact: true })).toBeVisible();
-      await expect(vendorPage.getByLabel(t("admin.orderForm.status"), { exact: true })).toHaveValue("PAID");
-      await expect(vendorPage.getByText(pattern(t, "admin.order.receivedMobile", { date: ".+" }))).toBeVisible();
+    await test.step("le vendeur confirme le paiement, fabrique la tasse, puis expédie", async () => {
+      await vendorPage.getByRole("button", { name: t("admin.order.verifier.arrive"), exact: true }).click();
+      await expect(orderState(vendorPage)).toHaveText(t("admin.order.fabriquer.titre"));
+      await expect(vendorPage.getByText(pattern(t, "admin.order.paiement.confirme", { quand: ".+" }))).toBeVisible();
       await checkScreen(vendor, "paiement confirmé");
+      // Rien ne part tant que la tasse au prénom du client n'est pas cochée, puis la commande validée.
+      const validate = vendorPage.getByRole("button", { name: t("admin.order.fabriquer.valider"), exact: true });
+      await expect(validate).toBeDisabled();
+      await expect(vendorPage.getByRole("button", { name: t("admin.order.emballer.parti") })).toHaveCount(0);
+      await vendorPage.getByRole("button", { name: t("admin.make.objetDe", { texte: t("admin.make.fait"), objet: "Tasse en grès Vato", nom: "Fara" }), exact: true }).click();
+      await expect(orderState(vendorPage)).toHaveText(t("admin.order.fabriquer.aValider"));
+      await checkScreen(vendor, "objet fabriqué");
+      await validate.click();
       await vendorShips(vendor, t, tracking);
       await checkScreen(vendor, "commande expédiée");
     });
@@ -462,12 +534,14 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
     await vendorContext.close();
   }
 
-  await test.step("le client revient sur sa confirmation : paiement reçu, numéro de suivi", async () => {
+  await test.step("le client revient sur le suivi : paiement reçu, en route, numéro de suivi", async () => {
     await page.goto(orderUrl);
-    await expect(page.getByText(pattern(t, "payment.received", { date: ".+" }))).toBeVisible();
-    await expect(page.getByRole("region", { name: t("payment.title", { operator: "MVola" }) })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading(locale, "enRoute"));
+    await expect(page.getByText(t("order.payBy", { amount: price(totalAr, locale), operator: "MVola" }), { exact: true })).toBeVisible();
+    await expect(page.locator("dt").getByText(t("order.paid"), { exact: true })).toBeVisible();
+    await expect(page.locator("#paiement-titre")).toHaveCount(0);
     await expect(page.getByText(tracking, { exact: true })).toBeVisible();
-    await checkScreen(client, "confirmation après expédition");
+    await checkScreen(client, "suivi après expédition");
   });
 }
 
@@ -475,11 +549,11 @@ export async function guestMobileMoney({ browser, page, locale, device }: { brow
 
 /**
  * Un favori différent par langue et par appareil : aucun parcours ne trouve le cœur déjà rempli par un autre, même si
- * l'un d'eux s'arrête avant de le retirer. Produits mis en avant (première page du catalogue), vendus tels quels.
+ * l'un d'eux s'arrête avant de le retirer. Produits vendus tels quels, sans taille : un objet à personnaliser passe par L'établi.
  */
 const FAVORITE: Record<Device, Record<Locale, string>> = {
-  ordinateur: { fr: "T-shirt Essentiel blanc", en: "Écouteurs Pulse", mg: "Bougie Veillée" },
-  mobile: { fr: "Panier tressé Soa", en: "Canapé Alba en velours", mg: "Café en grains des Hautes Terres" },
+  ordinateur: { fr: "Casque Mono filaire", en: "Écouteurs Pulse", mg: "Lunettes de soleil Sorrente" },
+  mobile: { fr: "Montre Lisière 36", en: "Panier tressé Soa", mg: "Sérum Éclat à la vitamine C" },
 };
 
 export async function accountCashOnDelivery({ browser, page, locale, device }: { browser: Browser; page: Page; locale: Locale; device: Device }) {
@@ -489,13 +563,14 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
   const tracking = `6B${Date.now().toString().slice(-11)}`;
   let number = "";
   let totalAr = 0;
+  let orderUrl = "";
 
   await test.step("connexion depuis l'en-tête", async () => {
     await page.goto(`/${locale}`);
     await checkScreen(client, "accueil");
-    await page.getByRole("banner").getByRole("link", { name: t("nav.signIn"), exact: true }).click();
+    await (await storeNav(client, t)).getByRole("link", { name: t("nav.signIn"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/login$`));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("auth.loginTitle"));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("auth.title"));
     await checkScreen(client, "connexion");
     await signIn(client, t, CLIENT, "/account");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(pattern(t, "account.hello", { name: ".+" }));
@@ -503,20 +578,23 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
   });
 
   await test.step("favori depuis le catalogue", async () => {
-    await (await storeNav(client, t)).getByRole("link", { name: t("nav.all"), exact: true }).click();
+    await (await storeNav(client, t)).getByRole("link", { name: t("nav.customize"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/products$`));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("catalog.all"));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("boutique.titre"));
     await checkScreen(client, "catalogue");
+    // La vitrine ne montre que quelques objets vendus tels quels : on cherche celui-ci par son nom.
+    const search = await storeSearch(client, t);
+    await search.fill(favorite.name);
+    await search.press("Enter");
+    await page.waitForURL(new RegExp(`/${locale}/products\\?q=`));
     const heart = page.getByRole("button", { name: t("card.addWish", { name: favorite.name }), exact: true });
     // On attend la réponse de l'action : le cœur se remplit avant que la base ne soit écrite.
     await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && r.ok()), heart.click()]);
     await expect(page.getByRole("button", { name: t("card.removeWish", { name: favorite.name }), exact: true })).toHaveAttribute("aria-pressed", "true");
-    if (device === "mobile") {
-      // Sur téléphone, l'en-tête n'a pas de lien vers les favoris : on passe par l'espace client.
-      await page.getByRole("banner").getByRole("link", { name: t("nav.account"), exact: true }).click();
-      await page.waitForURL(new RegExp(`/${locale}/account$`));
-      await page.getByRole("navigation", { name: t("account.nav") }).getByRole("link", { name: t("account.navWishlist"), exact: true }).click();
-    } else await page.getByRole("banner").getByRole("link", { name: t("nav.wishlist"), exact: true }).click();
+    // Les favoris se trouvent dans l'espace client, sur ordinateur comme sur téléphone.
+    await (await storeNav(client, t)).getByRole("link", { name: t("nav.account"), exact: true }).click();
+    await page.waitForURL(new RegExp(`/${locale}/account$`));
+    await page.getByRole("navigation", { name: t("account.nav") }).getByRole("link", { name: t("account.wishlistTitle"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/account/wishlist$`));
     await expect(page.getByRole("heading", { level: 2, name: t("account.wishlistTitle"), exact: true })).toBeVisible();
     await checkScreen(client, "favoris");
@@ -527,46 +605,51 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
     await page.waitForURL(new RegExp(`/${locale}/products/${favorite.slug}$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(favorite.name);
     await checkScreen(client, "fiche du favori");
-    if (favorite.variants?.length) await page.getByRole("radio", { name: favorite.variants[0].label, exact: true }).check();
-    await page.getByRole("button", { name: t("product.add"), exact: true }).click();
+    await addButton(page, t, favorite, locale).click();
     const drawer = page.getByRole("dialog", { name: t("cart.title") });
     await expect(drawer.getByRole("link", { name: favorite.name, exact: true })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
     await drawer.getByRole("link", { name: t("cart.checkout"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/checkout$`));
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("checkout.title"));
     // L'adresse du compte est proposée d'office.
-    await expect(page.getByLabel(t("checkout.email"), { exact: true })).toHaveValue(CLIENT.email);
-    for (const key of ["address.fullName", "address.phone", "address.line1", "address.district", "address.city"]) await expect(page.getByLabel(t(key), { exact: true }), key).not.toHaveValue("");
-    await page.getByRole("radio", { name: new RegExp(`^${escape(t("payment.cod"))}`) }).check();
+    await expect(orderField(page, t, "checkout.email")).toHaveValue(CLIENT.email);
+    for (const key of ["checkout.fullName", "checkout.phone", "checkout.district", "checkout.landmark"]) await expect(orderField(page, t, key), key).not.toHaveValue("");
+    await page.getByRole("radio", { name: t("payment.cod"), exact: true }).check();
     const totals = await checkoutTotals(page, t);
     totalAr = totals.totalAr;
     expect(totalAr, "total de la commande = article + livraison de la première zone").toBe(favorite.priceAr + totals.shippingAr);
     await checkScreen(client, "commande");
-    await page.getByRole("button", { name: t("payment.submit"), exact: true }).click();
-    await page.waitForURL(new RegExp(`/${locale}/order/c\\w+$`));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("order.thanks"));
-    await expect(page.getByText(t("payment.confirmationCod"), { exact: false })).toBeVisible();
-    await expect(page.getByRole("region", { name: /MVola|Orange Money|Airtel Money/ })).toHaveCount(0);
-    number = (await page.getByText(/AL-[A-Z0-9]+/).first().innerText()).match(/AL-[A-Z0-9]+/)![0];
+    await placeOrder(client, t, t("payment.codSubmit"), t("payment.codBy"), price(totalAr, locale));
+    orderUrl = await orderPlaced(page, locale);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(pattern(t, "order.thanks", {}));
+    const panel = paymentCard(page);
+    await expect(panel.getByRole("heading")).toHaveText(t("order.pay.codTitle", { amount: price(totalAr, locale) }));
+    await expect(panel.getByText(/MVola|Orange Money|Airtel Money/)).toHaveCount(0);
+    number = (await panel.getByText(/^AL-\d{6}$/).innerText()).trim();
     await checkScreen(client, "confirmation");
   });
 
   await test.step("l'espace client montre la commande en attente", async () => {
-    await page.getByRole("link", { name: t("order.track"), exact: true }).click();
-    await page.waitForURL(new RegExp(`/${locale}/account$`));
+    // Le pied de page a un lien du même nom.
+    await page.getByRole("main").getByRole("link", { name: t("order.follow"), exact: true }).click();
+    await page.waitForURL(orderUrl);
+    await page.getByRole("main").getByRole("link", { name: t("order.back"), exact: true }).click();
+    await page.waitForURL(new RegExp(`/${locale}/account#commandes$`));
     const row = page.getByRole("link", { name: new RegExp(number) });
     await expect(row).toContainText(t("status.PENDING"));
     await expect(row).toContainText(space(price(totalAr, locale)));
     await checkScreen(client, "mes commandes");
     await row.click();
-    await page.waitForURL(new RegExp(`/${locale}/account/orders/c\\w+$`));
-    await expect(page.getByRole("heading", { level: 2, name: t("order.heading", { number }) })).toBeVisible();
-    await expect(page.getByText(t("payment.onDelivery", { amount: price(totalAr, locale) }), { exact: true })).toBeVisible();
+    await page.waitForURL(orderUrl);
+    await expect(page.getByText(t("order.heading", { number }), { exact: true })).toBeVisible();
+    await expect(page.getByText(t("order.payCash", { amount: price(totalAr, locale) }), { exact: true })).toBeVisible();
     await checkScreen(client, "détail de la commande");
   });
 
   await test.step("le favori se retire depuis la liste", async () => {
-    await page.getByRole("navigation", { name: t("account.nav") }).getByRole("link", { name: t("account.navWishlist"), exact: true }).click();
+    await (await storeNav(client, t)).getByRole("link", { name: t("nav.account"), exact: true }).click();
+    await page.waitForURL(new RegExp(`/${locale}/account$`));
+    await page.getByRole("navigation", { name: t("account.nav") }).getByRole("link", { name: t("account.wishlistTitle"), exact: true }).click();
     await page.waitForURL(new RegExp(`/${locale}/account/wishlist$`));
     const heart = page.getByRole("button", { name: t("card.removeWish", { name: favorite.name }), exact: true });
     await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && r.ok()), heart.click()]);
@@ -581,12 +664,13 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
   try {
     await test.step("le vendeur expédie la commande payable à la livraison", async () => {
       const row = await vendorOpensOrder(vendor, t, number);
-      await expect(row).toContainText(t("payment.cod"));
-      await expect(row).toContainText(t("status.PENDING"));
-      await row.getByRole("link", { name: number, exact: true }).click();
+      // Payable à la livraison : rien à vérifier avant de préparer le colis.
+      await expect(row).toContainText(t("admin.etats.emballer"));
+      if (device === "ordinateur") await expect(row).toContainText(t("admin.orders.onDelivery"));
+      await row.getByRole("link").click();
       await vendorPage.waitForURL(new RegExp(`/${locale}/admin/orders/c\\w+$`));
-      await expect(vendorPage.getByText(t("admin.order.onDelivery"), { exact: true })).toBeVisible();
-      await expect(vendorPage.getByRole("button", { name: t("admin.order.markPaid") })).toHaveCount(0);
+      await expect(vendorPage.getByText(t("admin.order.paiement.especes", { montant: price(totalAr, locale) }))).toBeVisible();
+      await expect(vendorPage.getByRole("button", { name: t("admin.order.verifier.arrive") })).toHaveCount(0);
       await checkScreen(vendor, "détail de la commande");
       await vendorShips(vendor, t, tracking);
       await checkScreen(vendor, "commande expédiée");
@@ -601,8 +685,8 @@ export async function accountCashOnDelivery({ browser, page, locale, device }: {
     await expect(row).toContainText(t("status.SHIPPED"));
     await checkScreen(client, "mes commandes après expédition");
     await row.click();
-    await page.waitForURL(new RegExp(`/${locale}/account/orders/c\\w+$`));
-    await expect(page.getByText(t("status.SHIPPED"), { exact: true })).toBeVisible();
+    await page.waitForURL(orderUrl);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading(locale, "enRoute"));
     await expect(page.getByText(tracking, { exact: true })).toBeVisible();
     await checkScreen(client, "commande expédiée");
     await capture(page, `B-${locale}-${device}-espace-client`);

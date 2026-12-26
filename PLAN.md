@@ -529,9 +529,9 @@ Le propriétaire trouve que le site « fait design de 2012 » et demande un rede
 
 ### Contraintes propres à la phase 8
 - Celles de tout le plan (trois langues, 320 px, AA, `prefers-reduced-motion`, Android modeste et 3G) et de `CLAUDE.md`, y compris la liste des clichés à ne pas refaire.
-- **Back-office** : non redessiné, mais il partage `globals.css`. Les nouveaux jetons ne doivent pas le rendre illisible : contrôle sur captures à chaque changement de jetons.
+- **Back-office** : redessiné lui aussi (maquettes validées le 24/12/2026). D'ici là, il partage `globals.css`. Les nouveaux jetons ne doivent pas le rendre illisible : contrôle sur captures à chaque changement de jetons.
 - **Polices** : toute nouvelle famille ou largeur demande son sous-ensemble (`scripts/police-archivo.py` comme modèle), ses polices de remplacement calibrées (`fallback-font.test.ts`) et l'import depuis la page pour rester dans le CSS écrit dans le HTML (`e2e/performance.spec.ts`).
-- **Poids** : l'accueil et le catalogue ne doivent pas peser plus qu'avant le redesign. Mesure de référence prise en 8.6, avant tout changement de code.
+- **Poids** : le catalogue ne doit pas peser plus qu'avant le redesign. L'accueil, plus riche, a son propre budget (463 ko, `e2e/performance.spec.ts`).
 - **Images** : le propriétaire les génère dans Google Flow (Nano Banana 3, gratuit) à partir des consignes de Claude, et les dépose dans `docs/redesign/images/recues/`. Aucune clé d'API. Images optimisées (WebP ou AVIF, `next/image`) avant d'entrer dans `public/`.
 - **Envois sur GitHub** : `preview` reçoit les lots vérifiés (0 crédit) ; `main` seulement à la demande du propriétaire, une fois la phase finie.
 
@@ -582,6 +582,26 @@ Une tâche par lot, chacune confiée à `developpeur` puis vérifiée par `verif
 - **8.8d** Fiche produit et personnalisation.
 - **8.8e** Panier, commande, confirmation.
 - **8.8f** Compte, connexion, inscription, aide, « Qui sommes-nous », mentions légales, 404.
+
+### Suite de la phase 8 (découpage proposé le 25/12/2026, à valider)
+
+Une conversation par partie, d'après les maquettes validées. Remplace 8.8c à 8.8f.
+
+| Partie | Contenu | Base de données | Dépend de |
+| --- | --- | --- | --- |
+| A. Schéma commun | Migration unique et réglages de la fiche produit dans l'administration | Stock par taille et couleur, surface imprimable par objet et taille, prix et jours par technique, format des créations, étape « Fabriquée » par objet | rien |
+| B. Catalogue | Catalogue, fiche sans personnalisation, « Offrir », « Ce mercredi » | Produit du mercredi au plus | rien |
+| C. Compte et pages d'information | Connexion, compte, aide, « Qui sommes-nous », mentions, 404 | rien | rien |
+| D. L'établi | Textes, photos, dessins, formes, broderie, tressage, prix en direct | lit A | A |
+| E. Commande et suivi | Panier, commande, confirmation, suivi, date promise avec fabrication | cadeau, sinon lit A | A |
+| F. Administration | Écrans restants, dont « À fabriquer » | lit A | A ; « À fabriquer » finit après D et E |
+
+A, B et C avancent en parallèle, puis D, E et F. Seule A touche au schéma commun ; B et E ajoutent chacune leur petite migration, fusionnées l'une après l'autre.
+
+**Ce que A laisse aux suivantes** (faite le 25/12/2026) :
+- **D, L'établi** : lire `techniquesOf(produit)` (prix, jours, barème de broderie), `embroideryCents`, `printAreaFor(produit.printAreas, taille)` (millimètres ; null : pas encore mesurée), `colorsOf` / `sizesOf` / `findVariant` (une case à 0 retire la taille dans cette couleur). Enregistrer la création dans `Customization.data` avec `format` à 2, relue par `lireCreation` (`src/lib/creations/format.ts`). Le serveur doit calculer lui-même la surface de fil : une surface envoyée par le navigateur permettrait de choisir son prix. Le moteur remplace « @ » par le prénom : à neutraliser dans un texte de client. `customizerOptions` rend null quand l'impression est coupée, à retirer avec l'outil actuel, ainsi que la phrase d'attente près de « Broderie ».
+- **E, commande** : ajouter `makingDays(techniques, employées)` à la date promise, remplir `OrderItem.makeBy`.
+- **F, administration** : `OrderItem.madeAt` (objet coché) et `Order.readyAt` (commande validée, seulement quand tous les objets sont cochés). Faite le 25/12/2026 : voir `PROGRESS.md`.
 
 ### 8.9 Photos produit Nano Banana 3
 - Photos des produits publiés et personnalisables d'abord : une vue studio dans la nouvelle direction, une vue en situation avec la personnalisation visible.

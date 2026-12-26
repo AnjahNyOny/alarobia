@@ -17,8 +17,8 @@ export function SortSelect({ value }: { value: string }) {
   const pathname = usePathname();
   const params = useSearchParams();
   return (
-    <label className="flex items-center gap-2 text-sm">
-      <span className="text-muted-foreground">{t("sort")}</span>
+    <label className="relative flex items-center gap-2.5 text-base">
+      <span className="font-[650] max-sm:sr-only">{t("sort")}</span>
       <select
         value={value}
         onChange={(e) => {
@@ -27,7 +27,7 @@ export function SortSelect({ value }: { value: string }) {
           next.delete("page");
           router.push(`${pathname}?${next}`);
         }}
-        className="field-select h-10 w-auto"
+        className="field-select h-12 w-auto border-2 border-foreground bg-white pl-5 text-base font-[650]"
       >
         {SORTS.map(([key, label]) => (
           <option key={key} value={key}>

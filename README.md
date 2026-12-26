@@ -1,8 +1,8 @@
 # Alarobia, boutique en ligne
 
-Boutique en ligne pour Madagascar : objets du quotidien, prix en ariary, paiement par Mobile Money ou à la livraison, interface en français, anglais et malgache. Le client peut personnaliser certains objets (couleur, texte, image) et les voir en 3D avant de commander. Le projet comprend la boutique publique, l'espace client et le back-office du vendeur. « Alarobia » veut dire mercredi en malgache.
+Boutique en ligne pour Madagascar : objets du quotidien, prix en ariary, paiement par Mobile Money ou à la livraison, interface en français, anglais et malgache. Le client peut personnaliser certains objets (couleur, texte, image) et les voir avant de commander. Le projet comprend la boutique publique, l'espace client et le back-office du vendeur. « Alarobia » veut dire mercredi en malgache.
 
-À lire ensuite : [PLAN.md](PLAN.md) (plan de la refonte, par phases), [PROGRESS.md](PROGRESS.md) (ce qui est fait, mesures, décisions prises et en attente), [CLAUDE.md](CLAUDE.md) (règles de code et de design, pièges connus), [docs/glossaire.md](docs/glossaire.md) (vocabulaire malgache retenu et termes à relire).
+À lire ensuite : [REPRENDRE.md](REPRENDRE.md) (où en est la refonte, comment la continuer), [PLAN.md](PLAN.md) (plan de la refonte, par phases), [PROGRESS.md](PROGRESS.md) (ce qui est fait, mesures, décisions prises et en attente), [CLAUDE.md](CLAUDE.md) (règles de code et de design, pièges connus), [docs/glossaire.md](docs/glossaire.md) (vocabulaire malgache retenu et termes à relire).
 
 **Technique** : Next.js 16 (App Router, Server Actions), React 19, TypeScript, Tailwind CSS v4, shadcn/ui (Base UI), Prisma et PostgreSQL, Zod, next-intl, three.js et @react-three/fiber. Tests : Vitest, Playwright, axe. Ne pas revenir sous Next 16 : la version 15.5 donnait des erreurs d'hydratation intermittentes (voir `CLAUDE.md`).
 
@@ -72,14 +72,14 @@ Les données de démonstration sont dans `prisma/catalog.mjs` et `prisma/seed.mj
 - Trois langues : sélecteur dans l'en-tête, le menu du téléphone et le pied de page, qui reste sur la même page. Les adresses ne diffèrent que par leur préfixe (`/fr/products`, `/mg/products`). Un texte de produit non traduit s'affiche en français.
 - Aide, « Qui sommes-nous », mentions légales, page 404, `sitemap.xml`, `robots.txt`.
 
-**Personnalisation** (`src/components/customizer`, `src/lib/customizer`)
+**Personnalisation : L'établi** (`src/components/etabli`, `src/lib/etabli`, moteur dans `src/lib/creations`)
 
-- Quatre gabarits construits par le code, sans fichier 3D : tasse, gourde, carnet, sac en toile. Dans les données de démonstration, la tasse et la gourde sont personnalisables ; le carnet et le sac s'attribuent à un produit depuis le back-office.
-- Réglages : couleur de l'objet parmi celles du produit, texte avec compteur, quatre écritures (Enseigne, Ronde, Classique, Manuscrite), couleur du texte, image du client, taille et position. Le supplément ne s'applique que s'il y a un texte ou une image à imprimer.
-- Objet en 3D, tournable au doigt, à la souris et par deux boutons. Vue à plat avec les mêmes réglages sans WebGL, si l'appareil peine ou au choix du client.
+- Vingt et un gabarits, un objet détouré pour chacun ; le dos se personnalise sur les textiles, le coussin, les sacs souples et le porte-clés.
+- Textes (seize polices, contour, arrondi), photos (découpées ou sans leur fond), dessins, formes, tressage de tout l'objet, impression ou broderie. Un changement d'objet garde le dessin.
+- Prix en direct, recalculé par le serveur ; la broderie se paie selon la surface de fil et le nombre de couleurs. Elle n'est proposée que si le vendeur a saisi la surface de chaque taille.
+- Alertes : photo trop petite, lettres trop petites, texte qui dépasse ou se lit mal. Relecture avant le panier, où la création peut se rouvrir (« Modifier »).
 - Envoi d'image : JPEG, PNG ou WebP, 4 Mo et 4 096 px au plus, format lu dans le contenu du fichier ; SVG et HEIC refusés avec un message qui dit quoi faire. Le navigateur réduit l'image à 2 048 px avant l'envoi, ce qui retire aussi ses métadonnées.
-- Un seul tracé (`src/lib/customizer/paint.ts`) produit la texture 3D, l'aperçu et le fichier d'impression : le vendeur reçoit ce que le client a vu.
-- L'aperçu remplace la photo dans le panier, la confirmation de commande et l'espace client. Dès qu'il y a un texte ou une image à imprimer, la fiche précise que l'article ne sera ni repris ni échangé.
+- Le même moteur dessine l'aperçu et le fichier d'impression : le vendeur reçoit ce que le client a vu.
 
 **Administration** (`src/app/[locale]/admin`, réservée au rôle `ADMIN`, en fr, en et mg)
 
@@ -94,7 +94,7 @@ Les données de démonstration sont dans `prisma/catalog.mjs` et `prisma/seed.mj
 
 ## Qualité
 
-- **Accessibilité** : contrôle axe (WCAG 2.1 A et AA) sur toutes les pages de la boutique, de l'espace client et du back-office, états ouverts compris (tiroir, menus, personnalisation, formulaire refusé) ; taille des cibles tactiles sur téléphone ; parcours au clavier seul (`e2e/clavier.spec.ts`). La 3D ne bouge pas seule si le visiteur a demandé moins d'animations.
+- **Accessibilité** : contrôle axe (WCAG 2.1 A et AA) sur toutes les pages de la boutique, de l'espace client et du back-office, états ouverts compris (tiroir, menus, personnalisation, formulaire refusé) ; taille des cibles tactiles sur téléphone ; parcours au clavier seul (`e2e/clavier.spec.ts`).
 - **Performance** : budgets de poids par page sur téléphone (total, JavaScript, police) et aucune feuille de style à télécharger avant l'affichage, contrôlés par `e2e/performance.spec.ts`. Les temps en 3G lente se mesurent à la main avec `scripts/mesure-telephone.mjs` ; les relevés sont dans `PROGRESS.md`. La feuille CSS est écrite dans le HTML (`experimental.inlineCss`), la police Archivo est réduite aux graisses et largeurs utilisées, et ses polices de remplacement sont calibrées pour éviter tout décalage de mise en page. three.js (environ 240 ko compressés) n'est jamais chargé d'office : seulement à l'ouverture de la personnalisation, ou au premier contact avec la démonstration de l'accueil.
 - **Sécurité** : session dans un cookie signé `httpOnly`, relue en base à chaque requête ; les actions serveur réservées et chaque page du back-office revérifient la session. En-têtes `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` et `Permissions-Policy` sur toutes les adresses (`next.config.ts`, contrôlés par `e2e/securite.spec.ts`). Limites de débit, en mémoire (voir « Ce qu'il reste à brancher ») :
 
@@ -133,8 +133,8 @@ src/app/globals.css           jetons de design, polices de remplacement calibré
 src/lib/                      base, session, panier, prix, promotions, livraison, adresses, paiement, validation,
                               formats par langue, traductions du catalogue, référencement, limites de débit, envois
 src/lib/mail/                 e-mails : gabarit HTML et texte (layout), envoi par Gmail, dossier de test ou journal (transport)
-src/lib/customizer/           mise en place du dessin, tracé, objets à plat, démonstration (fonctions pures, testées)
-src/components/customizer/    scène 3D et gabarits, objet en direct ou à plat, réglages, démonstration de l'accueil
+src/lib/etabli/               L'établi : état, prix, surface de fil, copie figée d'une commande (fonctions pures, testées)
+src/components/etabli/        L'établi : scène, panneaux, relecture
 src/components/store/         boutique
 src/components/admin/         back-office
 src/components/ui/            composants shadcn/ui
@@ -163,7 +163,7 @@ Règles suivies partout (le détail est dans `CLAUDE.md`) :
 `npm run test:e2e` lance les tests navigateur (Playwright, `e2e/`) sur une compilation de production. Il prépare son propre environnement sans toucher à celui de développement : base `alarobia_test` (schéma `public`) remplie par le seed, compilation dans `.next-e2e/`, fichiers envoyés dans `uploads-test/` (qui s'accumulent d'un passage à l'autre), serveur sur le port 3100, qui doit être libre. Deux projets : `ordinateur` (1 440 × 900) et `mobile` (Pixel 7 émulé, fichiers dont le nom contient « mobile »). Les tests partagent la base et passent l'un après l'autre : la suite prend plusieurs minutes. Ils couvrent :
 
 - l'achat avec et sans compte, le paiement Mobile Money déclaré mais jamais reçu, le paiement à la livraison, le changement de langue en cours de commande ;
-- la personnalisation : images refusées et acceptées, 3D et vue à plat, téléphone sans WebGL, réseau lent, prénom venu de l'accueil ;
+- L'établi : idées, textes, photos refusées et acceptées, broderie, dos, changement d'objet, brouillon, réouverture depuis le panier, commande et fichiers du vendeur ;
 - le back-office : produits et traductions, commandes à imprimer et téléchargements, réglages, trois langues, 320 px en malgache ;
 - les gros montants à 320 px, l'accessibilité, le clavier, le poids des pages, le référencement, les limites de débit ;
 - des parcours complets dans les trois langues, sur ordinateur et sur téléphone (`e2e/parcours.spec.ts`, `e2e/parcours-mobile.spec.ts`, étapes dans `e2e/parcours.ts`) : un client sans compte paie par Mobile Money puis le vendeur traite sa commande ; un client avec compte paie à la livraison. À chaque écran : langue de la page et des liens, aucune clé de traduction affichée, pas de défilement horizontal, aucune erreur. `PARCOURS_CAPTURES=<dossier>` enregistre une capture de chaque écran.
@@ -179,7 +179,7 @@ node scripts/mesure-telephone.mjs http://localhost:3100 --pages=accueil --langue
 node scripts/stress-hydratation.mjs http://localhost:3100 /fr/help 600          # erreurs d'hydratation en rafale (attendu : 0)
 
 # Fichiers générés, à refaire si leur source change
-node scripts/apple-icon.mjs                        # src/app/apple-icon.png, depuis src/app/icon.svg
+node scripts/creations.mjs                         # public/creations/*.webp, les créations montrées sur le site (options en tête du script)
 python3 scripts/police-archivo.py <archivo.woff2>  # src/app/fonts/archivo-latin.woff2 (installation en tête du script)
 ```
 
@@ -256,7 +256,7 @@ Il ne fait rien d'autre sur le site : ni panier, ni commande, ni modification da
 ## Ce qu'il reste à brancher avant une vraie mise en ligne
 
 - **Paiement** : aucune liaison avec les opérateurs. Le vendeur vérifie lui-même sur son téléphone que l'argent est arrivé ; la référence saisie par le client n'est contrôlée que sur sa forme. Une API marchande Mobile Money demande un compte marchand. Les numéros Mobile Money des données de démonstration sont fictifs ; en production, `init-production.mjs` les laisse vides : saisir les vrais dans les réglages pour proposer le Mobile Money.
-- **E-mails et SMS** : rien n'est envoyé (confirmation, expédition). Il n'y a pas de procédure « mot de passe oublié ». La lettre d'information enregistre des adresses, mais rien ne s'en sert.
+- **E-mails et SMS** : les e-mails (commandes, lettre d'information, mot de passe oublié) partent par Gmail quand `SMTP_USER` et `SMTP_PASSWORD` sont définies. Aucun SMS automatique : le vendeur ouvre un message WhatsApp ou SMS prérempli depuis la commande.
 - **Fichiers envoyés** : sur le disque en local et dans les tests (`uploads/`, `uploads-test/`), dans Netlify Blobs sur Netlify (`src/lib/storage.ts`, seul module qui y touche). Un envoi pèse 4 Mo au plus, parce qu'une fonction Netlify refuse toute requête de plus de 6 Mo et que le fichier y arrive encodé en Base64 ; le navigateur réduit les photos à 2048 px avant l'envoi. Les aperçus et fichiers d'impression sont servis à tous sous leur nom imprévisible (`/uploads/…`). Le serveur ne réencode pas les images : un envoi qui contourne le navigateur garde ses métadonnées.
 - **Limites de débit** : en mémoire, donc comptées par instance de fonction sur Netlify (plus lâches) et remises à zéro au redémarrage ; un stockage partagé si des abus apparaissent. Sur Netlify, l'adresse du visiteur est lue dans `x-nf-client-connection-ip`, posé par Netlify, qui écrase celui qu'un client enverrait (vérifié en ligne). Ailleurs, elle est lue dans `x-forwarded-for`, qu'un client peut forger sans proxy de confiance. Si l'adresse est forgeable, les limites par adresse IP se contournent ; celles par e-mail, par compte et par commande tiennent.
 - **Montants** : 20 000 000 Ar au plus par prix, tarif ou commande (`MAX_ORDER_CENTS`), parce que les colonnes de montant sont des entiers 32 bits. Au-delà, passer ces colonnes en BigInt.
@@ -286,6 +286,6 @@ npm run db:reset     # recrée la base de zéro puis la remplit
 
 ## Crédits
 
-- Photos de démonstration (`public/products/`) : Unsplash, reprises de la première version du site. La photo de la démonstration de l'accueil (`public/home/tasse-anjah.jpg`) est une capture de la scène 3D du projet.
+- Photos de démonstration (`public/products/`) : Unsplash, reprises de la première version du site. La photo `public/home/tasse-anjah.jpg`, employée par les visuels de `scripts/marque-reseaux.mjs`, est une capture de la scène 3D du projet.
 - Police Archivo : The Archivo Project Authors, SIL Open Font License 1.1 (`assets/fonts/OFL.txt`). Le site en utilise une version réduite (`src/app/fonts/archivo-latin.woff2`), l'image de partage deux instances fixes (`assets/fonts/`).
 - Baloo 2, Lora et Caveat (écritures de la personnalisation) : Google Fonts, téléchargées à la compilation par `next/font/google`.

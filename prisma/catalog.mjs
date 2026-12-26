@@ -201,7 +201,7 @@ export const baseProducts = [
   // ── Vannerie et textile ──────────────────────────────────────────────────
   {
     category: "vannerie-textile", name: "Panier tressé Soa", tagline: "Tressé à la main, rabat en cuir",
-    priceAr: 65_000, stock: 7, featured: true, images: ["sac-2"],
+    priceAr: 65_000, stock: 7, images: ["sac-2"], // dessin neutre : la vraie photo reste à faire
     description: "Un sac panier tressé à la main, fermé par un rabat en cuir. Bandoulière amovible fournie.",
     details: "Fibres naturelles tressées à la main\nRabat et anses en cuir\nL 26 × H 20 × P 12 cm\nBandoulière amovible",
     en: {

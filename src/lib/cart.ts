@@ -8,9 +8,16 @@ import { addEntry, lineKey, MAX_QTY, parseCartEntries, quantityOf, type CartEntr
 import { visibleProductWhere } from "./catalog";
 import { COLOR_KEYS, customizedUnitPrice, customizerOptions, describeDesign, parseDesign, type Design } from "./customization";
 import { db } from "./db";
+import { FORMAT_CREATION } from "./creations/format";
+import type { Reprise } from "./etabli/atelier";
+import { devisServeur } from "./etabli/prix-serveur";
+import { produitEtabli, surfaceDe, type LigneProduit } from "./etabli/produit";
+import { relireCreation } from "./etabli/relire";
+import { resumer } from "./etabli/resume";
 import type { FormState } from "./form";
 import { localize } from "./localize";
 import { evaluatePromo } from "./pricing";
+import { requiredError, sameColor, stockColorName, variantLine } from "./variant-choice";
 import { itemDisplayName } from "./variants";
 
 export const CART_COOKIE = "cart";
@@ -35,13 +42,14 @@ export async function writeCartEntries(entries: CartEntry[]) {
     });
 }
 
-export type AddResult = { ok: true; name: string } | { ok: false; reason: "quantity" | "unavailable" | "variantRequired" | "outOfStock" | "max" };
+export type AddResult = { ok: true; name: string } | { ok: false; reason: "quantity" | "unavailable" | ReturnType<typeof requiredError> | "outOfStock" | "max" };
 
 /**
  * Ajoute une ligne au panier. N'est pas une action serveur : l'identifiant de personnalisation
- * ne vient jamais directement du navigateur, c'est `actions/customizer.ts` qui le crée et le passe ici.
+ * ne vient jamais directement du navigateur, c'est `actions/etabli.ts` qui le crée et le passe ici.
+ * `remplace` : personnalisation dont la ligne laisse sa place à celle-ci ; ignorée si elle n'est pas dans ce panier.
  */
-export async function addCartLine(target: Pick<CartEntry, "id" | "v" | "c">, quantity: number): Promise<AddResult> {
+export async function addCartLine(target: Pick<CartEntry, "id" | "v" | "c">, quantity: number, remplace?: string): Promise<AddResult> {
   if (!Number.isInteger(quantity) || quantity < 1) return { ok: false, reason: "quantity" };
   const product = await db.product.findFirst({
     where: { AND: [visibleProductWhere(), { id: target.id }] },
@@ -54,17 +62,17 @@ export async function addCartLine(target: Pick<CartEntry, "id" | "v" | "c">, qua
   let cleanTarget: Pick<CartEntry, "id" | "v" | "c"> = { id: product.id, ...(target.c && { c: target.c }) };
 
   if (product.variants.length > 0) {
-    if (!target.v) return { ok: false, reason: "variantRequired" };
+    if (!target.v) return { ok: false, reason: requiredError(product.variants) };
     const variant = product.variants.find((v) => v.id === target.v);
     if (!variant) return { ok: false, reason: "unavailable" };
     available = variant.stock;
-    displayName = itemDisplayName(product.name, variant.label);
+    displayName = itemDisplayName(product.name, variant.label, stockColorName(variant.color, await getTranslations("customizer.colors")));
     cleanTarget = { ...cleanTarget, v: variant.id };
   } else if (target.v) {
     return { ok: false, reason: "unavailable" };
   }
 
-  const { entries, added } = addEntry(await readCartEntries(), cleanTarget, quantity, available);
+  const { entries, added } = addEntry((await readCartEntries()).filter((e) => !remplace || e.c !== remplace), cleanTarget, quantity, available);
   if (added === 0) return { ok: false, reason: available === 0 ? "outOfStock" : "max" };
   await writeCartEntries(entries);
   revalidatePath("/", "layout");
@@ -81,6 +89,8 @@ export async function addResultState(result: AddResult): Promise<FormState> {
         quantity: "quantityInvalid",
         unavailable: "productUnavailable",
         variantRequired: "variantRequired",
+        colorRequired: "colorRequired",
+        colorSizeRequired: "colorSizeRequired",
         outOfStock: "outOfStock",
         max: "maxQuantity",
       } as const)[result.reason],
@@ -121,9 +131,37 @@ export function designOf(c: Customization): Design {
   return { side: "front", color: "blanc", front: { texts: [], images: [] }, back: { texts: [], images: [] } };
 }
 
+/** Une création de L'établi relue contre le produit du moment, avec son prix ; null si le vendeur ne la permet plus. */
+function lireLigneEtabli(product: LigneProduit, data: string | null, taille: string) {
+  const produit = produitEtabli(product);
+  if (!produit || !data) return null;
+  let brut: unknown;
+  try {
+    brut = JSON.parse(data);
+  } catch {
+    return null;
+  }
+  const lue = relireCreation(produit, brut);
+  if (!lue.ok) return null;
+  const { unitaireCents, fil } = devisServeur(produit, lue.creation, taille);
+  return { creation: lue.creation, surface: surfaceDe(produit, taille), fil, unitaireCents };
+}
+
+/** Création de L'établi à rouvrir, seulement si elle est dans le panier de ce visiteur ; null sinon. */
+export async function creationDuPanier(id: string, productId: string): Promise<Reprise | null> {
+  const ligne = (await readCartEntries()).find((e) => e.c === id && e.id === productId);
+  if (!ligne) return null;
+  const [personnalisation, taille] = await Promise.all([
+    db.customization.findFirst({ where: { id, productId, format: FORMAT_CREATION }, select: { data: true, product: { include: { variants: true, printAreas: true } } } }),
+    ligne.v ? db.productVariant.findUnique({ where: { id: ligne.v }, select: { label: true } }) : null,
+  ]);
+  const lue = personnalisation && lireLigneEtabli(personnalisation.product, personnalisation.data, taille?.label ?? "");
+  return lue ? { creation: lue.creation, taille: taille?.label ?? "", quantite: ligne.q } : null;
+}
+
 /** Panier résolu contre la base : prix et stocks viennent toujours du serveur, jamais du cookie. */
 export const getCart = cache(async () => {
-  const [entries, locale] = await Promise.all([readCartEntries(), getLocale()]);
+  const [entries, locale, t, colorName] = await Promise.all([readCartEntries(), getLocale(), getTranslations("cart"), getTranslations("customizer.colors")]);
   const customIds = entries.flatMap((e) => (e.c ? [e.c] : []));
   const [products, customizations] = await Promise.all([
     entries.length
@@ -133,6 +171,7 @@ export const getCart = cache(async () => {
             images: { orderBy: { position: "asc" }, take: 1 },
             translations: true,
             variants: { orderBy: { position: "asc" } },
+            printAreas: true,
           },
         })
       : [],
@@ -145,26 +184,45 @@ export const getCart = cache(async () => {
     if (product.variants.length > 0 && !variant) return [];
     if (product.variants.length === 0 && e.v) return [];
 
-    // Une personnalisation disparue (nettoyée), d'un autre produit ou d'un produit qui n'est plus personnalisable : la ligne tombe.
-    const options = customizerOptions(product);
+    // Une personnalisation disparue (nettoyée), d'un autre produit, ou que le produit n'accepte plus : la ligne tombe.
     const customization = e.c ? customizations.find((c) => c.id === e.c && c.productId === product.id) : null;
-    if (e.c && (!customization || !options)) return [];
-    const unitCents = customization && options ? customizedUnitPrice(product.priceCents, options, designOf(customization)) : product.priceCents;
+    if (e.c && !customization) return [];
+    const etabli = customization?.format === FORMAT_CREATION ? lireLigneEtabli(product, customization.data, variant?.label ?? "") : null;
+    // Dessin de l'ancien outil : on n'en crée plus, mais ceux des paniers gardent leur lecture et leur prix.
+    const design = customization && customization.format !== FORMAT_CREATION ? designOf(customization) : null;
+    const options = customizerOptions(product);
+    if (customization && !etabli && !(design && options)) return [];
+    // Le vendeur est passé au suivi par couleur depuis l'ajout, et la case n'a plus la couleur du dessin : la ligne tombe aussi.
+    const customColor = etabli?.creation.couleur ?? design?.color;
+    if (customColor && variant && !sameColor(customColor, variant.color)) return [];
+    const unitCents = etabli ? etabli.unitaireCents : design && options ? customizedUnitPrice(product.priceCents, options, design) : product.priceCents;
     const stock = variant ? variant.stock : product.stock;
     const inCart = quantityOf(entries, product.id, variant?.id);
+    const variantLabel = variant?.label || null;
+    const color = stockColorName(variant?.color, colorName);
+    const displayName = localize(product, locale, ["name"]).name;
 
     return [
       {
         key: lineKey(e),
         product,
         variant: variant ? { id: variant.id, label: variant.label, stock: variant.stock } : null,
-        variantLabel: variant?.label ?? null,
+        /** Taille et couleur de la case ; `null` quand le produit n'en a pas. La couleur est une clé (`STOCK_COLORS`). */
+        variantLabel,
+        variantColor: variant?.color || null,
+        /** « Taille : M, couleur : Jaune », dans la langue du visiteur. */
+        variantText: variantLine(t, variantLabel, color),
         stock,
         customization: customization ?? null,
-        /** Résumé affichable de la personnalisation (couleur, texte, image), ou null pour un article simple. */
-        custom: customization ? describeDesign(customization) : null,
+        /** Création de L'établi, avec ce que la commande en fige ; null pour un article simple ou l'ancien format. */
+        etabli,
+        /** Résumé affichable de la personnalisation, ou null pour un article simple. */
+        custom: etabli ? resumer(etabli.creation) : customization ? describeDesign(customization) : null,
         // Nom dans la langue du visiteur, pour l'affichage. `product.name` reste le nom français, celui qu'enregistre la commande.
-        displayName: localize(product, locale, ["name"]).name,
+        displayName,
+        /** Nom et case, « T-shirt (M, Jaune) » : pour désigner la ligne dans une phrase. `orderName` : avec le nom français. */
+        fullName: itemDisplayName(displayName, variantLabel, color),
+        orderName: itemDisplayName(product.name, variantLabel, color),
         quantity: e.q,
         /** Quantité maximale de cette ligne : le stock, moins ce que prennent les autres lignes du même produit (ou de la même taille). */
         maxQuantity: Math.min(MAX_QTY, stock - (inCart - e.q)),

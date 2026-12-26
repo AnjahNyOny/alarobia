@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { categories, customers, products, settings, shippingZones } from "../../../prisma/catalog.mjs";
+import { demoAreas } from "../../../prisma/write-catalog.mjs";
 import { normalizePhone, PROVINCES } from "../address";
 import { COLORS, MAX_TEXT, TEMPLATES } from "../customization";
 import { formatPrice, slugify } from "../format";
@@ -154,5 +155,24 @@ describe("réglages de démonstration", () => {
     expect(operatorOf(settings.orangeMoneyNumber)).toBe("ORANGE_MONEY");
     expect(operatorOf(settings.airtelMoneyNumber)).toBe("AIRTEL_MONEY");
     expect(filled(settings.mobileMoneyName)).toBe(true);
+  });
+});
+
+describe("surfaces imprimables de démonstration", () => {
+  it("donne sa mesure à chaque taille du t-shirt adulte", () => {
+    expect(demoAreas("tshirt", ["S", "M", "L", "XL"])).toEqual([
+      { label: "S", widthMm: 280, heightMm: 383 },
+      { label: "M", widthMm: 300, heightMm: 410 },
+      { label: "L", widthMm: 320, heightMm: 437 },
+      { label: "XL", widthMm: 340, heightMm: 464 },
+    ]);
+  });
+  it("laisse à mesurer les tailles et les formes sans exemple", () => {
+    expect(demoAreas("tshirt", ["2-4 ans", "4-6 ans"])).toEqual([]);
+    expect(demoAreas("candle", [])).toEqual([]);
+  });
+  it("un objet sans taille a une seule surface, un objet à surface unique la même dans toutes ses tailles", () => {
+    expect(demoAreas("mug", [])).toEqual([{ label: "", widthMm: 80, heightMm: 80 }]);
+    expect(demoAreas("cushion", ["40 × 40 cm", "Cœur"])).toEqual([{ label: "40 × 40 cm", widthMm: 320, heightMm: 282 }, { label: "Cœur", widthMm: 320, heightMm: 282 }]);
   });
 });

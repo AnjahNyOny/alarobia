@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { watchErrors, CART_ADD_TIMEOUT } from "./helpers";
+import { ajouterCreation } from "./etabli";
+import { fillOrder, watchErrors } from "./helpers";
 
 test("la racine redirige vers la langue du navigateur", async ({ browser }) => {
   for (const [locale, expected] of [["fr-FR", "/fr"], ["en-GB", "/en"], ["mg-MG", "/mg"], ["de-DE", "/fr"]] as const) {
@@ -14,9 +15,9 @@ test("la racine redirige vers la langue du navigateur", async ({ browser }) => {
 
 test("le titre et la description du site suivent la langue", async ({ page }) => {
   for (const [locale, title, description] of [
-    ["fr", "Alarobia — Objets du quotidien, livrés à Madagascar", /livré partout à Madagascar/],
-    ["en", "Alarobia — Everyday things, delivered across Madagascar", /delivered anywhere in Madagascar/],
-    ["mg", "Alarobia — Entana isan'andro, aterina manerana an'i Madagasikara", /manerana an'i Madagasikara/],
+    ["fr", "Alarobia — Objets personnalisés, livrés à Madagascar", /livré partout à Madagascar/],
+    ["en", "Alarobia — Personalised things, delivered across Madagascar", /delivered anywhere in Madagascar/],
+    ["mg", "Alarobia — Entana namboarina manokana, aterina manerana an'i Madagasikara", /manerana an'i Madagasikara/],
   ] as const) {
     await page.goto(`/${locale}`);
     await expect(page).toHaveTitle(title);
@@ -39,40 +40,43 @@ test("une adresse inconnue affiche la page 404 de la boutique", async ({ page })
 });
 
 test("changer de langue pendant la commande conserve le panier, le code promo et la saisie", async ({ page }) => {
-  await page.goto("/fr/products/gourde-isotherme-foret");
-  await page.getByRole("button", { name: "Ajouter au panier" }).click();
-  await expect(page.getByRole("heading", { name: "Votre panier" })).toBeVisible({ timeout: CART_ADD_TIMEOUT });
+  await ajouterCreation(page, "gourde-isotherme-foret");
   await page.goto("/fr/cart");
+  await page.getByText("J'ai un code promo").click();
   await page.getByLabel("Code promo").fill("BIENVENUE10");
   await page.getByRole("button", { name: "Appliquer" }).click();
   await expect(page.getByText("BIENVENUE10").first()).toBeVisible();
 
   await page.goto("/fr/checkout");
-  await page.getByLabel("Nom complet").fill("Rakoto Jean");
-  await page.getByLabel("Ville", { exact: true }).fill("Antsirabe");
-  await page.getByLabel("Province", { exact: true }).selectOption("Antananarivo");
-  await page.getByLabel("Note pour la livraison").fill("Sonner deux fois");
+  await fillOrder(page, { name: "Rakoto Jean", phone: "034 11 222 33", district: "Antsirabe", landmark: "Sonner deux fois" });
+  // Les cases sont gardées à part de la saisie (`useCaseGardee`), avec les champs qu'elles montrent.
+  await page.getByRole("checkbox", { name: /C'est un cadeau/ }).check();
+  await page.getByLabel("Votre prénom").fill("Noro");
 
   await page.getByRole("contentinfo").getByRole("link", { name: "Malagasy" }).click();
   await expect(page).toHaveURL(/\/mg\/checkout$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "mg");
   // Les libellés de l'adresse passent en malgache, la saisie reste.
-  await expect(page.getByLabel("Anarana feno")).toHaveValue("Rakoto Jean");
-  await expect(page.getByLabel("Tanàna", { exact: true })).toHaveValue("Antsirabe");
-  await expect(page.getByLabel("Faritany")).toHaveValue("Antananarivo");
+  await expect(page.getByLabel("Anarana sy fanampiny")).toHaveValue("Rakoto Jean");
+  await expect(page.getByLabel("Fokontany na tanàna")).toHaveValue("Antsirabe");
+  await expect(page.getByLabel("Ny anaranao")).toHaveValue("Noro");
+  await expect(page.locator('input[name="gift"]')).toBeChecked();
   await expect(page.getByRole("radio", { name: /Antananarivo renivohitra/ })).toBeVisible();
-  await expect(page.getByLabel("Hafatra ho an'ny mpanatitra")).toHaveValue("Sonner deux fois");
+  await expect(page.getByLabel(/^Famantarana ho an'ny mpanatitra/)).toHaveValue("Sonner deux fois");
   // Le récapitulatif passe lui aussi en malgache, nom du produit compris.
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hamita ny komandy");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Halefa aiza?");
   await expect(page.getByText("Tavoahangy mitahiry hafanana Forêt")).toBeVisible();
   await expect(page.getByText(/BIENVENUE10/)).toBeVisible();
+  // Le détail de la création se lit dans le panier.
+  await page.goto("/mg/cart");
+  await expect(page.getByText("Namboarina manokana: anoloana vita fanontana, « Fara »")).toBeVisible();
 });
 
 test("les messages d'erreur suivent la langue de l'adresse", async ({ page }) => {
   for (const [locale, email, password, submit, message] of [
     ["en", "Email address", "Password", "Sign in", "Wrong email or password."],
     ["mg", "Adiresy mailaka", "Teny miafina", "Hiditra", "Diso ny mailaka na ny teny miafina."],
-    ["fr", "Adresse e-mail", "Mot de passe", "Se connecter", "E-mail ou mot de passe incorrect."],
+    ["fr", "Adresse e-mail", "Mot de passe", "Me connecter", "E-mail ou mot de passe incorrect."],
   ]) {
     await page.goto(`/${locale}/login`);
     await page.getByLabel(email).fill("personne@example.com");
@@ -105,6 +109,7 @@ test("la recherche ignore les majuscules, en français et dans les traductions",
   const check = watchErrors(page);
   const found = async (locale: string, q: string) => {
     await page.goto(`/${locale}`);
+    await page.getByRole("banner").getByRole("button", { name: locale === "fr" ? "Rechercher" : "Search", exact: true }).click();
     const box = page.getByRole("banner").getByRole("searchbox");
     await box.fill(q);
     await box.press("Enter");
@@ -126,10 +131,9 @@ test("la recherche ignore les majuscules, en français et dans les traductions",
 test("fiche produit en malgache : texte traduit, caractéristiques en français faute de traduction, livraison par zone", async ({ page }) => {
   await page.goto("/mg/products/tasse-en-gres-vato");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Kaopy tanimanga Vato");
-  await expect(page.getByRole("button", { name: "Ampidiro ao anaty harona" })).toBeVisible();
-  const details = page.getByRole("region", { name: "Toetoetra" });
-  await expect(details.getByRole("listitem").first()).toHaveText("Grès émaillé, 30 cl");
-  const delivery = page.getByRole("region", { name: "Fanaterana" });
-  await expect(delivery.getByRole("listitem").first()).toContainText("Antananarivo renivohitra");
-  await expect(delivery.getByRole("listitem").first()).toContainText("3 000 Ar");
+  await expect(page.getByRole("button", { name: "Asio sary aloha" })).toBeVisible();
+  // Bande sous la scène : la description, les caractéristiques, puis la date et le prix de la première zone.
+  const bande = page.locator("section").filter({ has: page.getByRole("heading", { level: 2, name: "Kaopy tanimanga Vato" }) });
+  await expect(bande.getByRole("listitem").first()).toHaveText("Grès émaillé, 30 cl");
+  await expect(bande).toContainText(/Antananarivo renivohitra.*3\s000\sAr/);
 });

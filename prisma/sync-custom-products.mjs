@@ -9,14 +9,14 @@
 //   node --env-file=.env.secrets.local prisma/sync-custom-products.mjs
 //
 // Sécurité :
-// - refuse de publier un produit dont la photo `public/products/<image>.jpg` ou le gabarit
-//   `public/mockups/<template>-front.jpg` n'existe pas encore sur disque ;
+// - refuse de publier un produit dont la photo `public/products/<image>.jpg` n'existe pas encore sur disque ;
 // - idempotent : relancer le script met à jour les réglages/traductions/images sans créer de doublon.
 
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { baseProducts } from "./catalog.mjs";
 import { newCustomProducts, upgradedCustomProducts } from "./catalog-custom.mjs";
+import { EMBROIDERED } from "./write-catalog.mjs";
 
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
@@ -55,12 +55,6 @@ function verifyAssets(targets) {
     for (const image of p.images) {
       const full = path.join(process.cwd(), "public/products", `${image}.jpg`);
       if (!existsSync(full)) missing.push(`public/products/${image}.jpg (${p.name})`);
-    }
-    if (p.custom?.template) {
-      for (const side of ["front", "back"]) {
-        const full = path.join(process.cwd(), "public/mockups", `${p.custom.template}-${side}.jpg`);
-        if (!existsSync(full)) missing.push(`public/mockups/${p.custom.template}-${side}.jpg (${p.name})`);
-      }
     }
   }
   return missing;
@@ -203,6 +197,8 @@ async function main() {
             featured: p.featured ?? false,
             categoryId: cat.id,
             ...customFields,
+            // Seulement à la création : ensuite, le vendeur règle la broderie sur la fiche.
+            customEmbroidery: EMBROIDERED.includes(p.custom.template),
             images: { create: p.images.map((n, position) => ({ url: img(n), position })) },
             ...(p.variants?.length && {
               variants: { create: p.variants.map((v, position) => ({ label: v.label, stock: v.stock, position })) },

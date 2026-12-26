@@ -6,18 +6,17 @@ import { baseProducts, categories } from "../../../prisma/catalog.mjs";
 import { applyCustomCatalog, newCustomProducts, upgradedCustomProducts } from "../../../prisma/catalog-custom.mjs";
 import { COLORS, MAX_TEXT, TEMPLATES } from "../customization";
 import { PRINT_ZONES } from "../customizer/layout";
-import { MOCKUPS } from "../customizer/mockup";
+import { objetDuModele } from "../creations/objets";
 import { slugify } from "../format";
 
 const filled = (value: unknown) => typeof value === "string" && value.trim() !== "";
 
 describe("catalogue personnalisable (catalog-custom.mjs)", () => {
-  it("déclare les 18 nouveaux gabarits dans TEMPLATES, PRINT_ZONES, MOCKUPS et les traductions FR/EN/MG", () => {
+  it("déclare les 21 gabarits dans TEMPLATES, PRINT_ZONES, les objets de L'établi et les traductions FR/EN/MG", () => {
     expect(TEMPLATES.length).toBe(21);
     for (const t of TEMPLATES) {
       expect(PRINT_ZONES[t], `PRINT_ZONES.${t}`).toBeDefined();
-      expect(MOCKUPS[t]?.front, `MOCKUPS.${t}.front`).toBeDefined();
-      expect(MOCKUPS[t]?.back, `MOCKUPS.${t}.back`).toBeDefined();
+      expect(objetDuModele(t), `objet ${t}`).not.toBeNull();
       expect(filled(fr.admin.customization.templates[t as keyof typeof fr.admin.customization.templates]), `fr template ${t}`).toBe(true);
       expect(filled(en.admin.customization.templates[t as keyof typeof en.admin.customization.templates]), `en template ${t}`).toBe(true);
       expect(filled(mg.admin.customization.templates[t as keyof typeof mg.admin.customization.templates]), `mg template ${t}`).toBe(true);

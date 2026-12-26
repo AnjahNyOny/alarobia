@@ -37,7 +37,7 @@ export async function login(page: Page, email: string, password: string) {
   await page.goto("/login");
   await page.getByLabel("Adresse e-mail").fill(email);
   await page.getByLabel("Mot de passe").fill(password);
-  await page.getByRole("button", { name: "Se connecter" }).click();
+  await page.getByRole("button", { name: "Me connecter" }).click();
 }
 
 export const ADMIN = { email: "admin@alarobia.example", password: "admin1234" };
@@ -54,6 +54,31 @@ export const CLIENT = { email: "client@alarobia.example", password: "client1234"
  * message d'erreur s'affiche.
  */
 export const CART_ADD_TIMEOUT = 15_000;
+
+/** Formulaire de commande en français, moins la zone et le paiement : les premiers sont choisis d'office. */
+export async function fillOrder(page: Page, order: { name: string; phone: string; district: string; landmark?: string; email?: string }) {
+  await page.getByLabel("Prénom et nom", { exact: true }).fill(order.name);
+  await page.getByLabel("Téléphone", { exact: true }).fill(order.phone);
+  await page.getByLabel("Quartier ou ville", { exact: true }).fill(order.district);
+  if (order.landmark) await page.getByLabel(/^Un repère pour le livreur/).fill(order.landmark);
+  if (order.email) await orderEmail(page).fill(order.email);
+}
+
+/** Champ facultatif : son nom se termine par « facultatif ». Le pied de page a lui aussi un « Votre e-mail… ». */
+export const orderEmail = (page: Page) => page.getByRole("main").getByLabel(/^Votre e-mail/);
+
+/** Carte de paiement d'une commande en attente : son titre change une fois la référence donnée. */
+export const paymentCard = (page: Page) => page.locator('section[aria-labelledby="paiement-titre"]');
+
+/** Côté vendeur, titre du panneau de couleur d'une commande : où elle en est. Il reçoit le focus à chaque pas. */
+export const orderState = (page: Page) => page.locator("#commande-etat");
+
+/** Attend la confirmation, `/order/<id>/thanks`, et renvoie l'identifiant de la commande. */
+export async function confirmedOrderId(page: Page) {
+  const thanks = /\/order\/(c\w+)\/thanks$/;
+  await page.waitForURL(thanks);
+  return page.url().match(thanks)![1];
+}
 
 /**
  * Limite d'envoi voulue, 4 Mo : une requête vers une fonction Netlify ne dépasse pas 6 Mo, et le fichier y arrive encodé en

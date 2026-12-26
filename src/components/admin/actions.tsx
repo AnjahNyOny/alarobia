@@ -28,8 +28,10 @@ export function ConfirmAction({
   redirectTo,
   focusAfter,
   className,
+  ariaLabel,
 }: {
-  action: () => Promise<FormState>;
+  /** `silent` : l'action a déjà annoncé son résultat. */
+  action: () => Promise<FormState & { silent?: boolean }>;
   title: string;
   /** Texte ou phrases en ligne (`<span className="block">`) : il est rendu dans un paragraphe. */
   description: React.ReactNode;
@@ -50,6 +52,8 @@ export function ConfirmAction({
   focusAfter?: string;
   /** Classes du bouton qui ouvre la fenêtre (largeur, place dans la carte). */
   className?: string;
+  /** Nom accessible quand le texte du bouton ne dit pas de quoi il s'agit (« Supprimer » dans une liste). */
+  ariaLabel?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
@@ -69,7 +73,7 @@ export function ConfirmAction({
 
   return (
     <>
-      <Button type="button" variant={variant} size={size} className={className} onClick={() => setOpen(true)}>
+      <Button type="button" variant={variant} size={size} className={className} aria-label={ariaLabel} onClick={() => setOpen(true)}>
         {children}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -77,7 +81,7 @@ export function ConfirmAction({
         <DialogContent showCloseButton={false} finalFocus={() => focusTarget() ?? true}>
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
-            <DialogDescription>{description}</DialogDescription>
+            {description && <DialogDescription>{description}</DialogDescription>}
           </DialogHeader>
           <DialogFooter>
             <Button type="button" variant="outline" size="lg" onClick={() => setOpen(false)} disabled={pending}>
@@ -95,7 +99,7 @@ export function ConfirmAction({
                   if (res.error) toast.error(res.error);
                   else {
                     succeeded.current = true;
-                    toast.success(res.message ?? t("done"));
+                    if (!res.silent) toast.success(res.message ?? t("done"));
                     if (redirectTo) router.push(redirectTo);
                   }
                   setOpen(false);

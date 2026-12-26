@@ -41,11 +41,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const makeOrder = (extra: { locale?: string; status?: string; paymentMethod?: string; paymentReference?: string; trackingNumber?: string } = {}) =>
+const makeOrder = (extra: { email?: string; locale?: string; status?: string; paymentMethod?: string; paymentReference?: string; trackingNumber?: string } = {}) =>
   db.order.create({
     data: {
       number: `AL-N${++n}`,
-      email: "rakoto@example.mg",
+      email: extra.email ?? "rakoto@example.mg",
       status: extra.status ?? "PENDING",
       paymentMethod: extra.paymentMethod ?? "MVOLA",
       paymentReference: extra.paymentReference,
@@ -78,6 +78,14 @@ describe("notifyOrderPlaced", () => {
     expect(client?.text).toContain("034 00 123 45");
     expect(vendor?.subject).toMatch(new RegExp(`^Nouvelle commande ${order.number} : `));
     expect(vendor?.text).toContain(`${BASE}/fr/admin/orders/${order.id}`);
+  });
+
+  it("client sans e-mail : seul le vendeur reçoit un message, à la commande comme au changement de statut", async () => {
+    const order = await makeOrder({ email: "" });
+    await notifyOrderPlaced(db, order.id);
+    expect(sent().map((m) => m.to)).toEqual([DEMO_VENDOR]);
+    await notifyStatusChange(db, order.id, { from: "PENDING", to: "PAID" });
+    expect(sent()).toHaveLength(1);
   });
 
   it("lance les deux envois en même temps : chacun peut prendre jusqu'à 10 s", async () => {
