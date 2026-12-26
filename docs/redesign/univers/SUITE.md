@@ -2,7 +2,10 @@
 
 Point de reprise écrit le 26/12/2026.
 
-**Où on en est (26/12/2026, soir)** : étape 1 faite (`PRODUITS.md`, avec l'architecture de l'étape 4). Étape 2 commencée : T-shirt devant et dos, tote et polo photographiés. Étape 3 : dix images sur 22 refaites sur ces photos, les douze autres montrent encore les anciennes. Étape 4 confiée à un sous-agent.
+**Où on en est (26/12/2026, soir)** : étape 1 faite (`PRODUITS.md`, avec l'architecture de l'étape 4). Étape 2 commencée : T-shirt devant et dos, tote et polo photographiés. Étape 3 : dix images sur 22 refaites sur ces photos, les douze autres montrent encore les anciennes. Étape 4 écrite et relue, **pas committée** (fichiers modifiés de `src/`, `messages/`, `scripts/univers/`, plus `public/univers/` et `e2e/univers.spec.ts`).
+
+**Tests en pause à la demande du propriétaire (26/12/2026, 18 h 35, Mac trop chargé, charge de 184)** : ne pas les relancer sans son accord. La suite navigateur a été coupée en route : 120 parcours réussis, 6 en échec, le reste pas joué. À rejouer seuls d'abord, machine au repos, pour savoir si c'est la lenteur ou un vrai défaut :
+`accessibilite.spec.ts:221`, `admin-commandes.spec.ts:153`, `compte.spec.ts:72`, `admin-produits.spec.ts:271` (polices de L'établi reçues par le back-office), `accueil.spec.ts:67` et `:98`. Les plus suspects sont `admin-produits:271` et `accueil:67`, qui touchent aux polices et aux idées. Pas encore joués : `univers.spec.ts`, `performance.spec.ts` (budgets de poids). Aussi à contrôler : un 404 sur un morceau de JavaScript, vu en développement seulement.
 
 **Quota de Neon** : une dizaine d'images, puis refus pendant environ cinq heures. `node scripts/univers/vierges.mjs` ne refait que ce qui manque et s'arrête seul au quota : le relancer jusqu'à ce qu'il annonce « 0 à faire ». Ensuite `node scripts/univers/detourer.mjs`, regarder les photos, puis changer `photo` et `zone` dans `scripts/univers/collection.js` et lancer `node scripts/univers/fabriquer.mjs [filtre]`.
 
