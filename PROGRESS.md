@@ -182,7 +182,7 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
   - [x] 8.8f (partie F) Administration
   - [x] Suite, partie A : schéma commun et fiche produit de l'administration
 - [ ] 8.9 Photos produit Nano Banana 3
-- [ ] 8.10 Recette et mise en ligne
+- [ ] 8.10 Recette et mise en ligne : **en cours** sur la branche `recette-8.10` (point de reprise au journal, 26/12/2026)
 
 ## Points de vigilance (voir PLAN.md)
 
@@ -891,3 +891,13 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **À la demande du propriétaire**, pour continuer en local sans les fichiers ni la mémoire du projet en ligne : `REPRENDRE.md` (fait, à faire, comment repartir), `docs/redesign/decisions.md`, 90 captures et sources dans `docs/redesign/maquettes/`, logo complet dans `docs/redesign/logo/harona/`.
 - **Changé dans les captures** : photo de plante à la place du chat et du chien, dont les auteurs sont inconnus (le dépôt est public).
 - **Corrigé en passant** : ce fichier disait l'administration en attente de fusion ; `README.md` et `CLAUDE.md` disaient qu'aucun e-mail ne partait. Aucun code changé.
+
+### 26/12/2026 : recette (8.10), en cours sur la branche `recette-8.10`
+
+- **Reprise en local** : `preview` en ligne réunie avec les 12 commits locaux du 10/12 (logo étiquette, palettes, gardés pour mémoire). Rien envoyé sur GitHub. Base locale au nouveau schéma, 67 commandes gardées.
+- **Machine** : Node 22 n'est plus installé (24 et 26 présents) ; tout a été vérifié avec Node 24.13. Pour revenir à la version du projet : `nvm install 22`.
+- **Suite complète dans Chrome** (3 parties parallèles, `scripts/e2e-parties.mjs`) : 239 sur 241, avant les corrections ci-dessous. Les deux échecs : un dépassement de délai (machine à 137 de charge, réussi seul) et la touche « Fin » du Mac dans `clavier.spec.ts` (test corrigé et repassé, le site n'était pas en cause). 1 395 tests unitaires au vert.
+- **Deux défauts corrigés sur les écrans courts** (640 à 664 px visibles, barres du navigateur déduites) : sur l'accueil, le champ du prénom était sous l'écran, le harona rétrécit maintenant avec la hauteur ; dans L'établi, la barre « − + Copier Retirer » cachait le texte posé sur l'objet, elle se coupe en deux colonnes. Tests ajoutés dans `mobile-accueil.spec.ts` et `mobile.spec.ts`.
+- **Critères du brief mesurés** : champ et objet visibles sans défiler à 390 × 844, 390 × 664 et 360 × 640 ; texte visible sur l'objet clavier ouvert (fenêtre réduite, clavier simulé) ; prix et bouton à l'écran ; 12 pages à 320 px dans les trois langues, débordement 0 et CLS 0.
+- **Reste à faire** : trier la suite Safari (`playwright.safari.config.ts`, relais `e2e/relais-https.mjs`) ; repasser la suite Chrome complète après les corrections ; `mesure-telephone.mjs` en 3G, machine au repos ; budgets de poids à trancher ; test des 5 secondes et vrai téléphone par le propriétaire.
+- **Trouvé, pas encore traité** : les scripts des réseaux sociaux du propriétaire (`fabriquer-gemini`, `fabriquer-demo-*`, `fabriquer-morphing`, non enregistrés dans git) lisent `src/lib/customizer/{mockup,paint}.ts`, `src/components/customizer/texture.ts` et `public/mockups/`, supprimés avec l'ancien outil (toujours dans `main`) : à brancher sur `src/lib/creations`. « T-shirt Essentiel blanc » est montré en rose au catalogue : image ou nom à changer.
