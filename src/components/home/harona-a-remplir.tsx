@@ -33,6 +33,11 @@ export type ObjetHeros = {
 };
 
 /** Chute de l'objet dans le harona (et remontée), coupée par prefers-reduced-motion dans globals.css. */
+/**
+ * Largeur du panier sur téléphone : toute la place, moins sur un écran court. Le titre et le champ du prénom prennent
+ * environ 20,5rem ; le panier et ce qui en dépasse font 1,265 fois sa largeur. `svh` : barres du navigateur déduites.
+ */
+const PANIER = { "--panier": "min(28rem, clamp(15rem, (100svh - 20.5rem) / 1.265, 87.7cqw))" } as CSSProperties;
 const TRANSITION = "translate .7s cubic-bezier(.3,1.35,.5,1), opacity .25s, visibility .25s";
 
 /** Le haut de l'accueil : le prénom, les objets à cocher et le harona qui se remplit. */
@@ -54,9 +59,10 @@ export function HaronaARemplir({ titre, objets, depart, currency, tousLesProduit
 
       <div
         className={cn(
-          "relative mx-auto aspect-[342/312] min-h-0 w-[87.7cqw] max-w-md lg:absolute lg:bottom-[-5.2cqw] lg:left-[51.5cqw] lg:mt-0 lg:aspect-auto lg:w-[44.4cqw] lg:max-w-none",
-          objets.length > 0 ? "mt-[min(30.7cqw,9.8rem)]" : "mt-8",
+          "relative mx-auto aspect-[342/312] min-h-0 w-(--panier) max-w-full lg:absolute lg:bottom-[-5.2cqw] lg:left-[51.5cqw] lg:mt-0 lg:aspect-auto lg:w-[44.4cqw] lg:max-w-none",
+          objets.length > 0 ? "mt-[calc(var(--panier)*.35)]" : "mt-8",
         )}
+        style={PANIER}
       >
         <Harona coloris="lilas" mot={nom}>
           {objets.map((o) => {

@@ -96,3 +96,26 @@ test("mobile : au doigt, un texte se choisit et se déplace sans faire défiler 
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
   check();
 });
+
+test("mobile : L'établi sur un petit écran, les raccourcis ne cachent pas le texte posé sur l'objet", async ({ page }) => {
+  await adressePropre(page);
+  for (const [width, height] of [[390, 664], [360, 640], [320, 640]])
+    for (const slug of ["tasse-en-gres-vato", "t-shirt-essentiel-blanc"]) {
+      await page.setViewportSize({ width, height });
+      await ouvrirEtabli(page, `/fr/products/${slug}?perso=Fara`);
+      await etabli(page).getByRole("tab", { name: "Texte", exact: true }).click();
+      const calque = etabli(page).locator('[data-calque="texte"]').first();
+      await expect(calque).toBeVisible();
+      const texte = (await calque.boundingBox())!;
+      await etabli(page).getByRole("button", { name: "Plus petit", exact: true }).click();
+      const annuler = (await etabli(page).getByRole("button", { name: "Annuler le dernier changement" }).boundingBox())!;
+      const copier = (await etabli(page).getByRole("button", { name: "Copier", exact: true }).boundingBox())!;
+      expect(copier.y, `« Copier » sous la flèche « Annuler », ${slug} à ${width} × ${height}`).toBeGreaterThanOrEqual(annuler.y + annuler.height - 1);
+      for (const nom of ["Plus petit", "Plus grand", "Copier", "Retirer"]) {
+        const b = (await etabli(page).getByRole("button", { name: nom, exact: true }).first().boundingBox())!;
+        const croise = b.x < texte.x + texte.width - 1 && b.x + b.width > texte.x + 1 && b.y < texte.y + texte.height - 1 && b.y + b.height > texte.y + 1;
+        expect(croise, `« ${nom} » sur le texte, ${slug} à ${width} × ${height}`).toBe(false);
+        expect(b.x >= 0 && b.x + b.width <= width, `« ${nom} » dans l'écran, ${slug} à ${width} px`).toBe(true);
+      }
+    }
+});

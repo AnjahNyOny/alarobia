@@ -142,7 +142,10 @@ function Calques({ nomDe }: { nomDe: (c: CalqueAtelier) => string }) {
   );
 }
 
-/** Raccourcis sous l'objet pour le calque choisi. */
+/**
+ * Raccourcis sous l'objet pour le calque choisi. Sur un petit téléphone, l'objet est si bas que la barre cacherait le
+ * texte : elle se coupe en deux colonnes, de chaque côté.
+ */
 function Bulle() {
   const t = useTranslations("etabli.gestes");
   const polices = useTranslations("etabli.polices");
@@ -152,8 +155,9 @@ function Bulle() {
   const taille = (pas: number) => agir({ type: "modifier", valeurs: { taille: Math.min(120, Math.max(5, c.taille + pas)) } });
   const police = (pas: number) => c.type === "texte" && agir({ type: "modifier", valeurs: { police: CLES_POLICES[(CLES_POLICES.indexOf(c.police) + pas + CLES_POLICES.length) % CLES_POLICES.length] } });
   const B = "min-h-11.5 min-w-11 cursor-pointer rounded-full px-2.5 text-base font-[650] whitespace-nowrap focus-visible:-outline-offset-4 focus-visible:outline-white focus-visible:shadow-none hover:bg-white/14";
+  const colonne = "contents max-lg:bas:pointer-events-auto max-lg:bas:flex max-lg:bas:flex-col max-lg:bas:rounded-[24px] max-lg:bas:bg-foreground";
   return (
-    <div className="absolute -bottom-0 left-1/2 z-6 flex -translate-x-1/2 items-center rounded-[28px] bg-foreground px-2 py-1 text-white court:hidden sm:max-lg:landscape:hidden">
+    <div className="absolute -bottom-0 left-1/2 z-6 flex -translate-x-1/2 items-center rounded-[28px] bg-foreground px-2 py-1 text-white max-lg:bas:pointer-events-none max-lg:bas:w-full max-lg:bas:-bottom-4.5 max-lg:bas:items-end max-lg:bas:justify-between max-lg:bas:bg-transparent max-lg:bas:py-0 court:hidden sm:max-lg:landscape:hidden">
       {c.type === "texte" && (
         <span className="hidden items-center lg:flex">
           <button type="button" className={B} aria-label={t("policePrecedente")} onClick={() => police(-1)}>
@@ -165,25 +169,29 @@ function Bulle() {
           </button>
         </span>
       )}
-      <button type="button" className={B} aria-label={t("plusPetit")} onClick={() => taille(-4)}>
-        −
-      </button>
-      <button type="button" className={B} aria-label={t("plusGrand")} onClick={() => taille(4)}>
-        +
-      </button>
-      {etat.dessin.faces[etat.face].length < MAX_CALQUES && (
-        <button type="button" className={B} onClick={() => agir({ type: "copier" })}>
-          {t("copier")}
+      <span className={colonne}>
+        <button type="button" className={B} aria-label={t("plusPetit")} onClick={() => taille(-4)}>
+          −
         </button>
-      )}
-      {etat.dessin.faces[etat.face].length > 1 && (
-        <button type="button" className={cn(B, "hidden xl:block")} onClick={() => agir({ type: "avancer" })}>
-          {t("avancer")}
+        <button type="button" className={B} aria-label={t("plusGrand")} onClick={() => taille(4)}>
+          +
         </button>
-      )}
-      <button type="button" className={B} onClick={() => agir({ type: "retirer" })}>
-        {t("retirer")}
-      </button>
+      </span>
+      <span className={colonne}>
+        {etat.dessin.faces[etat.face].length < MAX_CALQUES && (
+          <button type="button" className={B} onClick={() => agir({ type: "copier" })}>
+            {t("copier")}
+          </button>
+        )}
+        {etat.dessin.faces[etat.face].length > 1 && (
+          <button type="button" className={cn(B, "hidden xl:block")} onClick={() => agir({ type: "avancer" })}>
+            {t("avancer")}
+          </button>
+        )}
+        <button type="button" className={B} onClick={() => agir({ type: "retirer" })}>
+          {t("retirer")}
+        </button>
+      </span>
     </div>
   );
 }
@@ -193,7 +201,7 @@ function Annuler() {
   const { etat, agir } = useEtabli();
   if (etat.passe.length === 0) return null;
   return (
-    <button type="button" aria-label={t("annulerLong")} onClick={() => agir({ type: "annuler" })} className="flex min-h-11.5 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full font-[650] hover:bg-foreground/8 max-lg:absolute max-lg:top-1 max-lg:right-3 max-lg:z-7 lg:px-3">
+    <button type="button" aria-label={t("annulerLong")} onClick={() => agir({ type: "annuler" })} className="flex min-h-11.5 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full font-[650] hover:bg-foreground/8 max-lg:absolute max-lg:top-1 max-lg:right-3 max-lg:z-7 max-lg:bas:-top-1 lg:px-3">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
         <path d="M8 5 3 10l5 5M4 10h10a6 6 0 0 1 0 12h-3" />
       </svg>
