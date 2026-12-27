@@ -15,7 +15,7 @@ import sharp from "sharp";
 const SORTIE = fileURLToPath(new URL("../../docs/redesign/univers/vierges/", import.meta.url));
 const AGY = process.env.AGY ?? join(homedir(), ".gemini/bin/agy");
 const A_LA_FOIS = 3, ESSAIS = 2;
-// Le compte n'a droit qu'à une dizaine d'images toutes les cinq heures (mesuré le 26/12/2026) : au premier refus, on
+// Le compte n'a droit qu'à une dizaine d'images, puis attend de 5 à 12 heures (mesuré le 26/12/2026) : au premier refus, on
 // s'arrête et on relance plus tard. Les objets sont rangés par ordre d'utilité.
 let quota = "";
 
@@ -76,7 +76,7 @@ async function photographier(cle) {
       p.stdout.on("data", (d) => (dit += d)); p.stderr.on("data", (d) => (dit += d)); p.on("error", non); p.on("close", ok);
     });
     const png = join(dossier, `${cle}.png`);
-    if (/RESOURCE_?EXHAUSTED|quota/i.test(dit) && !(await existe(png))) quota ||= dit.match(/reset\w* (?:after|in) (\w+)/)?.[1] ?? "plus tard";
+    if (/RESOURCE_?EXHAUSTED|quota/i.test(dit) && !(await existe(png))) quota ||= dit.match(/reset\w* (?:after|in) (\w+)/i)?.[1] ?? "plus tard";
     if (!(await existe(png))) throw new Error(`pas d'image (code ${code}) : ${dit.trim().slice(-300)}`);
     await sharp(png).webp({ quality: 95 }).toFile(fichier(cle));
   } finally { await rm(dossier, { recursive: true, force: true }); }
