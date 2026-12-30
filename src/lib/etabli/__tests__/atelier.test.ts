@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { lireCreation } from "@/lib/creations/format";
-import type { CalqueTexte } from "@/lib/creations/creations";
+import type { Calque, CalqueTexte } from "@/lib/creations/creations";
 import type { Boite } from "@/lib/creations/moteur";
+import { UNIVERS } from "@/lib/creations/univers";
 import { alerte, couleurDe, demarrer, encreDuFond, estBrode, garnie, ideesPour, quantiteMax, reduire, relireEtat, reprendreCreation, soucis, tailleDe, universPour, versCreation, vueAdaptee, type Action, type Contexte, type Etat, type Mesurer } from "../atelier";
 import type { ProduitEtabli } from "../produit";
+import { sortDuRond } from "../rond";
 
 const jours = { minDays: 1, maxDays: 1 };
 const BRODERIE = { cents: 500000, minDays: 2, maxDays: 3, areaCm2: 100, colors: 3, areaCents: 200000, colorCents: 100000 };
@@ -329,6 +331,128 @@ describe("alertes", () => {
     expect(soucis(e, ctx, mesurer).map((s) => [s.alerte.cle, s.alerte.bloquante ?? false])).toEqual([["prenom", false], ["exemple", false]]);
     const long = jouer(depart(), { type: "idee", idee: "mariage" }, { type: "objet", produitId: "casquette" });
     expect(soucis(long, ctx, mesurer)).toContainEqual(expect.objectContaining({ alerte: expect.objectContaining({ cle: "tropDeSignes", bloquante: true }) }));
+  });
+});
+
+describe("sur un objet rond", () => {
+  const badge = produit({ id: "badge", objet: "badge", couleurs: ["blanc"], surfaces: [{ label: "", widthMm: 50, heightMm: 50 }] });
+  const sousVerre = produit({ id: "sousVerre", objet: "sousVerre", couleurs: ["blanc"] });
+  const c: Contexte = { ...ctx, produits: [tshirt, casquette, tasse, badge, sousVerre] };
+  const joue = (e: Etat, ...actions: Action[]) => actions.reduce((x, a) => reduire(x, a, c), e);
+  const sur = (id: string, plus: { perso?: string; idee?: string } = {}) => demarrer(c, id, plus);
+  const devant = (e: Etat) => e.dessin.faces.devant;
+  const mesure: Mesurer = (x, L, H) => {
+    const b = mesurer(x, L, H);
+    return x.type === "univers" ? { ...b, hauteur: (b.largeur * UNIVERS[x.design].H) / UNIVERS[x.design].L } : b;
+  };
+  /** Calques dont un coin sort du rond, sans tolérance. */
+  const dehors = (calques: readonly Calque[]) => calques.filter((x) => sortDuRond(mesure(x, 100, 100), 100, 100, 0));
+  const PHOTO = { source: "perso-a", pixels: [1200, 900] as [number, number] };
+
+  it.each(["badge", "sousVerre"])("toutes les idées tiennent entières sur : %s, prénom court ou long", (id) => {
+    const idees = ideesPour(c.produits.find((p) => p.id === id)!);
+    expect(idees.length).toBeGreaterThan(10);
+    for (const perso of ["Bao", "Marie-Angéline"]) {
+      for (const idee of [...idees, "nom"]) expect(dehors(devant(sur(id, { perso, idee }))), `${idee} ${perso}`).toEqual([]);
+    }
+  });
+
+  it("le prénom seul reste grand", () => {
+    const [nom] = devant(sur("badge", { perso: "Bao" }));
+    expect(nom.taille).toBeGreaterThan(45);
+  });
+
+  it("chaque design se pose entier, au milieu", () => {
+    for (const design of universPour(badge)) {
+      const e = joue(sur("badge", { perso: "Soa" }), { type: "univers", design });
+      expect(dehors(devant(e)), design).toEqual([]);
+      expect(devant(e)[0]).toMatchObject({ x: 50, y: 50 });
+    }
+  });
+
+  it("un dessin venu d'un autre objet y tient entier, et le retour est exact", () => {
+    for (const idee of ["dada", "taxi", "equipe", "foot"]) {
+      const avant = joue(sur("tshirt", { perso: "Miora", idee }), { type: "taille", taille: "M" });
+      const rond = joue(avant, { type: "objet", produitId: "badge" });
+      expect(dehors(devant(rond)), idee).toEqual([]);
+      expect(dehors(vueAdaptee(avant, c, badge).calques), idee).toEqual([]);
+      expect(devant(joue(rond, { type: "objet", produitId: "tshirt" }))).toEqual(devant(avant));
+    }
+  });
+
+  it("dix allers-retours depuis un objet rond n'usent pas le dessin", () => {
+    const avant = joue(sur("badge", { perso: "Miora", idee: "maki" }), { type: "poserPhoto", photo: PHOTO });
+    let e = avant;
+    for (let i = 0; i < 10; i++) e = joue(e, { type: "objet", produitId: "tshirt" }, { type: "objet", produitId: "sousVerre" }, { type: "objet", produitId: "casquette" }, { type: "objet", produitId: "badge" });
+    expect(devant(e)).toEqual(devant(avant));
+    // Le brouillon garde de quoi revenir.
+    const ailleurs = joue(avant, { type: "objet", produitId: "tshirt" });
+    const relu = relireEtat(JSON.parse(JSON.stringify({ ...ailleurs, passe: [] })), c)!;
+    expect(devant(joue(relu, { type: "objet", produitId: "badge" }))).toEqual(devant(avant));
+  });
+
+  it("un dos gardé de côté depuis un objet rond revient à sa taille", () => {
+    let e = joue(sur("tshirt"), { type: "face", face: "dos" }, { type: "ajouterForme", forme: "carre" }, { type: "modifier", valeurs: { taille: 100, x: 50, y: 50 } }, { type: "face", face: "devant" }, { type: "ajouterForme", forme: "coeur" });
+    // Retouché sur le rond : c'est de là que le dos repart.
+    e = joue(e, { type: "objet", produitId: "badge" }, { type: "modifier", valeurs: { x: 52 } });
+    const surBadge = e.dessin.faces.dos[0].taille;
+    e = joue(e, { type: "garderDevant" }, { type: "objet", produitId: "tshirt" });
+    expect(e.dessin.faces.dos[0].taille).toBeCloseTo(surBadge, 5);
+  });
+
+  it("une photo le remplit, sous les textes déjà posés ; la suivante remplace la choisie", () => {
+    let e = joue(sur("badge"), { type: "poserPhoto", photo: PHOTO });
+    expect(choisi(e)).toMatchObject({ type: "photo", decoupe: "cercle", x: 50, y: 50, taille: 107 });
+    e = joue(sur("badge", { perso: "Soa", idee: "nom" }), { type: "poserPhoto", photo: PHOTO });
+    expect(devant(e).map((x) => x.type)).toEqual(["photo", "texte"]);
+    expect(choisi(e)).toMatchObject({ type: "photo", x: 50, y: 50, taille: 107 });
+    expect(choisi(joue(sur("tasse"), { type: "poserPhoto", photo: PHOTO }))).toMatchObject({ taille: 64, y: 42 });
+  });
+
+  it("textes, formes et dessins ajoutés y tiennent, quel que soit ce qu'on écrit ensuite", () => {
+    let e = joue(sur("badge"), { type: "poserPhoto", photo: PHOTO }, { type: "ajouterTexte" }, { type: "ecrire", texte: "Fanomezantsoa Rakoto" }, { type: "ajouterTexte" }, { type: "ecrire", texte: "Fanomezantsoa Rakoto" }, { type: "ajouterTexte" });
+    e = joue(e, { type: "ajouterForme", forme: "coeur" }, { type: "ajouterDessin", dessin: "maki" });
+    expect(dehors(devant(e).filter((x) => x.type !== "photo"))).toEqual([]);
+    expect(new Set(devant(e).map((x) => x.y)).size).toBeGreaterThan(3);
+  });
+
+  describe("un texte qui dépasse", () => {
+    const texte = (valeurs: object, mot = "Bonjour") => joue(sur("badge"), { type: "ajouterTexte" }, { type: "ecrire", texte: mot }, { type: "modifier", valeurs: { couleur: "#111111", ...valeurs } });
+    const juger = (e: Etat) => alerte(e, c, choisi(e), mesure);
+    it("un coin hors du rond suffit, même dans son carré", () => {
+      expect(juger(texte({}))).toBeNull();
+      expect(juger(texte({ x: 70, y: 86, taille: 15 }))).toMatchObject({ cle: "depasse", remedes: [{ cle: "recentrer" }] });
+    });
+    it("le même texte, au même endroit, ne dépasse pas d'une surface carrée", () => {
+      const coussin = produit({ ...badge, id: "coussin", objet: "coussin" });
+      const autre: Contexte = { ...c, produits: [coussin] };
+      const e = texte({ x: 70, y: 86, taille: 15 });
+      const la = { ...e, dessin: { ...e.dessin, produitId: "coussin" } };
+      expect(alerte(la, autre, choisi(la), mesure)).toBeNull();
+    });
+    it.each([
+      ["décentré", { x: 95, y: 60, taille: 20 }],
+      ["tout en haut", { y: 3, taille: 20 }],
+      ["trop grand", { taille: 90, largeurMax: 140 }],
+      ["trop grand et tourné", { taille: 60, largeurMax: 130, rotation: 40, x: 60 }],
+      ["couché", { taille: 60, largeurMax: 130, rotation: -90, y: 80 }],
+    ])("%s : un seul geste fait disparaître l'alerte", (_, valeurs) => {
+      const e = texte(valeurs);
+      const a = juger(e)!;
+      expect(a.cle).toBe("depasse");
+      const corrige = joue(e, a.remedes[0].action!);
+      expect(juger(corrige)).toBeNull();
+      expect(choisi(corrige).x).toBe(50);
+    });
+    it("sur deux lignes, un texte trop long tient encore dans le rond", () => {
+      const petit: Contexte = { ...c, produits: [{ ...badge, surfaces: [{ label: "", widthMm: 32, heightMm: 32 }] }] };
+      const e = [{ type: "ajouterTexte" }, { type: "ecrire", texte: "Joyeux anniversaire Bao" }, { type: "modifier", valeurs: { couleur: "#111111", taille: 70 } }].reduce((x, a) => reduire(x, a as Action, petit), demarrer(petit, "badge"));
+      const a = alerte(e, petit, choisi(e), mesure)!;
+      expect(a).toMatchObject({ cle: "texteLong", remedes: [{ cle: "deuxLignes" }] });
+      const coupe = reduire(e, a.remedes[0].action!, petit);
+      expect(mots(coupe)).toHaveLength(2);
+      expect(dehors(devant(coupe))).toEqual([]);
+    });
   });
 });
 

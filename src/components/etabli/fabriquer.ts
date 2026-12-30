@@ -1,6 +1,6 @@
 import { FACES, facePourMoteur, type Face } from "@/lib/creations/faces";
 import type { CreationClient } from "@/lib/creations/format";
-import { zoneUtile, vueDe } from "@/lib/creations/objets";
+import { TOUS_OBJETS, zoneUtile, vueDe } from "@/lib/creations/objets";
 import { teinte } from "@/lib/etabli/atelier";
 import { tailleImpression } from "@/lib/etabli/impression";
 import { rapportDe, surfaceDe, type ProduitEtabli } from "@/lib/etabli/produit";
@@ -45,7 +45,7 @@ export async function fabriquer(moteur: Moteur, produit: ProduitEtabli, creation
       const [largeurPhoto, hauteurPhoto] = vueDe(produit.objet, face).dimensions;
       let { largeur, hauteur } = tailleImpression(surfaceDe(produit, taille), (h * hauteurPhoto) / (l * largeurPhoto));
       do {
-        await moteur.peindreImpression(canvas, dessin, { largeur, hauteur });
+        await moteur.peindreImpression(canvas, dessin, { largeur, hauteur, rond: TOUS_OBJETS[produit.objet].rond });
         impression = await canvasBlob(canvas, "image/png");
         [largeur, hauteur] = [Math.round(largeur * 0.8), Math.round(hauteur * 0.8)];
       } while (impression.size > MAX_UPLOAD_BYTES && Math.max(largeur, hauteur) >= COTE_MINIMAL);

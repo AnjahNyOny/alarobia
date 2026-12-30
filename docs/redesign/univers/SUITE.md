@@ -4,13 +4,11 @@ Point de reprise écrit le 26/12/2026, mis à jour le 30/12/2026.
 
 **Où on en est (30/12/2026)** : les onze produits de la collection, le sweat col rond devant et dos et le T-shirt enfant se personnalisent dans L'établi. Tous en brouillon, stock à zéro, sans fournisseur. Les 22 designs sont dans L'établi (étape 4). Treize images de la planche sont sur les nouvelles photos ; les neuf autres gardent celles de `public/objets` et sont utilisables ainsi.
 
-**À faire ensuite** : mesure en 3G sur ce code (machine au calme), réunion dans `preview`, puis reprise de la recette 8.10. Chrome et les parcours Safari sont passés le 30/12/2026 ; `univers.spec.ts` et les nouveaux objets restent à ouvrir dans Safari.
+**À faire ensuite** : mesure en 3G sur ce code (machine au calme), réunion dans `preview`, puis reprise de la recette 8.10. Chrome et les parcours Safari sont passés le 30/12/2026, et un design a été ouvert dans Safari sur chacun des nouveaux objets.
 
 **Au propriétaire, sur la base en ligne** (une fois le code en ligne) : ajouter les produits avec `prisma/ajouter-produits.mjs` (montre d'abord, écrit avec `--ecrire`) ; passer la forme du T-shirt Kely à « T-shirt enfant » dans le back-office ; mesurer les surfaces en millimètres pour ouvrir la broderie ; relire le malgache.
 
-**Tranché le 30/12/2026** : la taille de départ de l'idée « prénom » reste comme elle est, prix brodé compris. Tissus sombres : relief « léger ».
-
-**Proposé, sans réponse** : une zone d'impression ronde pour le badge et le sous-verre (aujourd'hui un carré dans le rond).
+**Tranché le 30/12/2026** : la taille de départ de l'idée « prénom » reste comme elle est, prix brodé compris. Tissus sombres : relief « léger ». Badge et sous-verre imprimés en rond, jusqu'au bord ; leur surface se saisit en diamètre entier.
 
 **Photos vierges** : Gemini Neon n'est plus disponible (abonnement AI Pro arrêté), `scripts/univers/vierges.mjs` échoue donc. Google Flow le remplace, piloté dans le Chrome du propriétaire par l'extension Claude (Nano Banana 3, 0 crédit par image le 30/12/2026) : mêmes consignes, une image à la fois, demander d'abord l'accord du propriétaire. Ranger l'image en WebP dans `vierges/`, puis `detourer.mjs` et `objets.mjs`. `detourees/` n'est pas suivi par git : le refaire sur une autre machine.
 

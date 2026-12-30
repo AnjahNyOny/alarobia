@@ -18,6 +18,8 @@ export type Objet = {
   fixe?: boolean;
   /** La zone va jusqu'à un cadre ou une couture : le dessin s'arrête net à son bord, sans la petite marge des autres objets. */
   net?: boolean;
+  /** Objet rond imprimé jusqu'au bord : la zone est le disque visible, et le dessin s'arrête net à l'ellipse inscrite dedans. */
+  rond?: true;
   /** Objet rond : flèche de la courbe du dessin, en part de la hauteur. */
   courbe?: number;
   /** Contour de la partie qui prend la couleur (le reste garde celle de la photo : anse, bouchon). */
@@ -135,9 +137,9 @@ export const AUTRES_OBJETS = {
   },
   affiche: { image: "/objets/affiche.webp", dimensions: [536, 720], zone: [0.0336, 0.025, 0.9347, 0.9514], modele: "poster", fixe: true, net: true },
   plaid: { image: "/objets/plaid.webp", dimensions: [551, 720], zone: [0.038, 0.031, 0.916, 0.938], modele: "blanket", net: true },
-  // Ronds : la zone est un carré dont les coins restent sur le plat.
-  sousVerre: { image: "/objets/sous-verre.webp", dimensions: [720, 720], zone: [0.17, 0.17, 0.66, 0.66], modele: "coaster" },
-  badge: { image: "/objets/badge.webp", dimensions: [720, 718], zone: [0.18, 0.18, 0.64, 0.64], modele: "badge" },
+  // Disque mesuré sur la photo (718 px de large), rentré de 3 px pour rester en deçà de sa tranche.
+  sousVerre: { image: "/objets/sous-verre.webp", dimensions: [720, 720], zone: [4 / 720, 4 / 720, 712 / 720, 712 / 720], modele: "coaster", rond: true },
+  badge: { image: "/objets/badge.webp", dimensions: [720, 718], zone: [4 / 720, 3 / 718, 712 / 720, 712 / 718], modele: "badge", rond: true },
   tapisBureau: { image: "/objets/tapis-bureau.webp", dimensions: [720, 313], zone: [0.014, 0.032, 0.972, 0.936], modele: "deskmat", net: true },
   cleUsb: { image: "/objets/cle-usb.webp", dimensions: [665, 216], zone: [0.527, 0.242, 0.448, 0.517], modele: "usb", fixe: true },
 } as const satisfies Record<string, Objet>;

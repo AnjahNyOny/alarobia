@@ -30,6 +30,15 @@ describe("pose d'un design dans la zone", () => {
     expect(poseUnivers("societe-polo", 1.4, true).taille).toBeLessThan(40);
     expect(poseUnivers("societe-polo", 1.4, false).taille).toBe(100);
   });
+  // Haut, presque carré, large.
+  it.each(["pays-rio", "serie-saison", "societe-polo"] as const)("%s tient entier dans un rond, au plus grand et au milieu", (cle) => {
+    const r = UNIVERS[cle].H / UNIVERS[cle].L;
+    const { x, y, taille } = poseUnivers(cle, 1, false, true);
+    expect([x, y]).toEqual([50, 50]);
+    const coin = (largeur: number) => Math.hypot(largeur / 100, (largeur * r) / 100);
+    expect(coin(taille)).toBeLessThanOrEqual(1);
+    expect(coin(taille + 1)).toBeGreaterThan(1);
+  });
 });
 
 describe("couleur de l'objet", () => {

@@ -961,7 +961,7 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Moteur** : réglage `net` sur l'affiche, le plaid et le grand tapis ; l'impression s'arrête au bord de la zone, pour ne pas recouvrir le cadre en bois.
 - **Vérifié** : lint, types, 1 666 tests unitaires, compilation, suite Chrome complète 246 sur 246. Les sept objets ouverts dans la vraie page (ordinateur et téléphone) et mis au panier au bon prix. Safari pas relancé.
 - **Effet de Kely** : si le T-shirt Essentiel n'est plus en vente, Kely ne le remplace plus sur l'accueil et la page cadeaux.
-- **Limites** : badge et sous-verre s'impriment dans un carré au milieu du rond ; aucun design n'a la forme du grand tapis.
+- **Limites** : badge et sous-verre s'impriment dans un carré au milieu du rond (levé le même jour, voir plus bas) ; aucun design n'a la forme du grand tapis.
 - **Malgache à relire** : six noms de gabarits, `uneFace`, `uneFaceTexte`, `revenir`.
 
 ### 30/12/2026 : relief des tissus sombres
@@ -971,4 +971,15 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Image refaite** : `coque-papillon-miora-1f2547.webp`, la seule du site sur une couleur sombre.
 - **Vérifié** : lint, types, 1 669 tests unitaires, compilation ; Chrome 245 sur 246, l'échec repassé seul (6 sur 6) ; Safari (WebKit) 94 sur 94 : les parcours du client, sans les designs « univers » ni les nouveaux objets, qu'aucun test Safari n'ouvre. L'échec : PostgreSQL injoignable pendant 5 s (`P1001`) sur la machine surchargée, sans lien avec le code.
 - **Décidé aussi** : la taille de départ de l'idée « prénom » reste comme elle est, prix brodé compris.
+
+### 30/12/2026 : impression ronde du badge et du sous-verre
+
+- **Choix du propriétaire** : imprimer jusqu'au bord du rond, au lieu d'un carré au milieu.
+- **Comment** : réglage `rond` sur l'objet ; la zone est le disque visible de la photo, l'aperçu et le fichier du vendeur sont coupés à la même ellipse (coins transparents). La géométrie est dans `src/lib/etabli/rond.ts`.
+- **Dans l'outil** : une photo ajoutée remplit le rond (107 % : la découpe « cercle » n'occupe que 94 % de son carré) et passe sous les textes et les designs. Idées, designs et dessins venus d'un autre objet tiennent entiers dans le rond. L'alerte « Le texte dépasse » suit le cercle ; « Recentrer » le corrige, en réduisant s'il le faut.
+- **Les autres objets n'ont pas bougé** : 260 images et 2 288 placements comparés avec l'ancien code, aucune différence.
+- **Vérifié** : lint, types, 1 711 tests unitaires, compilation ; Chrome 246 sur 246 ; Safari (WebKit) 93 sur 94, l'échec repassé seul (`tailles.spec.ts`, navigation du back-office interrompue par la précédente). Dans la vraie page, Chrome sur ordinateur et WebKit en iPhone : cadre vide, photo, ajout au panier, coins du fichier transparents, alerte et remède ; puis un design sur chacun des douze objets du jour, sans erreur ni débordement.
+- **Surface à saisir** : le diamètre entier, plus le côté du carré intérieur.
+- **Pas de fond perdu** : le fichier s'arrête au bord. Si la presse à badges replie le papier, demander à l'imprimeur le diamètre à prévoir.
+- **Limite** : l'alerte ne concerne que les textes ; un design ou une forme poussé hors du rond est coupé sans avertissement, comme sur les autres objets.
 

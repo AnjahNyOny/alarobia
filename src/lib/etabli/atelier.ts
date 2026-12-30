@@ -17,6 +17,7 @@ import { cleanText, COLORS, contrast, graphemes, isColor, MAX_TEXTS_PER_SIDE, MA
 import { chosenVariant, stockOf } from "@/lib/variant-choice";
 import { colorsOf, type VariantOption } from "@/lib/variants";
 import { rapportDe, surfaceDe, type ProduitEtabli } from "./produit";
+import { corde, echelleDansRond, HAUTEUR_ENCRE, PHOTO_PLEINE, reduits, rentrer, sortDuRond, type Zone } from "./rond";
 import { ecartDeForme, LISIBLE, motDuPrenom, motsDeDepart, poseUnivers, seLitSur } from "./univers";
 
 export type Photo = { source: string; pixels: [largeur: number, hauteur: number] };
@@ -45,11 +46,11 @@ export type Dessin = {
   tressage: CleTressage | null;
   prenom: string;
   /** Dessin d'origine et forme de ses zones, tant qu'on ne fait que changer d'objet : adapter dix fois ne l'use pas. */
-  source: { rapports: Record<Face, number>; faces: Faces } | null;
+  source: { rapports: Record<Face, number>; /** Elles étaient rondes. */ rond?: boolean; faces: Faces } | null;
   /** Le dos ne peut pas suivre sur cet objet : celui auquel on peut revenir, jusqu'à ce que le client choisisse. */
   perdu: string | null;
   /** Face écartée, rendue quand un objet a de nouveau un dos. */
-  garde: { rapport: number; calques: readonly CalqueAtelier[] } | null;
+  garde: (Zone & { calques: readonly CalqueAtelier[] }) | null;
   suivant: number;
 };
 
@@ -194,6 +195,8 @@ export function ongletsDe(p: ProduitEtabli, nombreDeProduits: number): Onglet[] 
 
 /** Hauteur sur largeur de la zone d'une face. */
 const rapport = (p: ProduitEtabli, taille: string, face: Face) => rapportDe(p, taille) ?? rapportPhoto(p.objet, face);
+const estRond = (p: Pick<ProduitEtabli, "objet">) => TOUS_OBJETS[p.objet].rond === true;
+const zone = (p: ProduitEtabli, taille: string, face: Face): Zone => ({ rapport: rapport(p, taille, face), rond: estRond(p) });
 
 /** Zone à personnaliser, en millimètres ; sans mesure du vendeur, une zone de mille de large et `mesuree` à faux. */
 export function zoneDe(e: Etat, ctx: Contexte, face: Face): { L: number; H: number; mesuree: boolean } {
@@ -249,7 +252,7 @@ function appliquerUnivers(e: Etat, ctx: Contexte, design: CleUnivers): Etat {
   let suite = retenir(e);
   if (!seLitSur(design, matiereDe(suite, ctx))) suite = { ...suite, dessin: { ...suite.dessin, couleur: couleurOuLire(p, design) ?? suite.dessin.couleur } };
   const textes = enCapitales(design, motsDeDepart(design, cleanText(e.dessin.prenom) || ctx.prenom, p.texteMax));
-  const place = poseUnivers(design, rapport(p, tailleDe(e, ctx), e.face), e.face === "devant" && PORTES.has(p.objet));
+  const place = poseUnivers(design, rapport(p, tailleDe(e, ctx), e.face), e.face === "devant" && PORTES.has(p.objet), estRond(p));
   const [numerotee, [calque]] = numeroter(suite, [{ type: "univers", design, textes, ...place }]);
   const posee = poser(numerotee, [{ ...calque, suit: "@" }]);
   const autre = e.dessin.faces[e.face === "devant" ? "dos" : "devant"];
@@ -258,11 +261,16 @@ function appliquerUnivers(e: Etat, ctx: Contexte, design: CleUnivers): Etat {
 
 // ---------------------------------------------------------------- D'un objet à l'autre
 
-/** Le même dessin dans une zone d'une autre forme, sans changer ses proportions. */
-function adapter<C extends Calque>(calques: readonly C[], de: number, vers: number): readonly C[] {
-  if (Math.abs(de / vers - 1) < 0.01) return calques;
+/** Le même dessin dans une zone d'une autre forme, sans changer ses proportions. Dans un rond, il tient entier. */
+function adapter<C extends Calque>(calques: readonly C[], { rapport: de, rond: duRond }: Zone, { rapport: vers, rond }: Zone): readonly C[] {
+  const pareil = Math.abs(de / vers - 1) < 0.01;
   const k = Math.min(1, vers / de);
-  const [fx, fy] = [k, (de * k) / vers];
+  const [fx, fy] = pareil ? [1, 1] : [k, (de * k) / vers];
+  const poses = pareil ? calques : etirer(calques, fx, fy);
+  // D'un rond à l'autre, le dessin est déjà dans le sien. Une lettre se voit jusqu'à 3 % hors d'une zone rectangulaire (`moteur.ts`).
+  return rond && !duRond ? reduits(poses, echelleDansRond(poses, vers, [fx * 1.06, fy * 1.06])) : poses;
+}
+function etirer<C extends Calque>(calques: readonly C[], fx: number, fy: number): readonly C[] {
   return calques.map((c) => {
     const place = { ...c, x: 50 + (c.x - 50) * fx, y: 50 + (c.y - 50) * fy, taille: c.taille * (c.type === "texte" ? fy : fx) };
     if (place.type === "texte") {
@@ -280,21 +288,21 @@ const tientTelleQuelle = (r: number) => r >= PLATE && r <= HAUTE;
 export const rapportIdee = (r: number) => (tientTelleQuelle(r) ? r : rapportPhoto("tshirt"));
 function calquesIdee(p: ProduitEtabli, taille: string, face: Face, cle: CleCreation): readonly Calque[] {
   const { calques }: Creation = CREATIONS[cle];
-  const r = rapport(p, taille, face);
-  return tientTelleQuelle(r) ? calques : adapter(calques, rapportPhoto("tshirt"), r);
+  const la = zone(p, taille, face);
+  return adapter(calques, { rapport: tientTelleQuelle(la.rapport) ? la.rapport : rapportPhoto("tshirt") }, la);
 }
 
 /** Création du devant telle qu'elle serait sur un autre produit, pour la peindre. */
 export function vueAdaptee(e: Etat, ctx: Contexte, p: ProduitEtabli): Creation {
   const source = sourceDe(e, ctx);
-  const calques = adapter(source.faces.devant.filter((c) => !c.exemple), source.rapports.devant, rapport(p, "", "devant"));
+  const calques = adapter(source.faces.devant.filter((c) => !c.exemple), { rapport: source.rapports.devant, rond: source.rond }, zone(p, "", "devant"));
   return peinture(prendUnDessin(p) ? calques : [], estBrode(e, ctx, p), tressageDe(e, ctx, p));
 }
 
 function sourceDe(e: Etat, ctx: Contexte): NonNullable<Dessin["source"]> {
   const p = produitCourant(e, ctx);
   const taille = tailleDe(e, ctx);
-  return e.dessin.source ?? { rapports: { devant: rapport(p, taille, "devant"), dos: rapport(p, taille, "dos") }, faces: e.dessin.faces };
+  return e.dessin.source ?? { rapports: { devant: rapport(p, taille, "devant"), dos: rapport(p, taille, "dos") }, ...(estRond(p) && { rond: true }), faces: e.dessin.faces };
 }
 
 function changerObjet(e: Etat, ctx: Contexte, id: string): Etat {
@@ -304,14 +312,14 @@ function changerObjet(e: Etat, ctx: Contexte, id: string): Etat {
   const source = sourceDe(e, ctx);
   const [vers, taille] = [{ ...e, dessin: { ...e.dessin, produitId: q.id } }, e.taille];
   const la = tailleDe({ ...vers, taille }, ctx);
-  const sur = (face: Face) => adapter(source.faces[face], source.rapports[face], rapport(q, la, face));
+  const sur = (face: Face) => adapter(source.faces[face], { rapport: source.rapports[face], rond: source.rond }, zone(q, la, face));
   let { garde } = e.dessin;
   const faces = { devant: sur("devant"), dos: sur("dos") };
   let retour: Dessin["source"] = source;
   if (aUnDos(q)) {
     if (faces.dos.length === 0 && garde) {
-      faces.dos = adapter(garde.calques, garde.rapport, rapport(q, la, "dos"));
-      retour = { rapports: { ...source.rapports, dos: garde.rapport }, faces: { ...source.faces, dos: garde.calques } };
+      faces.dos = adapter(garde.calques, garde, zone(q, la, "dos"));
+      retour = { ...source, rapports: { ...source.rapports, dos: garde.rapport }, faces: { ...source.faces, dos: garde.calques } };
     }
     garde = null;
   }
@@ -361,16 +369,25 @@ export function peutAjouter(e: Etat, type: Calque["type"]): boolean {
   return type !== "photo" || nombreDePhotos(e) < MAX_TOTAL_IMAGES;
 }
 
-/** Hauteur la plus dégagée pour un nouveau calque ; `y` d'abord. */
-function degagee(calques: readonly Calque[], y: number) {
+/** Hauteur la plus dégagée pour un nouveau calque ; `y` d'abord. Un rond se resserre en haut et en bas : on y reste plus près du milieu. */
+function degagee(calques: readonly Calque[], y: number, rond: boolean) {
   const vide = (h: number) => Math.min(99, ...calques.map((c) => Math.abs(c.y - h)));
-  return [y, 50, 20, 80, 34, 66].reduce((mieux, h) => (vide(h) > vide(mieux) + 4 ? h : mieux));
+  return [y, 50, ...(rond ? [26, 74, 37, 63] : [20, 80, 34, 66])].reduce((mieux, h) => (vide(h) > vide(mieux) + 4 ? h : mieux));
 }
 
-function ajouter(e: Etat, calque: Calque & Partial<CalqueAtelier>, libre = true): Etat {
+/** `rang` : sa place parmi les calques, du plus bas au plus haut ; au-dessus de tous par défaut. */
+function ajouter(e: Etat, calque: Calque & Partial<CalqueAtelier>, rang = calquesDe(e).length): Etat {
   if (!peutAjouter(e, calque.type)) return e;
-  const [suite, [nouveau]] = numeroter(retenir(e), [libre ? { ...calque, y: degagee(calquesDe(e), calque.y) } : calque]);
-  return { ...poser(suite, [...calquesDe(suite), nouveau]), choisi: nouveau.id, onglet: ongletDe(calque) };
+  const [suite, [nouveau]] = numeroter(retenir(e), [calque]);
+  const calques = calquesDe(suite);
+  return { ...poser(suite, [...calques.slice(0, rang), nouveau, ...calques.slice(rang)]), choisi: nouveau.id, onglet: ongletDe(calque) };
+}
+/** À la hauteur la plus dégagée. */
+function ajouterAuLarge(e: Etat, ctx: Contexte, calque: Calque & Partial<CalqueAtelier>): Etat {
+  const rond = estRond(produitCourant(e, ctx));
+  const y = degagee(calquesDe(e), calque.y, rond);
+  // Pas plus large que le rond à cette hauteur, quoi qu'on y écrive.
+  return ajouter(e, { ...calque, y, ...(rond && calque.type === "texte" && { largeurMax: Math.floor(corde(y, calque.taille * HAUTEUR_ENCRE)) }) });
 }
 
 function appliquerIdee(e: Etat, ctx: Contexte, cle: CleCreation): Etat {
@@ -432,15 +449,17 @@ export function reduire(e: Etat, a: Action, ctx: Contexte): Etat {
     case "ajouterTexte": {
       const p = produitCourant(e, ctx);
       const sombre = contrast("#f0378f", matiereDe(e, ctx)) < LISIBLE;
-      return ajouter(e, { type: "texte", texte: couper(ctx.exemple, p.texteMax), exemple: true, police: "festival", couleur: sombre ? encreSur(matiereDe(e, ctx)) : "#F0378F", taille: 20, x: 50, y: 50 });
+      return ajouterAuLarge(e, ctx, { type: "texte", texte: couper(ctx.exemple, p.texteMax), exemple: true, police: "festival", couleur: sombre ? encreSur(matiereDe(e, ctx)) : "#F0378F", taille: 20, x: 50, y: 50 });
     }
     case "ajouterForme":
-      return ajouter(e, { type: "forme", forme: a.forme, couleur: "#F0378F", taille: 34, x: 50, y: 50 });
+      return ajouterAuLarge(e, ctx, { type: "forme", forme: a.forme, couleur: "#F0378F", taille: 34, x: 50, y: 50 });
     case "ajouterDessin":
-      return ajouter(e, { type: "dessin", dessin: a.dessin, taille: 38, x: 50, y: 50 });
+      return ajouterAuLarge(e, ctx, { type: "dessin", dessin: a.dessin, taille: 38, x: 50, y: 50 });
     case "poserPhoto":
       if (l?.type === "photo") return changer(retenir(e), l.id, (c) => ({ ...c, ...a.photo, decoupe: l.decoupe === "libre" ? "cercle" : l.decoupe, entiere: undefined, detouree: undefined }) as CalqueAtelier);
-      return ajouter(e, { type: "photo", ...a.photo, decoupe: "cercle", taille: 64, x: 50, y: 42 });
+      // Elle remplit un objet rond : sous les textes et les designs, qu'elle cacherait.
+      if (estRond(produitCourant(e, ctx))) return ajouter(e, { type: "photo", ...a.photo, decoupe: "cercle", taille: PHOTO_PLEINE, x: 50, y: 50 }, calquesDe(e).findLastIndex((c) => c.type !== "texte" && c.type !== "univers") + 1);
+      return ajouterAuLarge(e, ctx, { type: "photo", ...a.photo, decoupe: "cercle", taille: 64, x: 50, y: 42 });
     case "detourer": {
       const face = (["devant", "dos"] as const).find((f) => e.dessin.faces[f].some((c) => c.id === a.id && c.type === "photo" && c.source === a.de));
       if (!face) return e;
@@ -476,7 +495,7 @@ export function reduire(e: Etat, a: Action, ctx: Contexte): Etat {
       return { ...poser(suite, calquesDe(e).flatMap((c) => (c.id === a.id ? nouveaux : [c]))), choisi: nouveaux[0]?.id ?? null };
     }
     case "copier":
-      return l ? ajouter(e, { ...l, x: Math.min(90, l.x + 8), y: Math.min(90, l.y + 8) }, false) : e;
+      return l ? ajouter(e, { ...l, x: Math.min(90, l.x + 8), y: Math.min(90, l.y + 8) }) : e;
     case "avancer":
       return l ? poser(retenir(e), [...calquesDe(e).filter((c) => c !== l), l]) : e;
     case "retirer": {
@@ -538,8 +557,8 @@ export function reduire(e: Etat, a: Action, ctx: Contexte): Etat {
         dessin: {
           ...e.dessin,
           faces: { devant: calques, dos: [] },
-          source: { rapports: { devant: source.rapports[reste], dos: source.rapports.dos }, faces: { devant: source.faces[reste], dos: [] } },
-          garde: { rapport: source.rapports[ecartee], calques: source.faces[ecartee] },
+          source: { ...source, rapports: { devant: source.rapports[reste], dos: source.rapports.dos }, faces: { devant: source.faces[reste], dos: [] } },
+          garde: { rapport: source.rapports[ecartee], ...(source.rond && { rond: true }), calques: source.faces[ecartee] },
           perdu: null,
         },
         choisi: calques.at(-1)?.id ?? null,
@@ -666,14 +685,19 @@ export const encreDuFond = (e: Pick<Etat, "dessin">, ctx: Contexte) => encreSur(
 /** Pixels utiles d'une photo dans sa largeur : une découpe en forme ne garde que le carré du milieu. */
 const pixelsUtiles = (c: Extract<CalqueAtelier, { type: "photo" }>) => (c.decoupe === "libre" ? c.pixels[0] : Math.min(...c.pixels));
 
-function enDeuxLignes(c: CalqueTexte, L: number, H: number, mesurer: Mesurer): CalqueTexte[] {
+function enDeuxLignes(c: CalqueTexte, L: number, H: number, rond: boolean, mesurer: Mesurer): CalqueTexte[] {
   const mots = cleanText(c.texte).split(" ");
   const longueur = (i: number) => Math.max(mots.slice(0, i).join(" ").length, mots.slice(i).join(" ").length);
   const coupe = mots.slice(1).reduce((mieux, _, i) => (longueur(i + 1) < longueur(mieux) ? i + 1 : mieux), 1);
   const lignes = [mots.slice(0, coupe), mots.slice(coupe)].map((m) => ({ ...(nu(c) as CalqueTexte), texte: m.join(" ") }));
   const corps = Math.min(...lignes.map((l) => mesurer(l, L, H).corps ?? 0));
   const ecart = ((corps * 1.15) / H) * 50;
-  return lignes.map((l, i) => ({ ...l, taille: (corps / H) * 100, y: c.y + (i ? ecart : -ecart) }));
+  const posees = lignes.map((l, i) => ({ ...l, taille: (corps / H) * 100, y: c.y + (i ? ecart : -ecart) }));
+  if (!rond || !posees.some((l) => sortDuRond(mesurer(l, L, H), L, H, 0))) return posees;
+  // Au milieu du rond, et réduites ensemble si elles n'y tiennent pas.
+  const boites = posees.map((l) => { const b = mesurer(l, L, H); return { cx: L / 2, cy: H / 2, largeur: b.largeur, hauteur: b.hauteur + (ecart * H) / 50, rotation: b.rotation }; });
+  const echelle = Math.min(...boites.map((b) => rentrer(b, L, H).echelle));
+  return [...reduits(posees.map((l) => ({ ...l, x: 50, y: l.y - c.y + 50 })), echelle)];
 }
 
 /** Ce qui ne va pas sur un calque de la face montrée, et comment le corriger. */
@@ -717,6 +741,7 @@ export function alerte(e: Etat, ctx: Contexte, c: CalqueAtelier | null, mesurer:
   if (textLength(mot) > p.texteMax) return { cle: "tropDeSignes", valeurs: { max: p.texteMax }, remedes: [], bloquante: true };
 
   const b = mesurer(c, L, H);
+  const rond = estRond(p);
   const plusieurs = mot.includes(" ") && calquesTexte(e, face) < MAX_TEXTS_PER_SIDE && e.dessin.faces[face].length < MAX_CALQUES;
   if (mesuree && b.corps !== undefined) {
     const [hauteur, voulue] = [b.corps * 0.7, ((H * c.taille) / 100) * 0.7];
@@ -724,16 +749,23 @@ export function alerte(e: Etat, ctx: Contexte, c: CalqueAtelier | null, mesurer:
     if (hauteur < min) {
       const long = hauteur < voulue * 0.97;
       const remedes: Remede[] = [];
-      if (long && plusieurs) remedes.push({ cle: "deuxLignes", action: { type: "remplacer", id: c.id, par: enDeuxLignes(c, L, H, mesurer) } });
+      if (long && plusieurs) remedes.push({ cle: "deuxLignes", action: { type: "remplacer", id: c.id, par: enDeuxLignes(c, L, H, rond, mesurer) } });
       if (brode && hauteur >= LETTRES_MM[0] && p.techniques.impression) remedes.push({ cle: "imprimer", action: { type: "broder", brode: false } });
       if (!long) remedes.push({ cle: "agrandir", action: { type: "modifier", valeurs: { taille: Math.ceil(((min * 1.1) / 0.7 / H) * 100) } } });
       return { cle: long ? "texteLong" : "lettresPetites", valeurs: { mm: Math.round(hauteur * 10) / 10, min, fait: brode ? "brode" : "imprime", court: long && !mot.includes(" ") ? "oui" : "non" }, remedes };
     }
   }
+  if (rond && sortDuRond(b, L, H)) {
+    const { y, echelle } = rentrer(b, L, H);
+    // Un texte déjà réduit à sa place ne rétrécit qu'avec elle.
+    const serre = b.corps !== undefined && b.corps < (H * c.taille) / 100;
+    const moins = echelle === 1 ? {} : serre ? { largeurMax: (c.largeurMax ?? 98) * echelle } : { taille: c.taille * echelle };
+    return { cle: "depasse", valeurs: {}, remedes: [{ cle: "recentrer", action: { type: "modifier", valeurs: { x: 50, y, ...moins } } }] };
+  }
   const angle = (b.rotation * Math.PI) / 180;
   const [cos, sin] = [Math.abs(Math.cos(angle)), Math.abs(Math.sin(angle))];
   const [dx, dy] = [(b.largeur * cos + b.hauteur * sin) / 2, (b.largeur * sin + b.hauteur * cos) / 2];
-  if (b.cx - dx < -L * 0.04 || b.cx + dx > L * 1.04 || b.cy - dy < -H * 0.04 || b.cy + dy > H * 1.04)
+  if (!rond && (b.cx - dx < -L * 0.04 || b.cx + dx > L * 1.04 || b.cy - dy < -H * 0.04 || b.cy + dy > H * 1.04))
     return { cle: "depasse", valeurs: {}, remedes: [{ cle: "recentrer", action: { type: "modifier", valeurs: { x: 50, y: Math.max(12, Math.min(88, c.y)) } } }] };
 
   // Une forme, un dessin ou une photo sous le texte le détache de l'objet.

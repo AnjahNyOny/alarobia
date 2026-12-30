@@ -1,6 +1,7 @@
 /** Les designs « univers » dans L'établi : leurs mots de départ, leur place et les couleurs d'objet où ils se lisent. Fonctions pures. */
 import { UNIVERS, limiteTexte, type CleUnivers } from "@/lib/creations/univers";
 import { contrast, graphemes, textLength } from "@/lib/customization";
+import { largeurDansRond } from "./rond";
 
 /** Contraste en dessous duquel une encre se perd dans la matière. */
 export const LISIBLE = 1.5;
@@ -22,11 +23,13 @@ const rapportDuDesign = (design: CleUnivers) => UNIVERS[design].H / UNIVERS[desi
 
 /**
  * Place d'un design dans une zone (`rapport` : sa hauteur sur sa largeur) : entier, au plus grand, un peu au-dessus du
- * milieu s'il reste de la hauteur. `coeur` : l'objet se porte, un logo de poitrine s'y pose côté cœur.
+ * milieu s'il reste de la hauteur. `coeur` : l'objet se porte, un logo de poitrine s'y pose côté cœur. `rond` : entier
+ * dans le rond, donc au milieu.
  */
-export function poseUnivers(design: CleUnivers, rapport: number, coeur: boolean): { x: number; y: number; taille: number } {
+export function poseUnivers(design: CleUnivers, rapport: number, coeur: boolean, rond = false): { x: number; y: number; taille: number } {
   if (coeur && UNIVERS[design].coeur) return { x: 76, y: 16, taille: 34 };
   const r = rapportDuDesign(design);
+  if (rond) return { x: 50, y: 50, taille: Math.floor(largeurDansRond(r, rapport)) };
   const taille = Math.min(100, Math.floor((100 * rapport) / r));
   const vide = 1 - ((taille / 100) * r) / rapport;
   return { x: 50, y: Math.round(50 - vide * 20), taille };

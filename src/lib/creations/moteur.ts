@@ -377,7 +377,8 @@ function composer({ objet: cle, face, rapport, nom, couleur }: Demande, creation
     const t = toile(L, H);
     const marge = objet.net ? 0 : 0.03;
     t.g.beginPath();
-    t.g.rect(zone.x - zone.l * marge, zone.y - zone.h * marge, zone.l * (1 + 2 * marge), zone.h * (1 + 2 * marge));
+    if (objet.rond) t.g.ellipse(zone.x + zone.l / 2, zone.y + zone.h / 2, zone.l / 2, zone.h / 2, 0, 0, 2 * Math.PI);
+    else t.g.rect(zone.x - zone.l * marge, zone.y - zone.h * marge, zone.l * (1 + 2 * marge), zone.h * (1 + 2 * marge));
     t.g.clip();
     t.g.translate(zone.x, zone.y);
     for (const calque of calques) dessinerCalque(t.g, calque, zone.l, zone.h, nom, chargees);
@@ -456,11 +457,17 @@ export function peindreSeule(canvas: HTMLCanvasElement, { creation: demandee, no
 
 /**
  * Le dessin d'une face seul, à plat et sur fond transparent : le fichier que le vendeur imprime ou donne à broder.
- * Ni matière, ni fil, ni courbe : ce sont des effets de l'aperçu. `largeur` et `hauteur` en pixels.
+ * Ni matière, ni fil, ni courbe : ce sont des effets de l'aperçu. `largeur` et `hauteur` en pixels. `rond` : coupé à la
+ * même ellipse que l'aperçu, coins transparents (`Objet.rond`).
  */
-export function peindreImpression(canvas: HTMLCanvasElement, creation: Creation, { largeur, hauteur }: { largeur: number; hauteur: number }): Promise<boolean> {
+export function peindreImpression(canvas: HTMLCanvasElement, creation: Creation, { largeur, hauteur, rond }: { largeur: number; hauteur: number; rond?: boolean }): Promise<boolean> {
   return poserSur(canvas, creation, undefined, [], (chargees) => {
     const t = toile(largeur, hauteur);
+    if (rond) {
+      const [a, b] = [t.canvas.width / 2, t.canvas.height / 2];
+      t.g.ellipse(a, b, a, b, 0, 0, 2 * Math.PI);
+      t.g.clip();
+    }
     for (const calque of creation.calques) dessinerCalque(t.g, calque, t.canvas.width, t.canvas.height, undefined, chargees, "impression");
     return t.canvas;
   }, "impression");

@@ -1,11 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { TEMPLATES } from "@/lib/customization";
 import { afficheUnNom, CREATIONS, type CleCreation } from "../creations";
 import { DESSINS } from "../dessins";
 import { CREATIONS_SANS_NOM, dimensionsCreation, imageCreation, imageFabriquee, IMAGES_CREATIONS, imagesParNom } from "../images";
-import { objetDuModele, TOUS_OBJETS, vueDe, type CleObjet, type CleToutObjet } from "../objets";
+import { objetDuModele, rapportPhoto, TOUS_OBJETS, vueDe, type CleObjet, type CleToutObjet } from "../objets";
 import { lienGoogleFonts, POLICES, policesDe } from "../polices";
 import { FORMES } from "../dessins";
 
@@ -51,11 +52,24 @@ describe("objets", () => {
     expect(aDos).toEqual(["tshirtAmple", "colRond", "tshirtEnfant"]);
   });
 
-  it("sur un objet rond, la zone tient tout entière dans le rond : aucun coin de dessin perdu", () => {
-    for (const objet of ["sousVerre", "badge"] as const) {
-      const [x, y, l, h] = TOUS_OBJETS[objet].zone;
-      for (const [cx, cy] of [[x, y], [x + l, y], [x, y + h], [x + l, y + h]]) expect(Math.hypot(cx - 0.5, cy - 0.5), objet).toBeLessThanOrEqual(0.5);
-    }
+  it("seuls le badge et le sous-verre s'impriment en rond", () => {
+    expect((Object.keys(TOUS_OBJETS) as CleToutObjet[]).filter((objet) => TOUS_OBJETS[objet].rond)).toEqual(["sousVerre", "badge"]);
+  });
+
+  it.each(["sousVerre", "badge"] as const)("%s : l'impression va jusqu'au bord du rond, sans mordre dessus", async (objet) => {
+    const { image, zone: [x, y, l, h] } = TOUS_OBJETS[objet];
+    const { data, info } = await sharp(path.join(PUBLIC, image)).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const { width: L, height: H } = info;
+    // Opacité de la photo sur l'ellipse de la zone, agrandie de `k`.
+    const opacites = (k: number) =>
+      Array.from({ length: 72 }, (_, i) => {
+        const a = (i * Math.PI) / 36;
+        const [px, py] = [Math.floor((x + l / 2 + (k * l * Math.cos(a)) / 2) * L), Math.floor((y + h / 2 + (k * h * Math.sin(a)) / 2) * H)];
+        return px < 0 || py < 0 || px >= L || py >= H ? 0 : data[(py * L + px) * 4 + 3];
+      });
+    expect(Math.min(...opacites(1))).toBeGreaterThan(250);
+    expect(Math.max(...opacites(1.015))).toBeLessThan(128);
+    expect(rapportPhoto(objet)).toBeCloseTo(1, 5);
   });
 });
 

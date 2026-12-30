@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { Creation } from "@/lib/creations/creations";
 import type { Face } from "@/lib/creations/faces";
 import { policesDe } from "@/lib/creations/polices";
-import { vueDe, zoneUtile, type CleToutObjet } from "@/lib/creations/objets";
+import { TOUS_OBJETS, vueDe, zoneUtile, type CleToutObjet } from "@/lib/creations/objets";
 import { calqueChoisi, couleurDe, encreDuFond, regleUnCalque, teinte, tressageDe, vueDeFace, zoneDe, type CalqueAtelier } from "@/lib/etabli/atelier";
 import { rapportDe } from "@/lib/etabli/produit";
 import { cn } from "@/lib/utils";
@@ -192,7 +192,7 @@ export function Scene({ nomDe, children }: { nomDe: (c: CalqueAtelier) => string
         {(aJour) => (
           <div ref={zone} className="absolute inset-0" onPointerMove={bouger} onPointerUp={lacher} onPointerCancel={lacher}>
             {calques.length === 0 && (
-              <p className="pointer-events-none absolute inset-0 grid place-items-center rounded-[22px] border-[2.5px] border-dashed border-current p-2 text-center text-sm leading-[1.3] font-[650] lg:p-4 lg:text-lg" style={{ color: encreDuFond(etat, ctx) }} hidden={tressageDe(etat, ctx) !== null}>
+              <p className={cn("pointer-events-none absolute inset-0 grid place-items-center border-[2.5px] border-dashed border-current text-center text-sm leading-[1.3] font-[650] lg:text-lg", TOUS_OBJETS[produit.objet].rond ? "rounded-[50%] p-[15%]" : "rounded-[22px] p-2 lg:p-4")} style={{ color: encreDuFond(etat, ctx) }} hidden={tressageDe(etat, ctx) !== null}>
                 {face === "dos" ? t("zoneDos") : mesuree ? t("zoneCm", { l: cm(L), h: cm(H) }) : t("zone")}
               </p>
             )}
