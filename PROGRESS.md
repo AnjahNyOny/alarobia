@@ -954,3 +954,13 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Limite connue** : en noir, les plis se voient à peine, comme sur le T-shirt et le sweat actuels ; cela vient de la teinte du moteur. À proposer au propriétaire, car le changement toucherait tous les objets.
 - **Malgache à relire** : `admin.customization.templates` (six noms), `uneFace`, `uneFaceTexte`, `revenir`, description du sweat col rond.
 
+### 30/12/2026 : les cinq derniers objets « univers », dos du sweat, T-shirt enfant
+
+- **Photos** : sept images faites avec Google Flow dans le Chrome du propriétaire, avec son accord (9 essais, 0 crédit dépensé). Plus aucun produit de la collection n'est bloqué.
+- **Ajoutés** : affiche encadrée, plaid, sous-verre, badge, grand tapis de bureau ; dos du sweat col rond ; objet propre au T-shirt enfant Kely, qui montrait le T-shirt adulte (gabarit `kidstshirt`, toujours brodable).
+- **Moteur** : réglage `net` sur l'affiche, le plaid et le grand tapis ; l'impression s'arrête au bord de la zone, pour ne pas recouvrir le cadre en bois.
+- **Vérifié** : lint, types, 1 666 tests unitaires, compilation, suite Chrome complète 246 sur 246. Les sept objets ouverts dans la vraie page (ordinateur et téléphone) et mis au panier au bon prix. Safari pas relancé.
+- **Effet de Kely** : si le T-shirt Essentiel n'est plus en vente, Kely ne le remplace plus sur l'accueil et la page cadeaux.
+- **Limites** : badge et sous-verre s'impriment dans un carré au milieu du rond ; aucun design n'a la forme du grand tapis.
+- **Malgache à relire** : six noms de gabarits, `uneFace`, `uneFaceTexte`, `revenir`.
+

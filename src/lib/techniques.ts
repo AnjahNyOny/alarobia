@@ -11,7 +11,7 @@ export const TECHNIQUES = ["impression", "broderie", "tressage"] as const;
 export type Technique = (typeof TECHNIQUES)[number];
 
 /** Objets en tissu : les seuls qui se brodent (décision du propriétaire, 24/12/2026). */
-const TEXTILES: readonly Template[] = ["tshirt", "short", "hoodie", "polo", "babybody", "totebag", "cap", "cushion", "apron", "drawstring", "backpack", "loosetshirt", "crewneck", "buckethat", "beanie", "pouch"];
+const TEXTILES: readonly Template[] = ["tshirt", "short", "hoodie", "polo", "babybody", "totebag", "cap", "cushion", "apron", "drawstring", "backpack", "loosetshirt", "crewneck", "buckethat", "beanie", "pouch", "blanket", "kidstshirt"];
 export const canEmbroider = (template: string) => TEXTILES.some((t) => t === template);
 
 /** Au-delà de la surface de fil comprise, le prix monte par tranche commencée de cette taille. */

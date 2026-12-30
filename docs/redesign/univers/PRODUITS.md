@@ -43,9 +43,9 @@ Placés par rapport aux prix actuels du catalogue, sans connaître les prix d'ac
 | Badge | 4 000 Ar | 1 500 Ar | Porte-clés 12 000 Ar |
 | Grand tapis de bureau | 45 000 Ar | 5 000 Ar | Tapis de souris 18 000 Ar |
 
-Le T-shirt enfant existe déjà (Kely, 20 000 Ar) : seule sa photo change.
+Le T-shirt enfant existe déjà (Kely, 20 000 Ar) : seul son objet dans L'établi change (gabarit `kidstshirt`). En ligne, le propriétaire change sa forme dans la fiche produit du back-office ; ne pas lancer `sync-custom-products.mjs` pour cela, il réécrit les autres fiches et les met en ligne.
 
-Un produit sans fournisseur reste en brouillon, stock à zéro (décision du même jour). Textes et prix dans `prisma/catalog-univers.mjs`, pas encore réunis à `catalog.mjs`. Mise en base : `node --env-file=.env.secrets.local prisma/ajouter-produits.mjs`, à lancer par le propriétaire ; il montre d'abord, puis ajoute avec `--ecrire`, et laisse de côté les produits sans photo. Chaque objet a son gabarit. Prêts depuis le 30/12/2026 : T-shirt ample, sweat col rond, bob, bonnet, gobelet, trousse (photos par `scripts/univers/objets.mjs`). La broderie est possible sur les textiles, coupée au départ ; elle demande les surfaces en millimètres.
+Un produit sans fournisseur reste en brouillon, stock à zéro (décision du même jour). Textes et prix dans `prisma/catalog-univers.mjs`, pas encore réunis à `catalog.mjs`. Mise en base : `node --env-file=.env.secrets.local prisma/ajouter-produits.mjs`, à lancer par le propriétaire ; il montre d'abord, puis ajoute avec `--ecrire`, et laisse de côté les produits sans photo. Chaque objet a son gabarit. Les onze produits sont prêts depuis le 30/12/2026, et le T-shirt enfant a le sien (photos par `scripts/univers/detourer.mjs`, puis `objets.mjs`). La broderie est possible sur les textiles, coupée au départ ; elle demande les surfaces en millimètres.
 
 ## Architecture dans L'établi (étape 4)
 

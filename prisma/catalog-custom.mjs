@@ -324,7 +324,7 @@ export const newCustomProducts = [
       { label: "6-8 ans", stock: 20 },
       { label: "8-10 ans", stock: 15 },
     ],
-    custom: { template: "tshirt", colors: ["blanc"], textMax: 20, image: true, surchargeAr: 4_000, imageSurchargeAr: 2_000 },
+    custom: { template: "kidstshirt", colors: ["blanc"], textMax: 20, image: true, surchargeAr: 4_000, imageSurchargeAr: 2_000 },
     description: "Un t-shirt en coton doux pensé pour les enfants, résistant aux jeux et aux lavages répétés. Parfait pour un prénom, un anniversaire ou des tenues de famille assorties.",
     details: "100 % coton peigné, 180 g/m²\nCol rond souple sans étiquette irritante\nLavage à 30 °C sur l'envers",
     en: {

@@ -5,11 +5,8 @@
 //   node --env-file=.env.secrets.local prisma/ajouter-produits.mjs --ecrire    l'ajoute
 //
 // Un produit dont la photo manque dans public/products/ est laissé de côté : sa fiche serait vide.
-import { existsSync } from "node:fs";
 import { universProducts } from "./catalog-univers.mjs";
-import { addMissingProducts } from "./write-catalog.mjs";
-
-const photo = (nom) => existsSync(new URL(`../public/products/${nom}.jpg`, import.meta.url));
+import { addMissingProducts, trierParPhoto } from "./write-catalog.mjs";
 
 async function main() {
   // Adresse lue et passée explicitement : sans elle, Prisma prendrait celle de .env, la base de développement.
@@ -20,8 +17,7 @@ async function main() {
   }
   const { host, pathname } = new URL(databaseUrl);
   console.log(`Base visée : ${host}${pathname}.`);
-  const prets = universProducts.filter((p) => p.images.every(photo));
-  const attente = universProducts.filter((p) => !prets.includes(p));
+  const { prets, attente } = trierParPhoto(universProducts);
   if (attente.length) console.log(`Sans photo, laissés de côté : ${attente.map((p) => p.name).join(", ")}.`);
 
   const { PrismaClient } = await import("@prisma/client");

@@ -360,8 +360,9 @@ function composer({ objet: cle, face, rapport, nom, couleur }: Demande, creation
   const poser = (calques: readonly Calque[], brode: boolean) => {
     if (!calques.length) return;
     const t = toile(L, H);
+    const marge = objet.net ? 0 : 0.03;
     t.g.beginPath();
-    t.g.rect(zone.x - zone.l * 0.03, zone.y - zone.h * 0.03, zone.l * 1.06, zone.h * 1.06);
+    t.g.rect(zone.x - zone.l * marge, zone.y - zone.h * marge, zone.l * (1 + 2 * marge), zone.h * (1 + 2 * marge));
     t.g.clip();
     t.g.translate(zone.x, zone.y);
     for (const calque of calques) dessinerCalque(t.g, calque, zone.l, zone.h, nom, chargees);

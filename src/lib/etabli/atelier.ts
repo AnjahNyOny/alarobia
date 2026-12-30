@@ -240,7 +240,7 @@ export function universPour(p: ProduitEtabli): CleUnivers[] {
 }
 
 /** Objets portés sur la poitrine : un logo s'y pose côté cœur. */
-const PORTES: ReadonlySet<CleToutObjet> = new Set<CleToutObjet>(["tshirt", "tshirtAmple", "polo", "sweat", "colRond"]);
+const PORTES: ReadonlySet<CleToutObjet> = new Set<CleToutObjet>(["tshirt", "tshirtAmple", "tshirtEnfant", "polo", "sweat", "colRond"]);
 
 /** Le design prend la place de ce qu'il y a sur la face, comme une idée. L'autre face ne change pas. */
 function appliquerUnivers(e: Etat, ctx: Contexte, design: CleUnivers): Etat {

@@ -2,20 +2,17 @@
 
 Point de reprise écrit le 26/12/2026, mis à jour le 30/12/2026.
 
-**À faire en premier (noté le 30/12/2026)** : préparer pour L'établi les six objets qui ont leur photo : T-shirt coupe ample (devant et dos), sweat col rond, bob, bonnet, gobelet, trousse. Pour chacun : photo de `detourees/` vers `public/objets/`, dimensions et zone d'impression dans `src/lib/creations/objets.ts`, gabarit du produit, puis `prisma/catalog-univers.mjs`. Tout reste en brouillon, stock à zéro, sans fournisseur. Proposé au propriétaire, qui a répondu « tu continues après » le `/clear`. Tâche pour `developpeur`, à cadrer d'abord (`PRODUITS.md`, architecture).
+**Où on en est (30/12/2026)** : les onze produits de la collection, le sweat col rond devant et dos et le T-shirt enfant se personnalisent dans L'établi. Tous en brouillon, stock à zéro, sans fournisseur. Les 22 designs sont dans L'établi (étape 4). Treize images de la planche sont sur les nouvelles photos ; les neuf autres gardent celles de `public/objets` et sont utilisables ainsi.
 
-Ensuite : Safari et suite Chrome complète sur ce code, 3G, réunion dans `preview`. Question ouverte au propriétaire : garder la nouvelle taille de l'idée « prénom », plus chère à broder ? Branche `recette-8.10` envoyée sur GitHub le 30/12/2026.
+**À faire ensuite** : Safari et mesure en 3G sur ce code, réunion dans `preview`, puis reprise de la recette 8.10.
 
-**Où on en est (30/12/2026)** : étape 1 faite (`PRODUITS.md`). Étape 4 écrite, testée et committée. Étape 3 : treize images sur 22 sont sur les nouvelles photos ; les neuf autres gardent les photos de `public/objets` et sont utilisables ainsi. Le nouveau tapis est trop allongé pour `jeu-versus`, presque carré : il garde l'ancien.
+**Au propriétaire, sur la base en ligne** (une fois le code en ligne) : ajouter les produits avec `prisma/ajouter-produits.mjs` (montre d'abord, écrit avec `--ecrire`) ; passer la forme du T-shirt Kely à « T-shirt enfant » dans le back-office ; mesurer les surfaces en millimètres pour ouvrir la broderie ; relire le malgache.
 
-**Gemini Neon n'est plus disponible (30/12/2026)** : le propriétaire n'a plus l'abonnement AI Pro, `agy` ne propose plus que Helium et Hydrogen. `scripts/univers/vierges.mjs` échoue donc (« not recognized as a known model »). Ne pas passer à un autre modèle sans son accord. Photos manquantes :
-- déjà remplacées par celles du site : casquette, sweat (et dos), tasse (et noire), tablier, coque, dos du polo ;
-- **sans aucune photo, produits bloqués** : affiche encadrée, plaid, sous-verre, badge, grand tapis de bureau ;
-- dos du sweat col rond et du T-shirt enfant : sans eux, ces objets ne se personnalisent que devant.
+**Tranché le 30/12/2026** : la taille de départ de l'idée « prénom » reste comme elle est, prix brodé compris. Tissus sombres : relief « léger ».
 
-Pour les obtenir : photos du propriétaire ou du fournisseur, ou images qu'il génère lui-même avec les consignes de `vierges.mjs`, posées dans `vierges/` sous le même nom, puis `detourer.mjs`.
+**Proposé, sans réponse** : une zone d'impression ronde pour le badge et le sous-verre (aujourd'hui un carré dans le rond).
 
-**Tests repris le 30/12/2026, avec l'accord du propriétaire** : détail dans `PROGRESS.md`, même date. Restent Safari sur ce code, et un 404 sur un morceau de JavaScript, vu en développement seulement.
+**Photos vierges** : Gemini Neon n'est plus disponible (abonnement AI Pro arrêté), `scripts/univers/vierges.mjs` échoue donc. Google Flow le remplace, piloté dans le Chrome du propriétaire par l'extension Claude (Nano Banana 3, 0 crédit par image le 30/12/2026) : mêmes consignes, une image à la fois, demander d'abord l'accord du propriétaire. Ranger l'image en WebP dans `vierges/`, puis `detourer.mjs` et `objets.mjs`. `detourees/` n'est pas suivi par git : le refaire sur une autre machine.
 
 ## Décidé par le propriétaire (26/12/2026)
 

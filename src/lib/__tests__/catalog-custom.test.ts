@@ -3,6 +3,7 @@ import en from "../../../messages/en.json";
 import fr from "../../../messages/fr.json";
 import mg from "../../../messages/mg.json";
 import { baseProducts, categories } from "../../../prisma/catalog.mjs";
+import { EMBROIDERED } from "../../../prisma/write-catalog.mjs";
 import { applyCustomCatalog, newCustomProducts, upgradedCustomProducts } from "../../../prisma/catalog-custom.mjs";
 import { COLORS, MAX_TEXT, TEMPLATES } from "../customization";
 import { PRINT_ZONES } from "../customizer/layout";
@@ -12,8 +13,8 @@ import { slugify } from "../format";
 const filled = (value: unknown) => typeof value === "string" && value.trim() !== "";
 
 describe("catalogue personnalisable (catalog-custom.mjs)", () => {
-  it("déclare les 27 gabarits dans TEMPLATES, PRINT_ZONES, les objets de L'établi et les traductions FR/EN/MG", () => {
-    expect(TEMPLATES.length).toBe(27);
+  it("déclare les 33 gabarits dans TEMPLATES, PRINT_ZONES, les objets de L'établi et les traductions FR/EN/MG", () => {
+    expect(TEMPLATES.length).toBe(33);
     for (const t of TEMPLATES) {
       expect(PRINT_ZONES[t], `PRINT_ZONES.${t}`).toBeDefined();
       expect(objetDuModele(t), `objet ${t}`).not.toBeNull();
@@ -76,6 +77,13 @@ describe("catalogue personnalisable (catalog-custom.mjs)", () => {
     }
 
     expect(JSON.stringify({ upgradedCustomProducts, newCustomProducts })).not.toMatch(/€|\beuros?\b/i);
+  });
+
+  it("donne au T-shirt enfant sa propre forme, toujours brodée comme avant", () => {
+    const kely = newCustomProducts.find((p) => p.name === "T-shirt enfant Kely")!;
+    expect(kely.custom.template).toBe("kidstshirt");
+    expect(objetDuModele(kely.custom.template, kely.custom.colors)).toBe("tshirtEnfant");
+    expect(EMBROIDERED).toContain("kidstshirt");
   });
 
   it("produit 24 articles personnalisables une fois fusionné avec le catalogue de base", () => {

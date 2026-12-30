@@ -1,17 +1,15 @@
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { categories, products } from "../../../prisma/catalog.mjs";
 import { universProducts } from "../../../prisma/catalog-univers.mjs";
-import { addMissingProducts, EMBROIDERED, writeCatalog } from "../../../prisma/write-catalog.mjs";
+import { addMissingProducts, EMBROIDERED, trierParPhoto, writeCatalog } from "../../../prisma/write-catalog.mjs";
 import { createTestDatabase, ROOT } from "@/test/database";
 import { objetDuModele, TOUS_OBJETS } from "../creations/objets";
 import { COLORS, MAX_TEXT, TEMPLATES } from "../customization";
 import { slugify } from "../format";
 
 /** Les produits que `ajouter-produits.mjs` accepte : leur photo existe. */
-const prets = universProducts.filter((p) => p.images.every((nom) => existsSync(path.join(ROOT, "public/products", `${nom}.jpg`))));
+const { prets } = trierParPhoto(universProducts);
 
 const rempli = (v: unknown) => typeof v === "string" && v.trim() !== "";
 
@@ -37,14 +35,19 @@ describe("produits de la collection « univers »", () => {
       expect(p.en.details.split("\n").length, p.name).toBe(p.details.split("\n").length);
     }
   });
-  it("ceux qui ont leur photo se personnalisent dans L'établi, chacun avec son objet", () => {
+  it("ont tous leur photo et se personnalisent dans L'établi, chacun avec son objet", () => {
     expect(prets.map((p) => [p.images[0], p.custom.template, objetDuModele(p.custom.template, p.custom.colors)])).toEqual([
       ["tshirt-ample", "loosetshirt", "tshirtAmple"],
       ["sweat-col-rond", "crewneck", "colRond"],
+      ["affiche", "poster", "affiche"],
       ["bob", "buckethat", "bob"],
       ["bonnet", "beanie", "bonnet"],
       ["gobelet", "tumbler", "gobelet"],
       ["trousse", "pouch", "trousse"],
+      ["plaid", "blanket", "plaid"],
+      ["sous-verre", "coaster", "sousVerre"],
+      ["badge", "badge", "badge"],
+      ["tapis-bureau", "deskmat", "tapisBureau"],
     ]);
     for (const p of prets) expect(TEMPLATES, p.name).toContain(p.custom.template);
   });
@@ -55,6 +58,11 @@ describe("produits de la collection « univers »", () => {
       expect(/\bback\b/.test(`${p.en.tagline} ${p.en.description} ${p.en.details}`.replace("comes back", "")), `${p.name} en`).toBe(aDos);
       expect(/lamosina/.test(`${p.mg.tagline} ${p.mg.description}`), `${p.name} mg`).toBe(aDos);
     }
+  });
+  it("sont mis de côté si une de leurs photos manque", () => {
+    const [un, deux] = universProducts;
+    const sansPhoto = { ...deux, images: [...deux.images, "photo-absente"] };
+    expect(trierParPhoto([un, sansPhoto])).toEqual({ prets: [un], attente: [sansPhoto] });
   });
   it("ne sont pas brodés au départ : au vendeur de l'activer", () => {
     for (const p of prets) expect(EMBROIDERED, p.name).not.toContain(p.custom.template);
@@ -94,12 +102,13 @@ describe("ajout à une base en service", () => {
     expect(await base.db.product.count()).toBe(n);
   });
 
-  it("le script, sans --ecrire, laisse de côté les produits sans photo et n'écrit rien", async () => {
+  it("le script, sans --ecrire, propose les onze produits, n'en laisse aucun de côté et n'écrit rien", async () => {
     const n = await base.db.product.count();
     const out = spawnSync(process.execPath, ["prisma/ajouter-produits.mjs"], { cwd: ROOT, env: { ...process.env, DATABASE_URL: base.url, DATABASE_URL_UNPOOLED: base.url }, encoding: "utf8", timeout: 60_000 });
     expect(out.status, out.stderr).toBe(0);
     expect(out.stdout).toMatch(/Base visée/);
-    expect(out.stdout).toMatch(/laissés de côté : Affiche encadrée Rindrina, Plaid Alina, Sous-verre Latabatra, Badge Tratra, Grand tapis de bureau Sehatra\./);
+    expect(out.stdout).not.toMatch(/laissés de côté/);
+    expect(out.stdout).toContain(`Déjà dans la base : 11.`);
     expect(await base.db.product.count()).toBe(n);
   });
 });

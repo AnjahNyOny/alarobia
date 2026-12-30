@@ -4,6 +4,7 @@
 //
 // Aucun tirage pseudo-aléatoire ici : la suite des tirages de `seed.mjs` (clients, avis, commandes) n'en dépend pas,
 // et le jeu de démonstration reste identique d'un chargement à l'autre.
+import { existsSync } from "node:fs";
 import { categories, products, shippingZones } from "./catalog.mjs";
 
 const img = (name) => `/products/${name}.jpg`;
@@ -17,8 +18,8 @@ const translations = (record, fields) => ({
   create: ["en", "mg"].map((locale) => ({ locale, ...Object.fromEntries(fields.map((f) => [f, record[locale]?.[f] ?? ""])) })),
 });
 
-/** Formes brodées dès le départ (confirmées par le propriétaire le 24/12/2026), au barème par défaut du schéma. */
-export const EMBROIDERED = ["tshirt", "babybody", "totebag", "cap", "cushion"];
+/** Formes brodées dès le départ (confirmées par le propriétaire le 24/12/2026), au barème par défaut du schéma. Le T-shirt enfant l'était sous le gabarit `tshirt`. */
+export const EMBROIDERED = ["tshirt", "kidstshirt", "babybody", "totebag", "cap", "cushion"];
 
 // Surfaces imprimables d'exemple, en millimètres, par gabarit puis par taille ; « "" » vaut pour toutes les tailles.
 const DEMO_AREAS = {
@@ -109,6 +110,17 @@ export async function writeCatalog(db, { status } = {}) {
     );
   }
   return created;
+}
+
+/**
+ * Sépare les produits dont toutes les photos sont dans public/products/ de ceux qui attendent les leurs.
+ * @template {{ images: string[] }} P
+ * @param {P[]} liste
+ */
+export function trierParPhoto(liste) {
+  const photo = (nom) => existsSync(new URL(`../public/products/${nom}.jpg`, import.meta.url));
+  const prets = liste.filter((p) => p.images.every(photo));
+  return { prets, attente: liste.filter((p) => !prets.includes(p)) };
 }
 
 /**

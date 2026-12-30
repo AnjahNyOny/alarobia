@@ -1091,11 +1091,11 @@
       "epuisee": "{couleur}, sold out",
       "pasBrode": "Printed, not embroidered",
       "pasBrodeTexte": "This item cannot be embroidered. Your design will be printed here.",
-      "uneFace": "{objet, select, tasse {The mug} casquette {The cap} gourde {The bottle} coque {The phone case} tablier {The apron} tapis {The mouse pad} sacDos {The backpack} carnet {The notebook} bougie {The candle} plaque {The plaque} portefeuille {The wallet} cleUsb {The USB stick} colRond {The sweatshirt} bob {The bucket hat} bonnet {The beanie} gobelet {The tumbler} trousse {The pouch} other {This item}} has only one side",
-      "uneFaceTexte": "Your back design cannot follow. It is kept if you go back to {objet, select, tshirt {the T-shirt} tshirtAmple {the loose T-shirt} tote {the tote bag} coussin {the cushion} body {the bodysuit} short {the shorts} sweat {the hoodie} polo {the polo} sacCordons {the drawstring bag} portecles {the key ring} other {the previous item}}.",
+      "uneFace": "{objet, select, tasse {The mug} casquette {The cap} gourde {The bottle} coque {The phone case} tablier {The apron} tapis {The mouse pad} sacDos {The backpack} carnet {The notebook} bougie {The candle} plaque {The plaque} portefeuille {The wallet} cleUsb {The USB stick} bob {The bucket hat} bonnet {The beanie} gobelet {The tumbler} trousse {The pouch} affiche {The poster} plaid {The blanket} sousVerre {The coaster} badge {The badge} tapisBureau {The desk mat} other {This item}} has only one side",
+      "uneFaceTexte": "Your back design cannot follow. It is kept if you go back to {objet, select, tshirt {the T-shirt} tshirtAmple {the loose T-shirt} tshirtEnfant {the kids T-shirt} colRond {the crewneck sweatshirt} tote {the tote bag} coussin {the cushion} body {the bodysuit} short {the shorts} sweat {the hoodie} polo {the polo} sacCordons {the drawstring bag} portecles {the key ring} other {the previous item}}.",
       "garder": "Keep the front",
       "dosDevant": "Put the back in front",
-      "revenir": "Go back to {objet, select, tshirt {the T-shirt} tshirtAmple {the loose T-shirt} tote {the tote bag} coussin {the cushion} body {the bodysuit} short {the shorts} sweat {the hoodie} polo {the polo} sacCordons {the drawstring bag} portecles {the key ring} other {the previous item}}"
+      "revenir": "Go back to {objet, select, tshirt {the T-shirt} tshirtAmple {the loose T-shirt} tshirtEnfant {the kids T-shirt} colRond {the crewneck sweatshirt} tote {the tote bag} coussin {the cushion} body {the bodysuit} short {the shorts} sweat {the hoodie} polo {the polo} sacCordons {the drawstring bag} portecles {the key ring} other {the previous item}}"
     },
     "taille": {
       "label": "Size",
@@ -1381,7 +1381,13 @@
         "buckethat": "Bucket hat",
         "beanie": "Beanie",
         "tumbler": "Insulated tumbler",
-        "pouch": "Pouch"
+        "pouch": "Pouch",
+        "poster": "Framed poster",
+        "blanket": "Blanket",
+        "coaster": "Coaster",
+        "badge": "Badge",
+        "deskmat": "Desk mat",
+        "kidstshirt": "Kids T-shirt"
       },
       "none": "Sold as is",
       "other": "Another shape",

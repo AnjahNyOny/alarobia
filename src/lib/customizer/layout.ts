@@ -35,6 +35,12 @@ export const PRINT_ZONES: Record<Template, { width: number; height: number }> = 
   beanie: { width: 148, height: 50 },
   tumbler: { width: 75, height: 162 },
   pouch: { width: 170, height: 110 },
+  poster: { width: 280, height: 383 },
+  blanket: { width: 900, height: 1204 },
+  coaster: { width: 65, height: 65 },
+  badge: { width: 37, height: 37 },
+  deskmat: { width: 760, height: 318 },
+  kidstshirt: { width: 240, height: 288 },
 };
 
 const PRINT_LONG_SIDE = 1600;

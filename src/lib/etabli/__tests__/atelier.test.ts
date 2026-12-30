@@ -437,7 +437,7 @@ describe("designs « univers »", () => {
       const c: Contexte = { ...ctx, produits: [produit({ id: "un", objet, couleurs: ["noir"] })] };
       return pose(reduire(demarrer(c, "un", { perso: "Miora" }), { type: "univers", design: "societe-polo" }, c)).x;
     };
-    expect((["tshirt", "tshirtAmple", "colRond", "polo"] as const).map(x)).toEqual([76, 76, 76, 76]);
+    expect((["tshirt", "tshirtAmple", "tshirtEnfant", "colRond", "polo"] as const).map(x)).toEqual([76, 76, 76, 76, 76]);
     expect((["bob", "trousse"] as const).map(x)).toEqual([50, 50]);
   });
 

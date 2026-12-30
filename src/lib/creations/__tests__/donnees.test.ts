@@ -43,11 +43,19 @@ describe("objets", () => {
   it("le T-shirt ample a son propre objet, le T-shirt Essentiel garde le sien", () => {
     expect(objetDuModele("tshirt")).toBe("tshirt");
     expect(objetDuModele("loosetshirt")).toBe("tshirtAmple");
+    expect(objetDuModele("kidstshirt")).toBe("tshirtEnfant");
   });
 
-  it("le T-shirt ample s'imprime des deux côtés, les autres nouveaux objets devant seulement", () => {
-    const aDos = (["tshirtAmple", "colRond", "bob", "bonnet", "gobelet", "trousse"] as const).filter((objet) => TOUS_OBJETS[objet].dos);
-    expect(aDos).toEqual(["tshirtAmple"]);
+  it("de la collection « univers », seuls les hauts s'impriment des deux côtés", () => {
+    const aDos = (["tshirtAmple", "colRond", "tshirtEnfant", "bob", "bonnet", "gobelet", "trousse", "affiche", "plaid", "sousVerre", "badge", "tapisBureau"] as const).filter((objet) => TOUS_OBJETS[objet].dos);
+    expect(aDos).toEqual(["tshirtAmple", "colRond", "tshirtEnfant"]);
+  });
+
+  it("sur un objet rond, la zone tient tout entière dans le rond : aucun coin de dessin perdu", () => {
+    for (const objet of ["sousVerre", "badge"] as const) {
+      const [x, y, l, h] = TOUS_OBJETS[objet].zone;
+      for (const [cx, cy] of [[x, y], [x + l, y], [x, y + h], [x + l, y + h]]) expect(Math.hypot(cx - 0.5, cy - 0.5), objet).toBeLessThanOrEqual(0.5);
+    }
   });
 });
 

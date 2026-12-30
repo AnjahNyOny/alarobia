@@ -1091,11 +1091,11 @@
       "epuisee": "{couleur}, épuisé",
       "pasBrode": "Imprimé, pas brodé",
       "pasBrodeTexte": "Cet objet ne se brode pas. Votre dessin sera imprimé ici.",
-      "uneFace": "{objet, select, tasse {La tasse} casquette {La casquette} gourde {La gourde} coque {La coque} tablier {Le tablier} tapis {Le tapis} sacDos {Le sac à dos} carnet {Le carnet} bougie {La bougie} plaque {La plaque} portefeuille {Le portefeuille} cleUsb {La clé USB} colRond {Le sweat} bob {Le bob} bonnet {Le bonnet} gobelet {Le gobelet} trousse {La trousse} other {Cet objet}} n’a qu’une face",
-      "uneFaceTexte": "Votre dessin du dos ne peut pas suivre. Il reste gardé si vous revenez {objet, select, tshirt {au T-shirt} tshirtAmple {au T-shirt ample} tote {au sac} coussin {au coussin} body {au body} short {au short} sweat {au sweat} polo {au polo} sacCordons {au sac à cordons} portecles {au porte-clés} other {à l’objet d’avant}}.",
+      "uneFace": "{objet, select, tasse {La tasse} casquette {La casquette} gourde {La gourde} coque {La coque} tablier {Le tablier} tapis {Le tapis} sacDos {Le sac à dos} carnet {Le carnet} bougie {La bougie} plaque {La plaque} portefeuille {Le portefeuille} cleUsb {La clé USB} bob {Le bob} bonnet {Le bonnet} gobelet {Le gobelet} trousse {La trousse} affiche {L’affiche} plaid {Le plaid} sousVerre {Le sous-verre} badge {Le badge} tapisBureau {Le grand tapis} other {Cet objet}} n’a qu’une face",
+      "uneFaceTexte": "Votre dessin du dos ne peut pas suivre. Il reste gardé si vous revenez {objet, select, tshirt {au T-shirt} tshirtAmple {au T-shirt ample} tshirtEnfant {au T-shirt enfant} colRond {au sweat col rond} tote {au sac} coussin {au coussin} body {au body} short {au short} sweat {au sweat} polo {au polo} sacCordons {au sac à cordons} portecles {au porte-clés} other {à l’objet d’avant}}.",
       "garder": "Garder le devant",
       "dosDevant": "Mettre le dos devant",
-      "revenir": "Revenir {objet, select, tshirt {au T-shirt} tshirtAmple {au T-shirt ample} tote {au sac} coussin {au coussin} body {au body} short {au short} sweat {au sweat} polo {au polo} sacCordons {au sac à cordons} portecles {au porte-clés} other {à l’objet d’avant}}"
+      "revenir": "Revenir {objet, select, tshirt {au T-shirt} tshirtAmple {au T-shirt ample} tshirtEnfant {au T-shirt enfant} colRond {au sweat col rond} tote {au sac} coussin {au coussin} body {au body} short {au short} sweat {au sweat} polo {au polo} sacCordons {au sac à cordons} portecles {au porte-clés} other {à l’objet d’avant}}"
     },
     "taille": {
       "label": "Taille",
@@ -1381,7 +1381,13 @@
         "buckethat": "Bob",
         "beanie": "Bonnet",
         "tumbler": "Gobelet isotherme",
-        "pouch": "Trousse"
+        "pouch": "Trousse",
+        "poster": "Affiche encadrée",
+        "blanket": "Plaid",
+        "coaster": "Sous-verre",
+        "badge": "Badge",
+        "deskmat": "Grand tapis de bureau",
+        "kidstshirt": "T-shirt enfant"
       },
       "none": "Se vend tel quel",
       "other": "Autre forme",

@@ -10,7 +10,7 @@ import sharp from "sharp";
 const RACINE = fileURLToPath(new URL("../..", import.meta.url)), filtres = process.argv.slice(2);
 const COTE = 720, FICHE = 960, FOND = "#f0efea", MAX = 50_000;
 
-/** `source` : fichier de `detourees` ; `objet` : cadre de l'objet sur la fiche, en pixels (absent : pas de fiche, une autre face la donne). */
+/** `source` : fichier de `detourees` ; `taille` : la photo ramenée à ces dimensions avant tout ; `objet` : cadre de l'objet sur la fiche, en pixels (absent : pas de fiche, une autre face la donne). */
 const OBJETS = {
   "tshirt-ample": { source: "tshirt", objet: 700 },
   // Même largeur que le devant dans la source : la même réduction garde la même échelle.
@@ -20,6 +20,17 @@ const OBJETS = {
   bonnet: { source: "bonnet", objet: 560 },
   gobelet: { source: "gobelet", objet: 700 },
   trousse: { source: "trousse", objet: 620 },
+  // Même largeur que le devant, comme les dos des T-shirts.
+  "sweat-col-rond-dos": { source: "col-rond-dos" },
+  // Le T-shirt Kely a déjà sa fiche.
+  "tshirt-enfant": { source: "enfant" },
+  "tshirt-enfant-dos": { source: "enfant-dos" },
+  // Aplatie de 5 % : la feuille prend les proportions de l'affiche « pays-lucha », qui la remplit sans bande blanche.
+  affiche: { source: "affiche", taille: [606, 814], objet: 700 },
+  plaid: { source: "plaid", objet: 700 },
+  "sous-verre": { source: "sous-verre", objet: 520 },
+  badge: { source: "badge", objet: 480 },
+  "tapis-bureau": { source: "tapis-bureau", objet: 780 },
 };
 
 /** La meilleure qualité qui tient dans `MAX` octets. */
@@ -53,9 +64,10 @@ async function fiche(source, cadre) {
   return vide(3, FOND).composite([await ombre(16, 0.2, 14), await ombre(3, 0.22, 3), { input: objet, left, top }]).png().toBuffer();
 }
 
-for (const [nom, { source, objet }] of Object.entries(OBJETS)) {
+for (const [nom, { source, taille, objet }] of Object.entries(OBJETS)) {
   if (filtres.length && !filtres.some((f) => nom.includes(f))) continue;
-  const entree = `${RACINE}docs/redesign/univers/detourees/${source}.webp`;
+  const photo = `${RACINE}docs/redesign/univers/detourees/${source}.webp`;
+  const entree = taille ? await sharp(photo).resize(...taille, { fit: "fill" }).png().toBuffer() : photo;
   const reduite = await sharp(entree).resize(COTE, COTE, { fit: "inside" }).png().toBuffer();
   await ecrire(`public/objets/${nom}.webp`, (quality) => sharp(reduite).webp({ quality, alphaQuality: 90, effort: 6, smartSubsample: true }).toBuffer());
   if (!objet) continue;

@@ -22,6 +22,7 @@ const GROUPE_DU_GABARIT: Record<Template, Groupe> = {
   crewneck: "porter",
   buckethat: "porter",
   beanie: "porter",
+  kidstshirt: "porter",
   mug: "maison",
   bottle: "maison",
   cushion: "maison",
@@ -29,6 +30,10 @@ const GROUPE_DU_GABARIT: Record<Template, Groupe> = {
   candle: "maison",
   frame: "maison",
   tumbler: "maison",
+  poster: "maison",
+  blanket: "maison",
+  coaster: "maison",
+  deskmat: "maison",
   babybody: "bebe",
   phonecase: "petits",
   keychain: "petits",
@@ -37,6 +42,7 @@ const GROUPE_DU_GABARIT: Record<Template, Groupe> = {
   wallet: "petits",
   usb: "petits",
   pouch: "petits",
+  badge: "petits",
 };
 
 export const groupeDe = (gabarit: string): Groupe => (Object.hasOwn(GROUPE_DU_GABARIT, gabarit) ? GROUPE_DU_GABARIT[gabarit as Template] : "petits");

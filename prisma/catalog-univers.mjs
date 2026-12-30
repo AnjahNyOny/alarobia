@@ -1,9 +1,8 @@
 // Produits de la collection « univers » que la boutique n'avait pas (docs/redesign/univers/PRODUITS.md). Prix validés par
 // le propriétaire le 26/12/2026 ; il n'a pas encore de fournisseur : stock à zéro, et toujours en brouillon.
 //
-// Pas réunis à catalog.mjs : la démonstration et ses tests n'en dépendent pas. Six sont prêts pour L'établi ; cinq attendent
-// encore leur photo et leur gabarit : affiche encadrée, plaid, sous-verre, badge, grand tapis de bureau.
-// `ajouter-produits.mjs` ajoute les premiers à une base déjà en service, et laisse les autres de côté.
+// Pas réunis à catalog.mjs : la démonstration et ses tests n'en dépendent pas. Tous ont leur photo et leur objet dans L'établi.
+// `ajouter-produits.mjs` les ajoute à une base déjà en service.
 //
 // Aucune matière précise, aucun poids ni dimension : le vendeur les écrit une fois l'objet choisi. Malgache à relire.
 
@@ -23,10 +22,10 @@ export const universProducts = [
     category: "vannerie-textile", name: "Sweat col rond Maraina", tagline: "Sans capuche, pour les matins frais",
     priceAr: 60_000, stock: 0, images: ["sweat-col-rond"], variants: TAILLES,
     custom: { template: "crewneck", colors: ["blanc", "vanille", "foret", "indigo", "noir"], textMax: 28, image: true, surchargeAr: 6_000, imageSurchargeAr: 2_500 },
-    description: "Un sweat simple à col rond, sans poche ni capuche : tout le devant est libre pour le dessin.",
-    details: "Col, poignets et bas en côtes\nImpression sur le devant\nLavage à 30 °C sur l'envers",
-    en: { name: "Maraina crewneck sweatshirt", tagline: "No hood, for cool mornings", description: "A plain crewneck sweatshirt with no pocket and no hood: the whole front is free for the design.", details: "Ribbed collar, cuffs and hem\nPrinted on the front\nWash at 30 °C inside out" },
-    mg: { name: "Sweat tsy misy satroka Maraina", tagline: "Ho an'ny maraina mangatsiaka", description: "Sweat tsotra tsy misy paosy na satroka: malalaka ho an'ny sary ny anoloana manontolo." },
+    description: "Un sweat simple à col rond, sans poche ni capuche : tout le devant et tout le dos sont libres pour le dessin.",
+    details: "Col, poignets et bas en côtes\nImpression devant et dos\nLavage à 30 °C sur l'envers",
+    en: { name: "Maraina crewneck sweatshirt", tagline: "No hood, for cool mornings", description: "A plain crewneck sweatshirt with no pocket and no hood: the whole front and back are free for the design.", details: "Ribbed collar, cuffs and hem\nPrinted front and back\nWash at 30 °C inside out" },
+    mg: { name: "Sweat tsy misy satroka Maraina", tagline: "Ho an'ny maraina mangatsiaka", description: "Sweat tsotra tsy misy paosy na satroka: malalaka ho an'ny sary ny anoloana sy ny lamosina manontolo." },
   },
   {
     category: "maison", name: "Affiche encadrée Rindrina", tagline: "Votre nom en tête d'affiche, cadre en bois",

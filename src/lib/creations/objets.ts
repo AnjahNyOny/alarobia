@@ -16,6 +16,8 @@ export type Objet = {
   noir?: boolean;
   /** Objet qui garde sa couleur et sa matière : ni teinte ni tressage, et l'impression y reste franche. */
   fixe?: boolean;
+  /** La zone va jusqu'à un cadre ou une couture : le dessin s'arrête net à son bord, sans la petite marge des autres objets. */
+  net?: boolean;
   /** Objet rond : flèche de la courbe du dessin, en part de la hauteur. */
   courbe?: number;
   /** Contour de la partie qui prend la couleur (le reste garde celle de la photo : anse, bouchon). */
@@ -105,7 +107,13 @@ export const AUTRES_OBJETS = {
     dos: { image: "/objets/tshirt-ample-dos.webp", dimensions: [720, 564], zone: [0.3, 0.13, 0.4, 0.73] },
     modele: "loosetshirt",
   },
-  colRond: { image: "/objets/sweat-col-rond.webp", dimensions: [720, 663], zone: [0.29, 0.24, 0.42, 0.58], modele: "crewneck" },
+  colRond: {
+    image: "/objets/sweat-col-rond.webp",
+    dimensions: [720, 663],
+    zone: [0.29, 0.24, 0.42, 0.58],
+    dos: { image: "/objets/sweat-col-rond-dos.webp", dimensions: [720, 663], zone: [0.29, 0.14, 0.42, 0.68] },
+    modele: "crewneck",
+  },
   bob: { image: "/objets/bob.webp", dimensions: [720, 528], zone: [0.26, 0.22, 0.48, 0.38], modele: "buckethat", fil: 80 },
   bonnet: { image: "/objets/bonnet.webp", dimensions: [711, 720], zone: [0.17, 0.715, 0.66, 0.22], modele: "beanie", fil: 100 },
   gobelet: {
@@ -118,6 +126,19 @@ export const AUTRES_OBJETS = {
     maille: 0.045,
   },
   trousse: { image: "/objets/trousse.webp", dimensions: [720, 546], zone: [0.09, 0.2, 0.82, 0.7], modele: "pouch" },
+  tshirtEnfant: {
+    image: "/objets/tshirt-enfant.webp",
+    dimensions: [720, 641],
+    zone: [0.27, 0.23, 0.46, 0.62],
+    dos: { image: "/objets/tshirt-enfant-dos.webp", dimensions: [720, 640], zone: [0.27, 0.13, 0.46, 0.72] },
+    modele: "kidstshirt",
+  },
+  affiche: { image: "/objets/affiche.webp", dimensions: [536, 720], zone: [0.0336, 0.025, 0.9347, 0.9514], modele: "poster", fixe: true, net: true },
+  plaid: { image: "/objets/plaid.webp", dimensions: [551, 720], zone: [0.038, 0.031, 0.916, 0.938], modele: "blanket", net: true },
+  // Ronds : la zone est un carré dont les coins restent sur le plat.
+  sousVerre: { image: "/objets/sous-verre.webp", dimensions: [720, 720], zone: [0.17, 0.17, 0.66, 0.66], modele: "coaster" },
+  badge: { image: "/objets/badge.webp", dimensions: [720, 718], zone: [0.18, 0.18, 0.64, 0.64], modele: "badge" },
+  tapisBureau: { image: "/objets/tapis-bureau.webp", dimensions: [720, 313], zone: [0.014, 0.032, 0.972, 0.936], modele: "deskmat", net: true },
   cleUsb: { image: "/objets/cle-usb.webp", dimensions: [665, 216], zone: [0.527, 0.242, 0.448, 0.517], modele: "usb", fixe: true },
 } as const satisfies Record<string, Objet>;
 
