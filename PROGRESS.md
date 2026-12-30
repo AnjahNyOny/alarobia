@@ -1010,3 +1010,13 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Piste si l'on veut aller plus loin** : fabriquer les largeurs à l'avance dans `scripts/creations.mjs`, avec une transparence compressée. Environ 10 à 25 % de moins par image d'après des essais, au prix de plus de fichiers et d'un composant d'image propre au site.
 - **Vérifié** : lint, types, 1 713 tests unitaires, compilation, suite Chrome complète 247 sur 247. Captures avant / après de l'accueil, téléphone et ordinateur : mêmes hauteurs, aucune différence visible. Safari pas relancé.
 - **Machine** : Node 22 n'y est plus installé (Node 24.13 utilisé pour ces vérifications).
+
+### 30/12/2026 : nouveau site en ligne, ancien site gardé à part
+
+- **Mise en ligne** à la demande du propriétaire : `preview` dans `main` en avance rapide (`b054d45`), 15 crédits. Migrations 9 à 9c appliquées, les 3 commandes sont toujours là.
+- **Ancien site** : https://ancien--alarobia-shop.netlify.app/fr, branche `ancien` (ancien `main`, `5311b65`), base Neon `ancien` copiée de la production, donc avec de vraies données de clients ; variables Netlify propres à la branche. Les quatre photos envoyées depuis l'administration (Kintana, Rivotra) y sont dans `public/uploads/` : un déploiement de branche ne lit pas le magasin d'images de la production.
+- **Produits** : aucun à créer, 21 brouillons publiés directement dans la base en ligne ; 27 en vente. T-shirt enfant Kely passé au gabarit `kidstshirt`.
+- **Kintana et Rivotra gardés en vente** (choix du propriétaire) : ils étaient réglés en T-shirt. Rivotra passe au gabarit `hoodie`. Kintana a le sien, `longpolo` (objet `poloLong`), tiré de sa photo détourée : une seule face, à proposer en « blanc » seulement, une teinte prendrait aussi le col bordeaux.
+- **Vérifié** : lint, types, 1 717 tests unitaires, Chrome 247 sur 247, Kintana et Rivotra composés et mis au panier dans la vraie page. En ligne : 27 fiches sur 27 en 200, `test:prod` au vert. Safari pas relancé.
+- **À voir par le propriétaire** : stocks et prix du catalogue de départ, maintenant commandables ; deux sweats proches, « Rivotra » à 25 000 Ar et « Sweat à capuche Rivotra » à 68 000 Ar ; ni description complète ni traduction pour Kintana et Rivotra ; numéro MVola absent.
+- **Malgache à relire** : « Polo lava tanana ».

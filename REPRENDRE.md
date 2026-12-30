@@ -4,10 +4,11 @@ Résumé de la refonte au 26/12/2026 : ce qui est fait, ce qui reste, comment co
 
 ## Où on en est
 
-**Toutes les pages du nouveau site sont construites**, boutique et administration, dans la branche `preview`. Le site en ligne (`main`) montre encore l'ancienne version.
+**Le nouveau site est en ligne depuis le 30/12/2026** (`preview` fusionnée dans `main`), avec 27 produits en vente.
 
 - Version de test : https://preview--alarobia-shop.netlify.app/fr
 - Site en ligne : https://alarobia-shop.netlify.app
+- Ancien site, gardé en archive : https://ancien--alarobia-shop.netlify.app/fr (branche `ancien`, sa propre base Neon `ancien`, copie du 30/12/2026 ; ne pas y fusionner)
 
 ## Ce qu'on a fait
 
@@ -27,11 +28,11 @@ Résumé de la refonte au 26/12/2026 : ce qui est fait, ce qui reste, comment co
 1. **8.9, photos des produits.** Consignes réécrites pour le harona (`docs/redesign/images/consignes.md`) : au propriétaire de générer les images, Claude les relit et les place.
 2. **8.10, recette.** Critères du brief un par un, suite complète des tests, mesure en 3G (`scripts/mesure-telephone.mjs`), Safari et vrai téléphone, encore jamais essayés.
 3. **Réseaux sociaux** : nouvelle identité et trois posts de lancement prêts, à publier après la mise en ligne (`docs/reseaux-sociaux.md`).
-4. **Mise en ligne** : fusionner `preview` dans `main`, seulement avec l'accord du propriétaire.
+4. ~~Mise en ligne~~ : faite le 30/12/2026. Les suivantes, seulement avec l'accord du propriétaire (15 crédits).
 
 Possible plus tard : la liste de noms pour une commande de groupe (un e-mail la remplace), l'e-mail de la lettre encore à l'ancienne allure, une fiche personnalisable plus légère.
 
-**Par le propriétaire, avant la mise en ligne**
+**Par le propriétaire, sur le vrai site**
 
 - [ ] Couleurs : le site montre des gourdes, sacs, coques, coussins et casquettes de couleur, vendus presque tous en blanc seulement. Les fournir, ou tout montrer en blanc ?
 - [ ] Numéro MVola et nom du compte, dans Réglages. Sans eux, l'option cadeau reste cachée.
@@ -43,7 +44,7 @@ Possible plus tard : la liste de noms pour une commande de groupe (un e-mail la 
 - [ ] Essai d'un vrai e-mail de mot de passe oublié sur la version de test.
 - [ ] Test des 5 secondes du brief, avec 3 à 5 personnes.
 
-La version de test et le site en ligne ont chacun leur base : **ce qui est saisi dans l'une n'arrive pas dans l'autre**. Les réglages et les fiches produit devront être saisis sur le vrai site après la mise en ligne.
+La version de test et le site en ligne ont chacun leur base : **ce qui est saisi dans l'une n'arrive pas dans l'autre**. Les réglages et les fiches produit se saisissent sur le vrai site.
 
 ## Continuer sur sa machine
 
