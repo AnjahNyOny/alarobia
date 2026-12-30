@@ -184,7 +184,7 @@ Phase 7B, e-mails par Gmail (détail dans `PLAN.md`) :
   - [x] 8.8f (partie F) Administration
   - [x] Suite, partie A : schéma commun et fiche produit de l'administration
 - [ ] 8.9 Photos produit Nano Banana 3
-- [ ] 8.10 Recette et mise en ligne : **en cours** sur la branche `recette-8.10` (point de reprise au journal, 26/12/2026)
+- [ ] 8.10 Recette et mise en ligne : **en cours** sur la branche `recette-8.10` (point de reprise : `docs/redesign/univers/SUITE.md`, et journal du 30/12/2026)
 
 ## Points de vigilance (voir PLAN.md)
 

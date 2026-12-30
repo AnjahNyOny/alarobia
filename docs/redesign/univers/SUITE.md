@@ -1,6 +1,10 @@
 # Suite : la collection « univers » entre dans la boutique
 
-Point de reprise écrit le 26/12/2026.
+Point de reprise écrit le 26/12/2026, mis à jour le 30/12/2026.
+
+**À faire en premier (noté le 30/12/2026)** : préparer pour L'établi les six objets qui ont leur photo : T-shirt coupe ample (devant et dos), sweat col rond, bob, bonnet, gobelet, trousse. Pour chacun : photo de `detourees/` vers `public/objets/`, dimensions et zone d'impression dans `src/lib/creations/objets.ts`, gabarit du produit, puis `prisma/catalog-univers.mjs`. Tout reste en brouillon, stock à zéro, sans fournisseur. Proposé au propriétaire, qui a répondu « tu continues après » le `/clear`. Tâche pour `developpeur`, à cadrer d'abord (`PRODUITS.md`, architecture).
+
+Ensuite : Safari et suite Chrome complète sur ce code, 3G, réunion dans `preview`. Question ouverte au propriétaire : garder la nouvelle taille de l'idée « prénom », plus chère à broder ? Branche `recette-8.10` envoyée sur GitHub le 30/12/2026.
 
 **Où on en est (30/12/2026)** : étape 1 faite (`PRODUITS.md`). Étape 4 écrite, testée et committée. Étape 3 : treize images sur 22 sont sur les nouvelles photos ; les neuf autres gardent les photos de `public/objets` et sont utilisables ainsi. Le nouveau tapis est trop allongé pour `jeu-versus`, presque carré : il garde l'ancien.
 
