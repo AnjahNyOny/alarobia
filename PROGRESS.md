@@ -983,3 +983,17 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Pas de fond perdu** : le fichier s'arrête au bord. Si la presse à badges replie le papier, demander à l'imprimeur le diamètre à prévoir.
 - **Limite** : l'alerte ne concerne que les textes ; un design ou une forme poussé hors du rond est coupé sans avertissement, comme sur les autres objets.
 
+### 30/12/2026 : mesure en 3G lente et envoi sur `preview`
+
+- **Mesure** (`mesure-telephone.mjs`, fr, 3 passages, charge 1,5 à 2,3), entre parenthèses la référence d'avant les changements de novembre :
+
+    | Page | Total | Images | FCP | LCP | CLS | Hydratation |
+    | --- | --- | --- | --- | --- | --- | --- |
+    | Accueil | 941 ko (577) | 558 (222) | 2,6 s (5,4) | 5,6 s (5,4) | 0,001 | 11,1 s (9,4) |
+    | Catalogue | 755 (583) | 379 (217) | 2,6 (5,9) | 2,6 (5,9) | 0 | 10,6 (11,5) |
+    | Fiche simple | 449 (463) | 78 (97) | 2,6 (5,4) | 6,0 (5,7) | 0 | 9,0 (10,1) |
+    | Fiche personnalisable | 493 (375) | 49 (9) | 2,6 (5,2) | 5,5 (5,2) | 0 | 8,9 (10,2) |
+
+- **Lecture** : l'affichage arrive deux fois plus tôt, rien ne bouge pendant le chargement. L'accueil s'est alourdi en images : en 3G lente, Chrome charge en avance celles des sections suivantes. À regarder si on veut aller plus loin.
+- **Envoi** : `recette-8.10` réunie dans `preview` en avance rapide (0 crédit, aucune migration). `main` n'est pas touchée.
+

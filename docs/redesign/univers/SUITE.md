@@ -4,7 +4,7 @@ Point de reprise écrit le 26/12/2026, mis à jour le 30/12/2026.
 
 **Où on en est (30/12/2026)** : les onze produits de la collection, le sweat col rond devant et dos et le T-shirt enfant se personnalisent dans L'établi. Tous en brouillon, stock à zéro, sans fournisseur. Les 22 designs sont dans L'établi (étape 4). Treize images de la planche sont sur les nouvelles photos ; les neuf autres gardent celles de `public/objets` et sont utilisables ainsi.
 
-**À faire ensuite** : mesure en 3G sur ce code (machine au calme), réunion dans `preview`, puis reprise de la recette 8.10. Chrome et les parcours Safari sont passés le 30/12/2026, et un design a été ouvert dans Safari sur chacun des nouveaux objets.
+**À faire ensuite** : reprise de la recette 8.10 (budgets de poids, test des 5 secondes, vrai téléphone). Mesure en 3G et réunion dans `preview` faites le 30/12/2026. Chrome et les parcours Safari sont passés le 30/12/2026, et un design a été ouvert dans Safari sur chacun des nouveaux objets.
 
 **Au propriétaire, sur la base en ligne** (une fois le code en ligne) : ajouter les produits avec `prisma/ajouter-produits.mjs` (montre d'abord, écrit avec `--ecrire`) ; passer la forme du T-shirt Kely à « T-shirt enfant » dans le back-office ; mesurer les surfaces en millimètres pour ouvrir la broderie ; relire le malgache.
 
