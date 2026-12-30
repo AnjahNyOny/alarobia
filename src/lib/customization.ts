@@ -32,6 +32,12 @@ export const TEMPLATES = [
   "frame",
   "wallet",
   "usb",
+  "loosetshirt",
+  "crewneck",
+  "buckethat",
+  "beanie",
+  "tumbler",
+  "pouch",
 ] as const;
 export type Template = (typeof TEMPLATES)[number];
 

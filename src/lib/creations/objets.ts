@@ -98,6 +98,26 @@ export const AUTRES_OBJETS = {
   bougie: { image: "/objets/bougie.webp", dimensions: [463, 612], zone: [0.126, 0.245, 0.778, 0.51], modele: "candle", courbe: 0.02 },
   plaque: { image: "/objets/plaque.webp", dimensions: [515, 689], zone: [0.089, 0.088, 0.82, 0.832], modele: "frame", fixe: true },
   portefeuille: { image: "/objets/portefeuille.webp", dimensions: [580, 463], zone: [0.068, 0.09, 0.861, 0.851], modele: "wallet", fixe: true },
+  tshirtAmple: {
+    image: "/objets/tshirt-ample.webp",
+    dimensions: [720, 562],
+    zone: [0.3, 0.2, 0.4, 0.66],
+    dos: { image: "/objets/tshirt-ample-dos.webp", dimensions: [720, 564], zone: [0.3, 0.13, 0.4, 0.73] },
+    modele: "loosetshirt",
+  },
+  colRond: { image: "/objets/sweat-col-rond.webp", dimensions: [720, 663], zone: [0.29, 0.24, 0.42, 0.58], modele: "crewneck" },
+  bob: { image: "/objets/bob.webp", dimensions: [720, 528], zone: [0.26, 0.22, 0.48, 0.38], modele: "buckethat", fil: 80 },
+  bonnet: { image: "/objets/bonnet.webp", dimensions: [711, 720], zone: [0.17, 0.715, 0.66, 0.22], modele: "beanie", fil: 100 },
+  gobelet: {
+    image: "/objets/gobelet.webp",
+    dimensions: [343, 720],
+    zone: [0.15, 0.1, 0.7, 0.72],
+    modele: "tumbler",
+    courbe: 0.005,
+    corps: [[0, 0.046], [0.1, 0.042], [0.2, 0.038], [0.36, 0.0355], [0.62, 0.0355], [0.8, 0.038], [0.9, 0.042], [1, 0.046], [1, 1], [0, 1]],
+    maille: 0.045,
+  },
+  trousse: { image: "/objets/trousse.webp", dimensions: [720, 546], zone: [0.09, 0.2, 0.82, 0.7], modele: "pouch" },
   cleUsb: { image: "/objets/cle-usb.webp", dimensions: [665, 216], zone: [0.527, 0.242, 0.448, 0.517], modele: "usb", fixe: true },
 } as const satisfies Record<string, Objet>;
 

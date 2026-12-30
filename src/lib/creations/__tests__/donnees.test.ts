@@ -5,12 +5,13 @@ import { TEMPLATES } from "@/lib/customization";
 import { afficheUnNom, CREATIONS, type CleCreation } from "../creations";
 import { DESSINS } from "../dessins";
 import { CREATIONS_SANS_NOM, dimensionsCreation, imageCreation, imageFabriquee, IMAGES_CREATIONS, imagesParNom } from "../images";
-import { OBJETS, type CleObjet } from "../objets";
+import { objetDuModele, TOUS_OBJETS, vueDe, type CleObjet, type CleToutObjet } from "../objets";
 import { lienGoogleFonts, POLICES, policesDe } from "../polices";
 import { FORMES } from "../dessins";
 
 const PUBLIC = path.resolve(import.meta.dirname, "../../../../public");
-const objets = Object.entries(OBJETS);
+/** Chaque face de chaque objet, accueil et autres formes. */
+const faces = (Object.keys(TOUS_OBJETS) as CleToutObjet[]).flatMap((objet) => (TOUS_OBJETS[objet].dos ? (["devant", "dos"] as const) : (["devant"] as const)).map((face) => [objet, face] as const));
 const creations = Object.entries(CREATIONS);
 
 /** Dimensions d'un WebP, lues dans son en-tête (VP8, VP8L ou VP8X). */
@@ -26,15 +27,27 @@ function tailleWebp(fichier: string) {
 }
 
 describe("objets", () => {
-  it.each(objets)("%s : zone d'impression dans l'image, modèle du catalogue connu", (_, { zone: [x, y, l, h], modele }) => {
+  it.each(faces)("%s, %s : zone d'impression dans l'image, modèle du catalogue connu", (objet, face) => {
+    const [x, y, l, h] = vueDe(objet, face).zone;
     for (const n of [x, y, l, h]) expect(n).toBeGreaterThan(0);
     expect(x + l).toBeLessThanOrEqual(1);
     expect(y + h).toBeLessThanOrEqual(1);
-    expect(TEMPLATES).toContain(modele);
+    expect(TEMPLATES).toContain(TOUS_OBJETS[objet].modele);
   });
 
-  it.each(objets)("%s : les dimensions déclarées sont celles du fichier", (_, { image, dimensions: [width, height] }) => {
+  it.each(faces)("%s, %s : les dimensions déclarées sont celles du fichier", (objet, face) => {
+    const { image, dimensions: [width, height] } = vueDe(objet, face);
     expect(tailleWebp(path.join(PUBLIC, image))).toEqual({ width, height });
+  });
+
+  it("le T-shirt ample a son propre objet, le T-shirt Essentiel garde le sien", () => {
+    expect(objetDuModele("tshirt")).toBe("tshirt");
+    expect(objetDuModele("loosetshirt")).toBe("tshirtAmple");
+  });
+
+  it("le T-shirt ample s'imprime des deux côtés, les autres nouveaux objets devant seulement", () => {
+    const aDos = (["tshirtAmple", "colRond", "bob", "bonnet", "gobelet", "trousse"] as const).filter((objet) => TOUS_OBJETS[objet].dos);
+    expect(aDos).toEqual(["tshirtAmple"]);
   });
 });
 

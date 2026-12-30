@@ -28,6 +28,13 @@ export const PRINT_ZONES: Record<Template, { width: number; height: number }> = 
   frame: { width: 140, height: 190 },
   wallet: { width: 95, height: 75 },
   usb: { width: 48, height: 18 },
+  // Nés avec L'établi : aucune commande de l'ancien outil ne les emploie. Proportions de leur photo.
+  loosetshirt: { width: 360, height: 464 },
+  crewneck: { width: 330, height: 420 },
+  buckethat: { width: 155, height: 90 },
+  beanie: { width: 148, height: 50 },
+  tumbler: { width: 75, height: 162 },
+  pouch: { width: 170, height: 110 },
 };
 
 const PRINT_LONG_SIDE = 1600;

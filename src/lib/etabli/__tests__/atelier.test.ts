@@ -432,6 +432,15 @@ describe("designs « univers »", () => {
     expect(couleurDe(reduire(e, souci.alerte.remedes[0].action!, c), c)).toBe("noir");
   });
 
+  it("pose un logo de poitrine côté cœur sur un vêtement, au milieu d'un autre objet", () => {
+    const x = (objet: ProduitEtabli["objet"]) => {
+      const c: Contexte = { ...ctx, produits: [produit({ id: "un", objet, couleurs: ["noir"] })] };
+      return pose(reduire(demarrer(c, "un", { perso: "Miora" }), { type: "univers", design: "societe-polo" }, c)).x;
+    };
+    expect((["tshirt", "tshirtAmple", "colRond", "polo"] as const).map(x)).toEqual([76, 76, 76, 76]);
+    expect((["bob", "trousse"] as const).map(x)).toEqual([50, 50]);
+  });
+
   it("n'est proposé que là où il s'imprime et se lit", () => {
     const pour = (plus: Partial<ProduitEtabli>) => universPour(produit({ id: "x", objet: "tshirt", ...plus }));
     expect(pour({ couleurs: ["blanc"] })).not.toContain("manga-regards");

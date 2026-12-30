@@ -944,3 +944,13 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Vérifié** : lint, types, 1 573 tests unitaires, compilation. Suite Chrome complète avant la correction : 236 réussis, 3 échecs, 7 non joués. Après correction, les fichiers concernés, `performance` et `univers` repassés : 47 sur 47. La suite complète n'a pas été relancée en entier ensuite, ni Safari.
 - **À savoir** : l'idée « prénom » est plus grande depuis le 26/12, donc plus chère à broder (« Hasina » en S : 32 000 Ar au lieu de 30 000). Au propriétaire de dire si la taille de départ doit baisser.
 - **Photos** : Gemini Neon n'est plus accessible (abonnement AI Pro arrêté). Trois images refaites avec les photos du 27/12 (carnet, coussin, gourde), planche à jour. Cinq produits restent sans photo : affiche, plaid, sous-verre, badge, grand tapis de bureau.
+
+### 30/12/2026 : six objets de plus dans L'établi
+
+- **Ajoutés** : T-shirt ample (devant et dos), sweat col rond, bob, bonnet, gobelet isotherme, trousse. Chacun a son gabarit, sa photo dans `public/objets/` et `public/products/` (`scripts/univers/objets.mjs`), sa zone d'impression et ses textes. Le T-shirt ample a quitté le gabarit `tshirt`, qui aurait montré le T-shirt Essentiel.
+- **Toujours en brouillon, stock à zéro.** À ajouter à la base en ligne par le propriétaire : `prisma/ajouter-produits.mjs`. Broderie permise sur les textiles, coupée au départ.
+- **Vérifié** : lint, types, 1 641 tests unitaires, compilation. Suite Chrome en trois parties : la première coupée par une fin de session, avec trois échecs sous forte charge (deux délais, un titre de page) ; fichiers en échec et non joués repassés ensuite, 47 sur 47. Les six objets ouverts dans la vraie page (ordinateur et téléphone), mis au panier au bon prix, sans débordement ni erreur. Safari pas relancé.
+- **Corrigé au passage** : en quittant le porte-clés, le message disait « l'objet d'avant » (clé `porteCles` au lieu de `portecles`).
+- **Limite connue** : en noir, les plis se voient à peine, comme sur le T-shirt et le sweat actuels ; cela vient de la teinte du moteur. À proposer au propriétaire, car le changement toucherait tous les objets.
+- **Malgache à relire** : `admin.customization.templates` (six noms), `uneFace`, `uneFaceTexte`, `revenir`, description du sweat col rond.
+

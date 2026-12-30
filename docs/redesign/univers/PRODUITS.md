@@ -45,7 +45,7 @@ Placés par rapport aux prix actuels du catalogue, sans connaître les prix d'ac
 
 Le T-shirt enfant existe déjà (Kely, 20 000 Ar) : seule sa photo change.
 
-Un produit sans fournisseur reste en brouillon, stock à zéro (décision du même jour). Textes et prix dans `prisma/catalog-univers.mjs`, pas encore réunis à `catalog.mjs`. Mise en base : `node --env-file=.env.secrets.local prisma/ajouter-produits.mjs`, à lancer par le propriétaire ; il montre d'abord, puis ajoute avec `--ecrire`, et laisse de côté les produits sans photo. Un bonnet et un bob demandent un nouveau gabarit, comme l'affiche, le gobelet, la trousse, le plaid, le sous-verre, le badge et le grand tapis.
+Un produit sans fournisseur reste en brouillon, stock à zéro (décision du même jour). Textes et prix dans `prisma/catalog-univers.mjs`, pas encore réunis à `catalog.mjs`. Mise en base : `node --env-file=.env.secrets.local prisma/ajouter-produits.mjs`, à lancer par le propriétaire ; il montre d'abord, puis ajoute avec `--ecrire`, et laisse de côté les produits sans photo. Chaque objet a son gabarit. Prêts depuis le 30/12/2026 : T-shirt ample, sweat col rond, bob, bonnet, gobelet, trousse (photos par `scripts/univers/objets.mjs`). La broderie est possible sur les textiles, coupée au départ ; elle demande les surfaces en millimètres.
 
 ## Architecture dans L'établi (étape 4)
 

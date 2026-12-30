@@ -22,8 +22,8 @@ describe("techniquesOf", () => {
   it("ne brode que les textiles, et rien sur un objet vendu tel quel", () => {
     expect(techniquesOf({ ...PRODUCT, customTemplate: "mug" }).broderie).toBeNull();
     expect(techniquesOf({ ...PRODUCT, customTemplate: "" })).toEqual({ impression: null, broderie: null, tressage: null });
-    expect(["tshirt", "babybody", "totebag", "cap", "cushion"].every(canEmbroider)).toBe(true);
-    expect(["mug", "bottle", "phonecase", "keychain", ""].some(canEmbroider)).toBe(false);
+    expect(["tshirt", "babybody", "totebag", "cap", "cushion", "loosetshirt", "crewneck", "buckethat", "beanie", "pouch"].filter((t) => !canEmbroider(t))).toEqual([]);
+    expect(["mug", "bottle", "phonecase", "keychain", "tumbler", ""].filter(canEmbroider)).toEqual([]);
   });
 });
 

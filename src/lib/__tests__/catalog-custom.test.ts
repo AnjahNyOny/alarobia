@@ -12,8 +12,8 @@ import { slugify } from "../format";
 const filled = (value: unknown) => typeof value === "string" && value.trim() !== "";
 
 describe("catalogue personnalisable (catalog-custom.mjs)", () => {
-  it("déclare les 21 gabarits dans TEMPLATES, PRINT_ZONES, les objets de L'établi et les traductions FR/EN/MG", () => {
-    expect(TEMPLATES.length).toBe(21);
+  it("déclare les 27 gabarits dans TEMPLATES, PRINT_ZONES, les objets de L'établi et les traductions FR/EN/MG", () => {
+    expect(TEMPLATES.length).toBe(27);
     for (const t of TEMPLATES) {
       expect(PRINT_ZONES[t], `PRINT_ZONES.${t}`).toBeDefined();
       expect(objetDuModele(t), `objet ${t}`).not.toBeNull();
