@@ -10,7 +10,7 @@ import { TITRE } from "./titre";
 import { useEtabli } from "./contexte";
 
 /** Objets montrés, dans l'ordre, et leur largeur à l'écran : les proportions entre eux sont celles de la réalité. */
-const RANGEE: readonly (readonly [CleToutObjet, number])[] = [["tshirt", 210], ["tasse", 210], ["tote", 150], ["coussin", 230], ["casquette", 210], ["gourde", 80], ["body", 180], ["polo", 200], ["sweat", 210], ["tablier", 150], ["coque", 90], ["carnet", 150], ["tapis", 210], ["sacCordons", 200], ["sacDos", 150], ["short", 200], ["bougie", 130], ["plaque", 140], ["portefeuille", 170], ["portecles", 170], ["magique", 210], ["cleUsb", 170], ["tshirtAmple", 230], ["colRond", 215], ["bob", 210], ["bonnet", 170], ["gobelet", 95], ["trousse", 170], ["tshirtEnfant", 170], ["affiche", 150], ["plaid", 190], ["sousVerre", 100], ["badge", 80], ["tapisBureau", 250]];
+const RANGEE: readonly (readonly [CleToutObjet, number])[] = [["tshirt", 210], ["tasse", 210], ["tote", 150], ["coussin", 230], ["casquette", 210], ["gourde", 80], ["body", 180], ["polo", 200], ["sweat", 210], ["tablier", 150], ["coque", 90], ["carnet", 150], ["tapis", 210], ["sacCordons", 200], ["sacDos", 150], ["short", 200], ["bougie", 130], ["plaque", 140], ["portefeuille", 170], ["portecles", 170], ["magique", 210], ["cleUsb", 170], ["tshirtAmple", 230], ["colRond", 215], ["bob", 210], ["bonnet", 170], ["gobelet", 95], ["trousse", 170], ["tshirtEnfant", 170], ["affiche", 150], ["plaid", 190], ["sousVerre", 100], ["badge", 80], ["tapisBureau", 250], ["poloLong", 215]];
 const NOMBRE = 6;
 
 /** La création en cours sur d'autres objets en vente. En toucher un y passe. */

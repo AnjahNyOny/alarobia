@@ -31,7 +31,7 @@ describe("groupeDe", () => {
       "porter", "porter", "porter", "maison", "maison", "maison", "bebe", "petits", "petits",
     ]);
     expect(["loosetshirt", "crewneck", "buckethat", "beanie", "tumbler", "pouch"].map(groupeDe)).toEqual(["porter", "porter", "porter", "porter", "maison", "petits"]);
-    expect(["poster", "blanket", "coaster", "deskmat", "badge", "kidstshirt"].map(groupeDe)).toEqual(["maison", "maison", "maison", "maison", "petits", "porter"]);
+    expect(["poster", "blanket", "coaster", "deskmat", "badge", "kidstshirt", "longpolo"].map(groupeDe)).toEqual(["maison", "maison", "maison", "maison", "petits", "porter", "porter"]);
     expect(groupeDe("inconnu")).toBe("petits");
     expect(groupeDe("toString")).toBe("petits");
   });

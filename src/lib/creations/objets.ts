@@ -135,6 +135,8 @@ export const AUTRES_OBJETS = {
     dos: { image: "/objets/tshirt-enfant-dos.webp", dimensions: [720, 640], zone: [0.27, 0.13, 0.46, 0.72] },
     modele: "kidstshirt",
   },
+  // Crème à col bordeaux, la photo du vendeur : à proposer en « blanc » seulement, une teinte prendrait aussi le col. Pas de photo du dos.
+  poloLong: { image: "/objets/polo-long.webp", dimensions: [689, 720], zone: [0.23, 0.355, 0.53, 0.57], modele: "longpolo" },
   affiche: { image: "/objets/affiche.webp", dimensions: [536, 720], zone: [0.0336, 0.025, 0.9347, 0.9514], modele: "poster", fixe: true, net: true },
   plaid: { image: "/objets/plaid.webp", dimensions: [551, 720], zone: [0.038, 0.031, 0.916, 0.938], modele: "blanket", net: true },
   // Disque mesuré sur la photo (718 px de large), rentré de 3 px pour rester en deçà de sa tranche.

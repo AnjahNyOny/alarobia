@@ -25,6 +25,8 @@ const OBJETS = {
   // Le T-shirt Kely a déjà sa fiche.
   "tshirt-enfant": { source: "enfant" },
   "tshirt-enfant-dos": { source: "enfant-dos" },
+  // Photo envoyée par le propriétaire pour Kintana, détourée à part (fond clair, tissu crème) ; sa fiche est la photo d'origine.
+  "polo-long": { source: "polo-long" },
   // Aplatie de 5 % : la feuille prend les proportions de l'affiche « pays-lucha », qui la remplit sans bande blanche.
   affiche: { source: "affiche", taille: [606, 814], objet: 700 },
   plaid: { source: "plaid", objet: 700 },

@@ -44,6 +44,7 @@ export const TEMPLATES = [
   "badge",
   "deskmat",
   "kidstshirt",
+  "longpolo",
 ] as const;
 export type Template = (typeof TEMPLATES)[number];
 

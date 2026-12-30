@@ -23,6 +23,7 @@ const GROUPE_DU_GABARIT: Record<Template, Groupe> = {
   buckethat: "porter",
   beanie: "porter",
   kidstshirt: "porter",
+  longpolo: "porter",
   mug: "maison",
   bottle: "maison",
   cushion: "maison",

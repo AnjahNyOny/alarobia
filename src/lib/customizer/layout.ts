@@ -41,6 +41,7 @@ export const PRINT_ZONES: Record<Template, { width: number; height: number }> = 
   badge: { width: 37, height: 37 },
   deskmat: { width: 760, height: 318 },
   kidstshirt: { width: 240, height: 288 },
+  longpolo: { width: 330, height: 371 },
 };
 
 const PRINT_LONG_SIDE = 1600;

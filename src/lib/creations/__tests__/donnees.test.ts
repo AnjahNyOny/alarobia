@@ -47,6 +47,12 @@ describe("objets", () => {
     expect(objetDuModele("kidstshirt")).toBe("tshirtEnfant");
   });
 
+  it("le polo à manches longues a son objet, avec une seule face ; le polo garde le sien", () => {
+    expect(objetDuModele("polo")).toBe("polo");
+    expect(objetDuModele("longpolo")).toBe("poloLong");
+    expect(TOUS_OBJETS.poloLong.dos).toBeUndefined();
+  });
+
   it("de la collection « univers », seuls les hauts s'impriment des deux côtés", () => {
     const aDos = (["tshirtAmple", "colRond", "tshirtEnfant", "bob", "bonnet", "gobelet", "trousse", "affiche", "plaid", "sousVerre", "badge", "tapisBureau"] as const).filter((objet) => TOUS_OBJETS[objet].dos);
     expect(aDos).toEqual(["tshirtAmple", "colRond", "tshirtEnfant"]);
