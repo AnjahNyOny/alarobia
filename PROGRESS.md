@@ -964,3 +964,11 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Limites** : badge et sous-verre s'impriment dans un carré au milieu du rond ; aucun design n'a la forme du grand tapis.
 - **Malgache à relire** : six noms de gabarits, `uneFace`, `uneFaceTexte`, `revenir`.
 
+### 30/12/2026 : relief des tissus sombres
+
+- **Choix du propriétaire** : version « légère », sur planche avant / après. Noir, charbon, bleu nuit, vert forêt et bordeaux reprennent leurs plis et coutures ; les couleurs claires, le fichier d'impression et les prix ne changent pas.
+- **Comment** : `src/lib/creations/relief.ts`, un reflet tiré de la photo, ajouté en mode « écran ». Mêmes modes de fusion dans le moteur et dans `ObjetTeinte` (CSS), sans filtre. Comparés à l'image dans Chrome et WebKit : écart moyen de 0,2 à 1,7 niveau sur 255. Toucher à l'un demande de toucher à l'autre.
+- **Image refaite** : `coque-papillon-miora-1f2547.webp`, la seule du site sur une couleur sombre.
+- **Vérifié** : lint, types, 1 669 tests unitaires, compilation ; Chrome 245 sur 246, l'échec repassé seul (6 sur 6) ; Safari (WebKit) 94 sur 94 : les parcours du client, sans les designs « univers » ni les nouveaux objets, qu'aucun test Safari n'ouvre. L'échec : PostgreSQL injoignable pendant 5 s (`P1001`) sur la machine surchargée, sans lien avec le code.
+- **Décidé aussi** : la taille de départ de l'idée « prénom » reste comme elle est, prix brodé compris.
+

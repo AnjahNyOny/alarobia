@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { DESSINS, FORMES, type CleDessin, type CleForme, type Couche } from "@/lib/creations/dessins";
 import { TOUS_OBJETS, vueDe, type CleToutObjet, type FaceObjet } from "@/lib/creations/objets";
+import { reliefDe } from "@/lib/creations/relief";
 import { cn } from "@/lib/utils";
 import type { Alerte, Remede } from "@/lib/etabli/atelier";
 import { useEtabli, type Moteur } from "./contexte";
@@ -140,23 +141,32 @@ export const Dessin = ({ dessin }: { dessin: CleDessin }) => (
 );
 
 /**
- * Photo d'un objet dans sa couleur, sans le moteur : la couleur est multipliée par la photo, comme au tressage.
+ * Photo d'un objet dans sa couleur, sans le moteur : la couleur est multipliée par la photo, comme au tressage ; une
+ * couleur sombre y reprend son relief (`relief.ts`).
  * `priority` : la photo de la scène, écrite dans le HTML du serveur.
  */
 export function ObjetTeinte({ objet, face = "devant", couleur, alt = "", priority }: { objet: CleToutObjet; face?: FaceObjet; couleur: string; alt?: string; priority?: boolean }) {
   const { image, dimensions } = vueDe(objet, face);
   const { corps, fixe }: { corps?: readonly (readonly [number, number])[]; fixe?: boolean } = TOUS_OBJETS[objet];
   const teinte = couleur.toLowerCase() !== "#ffffff" && !fixe;
+  const relief = teinte ? reliefDe(couleur) : null;
+  const decoupe = { maskImage: `url(${image})`, maskSize: "100% 100%", ...(corps && { clipPath: `polygon(${corps.map(([x, y]) => `${x * 100}% ${y * 100}%`).join(",")})` }) };
   return (
     // `isolate` : la multiplication reste entre la couleur et la photo, sans toucher au fond de la page.
     <span className="relative isolate block size-full">
       {/* Fichier tel quel : le moteur demande le même, il n'est téléchargé qu'une fois. */}
       <Image src={image} alt={alt} width={dimensions[0]} height={dimensions[1]} unoptimized preload={priority} loading={priority ? undefined : "lazy"} className="block size-full" />
-      {teinte && (
+      {teinte && <span aria-hidden className="absolute inset-0 mix-blend-multiply" style={{ background: couleur, ...decoupe }} />}
+      {relief && (
         <span
           aria-hidden
-          className="absolute inset-0 mix-blend-multiply"
-          style={{ background: couleur, maskImage: `url(${image})`, maskSize: "100% 100%", ...(corps && { clipPath: `polygon(${corps.map(([x, y]) => `${x * 100}% ${y * 100}%`).join(",")})` }) }}
+          className="absolute inset-0 mix-blend-screen"
+          style={{
+            background: `linear-gradient(${relief.teinte} 0 100%), linear-gradient(${relief.seuil} 0 100%), url(${image}) 0 0 / 100% 100%`,
+            backgroundBlendMode: "multiply, color-burn, normal",
+            opacity: relief.force,
+            ...decoupe,
+          }}
         />
       )}
     </span>

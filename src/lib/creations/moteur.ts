@@ -3,6 +3,7 @@ import { DESSINS, FORMES, TRESSAGES, type CleTressage, type Couche } from "./des
 import { seBrode } from "./faces";
 import { hauteurPour, TOUS_OBJETS, vueDe, zoneUtile, type CleToutObjet, type FaceObjet } from "./objets";
 import { chargerPolices, policeCanevas, policesDe } from "./polices";
+import { reliefDe } from "./relief";
 import type { TailleUnivers } from "./univers";
 
 /**
@@ -326,8 +327,8 @@ function composer({ objet: cle, face, rapport, nom, couleur }: Demande, creation
   const H = canvas.height;
   g.drawImage(photo, 0, 0, L, H);
 
-  /** Couleur ou motif, multiplié par la photo et limité à la partie colorable de l'objet. */
-  const teinter = (remplir: (g: CanvasRenderingContext2D) => void) => {
+  /** Couleur ou motif, fondu dans la photo et limité à la partie colorable de l'objet. */
+  const teinter = (remplir: (g: CanvasRenderingContext2D) => void, fusion: GlobalCompositeOperation = "multiply", force = 1) => {
     const t = toile(L, H);
     t.g.save();
     if (objet.corps) {
@@ -341,15 +342,29 @@ function composer({ objet: cle, face, rapport, nom, couleur }: Demande, creation
     t.g.restore();
     t.g.globalCompositeOperation = "destination-in";
     t.g.drawImage(photo, 0, 0, L, H);
-    g.globalCompositeOperation = "multiply";
+    g.save();
+    g.globalCompositeOperation = fusion;
+    g.globalAlpha = force;
     g.drawImage(t.canvas, 0, 0);
-    g.globalCompositeOperation = "source-over";
+    g.restore();
   };
   if (couleur && couleur.toLowerCase() !== "#ffffff" && !objet.fixe) {
     teinter((t) => {
       t.fillStyle = couleur;
       t.fillRect(0, 0, L, H);
     });
+    const relief = reliefDe(couleur);
+    if (relief) {
+      const reflet = (t: CanvasRenderingContext2D) => {
+        t.drawImage(photo, 0, 0, L, H);
+        for (const [fusion, encre] of [["color-burn", relief.seuil], ["multiply", relief.teinte]] as const) {
+          t.globalCompositeOperation = fusion;
+          t.fillStyle = encre;
+          t.fillRect(0, 0, L, H);
+        }
+      };
+      teinter(reflet, "screen", relief.force);
+    }
   }
   const { tressage } = creation;
   if (tressage && !objet.fixe) teinter((t) => tresser(t, L, H, tressage, Math.max(4, L * (objet.maille ?? 0.024))));
