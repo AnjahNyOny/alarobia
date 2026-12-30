@@ -1025,6 +1025,6 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 
 - **Site en ligne sur https://alarobia.4rk.app**, à la demande du propriétaire : domaine principal sur Netlify, CNAME « DNS only » sur Cloudflare (réglés par lui), certificat Let's Encrypt. `NEXT_PUBLIC_SITE_URL` n'est pas définie sur Netlify : le site suit `URL`, rien à créer.
 - **Ancienne adresse redirigée** (301, chemin et paramètres gardés, `netlify.toml`) ; `preview--…` et `ancien--…` ne le sont pas. Mise en ligne de `cea177c`, 15 crédits. Secret GitHub `SITE_URL` changé, nettoyage essayé à blanc avec succès.
-- **Vérifié en ligne** : `test:prod` 21 verts, 1 sauté (connexion au back-office : mot de passe du propriétaire) ; adresse canonique, image de partage, `robots.txt` et les 120 adresses du plan du site sur le nouveau domaine.
+- **Vérifié en ligne** : `test:prod` 21 verts, 1 sauté (connexion au back-office, essayée ensuite par le propriétaire : elle marche) ; adresse canonique, image de partage, `robots.txt` et les 120 adresses du plan du site sur le nouveau domaine.
 - **Réseaux** : adresse changée dans la documentation et le gabarit, les trois posts de lancement refabriqués (planches relues), rien publié. Les posts de l'ancienne identité (`presentation`, `s0912-placer`) gardent l'ancienne adresse, qui redirige.
 - **Par le propriétaire** : lien du site sur Facebook, Instagram, TikTok et WhatsApp Business (catalogue et message d'accueil).
