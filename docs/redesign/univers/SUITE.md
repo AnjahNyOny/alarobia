@@ -2,13 +2,16 @@
 
 Point de reprise écrit le 26/12/2026.
 
-**Où on en est (26/12/2026, soir)** : étape 1 faite (`PRODUITS.md`, avec l'architecture de l'étape 4). Étape 2 commencée : T-shirt devant et dos, tote et polo photographiés. Étape 3 : dix images sur 22 refaites sur ces photos, les douze autres montrent encore les anciennes. Étape 4 écrite, relue, testée et committée le 30/12/2026.
+**Où on en est (30/12/2026)** : étape 1 faite (`PRODUITS.md`). Étape 4 écrite, testée et committée. Étape 3 : treize images sur 22 sont sur les nouvelles photos ; les neuf autres gardent les photos de `public/objets` et sont utilisables ainsi. Le nouveau tapis est trop allongé pour `jeu-versus`, presque carré : il garde l'ancien.
+
+**Gemini Neon n'est plus disponible (30/12/2026)** : le propriétaire n'a plus l'abonnement AI Pro, `agy` ne propose plus que Helium et Hydrogen. `scripts/univers/vierges.mjs` échoue donc (« not recognized as a known model »). Ne pas passer à un autre modèle sans son accord. Photos manquantes :
+- déjà remplacées par celles du site : casquette, sweat (et dos), tasse (et noire), tablier, coque, dos du polo ;
+- **sans aucune photo, produits bloqués** : affiche encadrée, plaid, sous-verre, badge, grand tapis de bureau ;
+- dos du sweat col rond et du T-shirt enfant : sans eux, ces objets ne se personnalisent que devant.
+
+Pour les obtenir : photos du propriétaire ou du fournisseur, ou images qu'il génère lui-même avec les consignes de `vierges.mjs`, posées dans `vierges/` sous le même nom, puis `detourer.mjs`.
 
 **Tests repris le 30/12/2026, avec l'accord du propriétaire** : détail dans `PROGRESS.md`, même date. Restent Safari sur ce code, et un 404 sur un morceau de JavaScript, vu en développement seulement.
-
-**Photos du 27/12/2026** : dix de plus, regardées et détourées (carnet, coussin, gourde, tapis, enfant, col-rond, bonnet, bob, gobelet, trousse). Restent quinze : casquette, sweat (et dos), tasse (et noire), tablier, coque, affiche, dos du polo, du col rond et du T-shirt enfant, plaid, sous-verre, badge, tapis-bureau. Quota de nouveau épuisé à 16 h 18, recharge annoncée vers 21 h 16. Les six premiers objets lancés ont échoué sur « interrupted », machine très chargée (65), pas sur le quota. Quatre images peuvent déjà être refaites : `roman-dracula`, `serie-saison`, `pays-rio`, `jeu-versus`.
-
-**Quota de Neon** : une dizaine d'images, puis refus : cinq heures annoncées d'abord, puis encore douze (essai du 26/12 à 23 h 11, recharge annoncée le 27/12 vers 11 h 40, « Individual quota reached »). `node scripts/univers/vierges.mjs` ne refait que ce qui manque et s'arrête seul au quota : le relancer jusqu'à ce qu'il annonce « 0 à faire ». Ensuite `node scripts/univers/detourer.mjs`, regarder les photos, puis changer `photo` et `zone` dans `scripts/univers/collection.js` et lancer `node scripts/univers/fabriquer.mjs [filtre]`.
 
 ## Décidé par le propriétaire (26/12/2026)
 
@@ -17,7 +20,7 @@ Point de reprise écrit le 26/12/2026.
 - **Remplir le catalogue** avec ces produits, même ceux qu'il n'a pas encore : il trouvera comment les acheter et les proposer.
 - La méthode est validée et sert désormais à **toute recherche de style** (voir plus bas).
 
-## Piloter Gemini Neon (essayé, marche)
+## Piloter Gemini Neon (marchait jusqu'au 27/12/2026, plus d'abonnement depuis)
 
 `agy` n'est pas dans le PATH : l'appeler par `~/.gemini/bin/agy`. Une image demande environ 40 s et sort en 1024 × 1024. Lancer depuis un dossier vide ; les permissions limitées suffisent, ne pas ajouter `--dangerously-skip-permissions`.
 
