@@ -28,15 +28,20 @@ import { CART_ADD_TIMEOUT } from "./helpers";
  * Panier relevé de 365 à 438 ko et commande de 355 à 374 ko à la tâche 8.8e, 5 % au-dessus des mesures (417 et 356). Le
  * panier validé finit par une bande de quatre objets à ajouter (55 ko d'images), et les deux pages portent dans leur HTML
  * la feuille de style commune du nouveau site. Leur JavaScript garde son budget (223 ko).
+ *
+ * Relevés le 30/12/2026 avec l'accord du propriétaire, 5 % au-dessus des mesures : accueil de 463 à 494 ko (470) et
+ * catalogue de 500 à 528 ko (502), surtout pour les exemples redessinés le 26/12 ; JavaScript de la fiche personnalisable
+ * de 292 à 313 ko (298) pour les designs « univers », dont le total baisse (473 ko au lieu de 479 : leurs vignettes sont
+ * des images, les écritures des autres idées ne se chargent qu'en défilant).
  */
 const KO = 1024;
 const BUDGETS: { name: string; path: string; cart?: boolean; total: number; js: number; polices?: number }[] = [
-  { name: "accueil", path: "/fr", total: 463 * KO, js: 238 * KO },
-  { name: "accueil en malgache", path: "/mg", total: 463 * KO, js: 238 * KO },
-  { name: "catalogue", path: "/fr/products", total: 500 * KO, js: 235 * KO },
-  { name: "catalogue, liste", path: "/fr/products?sort=newest", total: 500 * KO, js: 235 * KO },
+  { name: "accueil", path: "/fr", total: 494 * KO, js: 238 * KO },
+  { name: "accueil en malgache", path: "/mg", total: 494 * KO, js: 238 * KO },
+  { name: "catalogue", path: "/fr/products", total: 528 * KO, js: 235 * KO },
+  { name: "catalogue, liste", path: "/fr/products?sort=newest", total: 528 * KO, js: 235 * KO },
   { name: "fiche produit", path: "/fr/products/casque-studio-one", total: 416 * KO, js: 238 * KO },
-  { name: "fiche personnalisable", path: "/fr/products/tasse-en-gres-vato", total: 559 * KO, js: 292 * KO, polices: 160 * KO },
+  { name: "fiche personnalisable", path: "/fr/products/tasse-en-gres-vato", total: 559 * KO, js: 313 * KO, polices: 160 * KO },
   { name: "panier", path: "/fr/cart", cart: true, total: 438 * KO, js: 235 * KO },
   { name: "commande", path: "/fr/checkout", cart: true, total: 374 * KO, js: 237 * KO },
 ];

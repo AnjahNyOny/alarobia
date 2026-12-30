@@ -1,5 +1,5 @@
 import type { Technique } from "@/lib/techniques";
-import type { Creation } from "./creations";
+import type { Calque, Creation } from "./creations";
 import type { CreationClient } from "./format";
 
 /**
@@ -11,12 +11,15 @@ export type Face = (typeof FACES)[number];
 
 const remplie = (f: CreationClient[Face]) => f.calques.length > 0;
 
-/** Techniques qu'emploie une création. Les photos d'une face brodée restent imprimées. */
+/** Une photo et un design tout fait ne se brodent pas : ils restent imprimés, même sur une face brodée. */
+export const seBrode = (c: Pick<Calque, "type">) => c.type !== "photo" && c.type !== "univers";
+
+/** Techniques qu'emploie une création. Les photos et les designs d'une face brodée restent imprimés. */
 export function techniquesEmployees(c: CreationClient): Technique[] {
   const faces = FACES.map((f) => c[f]).filter(remplie);
   const employees: Technique[] = [];
-  if (faces.some((f) => !f.broderie || f.calques.some((x) => x.type === "photo"))) employees.push("impression");
-  if (faces.some((f) => f.broderie && f.calques.some((x) => x.type !== "photo"))) employees.push("broderie");
+  if (faces.some((f) => !f.broderie || f.calques.some((x) => !seBrode(x)))) employees.push("impression");
+  if (faces.some((f) => f.broderie && f.calques.some(seBrode))) employees.push("broderie");
   if (c.tressage) employees.push("tressage");
   return employees;
 }

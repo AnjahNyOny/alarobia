@@ -1,7 +1,9 @@
 import { CREATIONS, type Calque, type CalqueTexte, type CleCreation, type Creation } from "./creations";
 import { DESSINS, FORMES, TRESSAGES, type CleTressage, type Couche } from "./dessins";
+import { seBrode } from "./faces";
 import { hauteurPour, TOUS_OBJETS, vueDe, zoneUtile, type CleToutObjet, type FaceObjet } from "./objets";
 import { chargerPolices, policeCanevas, policesDe } from "./polices";
+import type { TailleUnivers } from "./univers";
 
 /**
  * Moteur des créations : dessine un objet (photo détourée) avec ses textes, formes, dessins et photos, imprimés ou
@@ -64,10 +66,15 @@ function chargerImage(source: string): Promise<HTMLImageElement> {
   return chargement;
 }
 
-async function preparer(creation: Creation, nom: Nom, autres: string[] = []): Promise<Images> {
-  const sources = [...new Set([...autres, ...creation.calques.flatMap((c) => (c.type === "photo" ? [c.source] : []))])];
+/** Peintre des designs « univers », avec leurs textes : chargé seulement quand une création en contient un. */
+let univers: typeof import("./moteur-univers") | undefined;
+
+async function preparer(creation: Creation, nom: Nom, autres: string[] = [], taille: TailleUnivers = "ecran"): Promise<Images> {
+  const designs = creation.calques.filter((c) => c.type === "univers");
+  if (designs.length) univers ??= await import("./moteur-univers");
+  const sources = [...new Set([...autres, ...creation.calques.flatMap((c) => (c.type === "photo" ? [c.source] : c.type === "univers" ? univers!.sourcesUnivers(c, taille) : []))])];
   const textes = creation.calques.flatMap((c) => (c.type === "texte" ? [ecrit(c, nom)] : [])).join("");
-  const [chargees] = await Promise.all([Promise.all(sources.map(chargerImage)), chargerPolices(policesDe(creation), textes)]);
+  const [chargees] = await Promise.all([Promise.all(sources.map(chargerImage)), chargerPolices(policesDe(creation), textes), ...designs.map((c) => univers!.chargerUnivers(c))]);
   return new Map(sources.map((source, i) => [source, chargees[i]]));
 }
 
@@ -122,11 +129,11 @@ function boiteTexte(calque: CalqueTexte, L: number, H: number, nom: Nom): BoiteT
   return { cx: (L * calque.x) / 100, cy: (H * calque.y) / 100, largeur, hauteur, rotation, corps, mot, montee, descente };
 }
 
-/** Boîte d'un calque dans une zone `L` × `H`. `image` : celle d'une photo « libre », pour ses proportions. */
+/** Boîte d'un calque dans une zone `L` × `H`. `image` : celle d'une photo « libre » ou les mesures d'un design, pour leurs proportions. */
 export function boite(calque: Calque, L: number, H: number, nom: Nom, image?: { width: number; height: number }): Boite {
   if (calque.type === "texte") return boiteTexte(calque, L, H, nom);
   const largeur = (L * calque.taille) / 100;
-  const hauteur = calque.type === "photo" && calque.decoupe === "libre" && image ? (largeur * image.height) / image.width : largeur;
+  const hauteur = ((calque.type === "photo" && calque.decoupe === "libre") || calque.type === "univers") && image ? (largeur * image.height) / image.width : largeur;
   return { cx: (L * calque.x) / 100, cy: (H * calque.y) / 100, largeur, hauteur, rotation: calque.rotation ?? 0 };
 }
 
@@ -165,7 +172,7 @@ function dessinerTexte(g: CanvasRenderingContext2D, calque: CalqueTexte, b: Boit
   ecrire((t, x, y) => g.fillText(t, x, y));
 }
 
-function dessinerCalque(g: CanvasRenderingContext2D, calque: Calque, L: number, H: number, nom: Nom, chargees: Images) {
+function dessinerCalque(g: CanvasRenderingContext2D, calque: Calque, L: number, H: number, nom: Nom, chargees: Images, tailleUnivers: TailleUnivers = "ecran") {
   const image = calque.type === "photo" ? chargees.get(calque.source) : undefined;
   const b = calque.type === "texte" ? boiteTexte(calque, L, H, nom) : boite(calque, L, H, nom, image);
   g.save();
@@ -173,6 +180,11 @@ function dessinerCalque(g: CanvasRenderingContext2D, calque: Calque, L: number, 
   g.rotate(b.rotation * RADIAN);
   if (calque.type === "texte") {
     dessinerTexte(g, calque, b as BoiteTexte);
+    g.restore();
+    return;
+  }
+  if (calque.type === "univers") {
+    univers?.dessinerUnivers(g, calque, b.largeur, tailleUnivers, chargees);
     g.restore();
     return;
   }
@@ -368,9 +380,9 @@ function composer({ objet: cle, face, rapport, nom, couleur }: Demande, creation
     g.restore();
   };
   if (creation.broderie) {
-    // Une photo ne se brode pas : elle est imprimée sous le fil.
-    poser(creation.calques.filter((c) => c.type === "photo"), false);
-    poser(creation.calques.filter((c) => c.type !== "photo"), true);
+    // Une photo ou un design tout fait ne se brode pas : il est imprimé sous le fil.
+    poser(creation.calques.filter((c) => !seBrode(c)), false);
+    poser(creation.calques.filter(seBrode), true);
   } else {
     poser(creation.calques, false);
   }
@@ -383,10 +395,10 @@ const derniers = new WeakMap<HTMLCanvasElement, symbol>();
  * Prépare images et polices, puis pose le dessin d'un seul coup : jusque-là, le canevas garde le précédent.
  * Renvoie `false` si une demande plus récente sur le même canevas l'a remplacé.
  */
-async function poserSur(canvas: HTMLCanvasElement, creation: Creation, nom: Nom, autres: string[], composerImage: (chargees: Images) => HTMLCanvasElement) {
+async function poserSur(canvas: HTMLCanvasElement, creation: Creation, nom: Nom, autres: string[], composerImage: (chargees: Images) => HTMLCanvasElement, taille?: TailleUnivers) {
   const jeton = Symbol();
   derniers.set(canvas, jeton);
-  const chargees = await preparer(creation, nom, autres);
+  const chargees = await preparer(creation, nom, autres, taille);
   if (derniers.get(canvas) !== jeton) return false;
   const dessin = composerImage(chargees);
   canvas.width = dessin.width;
@@ -433,9 +445,9 @@ export function peindreSeule(canvas: HTMLCanvasElement, { creation: demandee, no
 export function peindreImpression(canvas: HTMLCanvasElement, creation: Creation, { largeur, hauteur }: { largeur: number; hauteur: number }): Promise<boolean> {
   return poserSur(canvas, creation, undefined, [], (chargees) => {
     const t = toile(largeur, hauteur);
-    for (const calque of creation.calques) dessinerCalque(t.g, calque, t.canvas.width, t.canvas.height, undefined, chargees);
+    for (const calque of creation.calques) dessinerCalque(t.g, calque, t.canvas.width, t.canvas.height, undefined, chargees, "impression");
     return t.canvas;
-  });
+  }, "impression");
 }
 
 /** Prépare les polices et photos d'une création, pour mesurer ses calques avec `boite` avant de la peindre. */

@@ -934,3 +934,12 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Images refaites sur ces photos** : dix sur 22, regardées une par une par l'architecte, pas encore jugées.
 - **Bloqué par le quota** de Neon (une dizaine d'images, recharge en cinq heures) : les autres objets, donc les douze autres images. `planche.jpg` montre encore l'ancienne série.
 - **Catalogue** : prix acceptés par le propriétaire, produits sans fournisseur en brouillon. Onze produits rédigés en trois langues (`prisma/catalog-univers.mjs`, stock à zéro, sans matière ni dimension inventées) et `prisma/ajouter-produits.mjs` pour les ajouter à la base en ligne. Lint et types propres, 48 tests du catalogue. Rien n'est écrit en base. Restent leurs photos et dix gabarits. Malgache à relire.
+
+### 30/12/2026 : designs « univers » dans L'établi, suite Chrome repassée
+
+- **Univers dans L'établi** (étape 4 de `SUITE.md`) : 22 designs en images, leurs mots modifiables par-dessus, prénom écrit aussi en japonais quand on sait le faire. Toujours imprimés, même sur une face brodée. `src/lib/creations/univers.ts`, `moteur-univers.ts`, `src/lib/etabli/univers.ts`, images dans `public/univers/`.
+- **Défaut trouvé par la suite et corrigé** : les cinq écritures du 26/12 (`haute`, `bloc`, `baseball`, `beignet`, `elegante`) manquaient dans `fil-serveur.ts` ; une création brodée qui les employait ne pouvait pas entrer au panier. Le type exige désormais toutes les polices, et le test repart de modules neufs (il passait avant parce qu'un autre test avait tout chargé).
+- **Tests navigateur mis à jour** : `accueil` (idée letchi, liste des dessins), `admin-produits` (les écritures de L'établi ne se chargent plus qu'en défilant jusqu'aux idées), `personnalisation` (prix brodés), `admin-commandes` (chercher « AL-10 » trouvait aussi un numéro tiré au hasard contenant 10).
+- **Budgets de poids relevés avec l'accord du propriétaire** : accueil 494 ko, catalogue 528 ko, JavaScript de la fiche personnalisable 313 ko. Mesures et raisons dans `performance.spec.ts`.
+- **Vérifié** : lint, types, 1 573 tests unitaires, compilation. Suite Chrome complète avant la correction : 236 réussis, 3 échecs, 7 non joués. Après correction, les fichiers concernés, `performance` et `univers` repassés : 47 sur 47. La suite complète n'a pas été relancée en entier ensuite, ni Safari.
+- **À savoir** : l'idée « prénom » est plus grande depuis le 26/12, donc plus chère à broder (« Hasina » en S : 32 000 Ar au lieu de 30 000). Au propriétaire de dire si la taille de départ doit baisser.

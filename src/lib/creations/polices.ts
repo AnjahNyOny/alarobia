@@ -4,7 +4,8 @@ import type { Creation } from "./creations";
  * Les vingt et une écritures des créations. Chacune n'est téléchargée que si une création l'emploie, au moment de peindre.
  * « Enseigne » est l'Archivo du site : on reprend le fichier déjà chargé (variable CSS --font-archivo).
  */
-type Police = { famille: string; graisse: number; nom: string; largeur?: "condensed" | "normal" };
+export type Ecriture = { famille: string; graisse: number; /** Police à largeur variable. */ largeur?: "condensed" | "normal" };
+type Police = Ecriture & { nom: string };
 
 export const POLICES = {
   enseigne: { famille: "Archivo", graisse: 800, nom: "Enseigne", largeur: "condensed" },
@@ -37,9 +38,8 @@ export function policesDe(creation: Creation): ClePolice[] {
 }
 
 /** Feuille Google Fonts d'une seule famille. */
-export function lienGoogleFonts(cle: ClePolice): string {
-  const { famille, graisse }: Police = POLICES[cle];
-  const axes = cle === "enseigne" ? `:wdth,wght@62..125,${graisse}` : graisse === 400 ? "" : `:wght@${graisse}`;
+export function lienGoogleFonts({ famille, graisse, largeur }: Ecriture): string {
+  const axes = largeur ? `:wdth,wght@62..125,${graisse}` : graisse === 400 ? "" : `:wght@${graisse}`;
   return `https://fonts.googleapis.com/css2?family=${famille.replaceAll(" ", "+")}${axes}&display=swap`;
 }
 
@@ -53,25 +53,26 @@ export function policeCanevas(cle: ClePolice, corps: number): string {
   return `${graisse} ${largeur} ${corps}px ${familles}`;
 }
 
-const feuilles = new Map<ClePolice, Promise<void>>();
+const feuilles = new Map<string, Promise<void>>();
 
 /** Pose le lien Google Fonts d'une famille, une seule fois. Un échec réseau n'est pas retenu : le suivant réessaie. */
-function feuille(cle: ClePolice): Promise<void> {
-  const connue = feuilles.get(cle);
+function feuille(ecriture: Ecriture): Promise<void> {
+  const adresse = lienGoogleFonts(ecriture);
+  const connue = feuilles.get(adresse);
   if (connue) return connue;
   const chargement = new Promise<void>((resolve, reject) => {
     const lien = document.createElement("link");
     lien.rel = "stylesheet";
-    lien.href = lienGoogleFonts(cle);
+    lien.href = adresse;
     lien.onload = () => resolve();
     lien.onerror = () => {
       lien.remove();
-      feuilles.delete(cle);
-      reject(new Error(`Police « ${POLICES[cle].nom} » introuvable`));
+      feuilles.delete(adresse);
+      reject(new Error(`Police « ${ecriture.famille} » introuvable`));
     };
     document.head.appendChild(lien);
   });
-  feuilles.set(cle, chargement);
+  feuilles.set(adresse, chargement);
   return chargement;
 }
 
@@ -90,18 +91,20 @@ export async function facesPretes(charger: () => Promise<FontFace[]>): Promise<F
   return faces;
 }
 
-/** Charge les polices demandées, avec les caractères de `texte`. Rejette si l'une d'elles manque. */
-export async function chargerPolices(cles: readonly ClePolice[], texte: string): Promise<void> {
+/** Charge des polices, avec les caractères de `texte`. Rejette si l'une d'elles manque. */
+export async function chargerEcritures(ecritures: readonly Ecriture[], texte: string): Promise<void> {
   await Promise.all(
-    cles.map(async (cle) => {
-      const duSite = cle === "enseigne" ? archivoDuSite() : "";
-      if (!duSite) await feuille(cle);
-      const { famille, graisse, largeur = "normal" }: Police = POLICES[cle];
+    ecritures.map(async (ecriture) => {
+      const { famille, graisse, largeur = "normal" } = ecriture;
+      const duSite = famille === POLICES.enseigne.famille ? archivoDuSite() : "";
+      if (!duSite) await feuille(ecriture);
       // Seulement la vraie police : une police de remplacement locale absente de l'appareil ferait tout échouer.
       const seule = duSite ? duSite.split(",")[0] : `"${famille}"`;
       // « A » en plus : Google découpe ses polices par alphabet, un prénom hors de tous ne chargerait rien.
       const faces = await facesPretes(() => document.fonts.load(`${graisse} ${largeur} 40px ${seule}`, `${texte}A`));
-      if (!faces.length) throw new Error(`Police « ${POLICES[cle].nom} » introuvable`);
+      if (!faces.length) throw new Error(`Police « ${famille} » introuvable`);
     }),
   );
 }
+
+export const chargerPolices = (cles: readonly ClePolice[], texte: string) => chargerEcritures(cles.map((cle) => POLICES[cle]), texte);

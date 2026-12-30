@@ -812,12 +812,12 @@
       "devant": {
         "impression": "anoloana vita fanontana",
         "broderie": "anoloana vita peta-kofehy",
-        "mixte": "anoloana vita peta-kofehy misy sary natonta"
+        "mixte": "anoloana vita peta-kofehy sy natonta"
       },
       "dos": {
         "impression": "ivoho vita fanontana",
         "broderie": "ivoho vita peta-kofehy",
-        "mixte": "ivoho vita peta-kofehy misy sary natonta"
+        "mixte": "ivoho vita peta-kofehy sy natonta"
       },
       "tressage": {
         "rose": "rary mavokely",
@@ -828,7 +828,32 @@
       },
       "texte": "« {texte} »",
       "photos": "{nombre, plural, other {sary #}}",
-      "dessins": "{nombre, plural, other {kisary #}}"
+      "dessins": "{nombre, plural, other {kisary #}}",
+      "design": "{nom}: « {textes} »",
+      "univers": {
+        "anime-heroine": "Ilay mahery fo misy sabatra",
+        "serie-survie": "Faritra farany",
+        "manga-regards": "Mason’ny manga",
+        "anime-mecha": "Ilay robot",
+        "anime-magique": "Kintana majika",
+        "film-kaiju": "Ilay saka goavana",
+        "roman-kraken": "Ilay kraken",
+        "jeu-rpg": "Lalao pixel",
+        "jeu-versus": "Ady saron-tava",
+        "ville-tokyo": "Alina any Tokyo",
+        "ville-brooklyn": "Brooklyn",
+        "pays-lucha": "Lucha libre",
+        "pays-rio": "Rio",
+        "film-reveil": "Ny fifohazana",
+        "serie-saison": "Tele taloha",
+        "saga-lunes": "Ilay planeta misy volana sivy",
+        "roman-dracula": "Dracula",
+        "musique-tournee": "Fitetezam-paritra",
+        "marque-ramen": "Toeram-pisakafoana ramen",
+        "marque-garage": "Garazy",
+        "societe-polo": "Famantarana orinasa",
+        "style-chrome": "Chrome"
+      }
     },
     "erreurs": {
       "debit": "Be loatra ny fampidirana tao anatin'ny fotoana fohy. Andramo indray afaka minitra vitsy.",
@@ -962,6 +987,22 @@
       "tresseb": "Rary manga",
       "maki": "Maky"
     },
+    "univers": {
+      "titre": "Tontolo mitondra ny anarany",
+      "tous": "Jereo ny tontolo {n}",
+      "mots": "Ny teny ao amin’ny sary",
+      "prenom": "Anarana",
+      "adversaire": "Mpifanandrina",
+      "titreDuDessin": "Lohateny",
+      "sousTitre": "Zana-dohateny",
+      "phrase": "Fehezanteny fohy",
+      "niveau": "Ambaratonga",
+      "numero": "Laharana",
+      "ligne1": "Andalana voalohany",
+      "ligne2": "Andalana faharoa",
+      "japonais": "Soratana amin’ny teny japoney koa ny anarana: {mot}",
+      "sansJaponais": "Tsy hainay soratana amin’ny teny japoney io anarana io: ho foana ny toerany."
+    },
     "dos": {
       "titre": "Malalaka ny ivoho",
       "texte": "Manampy {prix} ny sary ao ivoho.",
@@ -1086,6 +1127,10 @@
         "titre": "Hatonta ny saripika",
         "texte": "Tsy azo atao peta-kofehy ny saripika. Ny ambiny kosa hatao peta-kofehy."
       },
+      "designImprime": {
+        "titre": "Hatonta ity sary ity",
+        "texte": "Be loatra ny antsipiriany ka tsy azo atao kofehy. Ny soratra sy ny kisary hafa kosa hatao peta-kofehy."
+      },
       "texteLong": {
         "titre": "Lava loatra ny soratra",
         "texte": "{mm} mm ny haavon’ny litera. {min} no ilaina mba {fait, select, brode {ho vita tsara ny peta-kofehy} other {ho voavaky}}.{court, select, oui { Fohazy kely.} other {}}"
@@ -1106,13 +1151,17 @@
         "titre": "Ho sarotra vakina",
         "texte": "Saika mitovy loko amin’ny entana ny litera."
       },
+      "designIllisible": {
+        "titre": "Ho sarotra jerena",
+        "texte": "Saika mitovy loko amin’ny entana ny ampahany amin’ity sary ity."
+      },
       "exemple": {
         "titre": "Mbola misy soratra santionany",
         "texte": "Tsy hamboarina ny « Ny soratrao ». Soraty ny anao, na esory."
       },
       "prenom": {
         "titre": "Mbola tsy misy ny anarana",
-        "texte": "Miandry anarana ny sarinao. Soraty, na esory io soratra io."
+        "texte": "Miandry anarana ny sarinao. Soraty ny anarana, na esory ilay miandry azy."
       },
       "tropDeSignes": {
         "titre": "Lava loatra ny soratra",
@@ -1132,7 +1181,8 @@
       "recentrer": "Averina afovoany",
       "cerner": "Asiana sisiny",
       "enNoir": "Atao mainty",
-      "enBlanc": "Atao fotsy"
+      "enBlanc": "Atao fotsy",
+      "couleurObjet": "Ovay ny lokon’ny entana"
     },
     "relire": {
       "titre": "Vakio tsara",
@@ -1652,7 +1702,7 @@
         "techniques": {
           "impression": "Fanontana",
           "broderie": "Peta-kofehy",
-          "mixte": "Peta-kofehy, sary natonta"
+          "mixte": "Peta-kofehy, sary sy tontolo natonta"
         },
         "texte": "Soratra",
         "contour": "Sisiny",
@@ -1666,7 +1716,9 @@
         "filDetail": "{cm2} cm², {couleurs, plural, other {loko #}}",
         "sansFichier": "Rary fotsiny: tsy misy rakitra hatonta.",
         "photoEntiere": "sary manontolo",
-        "photoDecoupee": "voahety: {forme}"
+        "photoDecoupee": "voahety: {forme}",
+        "design": "Tontolo",
+        "japonais": "amin’ny teny japoney: {mot}"
       }
     },
     "notify": {

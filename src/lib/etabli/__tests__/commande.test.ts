@@ -82,7 +82,7 @@ describe("fichiers d'une création commandée", () => {
 
 describe("résumé d'une création", () => {
   it("compte faces, techniques, textes, photos et dessins", () => {
-    expect(resumer(complete)).toEqual({ format: 2, faces: { devant: "mixte", dos: "impression" }, tressage: "rose", textes: ["Anjah"], photos: 2, dessins: 2 });
+    expect(resumer(complete)).toEqual({ format: 2, faces: { devant: "mixte", dos: "impression" }, tressage: "rose", textes: ["Anjah"], photos: 2, dessins: 2, univers: [] });
   });
 
   it("une face brodée qui ne porte qu'une photo est imprimée", () => {
@@ -96,4 +96,10 @@ describe("résumé d'une création", () => {
     expect(phrasesResume(t, resumer(complete))).toEqual(["devant.mixte", "dos.impression", "tressage.rose", "texte(Anjah)", "photos(2)", "dessins(2)"]);
     expect(phrasesResume(t, resumer(creation({ tressage: "bleu" })))).toEqual(["tressage.bleu"]);
   });
+});
+
+it("relit une commande dont le design a changé depuis : les textes payés restent tels quels", () => {
+  const univers = { type: "univers" as const, design: "anime-heroine" as const, textes: ["UN PRÉNOM BEAUCOUP PLUS LONG", "B", "C"], taille: 90, x: 50, y: 50 };
+  const copie = figerCreation({ template: "tshirt", creation: creation({ devant: { calques: [univers], broderie: false } }), surface: null, fil: {}, print: fichier(3), printBack: null, previewBack: null });
+  expect(lireCreationCommandee(copie)?.creation.devant.calques).toEqual([univers]);
 });

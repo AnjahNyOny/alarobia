@@ -1,4 +1,4 @@
-import { alea, poly, trace, f, s, cercle, rect, g, miroir, trame, etoile, boite, txt, vitesse } from "./outils.js";
+import { alea, poly, trace, f, s, cercle, rect, g, miroir, trame, etoile, boite, vitesse, textes } from "./outils.js";
 
 /** Grille de pixels : on y peint par cellules, elle sort en rectangles. */
 function grille(l, h, c) {
@@ -11,7 +11,8 @@ function grille(l, h, c) {
   return { px, bloc, disque, lutin, svg };
 }
 
-export function rpg() {
+export function rpg(couche) {
+  const tx = textes("jeu-rpg", couche);
   const c = 6.25, G = grille(160, 152, c), a = alea(3);
   ["#1b1147", "#2a1a63", "#472478", "#74308a", "#a83f8c", "#dc5a7e", "#f98a68", "#ffbd62"].forEach((k, i) => { const y = [0, 16, 30, 42, 52, 61, 69, 76][i]; G.bloc(0, y, 160, 90 - y, k); if (i) for (let x = i % 2; x < 160; x += 2) G.px(x, y - 1, k); });
   for (let i = 0; i < 60; i++) G.px(a() * 160, a() * 44, a() > 0.6 ? "#ffffff" : "#b79cf0");
@@ -42,12 +43,11 @@ export function rpg() {
   const coeur = [".rr.rr.", "rwrrrrr", "rrrrrrr", ".rrrrr.", "..rrr..", "...r..."]; for (let i = 0; i < 5; i++) G.lutin(coeur, 112 + i * 9, 5, i < 4 ? { r: "#ff3d5e", w: "#fff" } : { r: "#4b2b66", w: "#4b2b66" });
   G.bloc(4, 122, 152, 27, "#ffffff"); G.bloc(5, 123, 150, 25, "#141034"); G.bloc(7, 125, 146, 21, "#ffffff"); G.bloc(8, 126, 144, 19, "#1d2a7a");
   [[4, 122], [155, 122], [4, 148], [155, 148]].forEach(([x, y]) => G.px(x, y, "#141034"));
-  const t = (m, x, y, k, w, a = "gm") => boite(m, "Press Start 2P", x, y, w, 30, f(k), { a, etire: 1 });
-  const l = (m, x, y, k, c) => txt(m, x, y, c, "Press Start 2P", f(k), "start");
-  return `<g shape-rendering="crispEdges">${G.svg()}</g>${l("RIVO", 96, 846, "#ffd94a", 54)}${l("a trouvé le café sacré !", 96, 894, "#fff", 32)}${poly([[892, 870], [924, 870], [908, 888]], f("#ffd94a"))}${t("NIV. 32", 34, 30, "#fff", 190)}`;
+  return `<g shape-rendering="crispEdges">${G.svg()}</g>${tx(0)}${tx(1)}${poly([[892, 870], [924, 870], [908, 888]], f("#ffd94a"))}${tx(2)}`;
 }
 
-export function versus() {
+export function versus(couche) {
+  const tx = textes("jeu-versus", couche);
   const N = "#16121f", P = "#fbf3e2", R = "#e8262d", B = "#1c49d8", B2 = "#5fd0ff", J = "#ffd02e", O = "#ff7a1a";
   const tr = `stroke="${N}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"`;
   const kitsune = miroir(`
@@ -77,7 +77,7 @@ export function versus() {
   ${poly([[582, -10], [610, -10], [428, 840], [400, 840]], f(P))}
   ${g("translate(0,0)", [[40, 1], [560, 0]].map(([x, gauche]) => rect(x, 42, 400, 40, `${f(N)} stroke="${P}" stroke-width="6"`) + rect(gauche ? x + 26 : x + 5, 47, gauche ? 369 : 250, 30, f(gauche ? "#46e06a" : J)) + rect(gauche ? x + 26 : x + 5, 47, gauche ? 369 : 250, 9, f("rgba(255,255,255,.55)")) + (gauche ? rect(x + 5, 47, 21, 30, f(R)) : rect(x + 255, 47, 140, 30, f(R)))).join(""))}
   ${cercle(500, 62, 48, `${f(N)} stroke="${P}" stroke-width="7"`)}${boite("99", "Bungee", 470, 42, 60, 40, f(J))}
-  ${boite("HERY", "Bungee", 40, 690, 330, 92, `${f(P)} stroke="${N}" stroke-width="16" paint-order="stroke" stroke-linejoin="round"`, { a: "gm", etire: 1.3 })}${boite("LUNDI", "Bungee", 640, 690, 320, 92, `${f(P)} stroke="${N}" stroke-width="16" paint-order="stroke" stroke-linejoin="round"`, { a: "dm", etire: 1.3 })}
+  ${tx(0)}${tx(1)}
   ${g("translate(503,706) rotate(-8) scale(.74)", etoile(0, 0, 170, 106, 11, `${f(R)} stroke="${N}" stroke-width="10" stroke-linejoin="round"`) + boite("VS", "Bungee", -96, -64, 192, 128, `${f(P)} stroke="${N}" stroke-width="18" paint-order="stroke" stroke-linejoin="round"`))}
   </g>`;
 }

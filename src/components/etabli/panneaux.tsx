@@ -1,13 +1,14 @@
 "use client";
 
-import { useDeferredValue, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Fragment, useDeferredValue, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { DESSINS, FORMES, TRESSAGES, type CleDessin, type CleForme, type CleTressage } from "@/lib/creations/dessins";
 import { TOUS_OBJETS, vueDe } from "@/lib/creations/objets";
 import { chargerPolices, POLICES, type ClePolice } from "@/lib/creations/polices";
+import { limiteTexte, motsPeints, UNIVERS, vignetteUnivers, type CleUnivers, type RoleTexte } from "@/lib/creations/univers";
 import {
-  calqueChoisi, couleurDe, ideesPour, MAX_PRENOM, peutAjouter, prendUnDessin, produitCourant, quantiteMax, rapportIdee, stockDeTaille, teinte, zoneDe,
+  calqueChoisi, couleurDe, ideesPour, MAX_PRENOM, peutAjouter, prendUnDessin, produitCourant, quantiteMax, rapportIdee, stockDeTaille, teinte, universPour, zoneDe,
   type CalqueAtelier, type CleIdee, type Remede,
 } from "@/lib/etabli/atelier";
 import { cleanText, COLORS, graphemes, textLength } from "@/lib/customization";
@@ -66,7 +67,7 @@ function AlerteDuCalque({ calque, className }: { calque: CalqueAtelier; classNam
 }
 
 /** Taille, rotation et arrondi du calque choisi. */
-function Placement({ calque }: { calque: CalqueAtelier }) {
+function Placement({ calque, className = "mt-6" }: { calque: CalqueAtelier; className?: string }) {
   const t = useTranslations("etabli.reglages");
   const { agir, etat, ctx, mesurer } = useEtabli();
   const cm = useCm();
@@ -80,7 +81,7 @@ function Placement({ calque }: { calque: CalqueAtelier }) {
   };
   const angle = Math.round(calque.rotation ?? 0);
   return (
-    <div className="mt-6">
+    <div className={className}>
       <Curseur nom={t("taille")} valeur={calque.taille} min={calque.type === "texte" ? 3 : 5} max={calque.type === "texte" ? 90 : 120} lu={taille()} onChange={regler("taille")} onFini={fini} />
       <Curseur nom={t("rotation")} valeur={angle} min={-180} max={180} lu={`${angle}°`} onChange={regler("rotation")} onFini={fini} />
       {calque.type === "texte" && <Curseur nom={t("arrondi")} valeur={calque.arc ?? 0} min={-100} max={100} lu={String(Math.round(calque.arc ?? 0))} onChange={regler("arc")} onFini={fini} />}
@@ -109,12 +110,135 @@ const COLONNES = "grid grid-cols-[repeat(auto-fit,minmax(min(100%,12.5rem),1fr))
 /** Lettres claires : leur vignette prend la couleur d'objet pour laquelle elles sont pensées. */
 const FOND_IDEE: Partial<Record<CleIdee, string>> = { orchidee: "bg-[#0e8f5b]", papillon: "bg-[#1f2547]" };
 
+type CalqueUnivers = Extract<CalqueAtelier, { type: "univers" }>;
+const ROLES: Record<RoleTexte, "prenom" | "adversaire" | "titreDuDessin" | "sousTitre" | "phrase" | "niveau" | "numero" | "ligne1" | "ligne2"> = {
+  prenom: "prenom", adversaire: "adversaire", titre: "titreDuDessin", sousTitre: "sousTitre", phrase: "phrase", niveau: "niveau", numero: "numero", ligne1: "ligne1", ligne2: "ligne2",
+};
+
+/** Chaque mot du design choisi, puis sa place sur l'objet. */
+function MotsUnivers({ calque }: { calque: CalqueUnivers }) {
+  const t = useTranslations("etabli.univers");
+  const reste = useTranslations("etabli.texte");
+  const { agir, produit } = useEtabli();
+  const { textes, derives = [] } = UNIVERS[calque.design];
+  const japonais = motsPeints(calque.design, calque.textes).derives[0];
+  return (
+    <Bloc titre={t("mots")} className="mt-0 rounded-[24px] bg-[#efeafe] px-4 pt-4 pb-2">
+      <div className="grid gap-3.5">
+        {textes.map(({ role, modele, majuscules }, rang) => {
+          // « C'est pour qui ? » écrit déjà ce mot : pas de second champ pour la même chose.
+          if (rang === 0 && calque.suit && modele === "@") return null;
+          const mot = calque.textes[rang];
+          const place = limiteTexte(calque.design, rang, produit.texteMax) - textLength(mot);
+          return (
+            <label key={rang} className="block text-base font-bold">
+              <span className="mb-1.5 block">
+                {t(ROLES[role])} {place <= 4 && <span className="font-medium">{reste("reste", { reste: Math.max(0, place) })}</span>}
+              </span>
+              <input
+                type="text"
+                autoComplete="off"
+                autoCapitalize={majuscules ? "characters" : undefined}
+                enterKeyHint="done"
+                value={mot}
+                onChange={(e) => agir({ type: "ecrireUnivers", rang, texte: e.target.value })}
+                onBlur={() => agir({ type: "finGeste" })}
+                onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                className={CHAMP}
+              />
+            </label>
+          );
+        })}
+        {derives.length > 0 && cleanText(calque.textes[0]) && <Texte>{japonais ? t("japonais", { mot: japonais }) : t("sansJaponais")}</Texte>}
+      </div>
+      <Placement calque={calque} className="mt-3" />
+    </Bloc>
+  );
+}
+
+/** Image chargée à l'approche de l'écran : `loading="lazy"` les prendrait toutes d'un coup, le panneau est court. */
+function ImageProche({ src }: { src: string }) {
+  const cadre = useRef<HTMLSpanElement>(null);
+  const [proche, setProche] = useState(false);
+  useEffect(() => {
+    if (proche || !cadre.current) return;
+    const observateur = new IntersectionObserver(([entree]) => entree.isIntersecting && setProche(true), { rootMargin: "120px" });
+    observateur.observe(cadre.current);
+    return () => observateur.disconnect();
+  }, [proche]);
+  return (
+    <span ref={cadre} aria-hidden className="block size-full overflow-hidden rounded-[14px] bg-foreground/5">
+      {/* eslint-disable-next-line @next/next/no-img-element -- déjà à sa taille, 6 ko */}
+      {proche && <img src={src} alt="" width={176} height={176} className="size-full object-cover" />}
+    </span>
+  );
+}
+
+/** Designs montrés avant qu'on demande les autres. */
+const UNIVERS_VISIBLES = 6;
+
+/** Les designs tout faits. Les mots de celui qu'on touche s'ouvrent sous sa rangée, qui ne bouge pas. */
+function Univers() {
+  const t = useTranslations("etabli.univers");
+  const noms = useTranslations("creation.resume.univers");
+  const { etat, agir, produit } = useEtabli();
+  const [tous, setTous] = useState(false);
+  /** Case touchée et sa hauteur à l'écran : fermer les mots d'un design placé plus haut la ferait sauter. */
+  const touchee = useRef<{ bouton: HTMLElement; haut: number } | null>(null);
+  const calque = calqueChoisi(etat);
+  const pris = calque?.type === "univers" ? calque : null;
+  const design = pris?.design;
+  useLayoutEffect(() => {
+    const { bouton: case_, haut } = touchee.current ?? {};
+    touchee.current = null;
+    const panneau = case_?.closest("[role=tabpanel]");
+    if (case_ && panneau && haut !== undefined) panneau.scrollTop += case_.getBoundingClientRect().top - haut;
+  }, [design]);
+
+  const cles = universPour(produit);
+  // Un design peut ne plus être proposé (couleur épuisée) et rester posé : ses mots se règlent toujours.
+  if (design && !cles.includes(design)) cles.unshift(design);
+  if (cles.length === 0) return null;
+  const visibles = tous || (design && cles.indexOf(design) >= UNIVERS_VISIBLES) ? cles : cles.slice(0, UNIVERS_VISIBLES);
+  const choisir = (cle: CleUnivers, bouton: HTMLElement) => {
+    if (cle === design) return;
+    touchee.current = { bouton, haut: bouton.getBoundingClientRect().top };
+    agir({ type: "univers", design: cle });
+  };
+  return (
+    <Bloc titre={t("titre")} className="mt-5.5">
+      <ul className="grid grid-flow-row-dense grid-cols-[repeat(auto-fill,minmax(min(6.25rem,30%),1fr))] gap-1.5">
+        {visibles.map((cle) => (
+          <Fragment key={cle}>
+            <li>
+              <button type="button" aria-label={noms(cle)} title={noms(cle)} aria-pressed={cle === design} onClick={(e) => choisir(cle, e.currentTarget)} className={cn(CASE, "aspect-square w-full")}>
+                <ImageProche src={vignetteUnivers(cle)} />
+              </button>
+            </li>
+            {pris && cle === design && (
+              <li className="col-span-full my-1">
+                <MotsUnivers calque={pris} />
+              </li>
+            )}
+          </Fragment>
+        ))}
+      </ul>
+      {visibles.length < cles.length && (
+        <button type="button" className={bouton(false, "mt-3")} onClick={() => setTous(true)}>
+          {t("tous", { n: cles.length })}
+        </button>
+      )}
+    </Bloc>
+  );
+}
+
 function Idees() {
   const t = useTranslations("etabli");
   const { etat, agir, produit, ctx } = useEtabli();
   const prenom = useDeferredValue(cleanText(etat.dessin.prenom) || ctx.prenom);
   const { L, H } = zoneDe(etat, ctx, etat.face);
   const rapportIdees = rapportIdee(H / L);
+  const choisi = calqueChoisi(etat);
   return (
     <>
       {produit.texteMax > 0 && (
@@ -135,6 +259,8 @@ function Idees() {
           />
         </label>
       )}
+      {choisi?.type === "univers" && <AlerteDuCalque calque={choisi} className="mt-4.5" />}
+      <Univers />
       <Texte className="mt-5.5">{t("idees.lead")}</Texte>
       <ul className="mt-4.5 grid grid-cols-[repeat(auto-fill,minmax(7.875rem,1fr))] gap-1.5">
         {ideesPour(produit).map((cle) => (

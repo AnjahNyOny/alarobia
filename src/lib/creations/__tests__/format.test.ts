@@ -58,3 +58,39 @@ it("facePourMoteur donne l'adresse des photos et le tressage de l'objet", () => 
   const face = facePourMoteur(lue.creation, "devant", (f) => `/uploads/${f}`);
   expect(face).toMatchObject({ tressage: "rose", calques: [{ source: `/uploads/${PHOTO}` }, { texte: "Miora" }] });
 });
+
+describe("un design « univers »", () => {
+  const design = (textes: string[], cle = "anime-heroine") => ({ type: "univers", design: cle, textes, taille: 90, x: 50, y: 50 });
+  const avec = (calque: object, reglages = TOUT, plus: object = {}) => lire(creation({ devant: { calques: [calque], ...plus } }), reglages);
+
+  it("est accepté, ses textes nettoyés et en capitales, et se relit à l'identique", () => {
+    const lue = avec(design(["  Zoé\u200b ", "la  lame"]));
+    expect(lue).toMatchObject({ ok: true, creation: { devant: { calques: [{ type: "univers", design: "anime-heroine", textes: ["ZOÉ", "LA LAME"] }] } } });
+    if (lue.ok) expect(lire(JSON.parse(JSON.stringify(lue.creation)))).toEqual(lue);
+  });
+  it("est refusé s'il est inconnu, ou si le compte de ses textes n'y est pas", () => {
+    expect(avec(design(["A", "B"], "toString"))).toEqual({ ok: false, erreur: "illisible" });
+    expect(avec(design(["A"]))).toEqual({ ok: false, erreur: "illisible" });
+    expect(avec(design(["A", "B", "C"]))).toEqual({ ok: false, erreur: "illisible" });
+    expect(avec({ ...design(["A", "B"]), taille: 9_999 })).toEqual({ ok: false, erreur: "illisible" });
+  });
+  it("respecte la longueur du dessin et celle du produit", () => {
+    expect(avec(design(["ABCDEFGHIJKLMNOPQ", ""]))).toEqual({ ok: false, erreur: "texteTropLong" });
+    expect(avec(design(["ABCDEFGH", ""]), { ...TOUT, texteMax: 6 })).toEqual({ ok: false, erreur: "texteTropLong" });
+    expect(avec(design(["SOA", ""]), { ...TOUT, texteMax: 0 })).toEqual({ ok: false, erreur: "texte" });
+  });
+  it("garde les mots du dessin d'origine, même plus longs que ce que le produit accepte", () => {
+    expect(avec(design(["SOA", "LA LAME DU TONNERRE"]), { ...TOUT, texteMax: 6 })).toMatchObject({ ok: true });
+  });
+  it("ne compte ni parmi les textes, ni parmi les photos", () => {
+    const lue = lire(creation({ devant: { calques: [design(["SOA", "X"]), ...[1, 2, 3, 4, 5].map((n) => texte(`T${n}`))] } }));
+    expect(lue.ok && nombreDePhotos(lue.creation)).toBe(0);
+  });
+  it("reste imprimé, même sur une face brodée, et demande cette technique", () => {
+    const seul = avec(design(["SOA", ""]), TOUT, { broderie: true });
+    expect(seul.ok && techniquesEmployees(seul.creation)).toEqual(["impression"]);
+    const deux = lire(creation({ devant: { calques: [design(["SOA", ""]), texte("A")], broderie: true } }));
+    expect(deux.ok && techniquesEmployees(deux.creation)).toEqual(["impression", "broderie"]);
+    expect(avec(design(["SOA", ""]), { ...TOUT, techniques: { ...TOUT.techniques, impression: null } }, { broderie: true })).toEqual({ ok: false, erreur: "technique" });
+  });
+});

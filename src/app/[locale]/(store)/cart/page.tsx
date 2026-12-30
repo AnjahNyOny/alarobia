@@ -22,6 +22,7 @@ import { formatPrice } from "@/lib/format";
 import { localize, PRODUCT_FIELDS } from "@/lib/localize";
 import { aProposer, motDuPanier } from "@/lib/panier";
 import { promoLabel, shippingCost } from "@/lib/pricing";
+import { premierMot } from "@/lib/etabli/resume";
 import { getSettings } from "@/lib/settings";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -42,7 +43,7 @@ export default async function CartPage() {
   ]);
   const prix = (cents: number) => formatPrice(cents, settings.currency, locale);
   const vide = cart.lines.length === 0;
-  const mot = motDuPanier(user?.name, cart.lines.flatMap((l) => (l.custom ? ("textes" in l.custom ? l.custom.textes : l.custom.texts) : [])));
+  const mot = motDuPanier(user?.name, cart.lines.flatMap((l) => (l.custom ? ("textes" in l.custom ? (premierMot(l.custom) ?? []) : l.custom.texts) : [])));
   const aPayer = cart.subtotalCents - cart.discountCents;
   const livraison = zones.length > 0 ? Math.min(...zones.map((z) => shippingCost(z, aPayer, settings.freeShippingThresholdCents))) : null;
   const objets = aProposer(produits, cart.lines.map((l) => l.product.customTemplate));

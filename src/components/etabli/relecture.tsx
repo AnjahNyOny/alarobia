@@ -2,9 +2,10 @@
 
 import type { ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { FACES } from "@/lib/creations/faces";
+import { FACES, seBrode } from "@/lib/creations/faces";
 import { TOUS_OBJETS } from "@/lib/creations/objets";
 import { POLICES } from "@/lib/creations/polices";
+import { motsPeints, POLICES_UNIVERS, UNIVERS } from "@/lib/creations/univers";
 import { aUnDos, type Souci } from "@/lib/etabli/atelier";
 import { formatDate, formatPrice } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -19,11 +20,23 @@ export function Relecture({ soucis }: { soucis: readonly Souci[] }) {
   const couleurs = useTranslations("customizer.colors");
   const locale = useLocale();
   const { etat, agir, produit, taille, creation, livreLe } = useEtabli();
-  const textes = FACES.flatMap((f) => creation[f].calques.flatMap((c) => (c.type === "texte" ? [{ ...c, f }] : [])).sort((a, b) => a.y - b.y));
+  type Mot = { mot: string; famille: string; graisse: number; enseigne: boolean };
+  const textes: Mot[] = FACES.flatMap((f) =>
+    creation[f].calques
+      .filter((c) => c.type === "texte" || c.type === "univers")
+      .sort((a, b) => a.y - b.y)
+      .flatMap((c): Mot[] => {
+        if (c.type === "texte") return [{ mot: c.texte, ...POLICES[c.police], enseigne: c.police === "enseigne" }];
+        // Un design : tous ses mots, le prénom en japonais compris, chacun dans son écriture.
+        const { textes: ecrits, derives = [] } = UNIVERS[c.design];
+        const mots = motsPeints(c.design, c.textes);
+        return [...ecrits.map((x, i) => [x, mots.textes[i]] as const), ...derives.map((x, i) => [x, mots.derives[i]] as const)].flatMap(([x, mot]) => (mot ? [{ mot, ...POLICES_UNIVERS[x.police], enseigne: false }] : []));
+      }),
+  );
   const [devant, dos] = [creation.devant.calques.length > 0, creation.dos.calques.length > 0];
   const pose = devant || dos;
-  // Brodé : les photos sont imprimées, mais une création toute en photos ne porte aucun fil.
-  const brode = FACES.some((f) => creation[f].broderie && creation[f].calques.some((c) => c.type !== "photo"));
+  // Brodé : photos et designs sont imprimés, une création qui n'a que cela ne porte aucun fil.
+  const brode = FACES.some((f) => creation[f].broderie && creation[f].calques.some(seBrode));
   const fait = mots(`technique.${brode ? "broderie" : pose ? "impression" : "tressage"}`);
   const fabrication = devant && dos ? t("deuxFaces", { fait }) : dos ? t("dosSeul", { fait }) : devant && aUnDos(produit) ? t("devantSeul", { fait }) : fait;
   const lignes: { nom: string; valeur: ReactNode; vers?: "objet" | "tressage" | "taille" }[] = [
@@ -51,14 +64,11 @@ export function Relecture({ soucis }: { soucis: readonly Souci[] }) {
       ))}
       {textes.length > 0 && (
         <div className="mt-5.5 mb-2">
-          {textes.map((c, i) => {
-            const { famille, graisse } = POLICES[c.police];
-            return (
-              <p key={i} className={cn("text-[1.75rem] leading-[1.35] [overflow-wrap:anywhere] lg:text-[2.125rem]", c.police === "enseigne" && "font-sans [font-stretch:75%]")} style={{ fontWeight: graisse, ...(c.police !== "enseigne" && { fontFamily: `"${famille}", sans-serif` }) }}>
-                {c.texte}
-              </p>
-            );
-          })}
+          {textes.map(({ mot, famille, graisse, enseigne }, i) => (
+            <p key={i} className={cn("text-[1.75rem] leading-[1.35] [overflow-wrap:anywhere] lg:text-[2.125rem]", enseigne && "font-sans [font-stretch:75%]")} style={{ fontWeight: graisse, ...(!enseigne && { fontFamily: `"${famille}", sans-serif` }) }}>
+              {mot}
+            </p>
+          ))}
         </div>
       )}
       <dl className="mt-3.5 mb-5">

@@ -4,6 +4,7 @@ import type { Technique } from "@/lib/techniques";
 import { DESSINS, FORMES, TRESSAGES, type CleDessin, type CleForme, type CleTressage } from "./dessins";
 import { FACES, nombreDePhotos, techniquesEmployees } from "./faces";
 import { POLICES, type ClePolice } from "./polices";
+import { enCapitales, limiteTexte, UNIVERS, type CleUnivers } from "./univers";
 
 export * from "./faces";
 
@@ -42,6 +43,7 @@ const calque = z.discriminatedUnion("type", [
   z.object({ type: z.literal("forme"), forme: cle<CleForme>(FORMES), couleur: teinte, contour: teinte.optional(), taille, ...place }),
   z.object({ type: z.literal("dessin"), dessin: cle<CleDessin>(DESSINS), couleur: teinte.optional(), taille, ...place }),
   z.object({ type: z.literal("photo"), source: z.string().regex(CUSTOM_FILE), decoupe: z.union([cle<CleForme>(FORMES), z.literal("libre")]), contour: teinte.optional(), taille, ...place }),
+  z.object({ type: z.literal("univers"), design: cle<CleUnivers>(UNIVERS), textes: z.array(z.string().max(400).transform(cleanText)).max(10), taille, ...place }),
 ]);
 
 const face = z.object({ calques: z.array(calque).max(MAX_CALQUES), broderie: z.boolean().default(false) });
@@ -64,6 +66,14 @@ export type ReglagesCreation = {
 };
 export type ErreurCreation = "illisible" | "vide" | "technique" | "texte" | "texteTropLong" | "photo" | "tropDeTextes" | "tropDePhotos";
 
+type CalqueUnivers = Extract<CreationClient["devant"]["calques"][number], { type: "univers" }>;
+/** Un design contre sa description et le produit. Les mots du dessin d'origine passent toujours, même plus longs que la limite du produit. */
+function erreurUnivers({ design, textes }: CalqueUnivers, texteMax: number): ErreurCreation | null {
+  const d = UNIVERS[design];
+  if (textes.length !== d.textes.length) return "illisible";
+  return textes.some((t, i) => t !== d.textes[i].exemple && textLength(t) > limiteTexte(design, i, texteMax)) ? "texteTropLong" : null;
+}
+
 /** Relit une création reçue du navigateur contre les réglages du produit. Les textes vides sont retirés. */
 export function lireCreation(brut: unknown, reglages: ReglagesCreation): { ok: true; creation: CreationClient } | { ok: false; erreur: ErreurCreation } {
   const lue = creation.safeParse(brut);
@@ -75,6 +85,15 @@ export function lireCreation(brut: unknown, reglages: ReglagesCreation): { ok: t
     if (textes.length > 0 && reglages.texteMax === 0) return { ok: false, erreur: "texte" };
     if (textes.length > MAX_TEXTS_PER_SIDE) return { ok: false, erreur: "tropDeTextes" };
     if (textes.some((t) => textLength(t) > reglages.texteMax)) return { ok: false, erreur: "texteTropLong" };
+    for (const x of c[nom].calques) {
+      if (x.type !== "univers") continue;
+      if (reglages.texteMax === 0) return { ok: false, erreur: "texte" };
+      // Une commande relue (`commande.ts`, sans limite) garde ses mots exacts, même si le dessin a changé depuis.
+      if (!Number.isFinite(reglages.texteMax)) continue;
+      const erreur = erreurUnivers(x, reglages.texteMax);
+      if (erreur) return { ok: false, erreur };
+      x.textes = enCapitales(x.design, x.textes);
+    }
   }
   const photos = nombreDePhotos(c);
   if (photos > 0 && !reglages.photos) return { ok: false, erreur: "photo" };

@@ -1,6 +1,7 @@
-import { alea, poly, trace, f, s, cercle, rect, g, miroir, boite, vertical, usure, rayons, n1 } from "./outils.js";
+import { alea, poly, trace, f, s, cercle, rect, g, miroir, boite, vertical, usure, rayons, n1, textes } from "./outils.js";
 
-export function tokyo() {
+export function tokyo(couche) {
+  const tx = textes("ville-tokyo", couche);
   const a = alea(17), fuite = [520, 1130], roses = ["#ff3f8e", "#34e3ff", "#ffd34d", "#9b6bff", "#ff6a3c", "#5dffb0"];
   // Un point d'un mur (cote -1 ou 1), à la profondeur t (0 devant, 1 au fond) et à la hauteur y (au premier plan).
   const P = (cote, t, y) => { const k = 1 - t; return [fuite[0] + cote * 560 * k + (cote > 0 ? 0 : 0), fuite[1] + (y - fuite[1]) * k]; };
@@ -15,9 +16,9 @@ export function tokyo() {
       murs += poly(q, f("#1a0b36")) + v(0.06, 0.94, 1520, 1662, "#ffe2a0") + v(0.06, 0.94, 1600, 1662, "#ffb45e") + [0.24, 0.42, 0.6, 0.78].map((x) => v(x, x + 0.03, 1520, 1690, "#1a0b36")).join("") + [0.08, 0.26, 0.44, 0.62, 0.8].map((x) => v(x, x + 0.13, 1512, 1562, k)).join("") + poly([P(cote, t0, 1440), P(cote, t1, 1440), P(cote, t1, 1512), P(cote, t0, 1512)], f(k));
     }
   }
-  // Enseignes en drapeau, face au passant.
-  const enseigne = (x, y, w, mot, c, plein, police = "Dela Gothic One") => { const n = [...mot].length, h = n * w * 0.92 + w * 0.3; const fond = rect(x, y, w, h, `${f(plein ? c : "#150830")} stroke="${c}" stroke-width="${w * 0.06}" rx="${w * 0.08}"`); halos += rect(x, y, w, h, f(c)); ens += fond + rect(x + w * 0.09, y + w * 0.09, w * 0.82, h - w * 0.18, s(plein ? "#fff" : c, w * 0.018, `opacity=".7"`)) + vertical(mot, x + w / 2, y + w * 0.86, w * 0.72, police, f(plein ? "#180a33" : "#fff"), 1.27); };
-  enseigne(590, 740, 66, "寿司", roses[2], true); enseigne(352, 720, 78, "酒場", roses[1], false); enseigne(672, 560, 96, "カラオケ", roses[0], false); enseigne(236, 560, 116, "喫茶", roses[4], true); enseigne(742, 70, 178, "RIVO", roses[1], true, "Bowlby One"); enseigne(50, 700, 160, "拉麺", roses[0], true); enseigne(800, 800, 134, "ゲーム", roses[5], false);
+  // Enseignes en drapeau, face au passant. Celle du prénom, sans mot, garde la place de quatre lettres.
+  const enseigne = (x, y, w, mot, c, plein) => { const n = mot === null ? 4 : [...mot].length, h = n * w * 0.92 + w * 0.3; const fond = rect(x, y, w, h, `${f(plein ? c : "#150830")} stroke="${c}" stroke-width="${w * 0.06}" rx="${w * 0.08}"`); halos += rect(x, y, w, h, f(c)); ens += fond + rect(x + w * 0.09, y + w * 0.09, w * 0.82, h - w * 0.18, s(plein ? "#fff" : c, w * 0.018, `opacity=".7"`)) + (mot === null ? tx(0) : vertical(mot, x + w / 2, y + w * 0.86, w * 0.72, "Dela Gothic One", f(plein ? "#180a33" : "#fff"), 1.27)); };
+  enseigne(590, 740, 66, "寿司", roses[2], true); enseigne(352, 720, 78, "酒場", roses[1], false); enseigne(672, 560, 96, "カラオケ", roses[0], false); enseigne(236, 560, 116, "喫茶", roses[4], true); enseigne(742, 70, 178, null, roses[1], true); enseigne(50, 700, 160, "拉麺", roses[0], true); enseigne(800, 800, 134, "ゲーム", roses[5], false);
   const sol = `${poly([[-700, 2026], [fuite[0] - 112, 1196], [fuite[0] + 112, 1196], [1740, 2026]], f("#3a1a6e"))}${trace("M-110,2026L436,1214M1150,2026L604,1214", s("#ff9ad0", 5))}${poly([[-60, 2026], [fuite[0] - 80, 1214], [fuite[0] + 80, 1214], [1100, 2026]], "fill=\"url(#so)\"")}`;
   let reflets = ""; for (let i = 0; i < 210; i++) { const y = 1230 + Math.pow(a(), 1.4) * 800, k = (y - 1130) / 896, x = fuite[0] + (a() * 2 - 1) * 540 * k; reflets += `<rect x="${n1(x - 50 * k)}" y="${n1(y)}" width="${n1((40 + a() * 130) * k)}" height="${n1(3 + 9 * k)}" rx="4" fill="${roses[Math.floor(a() * 6)]}" opacity="${n1(0.3 + a() * 0.6)}"/>`; }
   const lanternes = (x0, y0, x1, y1, n, r) => { let o = trace(`M${x0},${y0}Q${(x0 + x1) / 2},${Math.max(y0, y1) + 90} ${x1},${y1}`, s("#0c0420", 5)); for (let i = 1; i < n; i++) { const t = i / n, x = (1 - t) ** 2 * x0 + 2 * t * (1 - t) * ((x0 + x1) / 2) + t * t * x1, y = (1 - t) ** 2 * y0 + 2 * t * (1 - t) * (Math.max(y0, y1) + 90) + t * t * y1; halos += cercle(x, y + r * 1.2, r * 1.3, f("#ff5a3c")); o += rect(x - r * 0.42, y + r * 0.05, r * 0.84, r * 0.26, f("#0c0420")) + `<ellipse cx="${n1(x)}" cy="${n1(y + r * 1.2)}" rx="${r * 0.86}" ry="${r}" fill="#ff5a3c"/><ellipse cx="${n1(x)}" cy="${n1(y + r * 1.2)}" rx="${r * 0.4}" ry="${r}" fill="#ffb056"/>` + rect(x - r * 0.4, y + r * 2.1, r * 0.8, r * 0.24, f("#0c0420")); } return o; };
@@ -31,7 +32,8 @@ export function tokyo() {
   ${g("translate(520,1974) scale(1.06,-.6)", `<g opacity=".25">${passant}</g>`)}</g>`;
 }
 
-export function brooklyn() {
+export function brooklyn(couche) {
+  const tx = textes("ville-brooklyn", couche);
   const C = "#f3e8cf", R = "#ef6a3a", F = "#1f4a3d", a = alea(12);
   let ville = "", x = 40; while (x < 960) { const w = 34 + a() * 50, h = 90 + a() * 210 - Math.abs(x - 500) * 0.12, y = 830 - h; ville += rect(x, y, w, h, f(R)); if (a() > 0.55) ville += poly([[x + w * 0.2, y], [x + w * 0.5, y - 46], [x + w * 0.8, y]], f(R)) + rect(x + w / 2 - 2, y - 80, 4, 40, f(R)); for (let j = y + 14; j < 815; j += 20) for (let i = x + 8; i < x + w - 10; i += 14) if (a() > 0.4) ville += rect(i, j, 6, 9, f(F)); x += w + 3; }
   const arche = (ax) => trace(`M${ax - 42},830V500C${ax - 42},440 ${ax - 18},404 ${ax},380C${ax + 18},404 ${ax + 42},440 ${ax + 42},500V830Z`, f(F));
@@ -44,11 +46,12 @@ export function brooklyn() {
   ${poly([[350, 850], [364, 290], [636, 290], [650, 850]], f(C))}${rect(344, 262, 312, 34, f(C))}${rect(356, 240, 288, 16, f(C))}${trace(briques, s(F, 2.6, `opacity=".55"`))}${rect(486, 300, 28, 550, f(C))}${arche(428)}${arche(572)}${trace("M428,380V830M572,380V830", s(R, 0))}
   ${rect(0, 830, 1000, 26, f(C))}${rect(0, 864, 1000, 8, f(R))}${Array.from({ length: 40 }, (_, i) => rect(6 + i * 25, 836, 14, 14, f(F))).join("")}
   ${[0, 1, 2].map((j) => trace(Array.from({ length: 9 }, (_, i) => `M${-40 + i * 125 + j * 40},${902 + j * 26}q31,-16 62,0t62,0`).join(""), s(j === 1 ? R : C, 7))).join("")}</g>
-  ${boite("Lova", "Yellowtail", 90, 980, 640, 290, `${f(R)} stroke="${F}" stroke-width="12" paint-order="stroke"`, { a: "gm", etire: 1.25 })}${boite("98", "Alfa Slab One", 760, 1060, 200, 170, f(C), { etire: 1.4 })}
-  ${rect(90, 1290, 870, 8, f(C))}${boite("NEW YORK CITY — EST. 1998", "Oswald", 90, 1312, 870, 50, f(C), { graisse: 600 })}</g>`;
+  ${tx(0)}${tx(1)}
+  ${rect(90, 1290, 870, 8, f(C))}${tx(2)}</g>`;
 }
 
-export function lucha() {
+export function lucha(couche) {
+  const tx = textes("pays-lucha", couche);
   const N = "#17121c", P = "#fff6e0", R = "#e4202c", T = "#00a79a", J = "#ffd21f";
   const tr = `stroke="${N}" stroke-width="12" stroke-linejoin="round"`;
   const masque = miroir(`
@@ -69,12 +72,13 @@ export function lucha() {
   <clipPath id="b"><rect x="0" y="258" width="1000" height="672"/></clipPath><g clip-path="url(#b)">${g("translate(500,590) scale(1.02)", masque)}</g>
   ${g("translate(120,410) rotate(-12)", rayons(0, 0, 96, 18, f(N), 0, 0.5) + cercle(0, 0, 78, f(N)) + boite("8", "Bowlby One", -40, -58, 80, 74, f(J)) + boite("DE LA NOCHE", "Oswald", -56, 26, 112, 22, f(P), { graisse: 700 }))}
   ${g("translate(884,410) rotate(12)", rayons(0, 0, 96, 18, f(N), 0, 0.5) + cercle(0, 0, 78, f(N)) + boite("3", "Bowlby One", -40, -58, 80, 74, f(J)) + boite("CAÍDAS", "Oswald", -52, 26, 104, 24, f(P), { graisse: 700 }))}
-  ${rect(0, 916, 1000, 226, f(N))}${boite("EL HERY", "Bowlby One", 40, 940, 920, 178, f(P), { etire: 2 })}
-  ${boite("contra", "Yellowtail", 60, 1156, 210, 60, f(N), { a: "gm" })}${boite("LA MONTAÑA ROJA", "Bowlby One", 300, 1156, 660, 66, f(R), { etire: 1.7, a: "dm" })}
+  ${rect(0, 916, 1000, 226, f(N))}${tx(0)}
+  ${boite("contra", "Yellowtail", 60, 1156, 210, 60, f(N), { a: "gm" })}${tx(1)}
   ${rect(40, 1238, 920, 6, f(N))}${boite("ARENA CENTRAL — CIUDAD DE MÉXICO — DOMINGO", "Oswald", 40, 1262, 920, 44, f(N), { graisse: 700 })}</g>`;
 }
 
-export function rio() {
+export function rio(couche) {
+  const tx = textes("pays-rio", couche);
   const N = "#1c1a22", P = "#fffaf0", J = "#ffc91f", R = "#ff4f7b", V = "#0b8f6a", V2 = "#0a6a55", B = "#19b3d6";
   // Promenade : larges bandes ondulées, pleines et creuses de même épaisseur.
   let vagues = ""; for (let j = 0; j < 6; j++) { const y = 1740 + j * 176, o = (dx) => Array.from({ length: 5 }, () => `c${dx * 62},${dx * -150} ${dx * 188},${dx * 150} ${dx * 250},0`).join(""); vagues += trace(`M-125,${y}${o(1)}v88${o(-1)}Z`, f(N)); }
@@ -85,5 +89,5 @@ export function rio() {
   ${[[170, 520], [290, 600], [740, 560], [850, 640]].map(([x, y]) => trace(`M${x - 60},${y}Q${x - 30},${y - 40} ${x},${y}Q${x + 30},${y - 40} ${x + 60},${y}Q${x + 28},${y - 18} ${x},${y + 14}Q${x - 28},${y - 18} ${x - 60},${y}Z`, f(N))).join("")}
   ${rect(0, 1400, 1000, 260, f(B))}${[1430, 1476, 1524, 1580].map((y, i) => trace(Array.from({ length: 7 }, (_, k) => `M${k * 160 - 60 + i * 50},${y}h${70 + i * 10}`).join(""), s(P, 9))).join("")}
   ${rect(0, 1630, 1000, 980, f(P))}${vagues}
-  ${boite("RIO", "Bowlby One", 250, 110, 500, 220, f(P), { etire: 1.7 })}${boite("ANDO", "Bowlby One", 110, 1900, 780, 380, `${f(P)} stroke="${P}" stroke-width="54" stroke-linejoin="round"`, { etire: 1.6 })}${boite("ANDO", "Bowlby One", 110, 1900, 780, 380, `${f(J)} stroke="${N}" stroke-width="26" paint-order="stroke" stroke-linejoin="round"`, { etire: 1.6 })}`;
+  ${boite("RIO", "Bowlby One", 250, 110, 500, 220, f(P), { etire: 1.7 })}${tx(0)}`;
 }

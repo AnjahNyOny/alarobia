@@ -812,12 +812,12 @@
       "devant": {
         "impression": "devant imprimé",
         "broderie": "devant brodé",
-        "mixte": "devant brodé avec photo imprimée"
+        "mixte": "devant brodé et imprimé"
       },
       "dos": {
         "impression": "dos imprimé",
         "broderie": "dos brodé",
-        "mixte": "dos brodé avec photo imprimée"
+        "mixte": "dos brodé et imprimé"
       },
       "tressage": {
         "rose": "tressage rose",
@@ -828,7 +828,32 @@
       },
       "texte": "« {texte} »",
       "photos": "{nombre, plural, one {# photo} other {# photos}}",
-      "dessins": "{nombre, plural, one {# dessin} other {# dessins}}"
+      "dessins": "{nombre, plural, one {# dessin} other {# dessins}}",
+      "design": "{nom} : « {textes} »",
+      "univers": {
+        "anime-heroine": "L’héroïne au sabre",
+        "serie-survie": "Dernière zone",
+        "manga-regards": "Regards de manga",
+        "anime-mecha": "Le robot",
+        "anime-magique": "Étoile magique",
+        "film-kaiju": "Le chat géant",
+        "roman-kraken": "Le kraken",
+        "jeu-rpg": "Quête en pixels",
+        "jeu-versus": "Combat de masques",
+        "ville-tokyo": "Nuit à Tokyo",
+        "ville-brooklyn": "Brooklyn",
+        "pays-lucha": "Lucha libre",
+        "pays-rio": "Rio",
+        "film-reveil": "Le réveil",
+        "serie-saison": "La télé rétro",
+        "saga-lunes": "La planète aux neuf lunes",
+        "roman-dracula": "Dracula",
+        "musique-tournee": "Tournée mondiale",
+        "marque-ramen": "Bar à ramen",
+        "marque-garage": "Garage",
+        "societe-polo": "Logo de société",
+        "style-chrome": "Chrome"
+      }
     },
     "erreurs": {
       "debit": "Trop d'ajouts en peu de temps. Réessayez dans quelques minutes.",
@@ -962,6 +987,22 @@
       "tresseb": "Tressage bleu",
       "maki": "Maki"
     },
+    "univers": {
+      "titre": "Des univers à son nom",
+      "tous": "Voir les {n} univers",
+      "mots": "Les mots du dessin",
+      "prenom": "Prénom",
+      "adversaire": "Adversaire",
+      "titreDuDessin": "Titre",
+      "sousTitre": "Sous-titre",
+      "phrase": "Petite phrase",
+      "niveau": "Niveau",
+      "numero": "Numéro",
+      "ligne1": "Première ligne",
+      "ligne2": "Deuxième ligne",
+      "japonais": "Le prénom est aussi écrit en japonais : {mot}",
+      "sansJaponais": "On ne sait pas écrire ce prénom en japonais : sa place reste vide."
+    },
     "dos": {
       "titre": "Le dos est libre",
       "texte": "Un dessin au dos ajoute {prix}.",
@@ -1086,6 +1127,10 @@
         "titre": "La photo sera imprimée",
         "texte": "Une photo ne se brode pas. Le reste de votre dessin, lui, sera brodé."
       },
+      "designImprime": {
+        "titre": "Ce dessin sera imprimé",
+        "texte": "Il a trop de détails pour le fil. Vos autres textes et dessins, eux, seront brodés."
+      },
       "texteLong": {
         "titre": "Texte trop long",
         "texte": "Les lettres feraient {mm} mm de haut. Il en faut {min} pour {fait, select, brode {bien les broder} other {qu’on les lise}}.{court, select, oui { Raccourcissez-le un peu.} other {}}"
@@ -1106,13 +1151,17 @@
         "titre": "On le lira mal",
         "texte": "Les lettres ont presque la couleur de l’objet."
       },
+      "designIllisible": {
+        "titre": "On le verra mal",
+        "texte": "Une partie de ce dessin a presque la couleur de l’objet."
+      },
       "exemple": {
         "titre": "Il reste un texte d’exemple",
         "texte": "« Votre texte » ne sera pas fabriqué. Écrivez le vôtre, ou retirez-le."
       },
       "prenom": {
         "titre": "Il manque le prénom",
-        "texte": "Votre dessin attend un prénom. Écrivez-le, ou retirez ce texte."
+        "texte": "Votre dessin attend un prénom. Écrivez-en un, ou retirez ce qui l’attend."
       },
       "tropDeSignes": {
         "titre": "Texte trop long",
@@ -1132,7 +1181,8 @@
       "recentrer": "Recentrer",
       "cerner": "Ajouter un contour",
       "enNoir": "Mettre en noir",
-      "enBlanc": "Mettre en blanc"
+      "enBlanc": "Mettre en blanc",
+      "couleurObjet": "Changer la couleur de l’objet"
     },
     "relire": {
       "titre": "Relisez bien",
@@ -1652,7 +1702,7 @@
         "techniques": {
           "impression": "Impression",
           "broderie": "Broderie",
-          "mixte": "Broderie, photos imprimées"
+          "mixte": "Broderie, photos et univers imprimés"
         },
         "texte": "Texte",
         "contour": "Contour",
@@ -1666,7 +1716,9 @@
         "filDetail": "{cm2} cm² en {couleurs, plural, one {# couleur} other {# couleurs}}",
         "sansFichier": "Tressage seul : aucun fichier à imprimer.",
         "photoEntiere": "photo entière",
-        "photoDecoupee": "découpe : {forme}"
+        "photoDecoupee": "découpe : {forme}",
+        "design": "Univers",
+        "japonais": "en japonais : {mot}"
       }
     },
     "notify": {

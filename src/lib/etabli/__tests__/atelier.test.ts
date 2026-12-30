@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { lireCreation } from "@/lib/creations/format";
 import type { CalqueTexte } from "@/lib/creations/creations";
 import type { Boite } from "@/lib/creations/moteur";
-import { alerte, couleurDe, demarrer, encreDuFond, estBrode, garnie, ideesPour, quantiteMax, reduire, relireEtat, reprendreCreation, soucis, tailleDe, versCreation, vueAdaptee, type Action, type Contexte, type Etat, type Mesurer } from "../atelier";
+import { alerte, couleurDe, demarrer, encreDuFond, estBrode, garnie, ideesPour, quantiteMax, reduire, relireEtat, reprendreCreation, soucis, tailleDe, universPour, versCreation, vueAdaptee, type Action, type Contexte, type Etat, type Mesurer } from "../atelier";
 import type { ProduitEtabli } from "../produit";
 
 const jours = { minDays: 1, maxDays: 1 };
@@ -370,5 +370,122 @@ describe("brouillon", () => {
     const relu = relireEtat(JSON.parse(JSON.stringify({ ...e, passe: [] })), ctx)!;
     expect(relu.dessin).toEqual(e.dessin);
     for (const faux of [null, 3, {}, { dessin: {} }, { ...e, dessin: { ...e.dessin, produitId: "autre" } }, { ...e, dessin: { ...e.dessin, faces: { devant: [{ type: "texte" }], dos: [] } } }]) expect(relireEtat(faux, ctx)).toBeNull();
+  });
+});
+
+describe("designs « univers »", () => {
+  const TEXTES = { heroine: ["PRÉNOM", "LA LAME DU TONNERRE"] };
+  const pose = (e: Etat, face: "devant" | "dos" = "devant") => {
+    const c = e.dessin.faces[face].find((x) => x.type === "univers");
+    if (c?.type !== "univers") throw new Error("aucun design posé");
+    return c;
+  };
+  const heroine = (e = depart()) => jouer(e, { type: "univers", design: "anime-heroine" });
+
+  it("se pose à la place du dessin de la face, reste dans les idées, et attend le prénom", () => {
+    const e = heroine(jouer(depart(), { type: "ajouterForme", forme: "coeur" }));
+    expect(e.dessin.faces.devant).toHaveLength(1);
+    expect(pose(e)).toMatchObject({ design: "anime-heroine", textes: TEXTES.heroine, suit: "@" });
+    expect(e).toMatchObject({ onglet: "idees", choisi: pose(e).id });
+    expect(garnie(e, ctx)).toBe(false);
+    expect(soucis(e, ctx, mesurer).map((s) => s.alerte.cle)).toEqual(["prenom"]);
+    expect(jouer(e, { type: "suite" })).toMatchObject({ mode: "modifier", choisi: pose(e).id });
+    expect(jouer(e, { type: "annuler" }).dessin.faces.devant).toMatchObject([{ type: "forme" }]);
+  });
+
+  it("suit « C'est pour qui ? », en capitales si le dessin les veut", () => {
+    let e = jouer(heroine(), { type: "prenom", prenom: "Zoé" });
+    expect(pose(e).textes).toEqual(["ZOÉ", "LA LAME DU TONNERRE"]);
+    expect(garnie(e, ctx)).toBe(true);
+    const envoyee = versCreation(e, ctx);
+    expect(envoyee.devant.calques).toEqual([{ type: "univers", design: "anime-heroine", textes: ["ZOÉ", "LA LAME DU TONNERRE"], taille: pose(e).taille, x: 50, y: pose(e).y }]);
+    expect(lireCreation(envoyee, tshirt)).toMatchObject({ ok: true, creation: envoyee });
+    e = jouer(e, { type: "univers", design: "roman-kraken" });
+    expect(pose(e).textes).toEqual(["CAPITAINE ZOÉ"]);
+  });
+
+  it("change un texte, qui ne suit plus le prénom si c'est le premier", () => {
+    let e = jouer(heroine(), { type: "prenom", prenom: "Soa" }, { type: "ecrireUnivers", rang: 1, texte: "la " }, { type: "ecrireUnivers", rang: 1, texte: "la nuit" });
+    expect(pose(e).textes).toEqual(["SOA", "LA NUIT"]);
+    expect(pose(jouer(e, { type: "annuler" })).textes).toEqual(["SOA", "LA LAME DU TONNERRE"]);
+    e = jouer(e, { type: "ecrireUnivers", rang: 0, texte: "Sorelle" }, { type: "prenom", prenom: "Bao" });
+    expect(pose(e)).toMatchObject({ textes: ["SORELLE", "LA NUIT"] });
+    expect(jouer(e, { type: "ecrireUnivers", rang: 1, texte: "" }).dessin.faces.devant).toHaveLength(1);
+    expect(versCreation(jouer(e, { type: "ecrireUnivers", rang: 0, texte: " " }), ctx).devant.calques).toEqual([]);
+    expect(jouer(e, { type: "ecrireUnivers", rang: 7, texte: "x" })).toBe(e);
+  });
+
+  it("coupe un texte à la limite du dessin et du produit", () => {
+    const e = jouer(heroine(), { type: "ecrireUnivers", rang: 0, texte: "abcdefghijklmnopqrstuvwxyz" });
+    expect(pose(e).textes[0]).toBe("ABCDEFGHIJKLMNOP");
+  });
+
+  it("prend une couleur où il se lit, et prévient si le client en change", () => {
+    const deux = produit({ id: "deux", objet: "tshirt", couleurs: ["blanc", "noir"] });
+    const c: Contexte = { ...ctx, produits: [deux] };
+    let e = reduire(demarrer(c, "deux", { perso: "Miora" }), { type: "univers", design: "manga-regards" }, c);
+    expect(couleurDe(e, c)).toBe("noir");
+    expect(soucis(e, c, mesurer)).toEqual([]);
+    e = reduire(e, { type: "couleur", couleur: "blanc" }, c);
+    const [souci] = soucis(e, c, mesurer);
+    expect(souci.alerte.cle).toBe("designIllisible");
+    expect(couleurDe(reduire(e, souci.alerte.remedes[0].action!, c), c)).toBe("noir");
+  });
+
+  it("n'est proposé que là où il s'imprime et se lit", () => {
+    const pour = (plus: Partial<ProduitEtabli>) => universPour(produit({ id: "x", objet: "tshirt", ...plus }));
+    expect(pour({ couleurs: ["blanc"] })).not.toContain("manga-regards");
+    expect(pour({ couleurs: ["blanc"] })).toContain("jeu-versus");
+    expect(pour({ couleurs: ["blanc", "noir"] })).toContain("manga-regards");
+    expect(pour({ couleurs: ["blanc", "noir"], cases: [{ id: "a", label: "", color: "blanc", stock: 3 }, { id: "b", label: "", color: "noir", stock: 0 }] })).not.toContain("manga-regards");
+    expect(pour({ texteMax: 0 })).toEqual([]);
+    expect(pour({ techniques: { impression: null, broderie: BRODERIE, tressage: null } })).toEqual([]);
+    // Du plus proche de la forme de la zone au plus éloigné.
+    const haute = pour({ surfaces: [{ label: "", widthMm: 70, heightMm: 180 }] });
+    expect(haute.slice(0, 2)).toEqual(["pays-rio", "ville-tokyo"]);
+    expect(pour({ surfaces: [{ label: "", widthMm: 180, heightMm: 60 }] })[0]).not.toBe("pays-rio");
+  });
+
+  it("se copie, se déplace, s'agrandit, tourne, change de face et se retire", () => {
+    let e = jouer(depart("tshirt", { perso: "Soa" }), { type: "univers", design: "jeu-versus" }, { type: "modifier", valeurs: { x: 40, taille: 60, rotation: 10 } }, { type: "copier" });
+    expect(e.dessin.faces.devant).toMatchObject([{ x: 40, taille: 60, rotation: 10 }, { x: 48, textes: ["SOA", "LUNDI"], suit: "@" }]);
+    expect(e.onglet).toBe("idees");
+    e = jouer(e, { type: "retirer" }, { type: "copierDevant" });
+    expect(e.dessin.faces.dos).toMatchObject([{ type: "univers", taille: 60 }]);
+    e = jouer(e, { type: "face", face: "dos" });
+    expect(e).toMatchObject({ face: "dos", onglet: "idees" });
+    expect(pose(e, "dos").taille).toBe(60);
+    e = jouer(e, { type: "ajouterTexte" }, { type: "choisir", id: pose(e, "dos").id });
+    expect(e.onglet).toBe("idees");
+    expect(jouer(e, { type: "onglet", onglet: "texte" }, { type: "onglet", onglet: "idees" }).choisi).toBe(pose(e, "dos").id);
+    expect(jouer(e, { type: "corriger", face: "devant", id: pose(e).id })).toMatchObject({ onglet: "idees", face: "devant" });
+  });
+
+  it("garde ses proportions d'un objet à l'autre, et prévient là où il ne s'imprime pas", () => {
+    const e = jouer(depart("tshirt", { perso: "Soa" }), { type: "univers", design: "jeu-versus" }, { type: "objet", produitId: "tasse" });
+    expect(pose(e).taille).toBeLessThanOrEqual(100);
+    expect(pose(jouer(e, { type: "objet", produitId: "tshirt" })).taille).toBe(100);
+    const brodee = produit({ id: "brodee", objet: "polo", surfaces: [{ label: "", widthMm: 90, heightMm: 90 }], techniques: { impression: null, broderie: BRODERIE, tressage: null } });
+    const c = { ...ctx, produits: [tshirt, brodee] };
+    const la = reduire(jouer(depart("tshirt", { perso: "Soa" }), { type: "univers", design: "jeu-versus" }), { type: "objet", produitId: "brodee" }, c);
+    expect(soucis(la, c, mesurer)[0].alerte).toMatchObject({ cle: "refuse", bloquante: true });
+  });
+
+  it("sur un objet brodé, dit seulement qu'il sera imprimé", () => {
+    const e = jouer(depart("tshirt", { perso: "Soa" }), { type: "univers", design: "jeu-versus" }, { type: "broder", brode: true });
+    expect(alerte(e, ctx, pose(e), mesurer)).toMatchObject({ cle: "designImprime", douce: true });
+    expect(soucis(e, ctx, mesurer)).toEqual([]);
+  });
+
+  it("revient d'un brouillon et du panier", () => {
+    const e = jouer(depart("tshirt", { perso: "Soa" }), { type: "univers", design: "jeu-versus" });
+    expect(relireEtat(JSON.parse(JSON.stringify(e)), ctx)?.dessin.faces).toEqual(e.dessin.faces);
+    const casse = JSON.parse(JSON.stringify(e));
+    casse.dessin.faces.devant[0].design = "disparu";
+    expect(relireEtat(casse, ctx)).toBeNull();
+    const reprise = reprendreCreation(ctx, "tshirt", { creation: versCreation(e, ctx), taille: "M", quantite: 1 }, {});
+    expect(reprise).toMatchObject({ onglet: "idees" });
+    expect(versCreation(reprise, ctx)).toEqual(versCreation(e, ctx));
+    expect(pose(jouer(reprise, { type: "ecrireUnivers", rang: 0, texte: "Bao" })).textes).toEqual(["BAO", "LUNDI"]);
   });
 });

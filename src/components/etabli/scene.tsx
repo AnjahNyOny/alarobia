@@ -6,13 +6,12 @@ import type { Creation } from "@/lib/creations/creations";
 import type { Face } from "@/lib/creations/faces";
 import { policesDe } from "@/lib/creations/polices";
 import { vueDe, zoneUtile, type CleToutObjet } from "@/lib/creations/objets";
-import { calqueChoisi, couleurDe, encreDuFond, teinte, tressageDe, vueDeFace, zoneDe, type CalqueAtelier, type Onglet } from "@/lib/etabli/atelier";
+import { calqueChoisi, couleurDe, encreDuFond, regleUnCalque, teinte, tressageDe, vueDeFace, zoneDe, type CalqueAtelier } from "@/lib/etabli/atelier";
 import { rapportDe } from "@/lib/etabli/produit";
 import { cn } from "@/lib/utils";
 import { bouton, ObjetTeinte, useCm } from "./commandes";
 import { useEtabli, type Moteur } from "./contexte";
 
-const DE_CALQUE: readonly Onglet[] = ["texte", "photo", "dessin", "forme"];
 
 /** Dernier dessin à l'écran : repris tel quel quand la fiche d'un autre objet s'affiche, le temps de la première peinture. */
 let dernier: { toile: HTMLCanvasElement; cle: string } | null = null;
@@ -122,7 +121,7 @@ export function Scene({ nomDe, children }: { nomDe: (c: CalqueAtelier) => string
   const { face } = etat;
   const calques = etat.dessin.faces[face];
   const choisi = calqueChoisi(etat);
-  const editable = DE_CALQUE.includes(etat.onglet);
+  const editable = regleUnCalque(etat);
   const { L, H, mesuree } = zoneDe(etat, ctx, face);
   const geste = useRef<Geste | null>(null);
   const cadre = useRef<HTMLDivElement>(null);

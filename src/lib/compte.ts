@@ -1,4 +1,5 @@
 import { decrireArticle } from "./etabli/commande";
+import { premierMot } from "./etabli/resume";
 import { formatDate, formatMoment } from "./format";
 import { chasse } from "./creations/mot";
 import { madagascarTime } from "./shipping";
@@ -31,7 +32,7 @@ export function creationsDuClient(commandes: { items: Article[] }[]): CreationCl
     const dessin = decrireArticle(article.customization);
     if (!dessin) continue;
     vues.add(article.customization);
-    const [texte] = "textes" in dessin ? dessin.textes : dessin.texts;
+    const texte = "textes" in dessin ? premierMot(dessin) : dessin.texts[0];
     creations.push({ id: article.id, titre: texte || article.name, objet: texte ? article.name : null, image: article.imageUrl, detoure: "textes" in dessin, productId: article.productId });
   }
   return creations;

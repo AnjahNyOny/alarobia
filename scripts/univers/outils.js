@@ -1,4 +1,5 @@
 // Outils de tracé des designs « univers » : tout est dessiné par le code, aucune image reprise.
+import { ajusterBoite, POLICES_UNIVERS, TEXTES_UNIVERS } from "./textes.js";
 export const alea = (g) => () => ((g = (g * 1664525 + 1013904223) >>> 0) / 4294967296);
 export const n1 = (v) => Math.round(v * 10) / 10;
 export const poly = (pts, attr) => `<polygon points="${pts.map((p) => p.map(n1).join(",")).join(" ")}" ${attr}/>`;
@@ -86,15 +87,42 @@ export function codeBarres(x, y, w, h, graine, attr) {
 /** Usure de sérigraphie : petits manques dans l'encre. `fort` : 0 à 1. */
 export const usure = (id, fort = 0.4, freq = 0.08, graine = 3) => `<filter id="${id}" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="${freq * 2.2}" numOctaves="5" seed="${graine}" result="b"/><feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -16 ${11.1 + (1 - fort) * 1.8}" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>`;
 
+/** Un texte que le client peut changer, décrit dans textes.js et écrit ici avec son exemple. */
+function texteSVG(t, id) {
+  const { famille: police, graisse } = POLICES_UNIVERS[t.police];
+  return t.passes.map((p, i) => {
+    let encre = p.encre, defs = "";
+    if (typeof encre !== "string") {
+      defs = `<defs><linearGradient id="${id}-${i}" x1="0" y1="0" x2="0" y2="1">${encre.arrets.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient></defs>`;
+      encre = `url(#${id}-${i})`;
+    }
+    const attr = `fill="${encre}"${p.contour ? ` stroke="${p.contour}" stroke-width="${p.epaisseur}" paint-order="stroke"${p.rond ? ' stroke-linejoin="round"' : ""}` : ""}`;
+    if (t.boite) { const [x, y, w, h] = t.boite; return defs + boite(t.exemple, police, x, y + (p.dy ?? 0), w, h, attr, { etire: t.etire, a: t.ancre, graisse, plus: t.approche ? `letter-spacing:${t.approche}px` : "" }); }
+    if (t.ligne) return txt(t.exemple, t.ligne.x, t.ligne.y, t.ligne.taille, police, attr, "start");
+    if (t.colonne) return vertical(t.exemple, t.colonne.x, t.colonne.y, t.colonne.taille, police, attr, t.colonne.pas);
+    const { x, y, rayon: r, sens, taille, longueur } = t.arc;
+    return `<path id="${id}-arc" d="M${x - r},${y}A${r},${r} 0 0,${sens > 0 ? 1 : 0} ${x + r},${y}" fill="none"/><text font-family="'${police}'" font-weight="${graisse}" font-size="${taille}" ${attr}><textPath href="#${id}-arc" startOffset="50%" text-anchor="middle" textLength="${longueur}" lengthAdjust="spacingAndGlyphs">${t.exemple}</textPath></text>`;
+  }).join("");
+}
+/**
+ * Textes modifiables d'un design : `t(0)`, `t(1)`… et `t.derive(0)` pour ceux qui en découlent. Vides quand on fabrique
+ * une couche du dessin : L'établi les peint lui-même. `couche` : "dessous" (le dessin sans ces textes), "dessus" (ce qui
+ * passe devant eux) ; absente, le dessin est complet.
+ */
+export function textes(cle, couche) {
+  const d = TEXTES_UNIVERS[cle];
+  const t = (i) => (couche ? "" : texteSVG(d.textes[i], `t${i}`));
+  t.derive = (i) => (couche ? "" : texteSVG(d.derives[i], `d${i}`));
+  return t;
+}
+
 export function ajuster(racine) {
   const c = document.createElement("canvas").getContext("2d");
   for (const el of racine.querySelectorAll("[data-boite]")) {
     const [x, y, w, h] = el.dataset.boite.split(" ").map(Number), t = el.firstElementChild, st = getComputedStyle(t);
     c.font = `${st.fontStyle} ${st.fontWeight} 100px ${st.fontFamily}`; c.letterSpacing = st.letterSpacing === "normal" ? "0px" : st.letterSpacing;
     const m = c.measureText(t.textContent), iw = m.actualBoundingBoxLeft + m.actualBoundingBoxRight, ih = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-    let sx = w / iw, sy = h / ih; const e = Number(el.dataset.etire);
-    sx = Math.min(sx, sy * e); sy = Math.min(sy, sx * e);
-    const [ax, ay] = el.dataset.ancre, px = ax === "g" ? 0 : ax === "d" ? 1 : 0.5, py = ay === "h" ? 0 : ay === "b" ? 1 : 0.5;
-    el.setAttribute("transform", `translate(${x + (w - iw * sx) * px + m.actualBoundingBoxLeft * sx},${y + (h - ih * sy) * py + m.actualBoundingBoxAscent * sy}) scale(${sx},${sy})`);
+    const { sx, sy, x: X, y: Y } = ajusterBoite(iw, ih, [x, y, w, h], Number(el.dataset.etire), el.dataset.ancre);
+    el.setAttribute("transform", `translate(${X + m.actualBoundingBoxLeft * sx},${Y + m.actualBoundingBoxAscent * sy}) scale(${sx},${sy})`);
   }
 }

@@ -7,7 +7,7 @@ import { useRouter } from "@/i18n/navigation";
 import { ajouterCreation } from "@/actions/etabli";
 import { useCartUI } from "@/components/store/cart-context";
 import { cleanText } from "@/lib/customization";
-import { calqueChoisi, caseDe, couleurDe, enAttente, estBrode, garnie, ongletsDe, facesDe, MAX_CALQUES, quantiteMax, type CalqueAtelier, type Onglet } from "@/lib/etabli/atelier";
+import { calqueChoisi, caseDe, couleurDe, enAttente, estBrode, garnie, ongletsDe, facesDe, MAX_CALQUES, quantiteMax, regleUnCalque, type CalqueAtelier } from "@/lib/etabli/atelier";
 import { glyphesPrets } from "@/lib/etabli/fil";
 import { devis as calculer } from "@/lib/etabli/prix";
 import { POLICES, type ClePolice } from "@/lib/creations/polices";
@@ -22,7 +22,6 @@ import { Panneau } from "./panneaux";
 import { Relecture } from "./relecture";
 import { Scene, SceneRelue } from "./scene";
 
-const DE_CALQUE: readonly Onglet[] = ["texte", "photo", "dessin", "forme"];
 const CLES_POLICES = Object.keys(POLICES) as ClePolice[];
 
 /** Nom d'un calque, pour le choisir. */
@@ -30,7 +29,21 @@ function useNomDe() {
   const t = useTranslations("etabli.calques");
   const formes = useTranslations("creation.formes");
   const dessins = useTranslations("creation.dessins");
-  return (c: CalqueAtelier) => (c.type === "texte" ? cleanText(c.texte) || t("vide") : c.type === "photo" ? t("photo") : c.type === "forme" ? formes(c.forme) : dessins(c.dessin));
+  const univers = useTranslations("creation.resume.univers");
+  return (c: CalqueAtelier) => {
+    switch (c.type) {
+      case "texte":
+        return cleanText(c.texte) || t("vide");
+      case "photo":
+        return t("photo");
+      case "forme":
+        return formes(c.forme);
+      case "dessin":
+        return dessins(c.dessin);
+      case "univers":
+        return univers(c.design);
+    }
+  };
 }
 
 /**
@@ -114,7 +127,7 @@ function Calques({ nomDe }: { nomDe: (c: CalqueAtelier) => string }) {
   const t = useTranslations("etabli");
   const { etat, agir, alerteDe } = useEtabli();
   const calques = etat.dessin.faces[etat.face];
-  if (calques.length === 0 || !DE_CALQUE.includes(etat.onglet)) return null;
+  if (calques.length === 0 || !regleUnCalque(etat)) return null;
   return (
     <div role="group" aria-label={t("calques.label")} className={cn("relative flex shrink-0 gap-1.5 overflow-x-auto px-3 pt-1 [scrollbar-width:none] max-lg:order-2 court:hidden sm:px-5 lg:-mx-1 lg:mb-1 lg:px-1 lg:py-1", calques.length < 2 && "max-lg:hidden")}>
       {calques.map((c) => {
@@ -151,7 +164,7 @@ function Bulle() {
   const polices = useTranslations("etabli.polices");
   const { etat, agir } = useEtabli();
   const c = calqueChoisi(etat);
-  if (!c || !DE_CALQUE.includes(etat.onglet)) return null;
+  if (!c || !regleUnCalque(etat)) return null;
   const taille = (pas: number) => agir({ type: "modifier", valeurs: { taille: Math.min(120, Math.max(5, c.taille + pas)) } });
   const police = (pas: number) => c.type === "texte" && agir({ type: "modifier", valeurs: { police: CLES_POLICES[(CLES_POLICES.indexOf(c.police) + pas + CLES_POLICES.length) % CLES_POLICES.length] } });
   const B = "min-h-11.5 min-w-11 cursor-pointer rounded-full px-2.5 text-base font-[650] whitespace-nowrap focus-visible:-outline-offset-4 focus-visible:outline-white focus-visible:shadow-none hover:bg-white/14";
@@ -389,9 +402,10 @@ export function Etabli() {
   const nomDe = useNomDe();
   const relire = etat.mode === "relire";
   const { onglet, choisi } = etat;
-  const enCouleur = DE_CALQUE.includes(onglet);
+  const enCouleur = onglet !== "idees" && regleUnCalque(etat);
 
-  // Changer d'écran ou d'onglet repart du haut du panneau ; changer de calque aussi, pour voir son champ.
+  // Changer d'écran ou d'onglet repart du haut du panneau ; changer de calque aussi, pour voir son champ. Pas dans les
+  // idées : on en essaie plusieurs d'affilée.
   const ecran = `${etat.mode} ${onglet} ${enCouleur ? choisi : ""}`;
   useEffect(() => {
     if (panneau.current) panneau.current.scrollTop = 0;

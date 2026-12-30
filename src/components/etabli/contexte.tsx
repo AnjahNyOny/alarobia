@@ -6,6 +6,7 @@ import { useRouter } from "@/i18n/navigation";
 import { techniquesEmployees } from "@/lib/creations/faces";
 import type { CreationClient } from "@/lib/creations/format";
 import type { ClePolice } from "@/lib/creations/polices";
+import { UNIVERS } from "@/lib/creations/univers";
 import { alerte, demarrer, produitCourant, reduire, relireEtat, reprendreCreation, soucis, tailleDe, versCreation, type Action, type Alerte, type CalqueAtelier, type Contexte, type Etat, type Mesurer, type Reprise, type Souci } from "@/lib/etabli/atelier";
 import { chargerGlyphes, glyphesPrets } from "@/lib/etabli/fil";
 import { devis, type Devis } from "@/lib/etabli/prix";
@@ -164,6 +165,7 @@ export function EtabliProvider({ produits, produitId, depart, reprise, currency,
   const mesurer = useMemo<Mesurer | null>(() => {
     if (!moteur) return null;
     return (c, L, H) => {
+      if (c.type === "univers") return moteur.boite(c, L, H, undefined, { width: UNIVERS[c.design].L, height: UNIVERS[c.design].H });
       const pixels = "pixels" in c ? (c as Extract<CalqueAtelier, { type: "photo" }>).pixels : undefined;
       return moteur.boite(c, L, H, undefined, pixels && { width: pixels[0], height: pixels[1] });
     };

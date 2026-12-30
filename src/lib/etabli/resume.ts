@@ -4,8 +4,9 @@
  */
 import type { CreationClient, Face } from "@/lib/creations/format";
 import type { CleTressage } from "@/lib/creations/dessins";
+import type { CleUnivers } from "@/lib/creations/univers";
 
-/** « mixte » : brodée, avec une photo, qui reste imprimée. */
+/** « mixte » : brodée, avec une photo ou un design tout fait, qui restent imprimés. */
 export type TechniqueFace = "impression" | "broderie" | "mixte";
 
 export type ResumeCreation = {
@@ -17,14 +18,17 @@ export type ResumeCreation = {
   photos: number;
   /** Dessins et formes. */
   dessins: number;
+  /** Designs tout faits, avec leurs mots exacts, sans ceux laissés vides. */
+  univers: { design: CleUnivers; textes: string[] }[];
 };
 
 /** Technique d'une face, ou null si rien n'y est posé. */
 export function techniqueDe({ calques, broderie }: CreationClient[Face]): TechniqueFace | null {
   if (calques.length === 0) return null;
-  const photos = calques.filter((c) => c.type === "photo").length;
-  if (!broderie || photos === calques.length) return "impression";
-  return photos > 0 ? "mixte" : "broderie";
+  // Même règle que `seBrode` (faces.ts), qu'on n'importe pas ici.
+  const imprimes = calques.filter((c) => c.type === "photo" || c.type === "univers").length;
+  if (!broderie || imprimes === calques.length) return "impression";
+  return imprimes > 0 ? "mixte" : "broderie";
 }
 
 export function resumer(creation: CreationClient): ResumeCreation {
@@ -37,8 +41,12 @@ export function resumer(creation: CreationClient): ResumeCreation {
     textes: calques.flatMap((c) => (c.type === "texte" ? [c.texte] : [])),
     photos: calques.filter((c) => c.type === "photo").length,
     dessins: calques.filter((c) => c.type === "forme" || c.type === "dessin").length,
+    univers: calques.flatMap((c) => (c.type === "univers" ? [{ design: c.design, textes: c.textes.filter(Boolean) }] : [])),
   };
 }
+
+/** Le mot qui désigne la création : son premier texte, sinon le prénom de son design. */
+export const premierMot = (r: { textes: readonly string[]; univers?: ResumeCreation["univers"] }): string | undefined => r.textes[0] ?? r.univers?.[0]?.textes[0];
 
 /** Ce que le supplément paie, en un mot du message `etabli.prix.detailPlus` ; `faces` : « devant et dos », si les deux sont faites pareil. */
 export function decrireSupplement(creation: CreationClient): { quoi: "impression" | "tressage" | "tressageImpression" | "broderie" | "impressionBroderie" | "mixte" | "tout"; faces: "deux" | "" } {
@@ -55,6 +63,7 @@ export function phrasesResume(t: (cle: string, valeurs?: Record<string, string |
     ...(r.faces.devant ? [t(`devant.${r.faces.devant}`)] : []),
     ...(r.faces.dos ? [t(`dos.${r.faces.dos}`)] : []),
     ...(r.tressage ? [t(`tressage.${r.tressage}`)] : []),
+    ...r.univers.map(({ design, textes }) => t("design", { nom: t(`univers.${design}`), textes: textes.join(", ") })),
     ...r.textes.map((texte) => t("texte", { texte })),
     ...(r.photos > 0 ? [t("photos", { nombre: r.photos })] : []),
     ...(r.dessins > 0 ? [t("dessins", { nombre: r.dessins })] : []),

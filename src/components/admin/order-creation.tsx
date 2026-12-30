@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { jourCourt, techniquesArticle } from "@/lib/a-fabriquer";
 import { FACES, type CreationClient, type Face } from "@/lib/creations/format";
 import { POLICES } from "@/lib/creations/polices";
+import { motsPeints } from "@/lib/creations/univers";
 import { countImages, fontLabel, isColor, isPrinted, readOrderDesign, resolveColor, sideHasContent, type StoredOrderDesign } from "@/lib/customization";
 import { PRINT_ZONES, printPixels } from "@/lib/customizer/layout";
 import { lireCreationCommandee, type CreationCommandee } from "@/lib/etabli/commande";
@@ -19,6 +20,7 @@ import { boutonBord, lienTexte } from "./kit";
 
 const SIDE = { devant: "front", dos: "back" } as const satisfies Record<Face, string>;
 type Calque = CreationClient[Face]["calques"][number];
+type CalqueUnivers = Extract<Calque, { type: "univers" }>;
 export type ArticleCommande = {
   id: string;
   name: string;
@@ -169,9 +171,33 @@ const Ecrit = ({ texte, suite, couleur, nomCouleur }: { texte: string; suite: st
   </span>
 );
 
+/** Nom d'un design « univers », puis ses mots exacts, un par ligne, le prénom en japonais compris. */
+function MotsDuDesign({ calque, nom, japonais }: { calque: CalqueUnivers; nom: string; japonais: (mot: string) => string }) {
+  const { textes, derives } = motsPeints(calque.design, calque.textes);
+  return (
+    <span className="block">
+      <span className="font-bold">{nom}</span>
+      {textes.filter(Boolean).map((texte, i) => (
+        <span key={i} className="block">
+          «&nbsp;
+          <span data-print-text className="whitespace-pre-wrap">
+            {texte}
+          </span>
+          &nbsp;»
+        </span>
+      ))}
+      {derives.filter(Boolean).map((mot) => (
+        <span key={mot} className="block">
+          {japonais(mot)}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 /** Ce que porte une création de L'établi, en bref ; tout le reste est dans « Détails pour l'atelier ». */
 async function Creation({ commandee: { creation, surface, fil }, nom }: { commandee: CreationCommandee; nom: string }) {
-  const [t, tc, tm, locale, face, tressage, forme, dessin, police] = await Promise.all([
+  const [t, tc, tm, locale, face, tressage, forme, dessin, police, univers] = await Promise.all([
     getTranslations("admin.order.article"),
     getTranslations("admin.order.creation"),
     getTranslations("admin.make"),
@@ -181,12 +207,14 @@ async function Creation({ commandee: { creation, surface, fil }, nom }: { comman
     getTranslations("creation.formes"),
     getTranslations("creation.dessins"),
     getTranslations("etabli.polices"),
+    getTranslations("creation.resume.univers"),
   ]);
   const faces = FACES.filter((f) => creation[f].calques.length > 0);
   const calques = faces.flatMap((f) => creation[f].calques.map((c) => ({ c, f })));
   // La face n'est dite que s'il y en a deux.
   const situer = (texte: string, f: Face) => (faces.length > 1 ? t("face", { texte, face: face(SIDE[f]).toLocaleLowerCase(locale) }) : texte);
   const textes = calques.flatMap(({ c, f }) => (c.type === "texte" ? [{ c, f }] : []));
+  const designs = calques.flatMap(({ c, f }) => (c.type === "univers" ? [{ c, f }] : []));
   const motifs = calques.flatMap(({ c, f }) => (c.type === "forme" ? [situer(forme(c.forme), f)] : c.type === "dessin" ? [situer(dessin(c.dessin), f)] : []));
   const photos = calques.flatMap(({ c, f }) => (c.type === "photo" ? [situer(tc(c.decoupe === "libre" ? "photoEntiere" : "photoDecoupee", { forme: c.decoupe === "libre" ? "" : forme(c.decoupe).toLocaleLowerCase(locale) }), f)] : []));
   const cm = (mm: number) => mmToCm(Math.round(mm), locale);
@@ -201,6 +229,13 @@ async function Creation({ commandee: { creation, surface, fil }, nom }: { comman
         <Ligne nom={t("ecrit")}>
           {textes.map(({ c, f }, i) => (
             <Ecrit key={i} texte={c.texte} suite={situer(police(c.police), f)} couleur={c.couleur} nomCouleur={c.couleur.toUpperCase()} />
+          ))}
+        </Ligne>
+      )}
+      {designs.length > 0 && (
+        <Ligne nom={tc("design")}>
+          {designs.map(({ c, f }, i) => (
+            <MotsDuDesign key={i} calque={c} nom={situer(univers(c.design), f)} japonais={(mot) => tc("japonais", { mot })} />
           ))}
         </Ligne>
       )}
@@ -232,7 +267,7 @@ async function Creation({ commandee: { creation, surface, fil }, nom }: { comman
 
 /** Tout ce qu'il faut pour refaire l'objet à l'identique : tailles réelles, polices, codes de couleur, contours, fil. */
 async function Atelier({ item, commandee: { creation, surface, fil } }: { item: ArticleCommande; commandee: CreationCommandee }) {
-  const [t, ta, locale, face, forme, dessin, police] = await Promise.all([getTranslations("admin.order.creation"), getTranslations("admin.order.article"), getLocale(), getTranslations("customizer.sides"), getTranslations("creation.formes"), getTranslations("creation.dessins"), getTranslations("etabli.polices")]);
+  const [t, ta, locale, face, forme, dessin, police, univers] = await Promise.all([getTranslations("admin.order.creation"), getTranslations("admin.order.article"), getLocale(), getTranslations("customizer.sides"), getTranslations("creation.formes"), getTranslations("creation.dessins"), getTranslations("etabli.polices"), getTranslations("creation.resume.univers")]);
   const cm = (mm: number) => mmToCm(Math.round(mm), locale);
   const hex = (c: string) => <Teinte color={c} name={c.toUpperCase()} />;
   // `taille` d'une forme, d'un dessin ou d'une photo : sa largeur, en part de la surface.
@@ -276,6 +311,14 @@ async function Atelier({ item, commandee: { creation, surface, fil } }: { item: 
                       {hex(c.couleur)}
                       {contour(c.contour)}
                     </span>
+                  </Ligne>
+                ),
+              )}
+              {calques.map((c, i) =>
+                c.type !== "univers" ? null : (
+                  <Ligne key={i} nom={t("design")}>
+                    <MotsDuDesign calque={c} nom={univers(c.design)} japonais={(mot) => t("japonais", { mot })} />
+                    {large(c)}
                   </Ligne>
                 ),
               )}

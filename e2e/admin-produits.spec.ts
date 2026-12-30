@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { POLICES } from "../src/lib/creations/polices";
-import { ajouterTexte, champTexte, etabli, ouvrirEtabli, prix } from "./etabli";
+import { ajouterTexte, champTexte, etabli, ouvrirEtabli, panneau, prix } from "./etabli";
 import { createDb } from "../src/lib/db";
 import { E2E_DATABASE_URL } from "./database";
 import { ADMIN, heavyPhoto, login, naturalSize, sentBytes, UPLOAD_LIMIT, watchErrors } from "./helpers";
@@ -278,7 +278,8 @@ test("le back-office ne reçoit pas les polices de L'établi", async ({ page }) 
   const declared = await page.evaluate(() => [...document.fonts].map((f) => f.family.replaceAll('"', "")));
   expect(declared.filter((f) => families.some((name) => f.startsWith(name)))).toEqual([]);
 
-  // Témoin : L'établi, lui, les demande pour montrer ses idées.
+  // Témoin : L'établi, lui, les demande pour peindre ses idées, une fois qu'on y arrive : les univers, en images, sont avant.
   await ouvrirEtabli(page, "/fr/products/tasse-en-gres-vato");
+  await panneau(page).getByRole("listitem").last().scrollIntoViewIfNeeded();
   await expect.poll(() => google.length).toBeGreaterThan(0);
 });

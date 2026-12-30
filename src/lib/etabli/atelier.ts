@@ -5,30 +5,33 @@
  * pas : `couleurDe`, `tailleDe`, `estBrode` et `tressageDe` disent ce qui vaut sur l'objet du moment. Revenir à l'objet
  * d'avant rend donc tout, sans rien avoir à remettre en place.
  */
-import { CREATIONS, type Calque, type CalqueDessin, type CalqueForme, type CalquePhoto, type CalqueTexte, type CleCreation, type Creation } from "@/lib/creations/creations";
+import { CREATIONS, type Calque, type CalqueDessin, type CalqueForme, type CalquePhoto, type CalqueTexte, type CalqueUnivers, type CleCreation, type Creation } from "@/lib/creations/creations";
 import { DESSINS, FORMES, TRESSAGES, type CleDessin, type CleForme, type CleTressage } from "@/lib/creations/dessins";
 import type { CreationClient } from "@/lib/creations/format";
 import type { Face } from "@/lib/creations/faces";
 import type { Boite } from "@/lib/creations/moteur";
 import { rapportPhoto, TOUS_OBJETS, type CleToutObjet } from "@/lib/creations/objets";
 import { POLICES } from "@/lib/creations/polices";
+import { CLES_UNIVERS, enCapitales, limiteTexte, UNIVERS, type CleUnivers } from "@/lib/creations/univers";
 import { cleanText, COLORS, contrast, graphemes, isColor, MAX_TEXTS_PER_SIDE, MAX_TOTAL_IMAGES, textLength, type ColorKey } from "@/lib/customization";
 import { chosenVariant, stockOf } from "@/lib/variant-choice";
 import { colorsOf, type VariantOption } from "@/lib/variants";
 import { rapportDe, surfaceDe, type ProduitEtabli } from "./produit";
+import { ecartDeForme, LISIBLE, motDuPrenom, motsDeDepart, poseUnivers, seLitSur } from "./univers";
 
 export type Photo = { source: string; pixels: [largeur: number, hauteur: number] };
 type Marques = {
   id: number;
   /** « Votre texte », pas encore réécrit : montré, jamais commandé. */
   exemple?: boolean;
-  /** Texte d'une idée, avec son « @ » : il suit « C'est pour qui ? ». */
+  /** Texte d'une idée, avec son « @ », ou premier texte d'un design : il suit « C'est pour qui ? ». */
   suit?: string;
 };
 export type CalqueAtelier =
   | (CalqueTexte & Marques)
   | (CalqueForme & Marques)
   | (CalqueDessin & Marques)
+  | (CalqueUnivers & Marques)
   /** `entiere` et `detouree` : les deux fichiers d'une photo dont on a retiré le fond. */
   | (CalquePhoto & Marques & { pixels: [number, number]; entiere?: Photo; detouree?: Photo });
 type Faces = Record<Face, readonly CalqueAtelier[]>;
@@ -52,6 +55,12 @@ export type Dessin = {
 
 export const ONGLETS = ["idees", "texte", "photo", "dessin", "forme", "tressage", "objet", "taille"] as const;
 export type Onglet = (typeof ONGLETS)[number];
+/** Onglets d'un genre de calque : on y règle celui qui est choisi. */
+const DE_CALQUE: readonly Onglet[] = ["texte", "photo", "dessin", "forme"];
+/** L'onglet ouvert règle-t-il le calque choisi ? Il est alors encadré sur l'objet. */
+export const regleUnCalque = (e: Etat) => DE_CALQUE.includes(e.onglet) || (e.onglet === "idees" && calqueChoisi(e)?.type === "univers");
+/** Onglet où se règle un calque : un design se choisit et s'écrit dans les idées. */
+export const ongletDe = ({ type }: Pick<Calque, "type">): Onglet => (type === "univers" ? "idees" : type);
 type Pas = { dessin: Dessin; face: Face; choisi: number | null; onglet: Onglet };
 
 export type Etat = Pas & {
@@ -83,6 +92,7 @@ export type Action =
   | { type: "detourer"; id: number; /** Fichier détouré, pour ignorer une réponse tardive. */ de: string; photo: Photo }
   | { type: "decouper"; decoupe: CalquePhoto["decoupe"] }
   | { type: "ecrire"; texte: string }
+  | { type: "ecrireUnivers"; rang: number; texte: string }
   | { type: "finEcriture" }
   | { type: "modifier"; valeurs: Valeurs; geste?: string }
   | { type: "finGeste" }
@@ -98,6 +108,7 @@ export type Action =
   | { type: "couleur"; couleur: ColorKey }
   | { type: "prenom"; prenom: string }
   | { type: "idee"; idee: CleCreation }
+  | { type: "univers"; design: CleUnivers }
   | { type: "objet"; produitId: string }
   | { type: "garderDevant" }
   | { type: "dosDevant" }
@@ -130,9 +141,12 @@ export const facesDe = (p: Pick<ProduitEtabli, "objet">): readonly Face[] => (aU
 /** Peut-on poser un calque ? Un objet seulement tressé n'en prend pas. */
 export const prendUnDessin = (p: ProduitEtabli) => p.techniques.impression !== null || p.techniques.broderie !== null;
 
-export function couleurDe(e: Pick<Etat, "dessin">, ctx: Contexte, p = produitCourant(e, ctx)): ColorKey {
+function couleursEnStock(p: ProduitEtabli): ColorKey[] {
   const suivie = colorsOf(p.cases).length > 0;
-  const enStock = p.couleurs.filter((c) => !suivie || stockOf(p.cases, { size: "", color: c }) > 0);
+  return p.couleurs.filter((c) => !suivie || stockOf(p.cases, { size: "", color: c }) > 0);
+}
+export function couleurDe(e: Pick<Etat, "dessin">, ctx: Contexte, p = produitCourant(e, ctx)): ColorKey {
+  const enStock = couleursEnStock(p);
   const { couleur } = e.dessin;
   return couleur && enStock.includes(couleur) ? couleur : (enStock[0] ?? p.couleurs[0]);
 }
@@ -166,7 +180,7 @@ export const tressageDe = (e: Pick<Etat, "dessin">, ctx: Contexte, p = produitCo
 export function ongletsDe(p: ProduitEtabli, nombreDeProduits: number): Onglet[] {
   const pose = prendUnDessin(p);
   const visible: Record<Onglet, boolean> = {
-    idees: ideesPour(p).length > 0,
+    idees: ideesPour(p).length > 0 || universPour(p).length > 0,
     texte: p.texteMax > 0,
     photo: p.photos,
     dessin: pose,
@@ -211,6 +225,36 @@ const estIdee = (cle: string): cle is CleCreation => Object.hasOwn(CREATIONS, cl
 const couper = (texte: string, max: number) => graphemes(texte).slice(0, Math.max(0, max)).join("");
 // Une fonction : dans une chaîne de remplacement, « $& » écrit par un visiteur serait interprété.
 const avecPrenom = (modele: string, prenom: string, p: ProduitEtabli, ctx: Contexte) => couper(modele.replaceAll("@", () => cleanText(prenom) || ctx.prenom), p.texteMax);
+
+// ---------------------------------------------------------------- Designs « univers »
+
+/** Ce que devient une encre sur l'objet, dans une de ses couleurs. */
+const matiereEn = (p: Pick<ProduitEtabli, "objet">, couleur: ColorKey) => MATIERES[p.objet] ?? teinte(couleur);
+const couleurOuLire = (p: ProduitEtabli, design: CleUnivers) => couleursEnStock(p).find((c) => seLitSur(design, matiereEn(p, c)));
+
+/** Designs proposés sur un objet : il les imprime et l'une de ses couleurs les laisse lire. D'abord ceux qui ont la forme de la zone. */
+export function universPour(p: ProduitEtabli): CleUnivers[] {
+  if (!p.techniques.impression || p.texteMax === 0) return [];
+  const r = rapport(p, "", "devant");
+  return CLES_UNIVERS.filter((design) => couleurOuLire(p, design)).sort((a, b) => ecartDeForme(a, r) - ecartDeForme(b, r));
+}
+
+/** Objets portés sur la poitrine : un logo s'y pose côté cœur. */
+const PORTES: ReadonlySet<CleToutObjet> = new Set<CleToutObjet>(["tshirt", "polo", "sweat"]);
+
+/** Le design prend la place de ce qu'il y a sur la face, comme une idée. L'autre face ne change pas. */
+function appliquerUnivers(e: Etat, ctx: Contexte, design: CleUnivers): Etat {
+  const p = produitCourant(e, ctx);
+  if (!universPour(p).includes(design)) return e;
+  let suite = retenir(e);
+  if (!seLitSur(design, matiereDe(suite, ctx))) suite = { ...suite, dessin: { ...suite.dessin, couleur: couleurOuLire(p, design) ?? suite.dessin.couleur } };
+  const textes = enCapitales(design, motsDeDepart(design, cleanText(e.dessin.prenom) || ctx.prenom, p.texteMax));
+  const place = poseUnivers(design, rapport(p, tailleDe(e, ctx), e.face), e.face === "devant" && PORTES.has(p.objet));
+  const [numerotee, [calque]] = numeroter(suite, [{ type: "univers", design, textes, ...place }]);
+  const posee = poser(numerotee, [{ ...calque, suit: "@" }]);
+  const autre = e.dessin.faces[e.face === "devant" ? "dos" : "devant"];
+  return { ...posee, dessin: { ...posee.dessin, brode: e.dessin.brode && autre.length > 0, tressage: null }, choisi: calque.id, onglet: "idees" };
+}
 
 // ---------------------------------------------------------------- D'un objet à l'autre
 
@@ -326,7 +370,7 @@ function degagee(calques: readonly Calque[], y: number) {
 function ajouter(e: Etat, calque: Calque & Partial<CalqueAtelier>, libre = true): Etat {
   if (!peutAjouter(e, calque.type)) return e;
   const [suite, [nouveau]] = numeroter(retenir(e), [libre ? { ...calque, y: degagee(calquesDe(e), calque.y) } : calque]);
-  return { ...poser(suite, [...calquesDe(suite), nouveau]), choisi: nouveau.id, onglet: calque.type };
+  return { ...poser(suite, [...calquesDe(suite), nouveau]), choisi: nouveau.id, onglet: ongletDe(calque) };
 }
 
 function appliquerIdee(e: Etat, ctx: Contexte, cle: CleCreation): Etat {
@@ -378,12 +422,12 @@ export function reduire(e: Etat, a: Action, ctx: Contexte): Etat {
     case "reprendre":
       return a.etat;
     case "onglet": {
-      const dernier = calquesDe(e).findLast((c) => c.type === a.onglet);
-      return { ...e, geste: "", onglet: a.onglet, choisi: dernier && l?.type !== a.onglet ? dernier.id : e.choisi };
+      const dernier = calquesDe(e).findLast((c) => ongletDe(c) === a.onglet);
+      return { ...e, geste: "", onglet: a.onglet, choisi: dernier && !(l && ongletDe(l) === a.onglet) ? dernier.id : e.choisi };
     }
     case "choisir": {
       const vise = calquesDe(e).find((c) => c.id === a.id);
-      return vise ? { ...e, geste: "", choisi: vise.id, onglet: vise.type } : e;
+      return vise ? { ...e, geste: "", choisi: vise.id, onglet: ongletDe(vise) } : e;
     }
     case "ajouterTexte": {
       const p = produitCourant(e, ctx);
@@ -411,11 +455,17 @@ export function reduire(e: Etat, a: Action, ctx: Contexte): Etat {
     case "ecrire":
       if (l?.type !== "texte") return e;
       return changer(retenir(e, `texte ${l.id}`), l.id, (c) => ({ ...c, texte: couper(a.texte, produitCourant(e, ctx).texteMax), exemple: undefined, suit: undefined }) as CalqueAtelier);
+    case "ecrireUnivers": {
+      if (l?.type !== "univers" || a.rang >= l.textes.length) return e;
+      const max = limiteTexte(l.design, a.rang, produitCourant(e, ctx).texteMax);
+      const textes = enCapitales(l.design, l.textes.map((t, i) => (i === a.rang ? couper(a.texte, max) : t)));
+      return changer(retenir(e, `univers ${l.id} ${a.rang}`), l.id, (c) => ({ ...c, textes, ...(a.rang === 0 && { suit: undefined }) }) as CalqueAtelier);
+    }
     case "finEcriture": {
       const fini = { ...e, geste: "" };
       if (l?.type !== "texte" || l.exemple || cleanText(l.texte) !== "") return fini;
       const reste = calquesDe(e).filter((c) => c !== l);
-      return { ...poser(fini, reste), choisi: reste.at(-1)?.id ?? null, onglet: reste.at(-1)?.type ?? e.onglet };
+      return { ...poser(fini, reste), choisi: reste.at(-1)?.id ?? null, onglet: reste.length ? ongletDe(reste[reste.length - 1]) : e.onglet };
     }
     case "modifier":
       return l ? changer(retenir(e, a.geste), l.id, (c) => ({ ...c, ...a.valeurs }) as CalqueAtelier) : e;
@@ -443,7 +493,7 @@ export function reduire(e: Etat, a: Action, ctx: Contexte): Etat {
     case "face": {
       const dernier = e.dessin.faces[a.face].at(-1);
       if (a.face === "dos" && !aUnDos(produitCourant(e, ctx))) return e;
-      return { ...e, geste: "", face: a.face, choisi: dernier?.id ?? null, onglet: dernier?.type ?? ongletsDe(produitCourant(e, ctx), ctx.produits.length)[0] };
+      return { ...e, geste: "", face: a.face, choisi: dernier?.id ?? null, onglet: dernier ? ongletDe(dernier) : ongletsDe(produitCourant(e, ctx), ctx.produits.length)[0] };
     }
     case "copierDevant": {
       const restantes = MAX_TOTAL_IMAGES - nombreDePhotos(e);
@@ -461,7 +511,11 @@ export function reduire(e: Etat, a: Action, ctx: Contexte): Etat {
     case "prenom": {
       const p = produitCourant(e, ctx);
       const prenom = couper(a.prenom, MAX_PRENOM);
-      const suivre = (c: CalqueAtelier): CalqueAtelier => (c.type === "texte" && c.suit ? { ...c, texte: avecPrenom(c.suit, prenom, p, ctx) } : c);
+      const suivre = (c: CalqueAtelier): CalqueAtelier => {
+        if (c.type === "texte" && c.suit) return { ...c, texte: avecPrenom(c.suit, prenom, p, ctx) };
+        if (c.type !== "univers" || !c.suit) return c;
+        return { ...c, textes: enCapitales(c.design, [motDuPrenom(c.design, cleanText(prenom) || ctx.prenom, p.texteMax), ...c.textes.slice(1)]) };
+      };
       const suite = retenir(e, "prenom");
       const { faces, source, garde } = suite.dessin;
       const partout = (f: Faces): Faces => ({ devant: f.devant.map(suivre), dos: f.dos.map(suivre) });
@@ -469,6 +523,8 @@ export function reduire(e: Etat, a: Action, ctx: Contexte): Etat {
     }
     case "idee":
       return appliquerIdee(e, ctx, a.idee);
+    case "univers":
+      return appliquerUnivers(e, ctx, a.design);
     case "objet":
       return a.produitId === e.dessin.produitId ? e : changerObjet(retenir(e), ctx, a.produitId);
     case "garderDevant":
@@ -510,7 +566,7 @@ export function reduire(e: Etat, a: Action, ctx: Contexte): Etat {
       return { ...e, mode: "modifier", onglet: a.onglet };
     case "corriger": {
       const vise = e.dessin.faces[a.face].find((c) => c.id === a.id);
-      return vise ? { ...e, geste: "", mode: "modifier", face: a.face, choisi: vise.id, onglet: vise.type } : e;
+      return vise ? { ...e, geste: "", mode: "modifier", face: a.face, choisi: vise.id, onglet: ongletDe(vise) } : e;
     }
   }
 }
@@ -539,11 +595,14 @@ function nu(c: Calque): Calque {
       return { type: "dessin", dessin: c.dessin, ...(c.couleur && { couleur: enCouleur(c.couleur) }), ...place };
     case "photo":
       return { type: "photo", source: c.source, decoupe: c.decoupe, ...place, ...contour };
+    case "univers":
+      return { type: "univers", design: c.design, textes: enCapitales(c.design, c.textes.map(cleanText)), ...place };
   }
 }
 
 /** Texte montré mais pas encore donné par le client : exemple, prénom à écrire, ou vide. */
-const attend = (c: CalqueAtelier, prenom: string) => c.type === "texte" && (c.exemple === true || cleanText(c.texte) === "" || (c.suit !== undefined && cleanText(prenom) === ""));
+const attend = (c: CalqueAtelier, prenom: string) =>
+  (c.type === "texte" && (c.exemple === true || cleanText(c.texte) === "")) || (c.type === "univers" && cleanText(c.textes[0] ?? "") === "") || ((c.type === "texte" || c.type === "univers") && c.suit !== undefined && cleanText(prenom) === "");
 
 export function versCreation(e: Etat, ctx: Contexte): CreationClient {
   const p = produitCourant(e, ctx);
@@ -581,10 +640,10 @@ export const vueDeFace = (e: Etat, ctx: Contexte, face: Face): Creation => peint
 
 /** Mesure d'un calque dans une zone, celle du moteur : elle dépend des polices, donc du navigateur. */
 export type Mesurer = (calque: Calque, L: number, H: number) => Boite;
-export type CleRemede = "reduire" | "autrePhoto" | "deuxLignes" | "imprimer" | "agrandir" | "recentrer" | "cerner" | "enNoir" | "enBlanc";
+export type CleRemede = "reduire" | "autrePhoto" | "deuxLignes" | "imprimer" | "agrandir" | "recentrer" | "cerner" | "enNoir" | "enBlanc" | "couleurObjet";
 /** `action` absente : c'est à l'écran d'agir (choisir un fichier). */
 export type Remede = { cle: CleRemede; valeurs?: Record<string, number>; action?: Action };
-export type CleAlerte = "photoPetite" | "photoImprimee" | "texteLong" | "lettresPetites" | "depasse" | "surTressage" | "illisible" | "exemple" | "prenom" | "tropDeSignes" | "refuse";
+export type CleAlerte = "photoPetite" | "photoImprimee" | "designImprime" | "designIllisible" | "texteLong" | "lettresPetites" | "depasse" | "surTressage" | "illisible" | "exemple" | "prenom" | "tropDeSignes" | "refuse";
 export type Alerte = {
   cle: CleAlerte;
   /** `mm` : hauteur des lettres au dixième, à écrire dans la langue du client. */
@@ -596,10 +655,8 @@ export type Alerte = {
   bloquante?: true;
 };
 
-/** Contraste en dessous duquel des lettres se perdent dans la matière. */
-const LISIBLE = 1.5;
 const MATIERES: Partial<Record<CleToutObjet, string>> = { portecles: "#e6c79c", magique: "#1b1b1b", portefeuille: "#8a5a3c", cleUsb: "#c99a6b", plaque: "#d9b184" };
-const matiereDe = (e: Pick<Etat, "dessin">, ctx: Contexte) => MATIERES[produitCourant(e, ctx).objet] ?? teinte(couleurDe(e, ctx));
+const matiereDe = (e: Pick<Etat, "dessin">, ctx: Contexte) => matiereEn(produitCourant(e, ctx), couleurDe(e, ctx));
 const encreSur = (matiere: string) => (contrast(NOIR, matiere) > contrast(BLANC, matiere) ? NOIR : BLANC);
 /** Lettres qui se perdent dans la matière : ni leur couleur ni leur contour ne s'en détachent. */
 const seFond = (c: { couleur: string; contour?: string }, matiere: string) => contrast(c.couleur, matiere) < LISIBLE && !(c.contour && contrast(c.contour, matiere) >= LISIBLE);
@@ -639,6 +696,18 @@ export function alerte(e: Etat, ctx: Contexte, c: CalqueAtelier | null, mesurer:
       }
     }
     return brode ? { cle: "photoImprimee", valeurs: {}, remedes: [], douce: true } : null;
+  }
+  if (c.type === "univers") {
+    if (!p.techniques.impression || p.texteMax === 0) return refus;
+    const trop = c.textes.findIndex((t, i) => t !== UNIVERS[c.design].textes[i].exemple && textLength(cleanText(t)) > limiteTexte(c.design, i, p.texteMax));
+    if (trop >= 0) return { cle: "tropDeSignes", valeurs: { max: limiteTexte(c.design, trop, p.texteMax) }, remedes: [], bloquante: true };
+    // Un tressage ou un dessin dessous change le fond : on ne juge que l'objet nu.
+    const nue = !tressageDe(e, ctx) && e.dessin.faces[face][0]?.id === c.id;
+    if (nue && !seLitSur(c.design, matiereDe(e, ctx))) {
+      const couleur = couleurOuLire(p, c.design);
+      return { cle: "designIllisible", valeurs: {}, remedes: couleur ? [{ cle: "couleurObjet", action: { type: "couleur", couleur } }] : [] };
+    }
+    return brode ? { cle: "designImprime", valeurs: {}, remedes: [], douce: true } : null;
   }
   if (!prendUnDessin(p)) return refus;
   if (c.type !== "texte") return null;
@@ -715,7 +784,7 @@ export function reprendreCreation(ctx: Contexte, produitId: string, { creation, 
     dessin: { ...e.dessin, faces, couleur: isColor(creation.couleur) ? creation.couleur : "", brode: creation.devant.broderie || creation.dos.broderie, tressage: creation.tressage },
     face,
     choisi: dernier?.id ?? null,
-    onglet: dernier?.type ?? (creation.tressage ? "tressage" : e.onglet),
+    onglet: dernier ? ongletDe(dernier) : (creation.tressage ? "tressage" : e.onglet),
     taille,
     quantite: Math.max(1, Math.min(MAX_PIECES, quantite)),
   };
@@ -730,6 +799,7 @@ const objet = (v: unknown): v is Record<string, unknown> => typeof v === "object
 function calqueValable(c: unknown): boolean {
   if (!objet(c) || ![c.id, c.x, c.y, c.taille].every(fini)) return false;
   if (c.type === "photo") return typeof c.source === "string" && Array.isArray(c.pixels) && c.pixels.length === 2 && c.pixels.every(fini) && typeof c.decoupe === "string" && (c.decoupe === "libre" || Object.hasOwn(FORMES, c.decoupe));
+  if (c.type === "univers") return Object.hasOwn(UNIVERS, String(c.design)) && Array.isArray(c.textes) && c.textes.length === UNIVERS[c.design as CleUnivers].textes.length && c.textes.every((t) => typeof t === "string");
   if (c.type !== "texte" && c.type !== "forme" && c.type !== "dessin") return false;
   const [champ, table] = TABLES[c.type];
   return Object.hasOwn(table, String(c[champ])) && (c.type !== "texte" || typeof c.texte === "string") && (c.type === "dessin" || typeof c.couleur === "string");

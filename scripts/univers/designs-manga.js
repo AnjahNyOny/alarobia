@@ -1,4 +1,4 @@
-import { alea, poly, trace, f, s, cercle, rect, g, miroir, trame, vitesse, etoile, eclat, boite, vertical, codeBarres, usure, n1 } from "./outils.js";
+import { alea, poly, trace, f, s, cercle, rect, g, miroir, trame, vitesse, etoile, eclat, boite, vertical, codeBarres, usure, n1, textes } from "./outils.js";
 
 /** Œil de manga, largeur 230 environ, centré sur l'origine. */
 function oeil({ encre, papier, iris, ferme = 0, id, rouge }) {
@@ -26,7 +26,8 @@ function meches(liste, encre, papier) {
   return liste.map(([x, w, h, d]) => trace(`M${x},-30L${x + w},-30C${x + w * 0.95 + d * 0.3},${h * 0.45} ${x + w * 0.7 + d * 0.7},${h * 0.8} ${x + w * 0.45 + d},${h}C${x + w * 0.2 + d * 0.5},${h * 0.7} ${x},${h * 0.35} ${x},-30Z`, `${f(encre)} stroke="${papier}" stroke-width="3.5"`) + trace(`M${x + w * 0.42},0C${x + w * 0.5 + d * 0.2},${h * 0.3} ${x + w * 0.46 + d * 0.5},${h * 0.5} ${x + w * 0.4 + d * 0.72},${h * 0.7}`, s(papier, 2.4))).join("");
 }
 
-export function regards() {
+export function regards(couche) {
+  const tx = textes("manga-regards", couche);
   const N = "#151517", P = "#f0e9da", R = "#e3262c", a = alea(4);
   const herbes = Array.from({ length: 150 }, () => { const x = a() * 1040 - 20, h = 26 + a() * 74, p = 18 + a() * 40; return `M${n1(x)},1010Q${n1(x + p * 0.2)},${n1(1000 - h * 0.6)} ${n1(x + p)},${n1(1000 - h)}Q${n1(x + p * 0.45)},${n1(1000 - h * 0.4)} ${n1(x + 9)},1010Z`; }).join("");
   const samourai = `
@@ -58,15 +59,16 @@ export function regards() {
     ${g("translate(610,930) scale(1.02)", samourai)}
     ${Array.from({ length: 26 }, () => { const x = a() * 1000, y = 680 + a() * 260, r = 5 + a() * 9; return g(`translate(${n1(x)},${n1(y)}) rotate(${n1(a() * 360)})`, trace(`M0,${-r}Q${r},0 0,${r}Q${-r * 0.7},0 0,${-r}Z`, f(a() > 0.5 ? R : N))); }).join("")}</g>
   </g>
-  <g filter="url(#us)">${vertical("ミオラ", 886, 196, 214, "Dela Gothic One", f(R), 0.98)}</g>
-  <g filter="url(#us2)">${boite("MIORA", "Anton", 0, 1040, 1000, 236, f(P), { etire: 2.1 })}</g>
+  <g filter="url(#us)">${tx.derive(0)}</g>
+  <g filter="url(#us2)">${tx(0)}</g>
   ${rect(0, 1302, 1000, 5, f(P))}
   ${boite("第三話　決闘", "Dela Gothic One", 0, 1324, 300, 40, f(P), { a: "gm" })}
-  ${boite("ÉPISODE 03 : LE DUEL", "Space Mono", 330, 1330, 380, 26, f(P), { a: "gm", graisse: 700 })}
+  ${tx(1)}
   ${codeBarres(768, 1322, 232, 44, 9, f(R))}`;
 }
 
-export function mecha() {
+export function mecha(couche) {
+  const tx = textes("anime-mecha", couche);
   const O = "#ff5a1f", O2 = "#c93a0c", C = "#f2ead9", C2 = "#cfc4ae", C3 = "#988d7a", N = "#16171c", A = "#4ff0e0", G = "#3a3d47", G2 = "#5b606d";
   const tr = `stroke="${N}" stroke-width="5" stroke-linejoin="round"`;
   const p = (pts, c, t = tr) => poly(pts, `${f(c)} ${t}`);
@@ -93,12 +95,13 @@ export function mecha() {
   ${vertical("起動", 170, 330, 330, "Dela Gothic One", f(O), 0.98)}
   ${rect(620, 60, 377, 720, s(C, 5))}${trame(620, 60, 380, 720, 13, (x, y) => (y - 60) / 900, f(C2))}
   ${g("translate(500,212) scale(.86)", tete)}
-  ${rect(0, 1066, 1000, 190, f(C))}${boite("TAHINA", "Anton", 28, 1090, 640, 142, f(N), { etire: 2.4 })}
+  ${rect(0, 1066, 1000, 190, f(C))}${tx(0)}
   ${rect(700, 1066, 6, 190, f(N))}
-</g>${boite("UNITÉ-R4 / MODE COMBAT", "Space Mono", 640, 16, 360, 30, f(C), { a: "dm", graisse: 700 })}${boite("PILOTE Nº 04", "Space Mono", 730, 1092, 244, 30, f(N), { a: "gm", graisse: 700 })}${boite("タヒナ専用機", "Dela Gothic One", 730, 1138, 244, 40, f(O2), { a: "gm" })}${codeBarres(730, 1196, 244, 36, 3, f(N))}`;
+</g>${boite("UNITÉ-R4 / MODE COMBAT", "Space Mono", 640, 16, 360, 30, f(C), { a: "dm", graisse: 700 })}${tx(1)}${tx.derive(0)}${codeBarres(730, 1196, 244, 36, 3, f(N))}`;
 }
 
-export function magique() {
+export function magique(couche) {
+  const tx = textes("anime-magique", couche);
   const V = "#5b2a86", R = "#ff6fae", R2 = "#ffb3d4", J = "#ffd75e", B = "#fff8fc", L = "#a58bff", C = "#8fe3ff";
   const tr = `stroke="${V}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"`;
   const plume = (a, l, w, c) => g(`rotate(${a})`, trace(`M0,${-w / 2}C${l * 0.4},${-w * 0.95} ${l * 0.92},${-w * 0.7} ${l},0C${l * 0.9},${w * 0.5} ${l * 0.4},${w * 0.6} 0,${w / 2}Z`, `${f(c)} ${tr}`));
@@ -112,6 +115,6 @@ export function magique() {
   ${g("translate(500,500) rotate(-6) scale(1.02)", cristal)}
   ${g("translate(500,770) scale(1.05)", miroir(boucle) + cercle(0, 4, 46, `${f(J)} ${tr}`) + etoile(0, 6, 28, 13, 5, f(B)))}
   ${[[90, 150, 62, C], [320, 230, 50, R], [60, 800, 40, R], [930, 800, 54, C], [930, 420, 34, J], [250, 60, 26, B]].map(([x, y, r, c]) => eclat(x, y, r, `${f(c)} stroke="${V}" stroke-width="6" stroke-linejoin="round"`, 0.2)).join("")}
-  ${boite("Soa", "Chango", 110, 1010, 780, 260, `${f(V)} stroke="${V}" stroke-width="22" stroke-linejoin="round"`, { etire: 1.4 })}${boite("Soa", "Chango", 110, 1000, 780, 260, `${f(B)} stroke="${V}" stroke-width="7" paint-order="stroke"`, { etire: 1.4 })}
-  ${boite("PILOTE DE COMÈTES", "Mochiy Pop One", 170, 1318, 660, 48, f(V), {})}`;
+  ${tx(0)}
+  ${tx(1)}`;
 }

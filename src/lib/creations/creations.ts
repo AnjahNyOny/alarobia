@@ -1,5 +1,6 @@
 import type { CleDessin, CleForme, CleTressage } from "./dessins";
 import type { ClePolice } from "./polices";
+import type { CleUnivers } from "./univers";
 
 /** Place d'un calque dans la zone d'impression : centre en % de la zone, rotation en degrés. */
 type Place = { x: number; y: number; rotation?: number };
@@ -26,7 +27,9 @@ export type CalqueForme = Place & { type: "forme"; forme: CleForme; couleur: str
 export type CalqueDessin = Place & { type: "dessin"; dessin: CleDessin; taille: number; couleur?: string };
 /** `source` : adresse de l'image. `decoupe` : forme qui la rogne, ou « libre » pour la garder entière. */
 export type CalquePhoto = Place & { type: "photo"; source: string; decoupe: CleForme | "libre"; taille: number; contour?: string };
-export type Calque = CalqueTexte | CalqueForme | CalqueDessin | CalquePhoto;
+/** Un design tout fait (`univers.ts`), toujours imprimé. `textes` : un par texte de sa description, tels qu'ils sont peints. */
+export type CalqueUnivers = Place & { type: "univers"; design: CleUnivers; textes: readonly string[]; taille: number };
+export type Calque = CalqueTexte | CalqueForme | CalqueDessin | CalquePhoto | CalqueUnivers;
 
 export type Creation = {
   /** Du premier plan le plus bas au plus haut. */

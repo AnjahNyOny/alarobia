@@ -812,12 +812,12 @@
       "devant": {
         "impression": "front printed",
         "broderie": "front embroidered",
-        "mixte": "front embroidered with printed photo"
+        "mixte": "front embroidered and printed"
       },
       "dos": {
         "impression": "back printed",
         "broderie": "back embroidered",
-        "mixte": "back embroidered with printed photo"
+        "mixte": "back embroidered and printed"
       },
       "tressage": {
         "rose": "pink weave",
@@ -828,7 +828,32 @@
       },
       "texte": "“{texte}”",
       "photos": "{nombre, plural, one {# photo} other {# photos}}",
-      "dessins": "{nombre, plural, one {# drawing} other {# drawings}}"
+      "dessins": "{nombre, plural, one {# drawing} other {# drawings}}",
+      "design": "{nom}: “{textes}”",
+      "univers": {
+        "anime-heroine": "The sword heroine",
+        "serie-survie": "Last zone",
+        "manga-regards": "Manga eyes",
+        "anime-mecha": "The robot",
+        "anime-magique": "Magic star",
+        "film-kaiju": "The giant cat",
+        "roman-kraken": "The kraken",
+        "jeu-rpg": "Pixel quest",
+        "jeu-versus": "Mask fight",
+        "ville-tokyo": "Tokyo night",
+        "ville-brooklyn": "Brooklyn",
+        "pays-lucha": "Lucha libre",
+        "pays-rio": "Rio",
+        "film-reveil": "The awakening",
+        "serie-saison": "Retro TV",
+        "saga-lunes": "The planet with nine moons",
+        "roman-dracula": "Dracula",
+        "musique-tournee": "World tour",
+        "marque-ramen": "Ramen bar",
+        "marque-garage": "Garage",
+        "societe-polo": "Company logo",
+        "style-chrome": "Chrome"
+      }
     },
     "erreurs": {
       "debit": "Too many additions in a short time. Try again in a few minutes.",
@@ -962,6 +987,22 @@
       "tresseb": "Blue weave",
       "maki": "Lemur"
     },
+    "univers": {
+      "titre": "Worlds with their name in",
+      "tous": "See all {n} worlds",
+      "mots": "The words in the design",
+      "prenom": "First name",
+      "adversaire": "Opponent",
+      "titreDuDessin": "Title",
+      "sousTitre": "Subtitle",
+      "phrase": "Short line",
+      "niveau": "Level",
+      "numero": "Number",
+      "ligne1": "First line",
+      "ligne2": "Second line",
+      "japonais": "The name is also written in Japanese: {mot}",
+      "sansJaponais": "We can’t write this name in Japanese, so its place stays empty."
+    },
     "dos": {
       "titre": "The back is free",
       "texte": "A design on the back adds {prix}.",
@@ -1086,6 +1127,10 @@
         "titre": "The photo will be printed",
         "texte": "A photo cannot be embroidered. The rest of your design will be."
       },
+      "designImprime": {
+        "titre": "This design will be printed",
+        "texte": "It has too much detail for thread. Your other text and drawings will be embroidered."
+      },
       "texteLong": {
         "titre": "Text too long",
         "texte": "The letters would be {mm} mm high. They need {min} {fait, select, brode {to embroider well} other {to be readable}}.{court, select, oui { Shorten it a little.} other {}}"
@@ -1106,13 +1151,17 @@
         "titre": "Hard to read",
         "texte": "The letters are almost the colour of the item."
       },
+      "designIllisible": {
+        "titre": "Hard to see",
+        "texte": "Part of this design is almost the colour of the item."
+      },
       "exemple": {
         "titre": "An example text is left",
         "texte": "“Your text” will not be made. Write your own, or remove it."
       },
       "prenom": {
         "titre": "The name is missing",
-        "texte": "Your design is waiting for a name. Write it, or remove this text."
+        "texte": "Your design is waiting for a name. Write one, or remove the part that needs it."
       },
       "tropDeSignes": {
         "titre": "Text too long",
@@ -1132,7 +1181,8 @@
       "recentrer": "Recentre",
       "cerner": "Add an outline",
       "enNoir": "Make it black",
-      "enBlanc": "Make it white"
+      "enBlanc": "Make it white",
+      "couleurObjet": "Change the item’s colour"
     },
     "relire": {
       "titre": "Read it over",
@@ -1652,7 +1702,7 @@
         "techniques": {
           "impression": "Printing",
           "broderie": "Embroidery",
-          "mixte": "Embroidery, printed photos"
+          "mixte": "Embroidery, photos and worlds printed"
         },
         "texte": "Text",
         "contour": "Outline",
@@ -1666,7 +1716,9 @@
         "filDetail": "{cm2} cm² in {couleurs, plural, one {# colour} other {# colours}}",
         "sansFichier": "Weave only: no file to print.",
         "photoEntiere": "whole photo",
-        "photoDecoupee": "cut-out: {forme}"
+        "photoDecoupee": "cut-out: {forme}",
+        "design": "World",
+        "japonais": "in Japanese: {mot}"
       }
     },
     "notify": {

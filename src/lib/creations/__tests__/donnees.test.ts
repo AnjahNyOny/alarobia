@@ -70,8 +70,8 @@ describe("polices", () => {
   });
 
   it("demande à Google une seule famille, avec sa graisse", () => {
-    expect(lienGoogleFonts("calligraphie")).toBe("https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap");
-    expect(lienGoogleFonts("ronde")).toBe("https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&display=swap");
+    expect(lienGoogleFonts(POLICES.calligraphie)).toBe("https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap");
+    expect(lienGoogleFonts(POLICES.ronde)).toBe("https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&display=swap");
   });
 });
 

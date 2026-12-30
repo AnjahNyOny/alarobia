@@ -1,7 +1,8 @@
-import { alea, poly, trace, f, s, cercle, rect, g, miroir, trame, vitesse, boite, vertical, codeBarres, usure, n1 } from "./outils.js";
+import { alea, poly, trace, f, s, cercle, rect, g, miroir, trame, vitesse, boite, vertical, codeBarres, usure, n1, textes } from "./outils.js";
 
 /** Héroïne d'anime originale : buste de face, cheveux au vent, sabre dans le dos. */
-export function heroine() {
+export function heroine(couche) {
+  const tx = textes("anime-heroine", couche);
   const N = "#1a181c", P = "#fbf4e4", R = "#e2322d", G = "#d9b48f", H = "#fffdf6", H2 = "#b9c3cf", T = "#0f9a97", J = "#ffc23a", a = alea(31);
   const t = `stroke="${N}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"`;
   const oeil = (id) => `<clipPath id="${id}"><path d="M-50,8C-38,-16 -14,-27 12,-25C34,-22 47,-8 51,10C40,30 20,37 -2,36C-24,34 -42,24 -50,8Z"/></clipPath>
@@ -29,12 +30,13 @@ export function heroine() {
   ${rect(0, 0, 780, 1010, s(N, 12))}
   ${vertical("雷鳴の剣", 892, 196, 212, "Dela Gothic One", f(N), 1.0)}${rect(792, 880, 208, 130, f(R))}</g>
   ${boite("Vol. 1", "Anton", 812, 902, 168, 86, f(P), { etire: 1.4 })}
-  <g filter="url(#us)">${boite("SARINDRA", "Anton", 0, 1040, 1000, 226, f(R), { etire: 2.1 })}</g>
-  ${boite("LA LAME DU TONNERRE", "Space Mono", 0, 1292, 620, 34, f(N), { a: "gm", graisse: 700 })}${codeBarres(700, 1286, 300, 44, 9, f(N))}`;
+  <g filter="url(#us)">${tx(0)}</g>
+  ${tx(1)}${codeBarres(700, 1286, 300, 44, 9, f(N))}`;
 }
 
 /** Affiche de série de survie : capuche et masque à gaz, la ville dans les verres. */
-export function survie() {
+export function survie(couche) {
+  const tx = textes("serie-survie", couche);
   const N = "#17191a", P = "#f0ead8", O = "#ff8c1a", V = "#3d5a50", V2 = "#6f8f7d", J = "#ffd23a", a = alea(13);
   const t = `stroke="${N}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"`;
   let ville = ""; for (let x = -104; x < 104; ) { const w = 14 + a() * 20, h = 30 + a() * 84; ville += rect(x, 70 - h, w, h + 60, f(N)); if (a() > 0.4) ville += rect(x + w / 2 - 2, 52 - h, 3, 20, f(N)); for (let y = 80 - h; y < 66; y += 13) if (a() > 0.45) ville += rect(x + 4, y, 5, 6, f(J)); x += w + 2; }
@@ -52,11 +54,11 @@ export function survie() {
   const verre = (x, id) => g(`translate(${x},-24) scale(.8)`, `<clipPath id="${id}"><circle r="88"/></clipPath>${cercle(0, 0, 112, `${f(P)} ${t}`)}${cercle(0, 0, 92, f(N))}<g clip-path="url(#${id})">${rect(-100, -100, 200, 200, f(O))}${cercle(24, -22, 40, f(J))}${ville}</g>${trace("M-66,-30C-58,-56 -36,-70 -14,-74", s("#fff", 12))}${[0, 60, 120, 180, 240, 300].map((r) => cercle(102 * Math.cos((r * Math.PI) / 180), 102 * Math.sin((r * Math.PI) / 180), 6, f(N))).join("")}`);
   let ruines = ""; for (let x = -10; x < 1000; ) { const w = 60 + a() * 70, h = 180 + a() * 330, y = 960 - h; ruines += poly([[x, 960], [x, y + a() * 60], [x + w * 0.3, y], [x + w * 0.45, y + 46], [x + w * 0.7, y + 14], [x + w, y + 80], [x + w, 960]], f("#c9540f")); x += w + 8; }
   return `<defs>${usure("us", 0.25, 0.06, 16)}<clipPath id="cad"><rect x="0" y="236" width="1000" height="724"/></clipPath></defs><g filter="url(#us)">
-  ${boite("DERNIÈRE ZONE", "Anton", 0, 0, 1000, 206, f(P), { etire: 1.6 })}
+  ${tx(1)}
   <g clip-path="url(#cad)">${rect(0, 236, 1000, 724, f(O))}${cercle(500, 520, 300, f(J))}${ruines}${trame(0, 236, 1000, 300, 13, (x, y) => 0.85 - (y - 236) / 260, f("#c9540f"))}
   ${[[150, 330, 1], [230, 380, 0.7], [820, 320, 0.9], [890, 390, 0.6]].map(([x, y, k]) => g(`translate(${x},${y}) scale(${k})`, trace("M-44,-10C-26,-26 -10,-18 0,0C10,-18 26,-26 44,-10C26,-12 12,-4 0,14C-12,-4 -26,-12 -44,-10Z", f(N)))).join("")}
   ${g("translate(500,590) scale(.98)", miroir(demi) + verre(-88, "v1") + verre(88, "v2"))}</g>
   ${rect(0, 236, 1000, 724, s(P, 10))}
-  ${boite("FANOMEZANA", "Anton", 0, 990, 1000, 170, f(O), { etire: 2 })}</g>
+  ${tx(0)}</g>
   ${boite("SAISON 1 — 8 ÉPISODES — CHAQUE SOUFFLE COMPTE", "Oswald", 0, 1190, 1000, 40, f(P), { graisse: 600 })}`;
 }

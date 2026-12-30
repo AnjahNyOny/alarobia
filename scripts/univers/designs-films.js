@@ -1,6 +1,7 @@
-import { alea, poly, trace, f, s, cercle, rect, g, miroir, lisse, trame, boite, usure, rayons, ruban, n1 } from "./outils.js";
+import { alea, poly, trace, f, s, cercle, rect, g, miroir, lisse, trame, boite, usure, rayons, ruban, n1, textes } from "./outils.js";
 
-export function kaiju() {
+export function kaiju(couche) {
+  const tx = textes("film-kaiju", couche);
   const N = "#17161b", R = "#e5301f", J = "#ffc21c", P = "#f7ecd4", T = "#0f7d86", a = alea(21);
   const tour = (x, w, y, c, fen, pas = 26) => rect(x, y, w, 1200 - y, f(c)) + Array.from({ length: Math.floor((1180 - y) / pas) }, (_, j) => Array.from({ length: Math.floor((w - 14) / 20) }, (_, i) => (a() > 0.42 ? rect(x + 10 + i * 20, y + 14 + j * pas, 11, pas * 0.52, f(fen)) : "")).join("")).join("");
   // Moitié droite de la tête du chat, axe à x = 0.
@@ -29,11 +30,12 @@ export function kaiju() {
   ${trace("M270,970L262,930L300,940L306,900L330,934L350,916L340,970Z", f(R))}${trace("M284,970L286,950L304,954L312,932L324,970Z", f(J))}
   ${g("translate(180,150) rotate(8)", helico)}${g("translate(880,120) scale(-.66,.66) rotate(8)", helico)}</g>
   ${rect(0, 0, 1000, 1190, s(N, 14))}
-  <g transform="translate(0,0)">${boite("MIRAY", "Dela Gothic One", 20, 1216, 960, 210, f(R), { etire: 1.9 })}</g>
-  ${boite("CONTRE LE CHAT GÉANT", "Anton", 20, 1444, 690, 72, f(N), { a: "gm", etire: 1.6 })}${boite("巨大猫、襲来", "Dela Gothic One", 730, 1448, 250, 64, f(N), { a: "dm", etire: 1.6 })}</g>`;
+  ${tx(0)}
+  ${tx(1)}${boite("巨大猫、襲来", "Dela Gothic One", 730, 1448, 250, 64, f(N), { a: "dm", etire: 1.6 })}</g>`;
 }
 
-export function kraken() {
+export function kraken(couche) {
+  const tx = textes("roman-kraken", couche);
   const E = "#16324a", P = "#f4ecd9", R = "#e2563a", V = "#1f8a86", V2 = "#0f5f63";
   const tentacule = (p, w0, w1 = 6, cote = 1) => {
     const r = ruban(p, (t) => w0 + (w1 - w0) * Math.pow(t, 0.8), 12), n = r.axe.length;
@@ -64,5 +66,5 @@ export function kraken() {
   <g clip-path="url(#rond)">${vague(976, 48, 130, E)}</g>
   ${rect(0, 1010, 1000, 8, f(E))}
   ${boite("VINGT MILLE LIEUES", "Rye", 20, 1040, 960, 104, f(E), { etire: 1.5 })}${boite("SOUS LES MERS", "Rye", 170, 1160, 660, 70, f(R), { etire: 1.5 })}
-  ${rect(0, 1256, 1000, 96, f(E))}${boite("CAPITAINE RIVO", "Rye", 60, 1276, 880, 56, f(P), { etire: 1.5 })}</g>`;
+  ${rect(0, 1256, 1000, 96, f(E))}${tx(0)}</g>`;
 }

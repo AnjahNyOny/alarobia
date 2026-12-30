@@ -2,7 +2,7 @@
  * Prix d'une création, ligne par ligne. Le navigateur l'affiche en direct, le serveur le recalcule avec le même code à
  * chaque lecture du panier : jamais un montant reçu du client.
  */
-import { FACES, nombreDePhotos, type Face } from "@/lib/creations/faces";
+import { FACES, nombreDePhotos, seBrode, type Face } from "@/lib/creations/faces";
 import type { CreationClient } from "@/lib/creations/format";
 import { embroideryCents } from "@/lib/techniques";
 import { mesurerFil, type Fil } from "./fil";
@@ -34,8 +34,8 @@ export function devis(p: ProduitEtabli, creation: CreationClient, taille: string
 
   const impressions = faces.flatMap((f) => {
     const { calques, broderie: brodee } = creation[f];
-    const imprimee = !brodee || calques.some((c) => c.type === "photo");
-    return imprimee && impression ? [{ cle: "impression" as const, ...(faces.length > 1 && { face: f }), photo: brodee, cents: impression.cents }] : [];
+    const imprimes = brodee ? calques.filter((c) => !seBrode(c)) : calques;
+    return imprimes.length > 0 && impression ? [{ cle: "impression" as const, ...(faces.length > 1 && { face: f }), photo: brodee && imprimes.every((c) => c.type === "photo"), cents: impression.cents }] : [];
   });
   if (creation.tressage && tressage) {
     const comprise = impressions.shift();
@@ -45,7 +45,7 @@ export function devis(p: ProduitEtabli, creation: CreationClient, taille: string
   const surface = surfaceDe(p, taille);
   for (const f of faces) {
     const { calques, broderie: brodee } = creation[f];
-    const cousus = calques.filter((c) => c.type !== "photo");
+    const cousus = calques.filter(seBrode);
     if (brodee && cousus.length > 0 && broderie && surface) {
       const mesure = mesurerFil(cousus, surface.widthMm, surface.heightMm);
       fil[f] = mesure;

@@ -249,3 +249,7 @@ it("fil-serveur enregistre toutes les tables et rend la même mesure", async () 
   expect(TOUTES.filter((cle) => !neuf.glyphesPrets([cle]))).toEqual([]);
   expect(serveur.mesurerFil([texte()], 300, 410)).toEqual(mesurerFil([texte()], 300, 410));
 });
+
+it("un design « univers » ne se brode pas : il ne compte pas, et ne demande aucune table de lettres", () => {
+  expect(mesurerFil([{ type: "univers", design: "manga-regards", textes: ["MIORA", ""], taille: 80, x: 50, y: 50 }], 300, 400)).toEqual({ cm2: 0, couleurs: 0 });
+});

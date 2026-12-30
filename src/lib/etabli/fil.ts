@@ -417,8 +417,8 @@ function zone(L: number, H: number) {
 // ---------------------------------------------------------------- Mesure
 
 /**
- * Fil d'une face brodée sur une zone de `largeurMm` × `hauteurMm`. Les photos ne se brodent pas : elles ne comptent
- * jamais. Une teinte compte dès qu'elle est posée dans la zone, même recouverte ensuite.
+ * Fil d'une face brodée sur une zone de `largeurMm` × `hauteurMm`. Les photos et les designs tout faits ne se brodent pas : ils ne
+ * comptent jamais. Une teinte compte dès qu'elle est posée dans la zone, même recouverte ensuite.
  * Lève une erreur si la table d'une police manque : jamais de prix faux.
  */
 export function mesurerFil(calques: readonly Calque[], largeurMm: number, hauteurMm: number): Fil {
@@ -428,7 +428,7 @@ export function mesurerFil(calques: readonly Calque[], largeurMm: number, hauteu
     if (pose) teintes.add(couleur.toLowerCase());
   };
   for (const calque of calques) {
-    if (calque.type === "photo") continue;
+    if (calque.type === "photo" || calque.type === "univers") continue;
     if (calque.type === "texte") {
       const { lettres, corps } = lettresDe(calque, largeurMm, hauteurMm);
       const rayon = (corps * (calque.epaisseur ?? 14)) / 200;
