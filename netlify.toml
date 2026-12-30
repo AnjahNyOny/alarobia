@@ -28,3 +28,13 @@
 # https://docs.netlify.com/build/environment-variables/secrets-controller/
 [build.environment]
   SECRETS_SCAN_OMIT_KEYS = "SMTP_USER"
+
+# Domaine alarobia.4rk.app depuis le 30/12/2026 : l'ancienne adresse y renvoie, chemin gardé (liens déjà partagés sur les
+# réseaux et dans les e-mails). Netlify ne le fait pas seul pour l'adresse .netlify.app. La règle ne vise que ce nom
+# d'hôte : les déploiements de branche (preview--…, ancien--…) ne sont pas concernés. Le « ! » (force) est nécessaire,
+# sinon une page existante passe avant la règle.
+[[redirects]]
+  from = "https://alarobia-shop.netlify.app/*"
+  to = "https://alarobia.4rk.app/:splat"
+  status = 301
+  force = true
