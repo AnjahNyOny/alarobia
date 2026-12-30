@@ -10,10 +10,10 @@ Le propriétaire a jugé les visuels obsolètes. Tout est passé à l'identité 
 - **Gabarits de posts** refaits (`navigateur.js`) : aplats, titres énormes, objets détourés peints par le moteur du site. Plus de serveur à lancer.
 - **Trois posts de lancement** : `lancement-boutique` (carrousel de 6), `lancement-dessins` (carrousel de 5), `lancement-atelier` (vidéo de 15 s, voix siwis).
 
-**Rien n'est publié ni déposé dans le Drive ou le Sheet.** Le site en ligne montre encore l'ancienne boutique : ces images promettraient ce qu'il ne fait pas. Dans l'ordre :
+**Rien n’est publié ni déposé dans le Drive ou le Sheet.** Le nouveau site est en ligne depuis le 30/12/2026, sur alarobia.4rk.app ; visuels refabriqués avec cette adresse. Dans l’ordre :
 
 - [ ] Propriétaire : dire ce qu'il pense des rendus (page de relecture, privée : https://claude.ai/artifact/7VCzPGy2LhHDwr4t1g3SGV), choisir la photo de profil (proposée : `profil-orange`).
-- [ ] Mise en ligne de la refonte (`main`, avec son accord).
+- [x] Mise en ligne de la refonte (30/12/2026).
 - [ ] Claude : vérifier que chaque objet et chaque couleur montrés sont en vente, et les tarifs de livraison ; dater les posts, ajouter leurs lignes au Sheet (« Rédigé »), déposer les images.
 - [ ] Propriétaire : changer photo de profil, couvertures et stories à la une sur les comptes, et les bios (elles parlent encore d'« objets du quotidien » et de la seule tasse ; propositions dans « Fiche des comptes »).
 - [ ] Désépingler les posts de présentation P-007 à P-009, à l'ancienne identité, quand `lancement-boutique` est publié.
@@ -64,8 +64,8 @@ Une présentation par réseau, en plus de P-001 à P-006 laissés tels quels. El
 - Sheet : P-007 (Facebook, carrousel), P-008 (Instagram, carrousel), P-009 (Instagram, Reel), P-010 (TikTok), le 29/11 à 18:00, « Rédigé ». Fichiers déposés à la racine du dossier Drive et liens mis dans la colonne Image le 28/11 (dans l'ordre du carrousel, un lien par ligne).
 - À épingler : P-007 sur la Page ; P-008 et P-009 sur le profil Instagram.
 - WhatsApp Business (réglé à la main par le propriétaire) :
-  - Catalogue : « Tasse en grès Vato, à votre prénom », 12 000 Ar, image `carrousel-2.png`, description « Impression du prénom ou de votre image : 3 000 Ar. Personnalisez-la sur alarobia-shop.netlify.app », lien de la fiche.
-  - Message d'accueil : « Bonjour, ici Alarobia. Pour commander, passez par alarobia-shop.netlify.app : vous payez en espèces à la livraison. Posez-nous ici vos questions, nous répondons du lundi au samedi. »
+  - Catalogue : « Tasse en grès Vato, à votre prénom », 12 000 Ar, image `carrousel-2.png`, description « Impression du prénom ou de votre image : 3 000 Ar. Personnalisez-la sur alarobia.4rk.app », lien de la fiche.
+  - Message d'accueil : « Bonjour, ici Alarobia. Pour commander, passez par alarobia.4rk.app : vous payez en espèces à la livraison. Posez-nous ici vos questions, nous répondons du lundi au samedi. »
   - Réponse rapide `/livraison` : les quatre tarifs et « Offerte dès 150 000 Ar d'achat. Pas de livraison le dimanche. »
   - Réponse rapide `/commander` : « Ouvrez la page de la tasse, écrivez le prénom, choisissez l'écriture et la couleur, puis ajoutez au panier. Le livreur vous appelle avant de passer et vous payez en espèces. »
   - Statut : `carrousel-1.png`, puis `carrousel-2.png`.
@@ -168,7 +168,7 @@ Valeurs communes à tous les réseaux :
 | Nom | Alarobia |
 | Identifiant | `alarobia.shop` (`alarobia_shop` sur X, qui refuse le point) |
 | E-mail | `alarobia.shop@gmail.com` |
-| Site | `https://alarobia-shop.netlify.app` |
+| Site | `https://alarobia.4rk.app` |
 | Adresse | Pas d'adresse physique, zone desservie : Madagascar |
 | Horaires | Du lundi au samedi |
 | Catégorie | Boutique en ligne / Shopping et vente au détail |
@@ -177,7 +177,7 @@ Bios :
 - **Facebook** (101 caractères) : « Objets du quotidien livrés partout à Madagascar. Tasse personnalisée à votre prénom. »
 - **Instagram** (130 caractères) : « Objets du quotidien livrés partout à Madagascar. / Tasse à votre prénom, personnalisée en ligne. / Paiement en espèces à la livraison. »
 - **TikTok** (80 caractères) : « Objets du quotidien livrés partout à Madagascar. Tasse à votre prénom. »
-- **WhatsApp Business** : « Objets du quotidien livrés partout à Madagascar, du lundi au samedi. Commandez sur alarobia-shop.netlify.app, payez en espèces à la livraison. Le livreur vous appelle avant de passer. »
+- **WhatsApp Business** : « Objets du quotidien livrés partout à Madagascar, du lundi au samedi. Commandez sur alarobia.4rk.app, payez en espèces à la livraison. Le livreur vous appelle avant de passer. »
 - **À propos de la Page Facebook** : le premier paragraphe de la page « Qui sommes-nous » du site (Alarobia veut dire mercredi…).
 
 Propositions pour après la mise en ligne de la refonte, à valider par le propriétaire :

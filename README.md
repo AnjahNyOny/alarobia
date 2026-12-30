@@ -209,11 +209,13 @@ La boutique tourne sur l'offre gratuite de Netlify, avec une base PostgreSQL sur
 | `DATABASE_URL_UNPOOLED` | Neon : adresse directe, pour les migrations, suivie de `&connect_timeout=15` |
 | `AUTH_SECRET` | À générer : `openssl rand -base64 32` |
 | `CRON_SECRET` | À générer : `openssl rand -base64 32` ; la même valeur dans les secrets du dépôt GitHub |
-| `NEXT_PUBLIC_SITE_URL` | Contexte « Production » seulement : l'adresse `.netlify.app` du site, puis le domaine. Sans elle, le site prend `URL`, fournie par Netlify. À laisser vide pour les aperçus : ils prennent l'adresse de leur déploiement (`DEPLOY_PRIME_URL`, figée à la compilation) |
+| `NEXT_PUBLIC_SITE_URL` | Contexte « Production » seulement, facultative : non définie sur Netlify au 30/12/2026, le site prend `URL`, l'adresse du domaine principal (« Primary domain ») que fournit Netlify, `https://alarobia.4rk.app`. À laisser vide pour les aperçus : ils prennent l'adresse de leur déploiement (`DEPLOY_PRIME_URL`, figée à la compilation) |
 | `SMTP_USER` | Adresse du compte Gmail de la boutique, qui envoie les e-mails (expéditeur « Alarobia ») et reçoit les avis au vendeur. « Production » et « Branch deploys » |
 | `SMTP_PASSWORD` | Mot de passe d'application de ce compte Gmail (compte Google, Sécurité, validation en deux étapes, Mots de passe des applications), pas le mot de passe du compte. Mêmes contextes. Absentes ou incomplètes, aucun e-mail ne part et le journal de la fonction le dit (`[mail] …`) ; les commandes passent quand même |
 
 Les secrets du dépôt GitHub `SITE_URL` et `CRON_SECRET` servent au nettoyage quotidien (section précédente). Une variable changée sur Netlify ne compte qu'à la mise en ligne suivante.
+
+**Domaine** : `alarobia.4rk.app`, domaine principal du site sur Netlify depuis le 30/12/2026. Le DNS de `4rk.app` est chez Cloudflare : un CNAME `alarobia` vers `alarobia-shop.netlify.app`, en « DNS only » (nuage gris). Ne pas activer le proxy (nuage orange) : Netlify verrait l'adresse de Cloudflare au lieu de celle du visiteur, et les limites de débit seraient partagées entre clients. L'ancienne adresse redirige vers la nouvelle (`netlify.toml`). Pour changer encore de domaine : cette redirection, le secret GitHub `SITE_URL` (l'appel du nettoyage ne suit pas les redirections), puis une mise en ligne.
 
 **Compilation** (`netlify.toml`) : `npx prisma migrate deploy && npm run build`. Les migrations de `prisma/migrations/` sont appliquées à la base Neon par l'adresse directe à chaque compilation, avant celle de Next ; une migration qui échoue arrête la mise en ligne. Node 22 vient de `.nvmrc`, le reste est laissé à l'adaptateur Next.js de Netlify. Le client Prisma embarque le moteur des fonctions Netlify (`binaryTargets` dans `prisma/schema.prisma` : compilation sous Ubuntu, fonctions sous Amazon Linux).
 
@@ -238,7 +240,7 @@ Il ne crée ni client, ni avis, ni commande, ni code promo, ni abonné. Ne jamai
 **Contrôle en ligne** (`e2e/production.spec.ts`, configuration à part `playwright.production.config.ts`, sans serveur lancé) :
 
 ```bash
-PROD_URL=https://<nom>.netlify.app PROD_ADMIN_EMAIL=<e-mail> PROD_ADMIN_PASSWORD=<mot de passe> npm run test:prod
+PROD_URL=https://alarobia.4rk.app PROD_ADMIN_EMAIL=<e-mail> PROD_ADMIN_PASSWORD=<mot de passe> npm run test:prod
 ```
 
 Les variables se donnent sur la ligne de commande, jamais dans un fichier `.env`. Sans `PROD_URL`, rien ne se lance ; sans l'une des deux autres, le test qui en a besoin est sauté et le dit. Le contrôle vérifie :

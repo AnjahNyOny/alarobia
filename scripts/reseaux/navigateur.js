@@ -146,7 +146,7 @@ const M = {
     let bas = finDe(t);
     if (d.texte) bas = finDe(texte(d.texte, { x: L.x, y: bas + 30, l: L.l * 0.9, corps: L.corps, couleur: encre }));
     const pied = V ? (S.sousTitre ? 1380 : 1470) : H - 70;
-    const u = titre(d.site ?? "alarobia-shop.netlify.app", { x: L.x, y: pied, l: L.l, max: 74, couleur: encre, bas: true });
+    const u = titre(d.site ?? "alarobia.4rk.app", { x: L.x, y: pied, l: L.l, max: 74, couleur: encre, bas: true });
     const place = u.offsetTop - bas - 60;
     // Rempli, le panier a besoin d'air au-dessus de son anse.
     const vues = (d.objets ?? []).map(vue);

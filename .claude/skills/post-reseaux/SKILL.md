@@ -19,8 +19,8 @@ Références à lire, dans cet ordre :
    - onglet `Publications` : dernier numéro `P-0xx`, lignes « À corriger » (colonne K) à reprendre d'abord, sujets déjà traités (ne pas les répéter), chiffres des posts publiés (ce qui a marché).
 2. Site en ligne, le jour même. Prix, tarifs de livraison et produits publiés :
    ```bash
-   curl -s https://alarobia-shop.netlify.app/fr/products/<slug> | perl -CS -pe 's/[\x{202F}\x{A0}]/ /g; s/<[^>]*>/ /g' | grep -oE "[0-9]{1,3}( [0-9]{3})* Ar" | sort | uniq -c
-   curl -s https://alarobia-shop.netlify.app/fr/help | perl -CS -pe 's/[\x{202F}\x{A0}]/ /g; s/<[^>]*>/ /g' | grep -oE "[0-9] à [0-9] jours ouvrés +[0-9 ]+ Ar"
+   curl -s https://alarobia.4rk.app/fr/products/<slug> | perl -CS -pe 's/[\x{202F}\x{A0}]/ /g; s/<[^>]*>/ /g' | grep -oE "[0-9]{1,3}( [0-9]{3})* Ar" | sort | uniq -c
+   curl -s https://alarobia.4rk.app/fr/help | perl -CS -pe 's/[\x{202F}\x{A0}]/ /g; s/<[^>]*>/ /g' | grep -oE "[0-9] à [0-9] jours ouvrés +[0-9 ]+ Ar"
    ```
    Ne parler que des produits publiés. Ce que le site fait en ligne fait foi : une fonction de la copie locale qui n'est pas encore en ligne ne se montre pas.
 

@@ -6,7 +6,7 @@ import { expectSecurityHeaders, watchErrors } from "./helpers";
  * Contrôle du site en ligne, après une mise en ligne (PLAN.md 7.5, étape 7). Se lance seulement par sa propre
  * configuration : `npm run test:prod` (playwright.production.config.ts), avec les variables :
  *
- *   PROD_URL             adresse du site, obligatoire (https://<nom>.netlify.app)
+ *   PROD_URL             adresse du site, obligatoire (https://alarobia.4rk.app)
  *   PROD_ADMIN_EMAIL     compte administrateur du site en ligne  } connexion au back-office
  *   PROD_ADMIN_PASSWORD                                          }
  *

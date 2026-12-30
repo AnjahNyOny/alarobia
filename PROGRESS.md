@@ -1020,3 +1020,11 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Vérifié** : lint, types, 1 717 tests unitaires, Chrome 247 sur 247, Kintana et Rivotra composés et mis au panier dans la vraie page. En ligne : 27 fiches sur 27 en 200, `test:prod` au vert. Safari pas relancé.
 - **À voir par le propriétaire** : stocks et prix du catalogue de départ, maintenant commandables ; deux sweats proches, « Rivotra » à 25 000 Ar et « Sweat à capuche Rivotra » à 68 000 Ar ; ni description complète ni traduction pour Kintana et Rivotra ; numéro MVola absent.
 - **Malgache à relire** : « Polo lava tanana ».
+
+### 30/12/2026 : domaine alarobia.4rk.app
+
+- **Site en ligne sur https://alarobia.4rk.app**, à la demande du propriétaire : domaine principal sur Netlify, CNAME « DNS only » sur Cloudflare (réglés par lui), certificat Let's Encrypt. `NEXT_PUBLIC_SITE_URL` n'est pas définie sur Netlify : le site suit `URL`, rien à créer.
+- **Ancienne adresse redirigée** (301, chemin et paramètres gardés, `netlify.toml`) ; `preview--…` et `ancien--…` ne le sont pas. Mise en ligne de `cea177c`, 15 crédits. Secret GitHub `SITE_URL` changé, nettoyage essayé à blanc avec succès.
+- **Vérifié en ligne** : `test:prod` 21 verts, 1 sauté (connexion au back-office : mot de passe du propriétaire) ; adresse canonique, image de partage, `robots.txt` et les 120 adresses du plan du site sur le nouveau domaine.
+- **Réseaux** : adresse changée dans la documentation et le gabarit, les trois posts de lancement refabriqués (planches relues), rien publié. Les posts de l'ancienne identité (`presentation`, `s0912-placer`) gardent l'ancienne adresse, qui redirige.
+- **Par le propriétaire** : lien du site sur Facebook, Instagram, TikTok et WhatsApp Business (catalogue et message d'accueil).

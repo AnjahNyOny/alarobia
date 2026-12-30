@@ -2,7 +2,7 @@
 # (route GET /api/cron/nettoyage, logique dans src/lib/cleanup.ts). Gratuit et indépendant de l'hébergeur.
 #
 # Secrets du dépôt à créer (Settings > Secrets and variables > Actions) :
-#   SITE_URL     adresse du site en ligne, par exemple https://alarobia.netlify.app
+#   SITE_URL     adresse du site en ligne, par exemple https://alarobia.4rk.app (sans redirection : curl ne les suit pas)
 #   CRON_SECRET  la même valeur que la variable CRON_SECRET du site sur Netlify
 #
 # Le dépôt est public, ses journaux aussi : on n'y affiche que des nombres, jamais les noms des fichiers

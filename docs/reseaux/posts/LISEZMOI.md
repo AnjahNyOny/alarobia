@@ -25,7 +25,7 @@ La méthode Gemini dessine les objets avec le moteur du site (`src/lib/creations
 | `decor` | *(Optionnel, méthode Gemini)* Décor lifestyle (`bois-matin`, `fetes-raphia` ou `studio`). |
 | `captures` | Objets personnalisés, par nom. **Méthode Claude** : `objet`, `idee` (clé de `src/lib/creations/creations.ts` : taxi, letchi, joueur, equipe, royal, tiako, maki…), `nom`, `couleur` de l'objet en hexadécimal, `face` (devant, dos) ; ou `calques`, au format du moteur, à la place d'`idee`. **Forme d'origine, lue par les deux** : `texte`, `police` (enseigne, ronde, classique, manuscrite ; avec la méthode Gemini, `classique` donne l'écriture « Affiche » du site, qui a remplacé l'ancienne), `encre` (laterite, lagon, foret, indigo, charbon sur la tasse blanche), `taille`, `x`, `y` (0 à 100), `face` (front, back). |
 | `images` | Autres images, par nom : chemin dans le dépôt, sous `public/`, `docs/reseaux/` ou `docs/marque/` (`public/products/mug.jpg`). |
-| `prononciation` | Remplacements pour la voix seulement (`"alarobia-shop.netlify.app": "alarobia shop, point netlify, point app"`). Les montants en Ar sont lus en toutes lettres sans rien faire. |
+| `prononciation` | Remplacements pour la voix seulement (`"alarobia.4rk.app": "alarobia, point quatre, R, K, point app"`). Les montants en Ar sont lus en toutes lettres sans rien faire. |
 | `carrousel` | Liste d'images 1080 × 1350, chacune avec un `modele`. |
 | `video` | `voix` (siwis, jessica, pierre), `voixGemini` (optionnel, ex. Aoede), `debit` (1 par défaut, 1.1 plus lent), `sousTitres` (false pour les retirer), `scenes`. |
 

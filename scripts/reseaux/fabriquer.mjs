@@ -129,7 +129,7 @@ if (post.video && !args.includes("--sans-video")) {
   const pistes = [], morceaux = [];
   for (const [i, sc] of post.video.scenes.entries()) {
     // Phrases de la voix : une par sous-titre, chacune avec sa durée réelle.
-    // Coupure après . ! ? … suivis d'une espace : une adresse comme alarobia-shop.netlify.app reste entière.
+    // Coupure après . ! ? … suivis d'une espace : une adresse comme alarobia.4rk.app reste entière.
     const phrases = (sc.voix ?? "").split(/(?<=[.!?…])\s+/).map((s) => s.trim()).filter(Boolean);
     let t = 0.2;
     const st = [];

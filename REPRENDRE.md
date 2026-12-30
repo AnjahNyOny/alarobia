@@ -7,7 +7,7 @@ Résumé de la refonte au 26/12/2026 : ce qui est fait, ce qui reste, comment co
 **Le nouveau site est en ligne depuis le 30/12/2026** (`preview` fusionnée dans `main`), avec 27 produits en vente.
 
 - Version de test : https://preview--alarobia-shop.netlify.app/fr
-- Site en ligne : https://alarobia-shop.netlify.app
+- Site en ligne : https://alarobia.4rk.app (depuis le 30/12/2026 ; https://alarobia-shop.netlify.app y redirige)
 - Ancien site, gardé en archive : https://ancien--alarobia-shop.netlify.app/fr (branche `ancien`, sa propre base Neon `ancien`, copie du 30/12/2026 ; ne pas y fusionner)
 
 ## Ce qu'on a fait
