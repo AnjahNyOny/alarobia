@@ -1,6 +1,7 @@
 import { prixBroderieCents } from "./creations/broderie";
 import { CREATIONS, type CleCreation, type Creation } from "./creations/creations";
 import type { ColorisHarona } from "./creations/harona";
+import { CREATIONS_SANS_NOM } from "./creations/images";
 import { OBJETS, type CleObjet, type Objet } from "./creations/objets";
 import { customizerOptions } from "./customization";
 import { estimateDelivery, type DeliveryDelay } from "./shipping";
@@ -108,6 +109,19 @@ export const IDEES = [
   { cle: "papillon", objet: "coque", creation: "papillon", couleur: NUIT, x: 1215, y: 640, largeur: 150 },
   { cle: "letchi", objet: "body", creation: "letchi", x: 810, y: 730, largeur: 320 },
 ] as const satisfies readonly (Modele & { cle: string; x: number; y: number; largeur: number })[];
+
+/** Largeur d'une idée sur téléphone, en pixels : sa part des 236 px de la vignette (`w-59`, idees.tsx). */
+export const largeurIdeeTel = ({ largeur }: { largeur: number }) => Math.round(Math.min(1, largeur / 320) * 236);
+
+/**
+ * Largeur à demander sur téléphone pour une image que les idées montrent aussi, plus grande : la même, pour que le
+ * navigateur ne télécharge qu'un fichier. `undefined` si aucune idée n'a cette image ; un prénom en fait une autre.
+ */
+export function largeurMemeIdee({ objet, creation, couleur }: Modele): number | undefined {
+  if (!CREATIONS_SANS_NOM.includes(creation)) return undefined;
+  const idee = (IDEES as readonly (Modele & { largeur: number })[]).find((i) => i.objet === objet && i.creation === creation && i.couleur === couleur);
+  return idee && largeurIdeeTel(idee);
+}
 
 type Cadeau = { nom: string; coloris: ColorisHarona; encre: string; largeur: number; objets: readonly (Modele & { x: number; y: number; largeur: number; rotation: number })[] };
 

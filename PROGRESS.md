@@ -997,3 +997,16 @@ Travail arrêté à un point stable, à la demande du propriétaire. Repris et f
 - **Lecture** : l'affichage arrive deux fois plus tôt, rien ne bouge pendant le chargement. L'accueil s'est alourdi en images : en 3G lente, Chrome charge en avance celles des sections suivantes. À regarder si on veut aller plus loin.
 - **Envoi** : `recette-8.10` réunie dans `preview` en avance rapide (0 crédit, aucune migration). `main` n'est pas touchée.
 
+
+### 30/12/2026 : images de l'accueil allégées
+
+- **Mesure** (`mesure-telephone.mjs`, fr, 3 passages en 3G lente) : page 835 ko au lieu de 941, images 451 ko au lieu de 558. LCP 5,0 s [5,0–5,6] au lieu de 5,6 : trop proche pour parler d'un gain. FCP 2,7 s, CLS 0,001, hydratation 11,2 s, sans changement.
+- **Largeur 480 ajoutée** (`imageSizes`, `next.config.ts`) : les images affichées sur 235 px d'un téléphone de densité 2 recevaient 640 px. Vaut pour tout le site.
+- **Écusson brodé** : 640 px au lieu de 828 sur téléphone (74 ko au lieu de 110).
+- **Même image, un seul fichier** : le T-shirt « Dada » et la tasse « Tiako » étaient demandés en deux largeurs (`largeurMemeIdee`, `src/lib/home.ts`).
+- **Piège de `sizes`** : un nombre entier de `vw` (« 62vw ») fait retirer à Next toutes les largeurs plus petites, même pour l'ordinateur. Les maillots de l'équipe y arrivaient en 640 px pour 360 affichés ; ils arrivent en 384 depuis l'écriture en `calc()`.
+- **Budgets** : celui de l'accueil reste à 494 ko. Il ne voit que le premier écran (474 ko mesurés, 470 avant : le T-shirt du haut arrive en 480 px, puis ressert plus bas). Nouveau test à la place : images de l'accueil parcouru jusqu'en bas, 358 ko au plus (341,6 mesurés).
+- **Écarté** : l'AVIF, car Netlify sert du WebP même à un navigateur qui l'accepte (vérifié sur `preview`, sans l'activer dans la configuration) ; le nettoyage de la transparence, 5 % au plus.
+- **Piste si l'on veut aller plus loin** : fabriquer les largeurs à l'avance dans `scripts/creations.mjs`, avec une transparence compressée. Environ 10 à 25 % de moins par image d'après des essais, au prix de plus de fichiers et d'un composant d'image propre au site.
+- **Vérifié** : lint, types, 1 713 tests unitaires, compilation, suite Chrome complète 247 sur 247. Captures avant / après de l'accueil, téléphone et ordinateur : mêmes hauteurs, aucune différence visible. Safari pas relancé.
+- **Machine** : Node 22 n'y est plus installé (Node 24.13 utilisé pour ces vérifications).

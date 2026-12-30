@@ -4,13 +4,9 @@ Point de reprise écrit le 26/12/2026, mis à jour le 30/12/2026.
 
 **Où on en est (30/12/2026)** : les onze produits de la collection, le sweat col rond devant et dos et le T-shirt enfant se personnalisent dans L'établi. Tous en brouillon, stock à zéro, sans fournisseur. Les 22 designs sont dans L'établi (étape 4). Treize images de la planche sont sur les nouvelles photos ; les neuf autres gardent celles de `public/objets` et sont utilisables ainsi.
 
-**Prochaine tâche (demandée par le propriétaire le 30/12/2026)** : alléger les images de l'accueil. En 3G lente, elles pèsent 558 ko (222 en novembre, sur l'ancien accueil) et la page 941 ko (577) ; le plus grand élément s'affiche à 5,6 s (5,4). Mesures dans `PROGRESS.md`, journal du 30/12/2026.
+**Images de l'accueil allégées (30/12/2026)** : en 3G lente, 451 ko d'images au lieu de 558, page à 835 ko au lieu de 941. Détail et pistes dans `PROGRESS.md`.
 
-- Commencer par lister les images reçues avec leur poids et leur taille d'affichage (`scripts/poids-pages.mjs`, `scripts/mesure-telephone.mjs`). En 3G lente, Chrome élargit la zone de chargement différé : il télécharge plus d'images que `poids-pages.mjs` n'en voit.
-- Fichiers : `src/components/home/`, `src/components/creations/creation.tsx` et `creation-vivante.tsx` (`sizes`, `priority`), `scripts/creations.mjs`, `next.config.ts` (largeurs).
-- Ne pas changer l'allure validée de la page. Comparer des captures avant et après, puis resserrer le budget de l'accueil (`e2e/performance.spec.ts`, 494 ko).
-
-**À faire ensuite** : reprise de la recette 8.10 (budgets de poids, test des 5 secondes, vrai téléphone). Mesure en 3G et réunion dans `preview` faites le 30/12/2026. Chrome et les parcours Safari sont passés le 30/12/2026, et un design a été ouvert dans Safari sur chacun des nouveaux objets.
+**Prochaine tâche** : reprise de la recette 8.10 (test des 5 secondes, vrai téléphone). Mesure en 3G et réunion dans `preview` faites le 30/12/2026 ; l'allègement des images est venu après et n'y est pas encore. Chrome et les parcours Safari sont passés le 30/12/2026 (Safari avant l'allègement), et un design a été ouvert dans Safari sur chacun des nouveaux objets.
 
 **Au propriétaire, sur la base en ligne** (une fois le code en ligne) : ajouter les produits avec `prisma/ajouter-produits.mjs` (montre d'abord, écrit avec `--ecrire`) ; passer la forme du T-shirt Kely à « T-shirt enfant » dans le back-office ; mesurer les surfaces en millimètres pour ouvrir la broderie ; relire le malgache.
 

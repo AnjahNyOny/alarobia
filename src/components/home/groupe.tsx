@@ -27,7 +27,8 @@ export function Groupe({ titre, texte, bouton, href, alts }: { titre: string; te
             className={cn("absolute top-(--ty) left-(--tx) w-[65.7%] rotate-(--tr) lg:top-(--y) lg:left-(--x) lg:w-[25cqw] lg:rotate-(--r)", !m.tel && "hidden lg:block")}
             style={{ "--x": cqw(-20 + i * 278), "--y": cqw(m.y), "--r": `${m.rotation}deg`, "--tx": `${m.tel?.x}%`, "--ty": `${m.tel?.y}%`, "--tr": `${m.tel?.rotation}deg` } as CSSProperties}
           >
-            <Creation objet="tshirt" creation="equipe" nom={m.nom} alt={alts[m.nom]} sizes={tailles(360, "(min-width: 540px) 315px, 62vw")} />
+            {/* 65,7 % du cadre, en calc() : d'un « 62vw » écrit seul, Next déduit qu'aucune largeur sous 397 px ne sert, même sur ordinateur. */}
+            <Creation objet="tshirt" creation="equipe" nom={m.nom} alt={alts[m.nom]} sizes={tailles(360, "(min-width: 540px) 315px, calc(65.7vw - 21px)")} />
           </div>
         ))}
       </div>

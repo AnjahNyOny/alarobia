@@ -52,7 +52,8 @@ const KINDS: Record<string, string> = { Script: "js", Stylesheet: "css", Image: 
 
 test.use({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
 
-async function weigh(page: Page, path: string) {
+/** `defiler` : fait défiler la page jusqu'en bas, pour compter aussi les images chargées à l'approche de l'écran. */
+async function weigh(page: Page, path: string, { defiler = false } = {}) {
   // Quitte la page d'avant : ses téléchargements encore en cours (les écritures de L'établi) seraient comptés avec celle-ci.
   await page.goto("about:blank");
   const cdp = await page.context().newCDPSession(page);
@@ -60,14 +61,26 @@ async function weigh(page: Page, path: string) {
   await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
   const types = new Map<string, string>();
   const bytes: Record<string, number> = { js: 0, css: 0, images: 0, polices: 0, html: 0, autres: 0 };
+  const enCours = new Set<string>();
+  cdp.on("Network.requestWillBeSent", (e) => e.type === "Image" && enCours.add(e.requestId));
+  cdp.on("Network.loadingFailed", (e) => enCours.delete(e.requestId));
   cdp.on("Network.responseReceived", (e) => types.set(e.requestId, e.type));
   cdp.on("Network.loadingFinished", (e) => {
+    enCours.delete(e.requestId);
     const type = types.get(e.requestId);
     // Préchargements des liens visibles (requêtes RSC) : lancés après le chargement, à un moment qui varie.
     if (type === "Fetch") return;
     bytes[KINDS[type ?? ""] ?? "autres"] += e.encodedDataLength;
   });
   await page.goto(path, { waitUntil: "networkidle" });
+  if (defiler) {
+    const hauteur = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < hauteur; y += 400) {
+      await page.evaluate((haut) => window.scrollTo(0, haut), y);
+      await page.waitForTimeout(100);
+    }
+    await expect.poll(() => enCours.size, { message: "images encore en cours", timeout: 20_000 }).toBe(0);
+  }
   await cdp.detach();
   return { ...bytes, total: Object.values(bytes).reduce((a, b) => a + b, 0) } as Record<"js" | "polices" | "total", number> & Record<string, number>;
 }
@@ -91,6 +104,18 @@ test.describe("budgets de poids sur téléphone", () => {
       expect(bytes.polices, `police (${detail})`).toBeLessThanOrEqual(budget.polices ?? FONT_BUDGET);
     });
   }
+});
+
+/**
+ * Les budgets ci-dessus ne voient que les images du premier écran. Celui-ci compte toutes celles que l'accueil montre à
+ * qui le parcourt : en 3G lente, Chrome les demande presque toutes dès l'arrivée. Posé le 30/12/2026, 5 % au-dessus de la
+ * mesure (341,6 ko) après leur allègement. Un dépassement vient souvent d'un `sizes` : une largeur sans palier proche
+ * (`imageSizes`, next.config.ts), ou la même image demandée en deux largeurs.
+ */
+const IMAGES_ACCUEIL = 358 * KO;
+test("accueil parcouru jusqu'en bas : le poids de ses images", async ({ page }) => {
+  const { images } = await weigh(page, "/fr", { defiler: true });
+  expect(images, `images : ${(images / KO).toFixed(1)} ko`).toBeLessThanOrEqual(IMAGES_ACCUEIL);
 });
 
 /**

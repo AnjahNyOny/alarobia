@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { prixBroderieCents } from "../creations/broderie";
 import { lienFiche } from "../creations/lien";
-import { cochesAuDepart, dateSiCommandeAujourdhui, enListe, prixCreation, produitsParObjet, type ProduitPersonnalisable } from "../home";
+import { CADEAUX, cochesAuDepart, dateSiCommandeAujourdhui, enListe, HEROS, IDEES, largeurIdeeTel, largeurMemeIdee, prixCreation, produitsParObjet, type ProduitPersonnalisable } from "../home";
 
 const produit = (slug: string, customTemplate: string, plus: Partial<ProduitPersonnalisable> = {}): ProduitPersonnalisable => ({
   id: slug,
@@ -130,5 +130,20 @@ describe("enListe", () => {
     expect(enListe(["une tasse"], "et")).toBe("une tasse");
     expect(enListe(["un sac", "une tasse"], "et")).toBe("un sac et une tasse");
     expect(enListe(["un coussin", "un sac", "une tasse"], "et")).toBe("un coussin, un sac et une tasse");
+  });
+});
+
+describe("largeurMemeIdee", () => {
+  it("rend la largeur de l'idée qui montre la même image, pour ne la télécharger qu'une fois", () => {
+    expect(largeurMemeIdee(HEROS.find((o) => o.objet === "tshirt")!)).toBe(largeurIdeeTel(IDEES[0]));
+    const tasse = CADEAUX[0].objets.find((o) => o.objet === "tasse")!;
+    expect(largeurMemeIdee(tasse)).toBe(148);
+  });
+
+  it("ne rend rien si l'image diffère : autre dessin, autre couleur, ou prénom écrit dessus", () => {
+    expect(largeurMemeIdee({ objet: "coussin", creation: "tiako" })).toBeUndefined();
+    expect(largeurMemeIdee({ objet: "tasse", creation: "tiako", couleur: "#FFC933" })).toBeUndefined();
+    // Même sac, mais l'un au prénom de Neny, l'autre à celui du visiteur : deux fichiers.
+    expect(largeurMemeIdee({ objet: "tote", creation: "orchidee", couleur: "#0E8F5B" })).toBeUndefined();
   });
 });

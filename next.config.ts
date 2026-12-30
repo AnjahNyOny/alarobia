@@ -24,8 +24,8 @@ const nextConfig: NextConfig = {
     inlineCss: true,
   },
   // Largeurs de Next, plus 320 : un objet du catalogue affiché sur 130 à 160 px d'un téléphone de densité 2 recevait
-  // l'image de 384 px, un tiers plus lourde.
-  images: { imageSizes: [32, 48, 64, 96, 128, 256, 320, 384] },
+  // l'image de 384 px, un tiers plus lourde. Et 480 : les idées et les maillots de l'accueil (235 px) recevaient 640.
+  images: { imageSizes: [32, 48, 64, 96, 128, 256, 320, 384, 480] },
   // En-têtes de sécurité sur toutes les adresses : pages, routes API, fichiers envoyés, page introuvable
   // (e2e/securite.spec.ts). Pas de CSP pour l'instant : elle demande des nonces, incompatibles avec la mise en cache
   // statique des pages (PLAN.md, « Ce que la phase 7A ne fait pas »).

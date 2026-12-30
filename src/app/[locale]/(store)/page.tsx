@@ -22,7 +22,7 @@ import { lienFiche } from "@/lib/creations/lien";
 import type { CleObjet } from "@/lib/creations/objets";
 import { db } from "@/lib/db";
 import { formatDate, formatPrice } from "@/lib/format";
-import { A_BRODER, cochesAuDepart, dateSiCommandeAujourdhui, enListe, HEROS, IDEES, LARGEUR_HEROS, prixCreation, produitsParObjet, TECHNIQUES } from "@/lib/home";
+import { A_BRODER, cochesAuDepart, dateSiCommandeAujourdhui, enListe, HEROS, IDEES, largeurIdeeTel, largeurMemeIdee, LARGEUR_HEROS, prixCreation, produitsParObjet, TECHNIQUES } from "@/lib/home";
 import { localize, PRODUCT_FIELDS } from "@/lib/localize";
 import { announcedPayment, openOperators, operatorList } from "@/lib/payment";
 import { jsonLdScript, pageAlternates, siteBase } from "@/lib/seo";
@@ -137,7 +137,7 @@ export default async function HomePage() {
                   alt={t(`objets.${o.objet}.alt`)}
                   // Les deux plus grandes à l'écran.
                   priority={o.objet === "tote" || o.objet === "coussin"}
-                  sizes={tailles(o.largeur, `(min-width: 511px) ${Math.round(o.largeur * 0.7)}px, ${((o.largeur / LARGEUR_HEROS) * 87.7).toFixed(1)}vw`)}
+                  sizes={tailles(o.largeur, largeurMemeIdee(o) ? `${largeurMemeIdee(o)}px` : `(min-width: 511px) ${Math.round(o.largeur * 0.7)}px, ${((o.largeur / LARGEUR_HEROS) * 87.7).toFixed(1)}vw`)}
                 />
               ),
             }))}
@@ -186,7 +186,7 @@ export default async function HomePage() {
             x: i.x,
             y: i.y,
             largeur: i.largeur,
-            image: <Creation objet={i.objet} creation={i.creation} couleur={"couleur" in i ? i.couleur : undefined} alt={t(`objets.${i.objet}.alt`)} sizes={tailles(i.largeur, `${Math.round(Math.min(1, i.largeur / 320) * 236)}px`)} />,
+            image: <Creation objet={i.objet} creation={i.creation} couleur={"couleur" in i ? i.couleur : undefined} alt={t(`objets.${i.objet}.alt`)} sizes={tailles(i.largeur, `${largeurIdeeTel(i)}px`)} />,
           }))}
         />
       )}
@@ -196,7 +196,7 @@ export default async function HomePage() {
           titre={t("offrir.titre")}
           texte={t("offrir.texte")}
           lien={tg("accueil")}
-          cadeaux={cartesCadeaux(cadeaux, { t, prix, href: ({ nom, objets: [premier] }) => lienFiche(premier.produit.slug, premier.produit.customTextMax, nom, premier.creation) })}
+          cadeaux={cartesCadeaux(cadeaux, { t, prix, largeurTel: largeurMemeIdee, href: ({ nom, objets: [premier] }) => lienFiche(premier.produit.slug, premier.produit.customTextMax, nom, premier.creation) })}
         />
       )}
 
