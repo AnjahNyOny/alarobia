@@ -2,10 +2,11 @@
 
 Point de reprise écrit le 26/12/2026.
 
-**Où on en est (26/12/2026, soir)** : étape 1 faite (`PRODUITS.md`, avec l'architecture de l'étape 4). Étape 2 commencée : T-shirt devant et dos, tote et polo photographiés. Étape 3 : dix images sur 22 refaites sur ces photos, les douze autres montrent encore les anciennes. Étape 4 écrite et relue, **pas committée** (fichiers modifiés de `src/`, `messages/`, `scripts/univers/`, plus `public/univers/` et `e2e/univers.spec.ts`).
+**Où on en est (26/12/2026, soir)** : étape 1 faite (`PRODUITS.md`, avec l'architecture de l'étape 4). Étape 2 commencée : T-shirt devant et dos, tote et polo photographiés. Étape 3 : dix images sur 22 refaites sur ces photos, les douze autres montrent encore les anciennes. Étape 4 écrite, relue, testée et committée le 30/12/2026.
 
-**Tests en pause à la demande du propriétaire (26/12/2026, 18 h 35, Mac trop chargé, charge de 184)** : ne pas les relancer sans son accord. La suite navigateur a été coupée en route : 120 parcours réussis, 6 en échec, le reste pas joué. À rejouer seuls d'abord, machine au repos, pour savoir si c'est la lenteur ou un vrai défaut :
-`accessibilite.spec.ts:221`, `admin-commandes.spec.ts:153`, `compte.spec.ts:72`, `admin-produits.spec.ts:271` (polices de L'établi reçues par le back-office), `accueil.spec.ts:67` et `:98`. Les plus suspects sont `admin-produits:271` et `accueil:67`, qui touchent aux polices et aux idées. Pas encore joués : `univers.spec.ts`, `performance.spec.ts` (budgets de poids). Aussi à contrôler : un 404 sur un morceau de JavaScript, vu en développement seulement.
+**Tests repris le 30/12/2026, avec l'accord du propriétaire** : détail dans `PROGRESS.md`, même date. Restent Safari sur ce code, et un 404 sur un morceau de JavaScript, vu en développement seulement.
+
+**Photos du 27/12/2026** : dix de plus, regardées et détourées (carnet, coussin, gourde, tapis, enfant, col-rond, bonnet, bob, gobelet, trousse). Restent quinze : casquette, sweat (et dos), tasse (et noire), tablier, coque, affiche, dos du polo, du col rond et du T-shirt enfant, plaid, sous-verre, badge, tapis-bureau. Quota de nouveau épuisé à 16 h 18, recharge annoncée vers 21 h 16. Les six premiers objets lancés ont échoué sur « interrupted », machine très chargée (65), pas sur le quota. Quatre images peuvent déjà être refaites : `roman-dracula`, `serie-saison`, `pays-rio`, `jeu-versus`.
 
 **Quota de Neon** : une dizaine d'images, puis refus : cinq heures annoncées d'abord, puis encore douze (essai du 26/12 à 23 h 11, recharge annoncée le 27/12 vers 11 h 40, « Individual quota reached »). `node scripts/univers/vierges.mjs` ne refait que ce qui manque et s'arrête seul au quota : le relancer jusqu'à ce qu'il annonce « 0 à faire ». Ensuite `node scripts/univers/detourer.mjs`, regarder les photos, puis changer `photo` et `zone` dans `scripts/univers/collection.js` et lancer `node scripts/univers/fabriquer.mjs [filtre]`.
 
