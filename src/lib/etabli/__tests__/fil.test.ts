@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { Calque, CalqueForme, CalqueTexte } from "@/lib/creations/creations";
 import { DESSINS, FORMES, type CleDessin, type CleForme } from "@/lib/creations/dessins";
 import { POLICES, type ClePolice } from "@/lib/creations/polices";
@@ -242,7 +242,10 @@ describe("avec les tables", () => {
 });
 
 it("fil-serveur enregistre toutes les tables et rend la même mesure", async () => {
+  // Modules neufs : les tables chargées par les tests d'avant cacheraient une police oubliée.
+  vi.resetModules();
+  const neuf = await import("../fil");
   const serveur = await import("../fil-serveur");
-  expect(glyphesPrets(TOUTES)).toBe(true);
+  expect(TOUTES.filter((cle) => !neuf.glyphesPrets([cle]))).toEqual([]);
   expect(serveur.mesurerFil([texte()], 300, 410)).toEqual(mesurerFil([texte()], 300, 410));
 });

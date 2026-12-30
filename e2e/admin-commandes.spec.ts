@@ -162,8 +162,9 @@ test("un article ordinaire, de cette commande ou d'une autre, n'a aucun bloc de 
   await expect(plain.getByRole("button")).toHaveCount(0);
   await expect(page.getByText("Surface imprimable")).toHaveCount(1);
 
-  // Commande de démonstration, sans personnalisation.
-  await page.goto("/admin/orders?q=AL-10");
+  // Commande de démonstration, sans personnalisation. Numéro entier : « AL-10 » trouve aussi un numéro tiré au hasard qui
+  // contient 10, comme celui de la commande de ce parcours.
+  await page.goto("/admin/orders?q=AL-1010");
   await page.locator("tbody").getByRole("link").first().click();
   await page.waitForURL(/\/admin\/orders\/c/);
   await expect(page.locator("ul > li[data-item]").first()).toBeVisible();

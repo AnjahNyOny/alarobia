@@ -87,11 +87,11 @@ test("le prénom suit jusqu'aux fiches : bouton, techniques et idées qui le por
   await page.getByLabel(FIELD).fill("Fara");
   await idea("Doux comme un letchi").click();
   await page.waitForURL("**/fr/products/body-bebe-soa?perso=Fara&idee=letchi");
-  // L'idée est posée sur le body, avec ce prénom.
+  // L'idée est posée sur le body, avec ce prénom : le verger de letchis est un seul dessin.
   await attendrePeint(page);
   await onglet(page, "Texte");
   await expect(champTexte(page)).toHaveValue("Fara");
-  await expect(etabli(page).locator('[data-calque="dessin"]')).toHaveCount(4);
+  await expect(etabli(page).locator('[data-calque="dessin"]')).toHaveCount(1);
   check();
 });
 
@@ -109,7 +109,7 @@ test("techniques au clavier : une seule ouverte à la fois, l'exemple change, la
   await tabTo(page, words, { step: "techniques" });
   for (const [name, key, detail, picture, slug, idee] of [
     ["Vos photos", "Enter", "Découpées en cœur", "Tasse personnalisée", "tasse-en-gres-vato", "photo"],
-    ["Des dessins", "Space", "Taxi-be, zébu, letchis", "Tote bag personnalisé", "tote-bag-en-coton-lamba", "letchi"],
+    ["Des dessins", "Space", "Taxi-be, zébu, maki", "Tote bag personnalisé", "tote-bag-en-coton-lamba", "letchi"],
     ["Des formes", "Enter", "Cœurs, éclairs", "Coussin personnalisé", "coussin-personnalise-fialana", "tiako"],
     ["De la broderie", "Space", "À partir de 5 000 Ar.", "Casquette personnalisée", "casquette-en-coton-masoandro", "harona"],
     ["Un tressage", "Enter", "Le motif du harona", "Coussin personnalisé", "coussin-personnalise-fialana", "tresse"],

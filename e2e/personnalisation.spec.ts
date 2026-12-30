@@ -326,8 +326,8 @@ test.describe("L'établi", () => {
     await fabrication.getByRole("button", { name: "Brodé" }).click();
     await expect(fabrication.getByRole("button", { name: "Brodé" })).toHaveAttribute("aria-pressed", "true");
     await expect(etabli(page).getByText(/^\d+ cm² de fil, 1 couleur$/)).toBeVisible();
-    // Un prénom seul tient dans les 100 cm² compris : la broderie coûte son minimum, 5 000 Ar.
-    await expect(prix(page)).toHaveText("30 000 Ar");
+    // Un prénom en grandes lettres dépasse les 100 cm² compris (152 en S) : 5 000 Ar de broderie et une tranche à 2 000 Ar.
+    await expect(prix(page)).toHaveText("32 000 Ar");
     // Un grand cœur : plusieurs tranches de 100 cm² de fil à 2 000 Ar.
     await onglet(page, "Forme");
     await panneau(page).getByRole("button", { name: "Cœur", exact: true }).click();
@@ -528,7 +528,7 @@ test.describe("L'établi", () => {
       const [devant, dos] = ["Devant", "Arrière"].map((name) => article.getByRole("region", { name, exact: true }));
       await expect(devant.getByText("Hasina", { exact: true })).toBeVisible();
       await expect(devant.getByText("Broderie", { exact: true })).toBeVisible();
-      await expect(devant.getByText("112 cm² en 1 couleur", { exact: true })).toBeVisible();
+      await expect(devant.getByText("174 cm² en 1 couleur", { exact: true })).toBeVisible();
       await expect(dos.getByText("Impression", { exact: true })).toBeVisible();
       await expect(dos.getByText("Photo 1, découpée : Cercle")).toBeVisible();
       const fichiers: Buffer[] = [];
