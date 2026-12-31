@@ -42,6 +42,9 @@ const lancer = (commande, args, env, journal) =>
 
 // Mêmes variables que playwright.config.ts : l'adresse publique est écrite dans le code à la compilation.
 const base = "postgresql://mac@localhost:5432/alarobia_test";
+// La compilation lit la base (réglages de l'image de partage) : une colonne ajoutée au schéma doit déjà y être.
+const schema = await lancer("npx", ["prisma", "db", "push", "--skip-generate"], { DATABASE_URL: base, DATABASE_URL_UNPOOLED: base });
+if (schema !== 0) process.exit(schema);
 const compile = await lancer("npx", ["next", "build"], {
   DATABASE_URL: base,
   DATABASE_URL_UNPOOLED: base,
