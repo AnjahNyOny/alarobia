@@ -27,6 +27,41 @@ describe("migrations", () => {
     expect(diff.status, `${diff.stdout}${diff.stderr}\nLe SQL manquant : la même commande avec --script, à écrire dans prisma/migrations/<date>_<nom>/migration.sql`).toBe(0);
   }, 60_000);
 
+  it("9d_couleurs_vitrine ouvre les couleurs montrées sans écraser un réglage du vendeur", async () => {
+    const tdb = createTestDatabase("couleursmig");
+    try {
+      const sql = readFileSync(path.join(ROOT, "prisma/migrations/9d_couleurs_vitrine/migration.sql"), "utf8");
+      const { id: categoryId } = await tdb.db.category.create({ data: { slug: "cadeaux", name: "Cadeaux", description: "Cadeaux" } });
+      const creer = (slug: string, customColors: string, couleurs: string[] = [""]) =>
+        tdb.db.product.create({
+          data: {
+            name: slug, slug, tagline: "", description: "", priceCents: 1_000_000, sku: slug, stock: 5, categoryId, customTemplate: "cap", customColors,
+            variants: { create: couleurs.map((color, position) => ({ label: color ? "" : "M", color, stock: 1, position })) },
+          },
+        });
+      await creer("gourde-isotherme-foret", "blanc");
+      await creer("coussin-personnalise-fialana", "blanc");
+      // Réglés par le vendeur : une autre couleur, ou un stock suivi par couleur.
+      await creer("tote-bag-en-coton-lamba", "noir");
+      await creer("casquette-en-coton-masoandro", "blanc", ["blanc"]);
+      await creer("tasse-en-gres-vato", "blanc");
+
+      for (let passage = 0; passage < 2; passage++) {
+        await tdb.db.$executeRawUnsafe(sql);
+        const lus = await tdb.db.product.findMany({ orderBy: { slug: "asc" }, select: { slug: true, customColors: true, customWeaving: true, customWeavingCents: true } });
+        expect(lus.map((p) => [p.slug, p.customColors, p.customWeaving, p.customWeavingCents])).toEqual([
+          ["casquette-en-coton-masoandro", "blanc", false, null],
+          ["coussin-personnalise-fialana", "blanc,jaune", true, null],
+          ["gourde-isotherme-foret", "blanc,rose,jaune,lilas,vanille", false, null],
+          ["tasse-en-gres-vato", "blanc", false, null],
+          ["tote-bag-en-coton-lamba", "noir", false, null],
+        ]);
+      }
+    } finally {
+      await tdb.drop();
+    }
+  }, 60_000);
+
   it("7_tailles_short répartit le stock du short de façon idempotente sans écraser des tailles existantes", async () => {
     const tdb = createTestDatabase("shortmig");
     try {

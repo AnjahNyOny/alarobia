@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { lireCreation } from "@/lib/creations/format";
-import type { Calque, CalqueTexte } from "@/lib/creations/creations";
+import { CREATIONS, type Calque, type CalqueTexte } from "@/lib/creations/creations";
 import type { Boite } from "@/lib/creations/moteur";
 import { UNIVERS } from "@/lib/creations/univers";
 import { alerte, couleurDe, demarrer, encreDuFond, estBrode, garnie, ideesPour, quantiteMax, reduire, relireEtat, reprendreCreation, soucis, tailleDe, universPour, versCreation, vueAdaptee, type Action, type Contexte, type Etat, type Mesurer } from "../atelier";
@@ -24,7 +24,7 @@ const tasse = produit({ id: "tasse", objet: "tasse", couleurs: ["blanc"], stock:
 const ctx: Contexte = { produits: [tshirt, casquette, tasse], prenom: "Prénom", exemple: "Votre texte" };
 
 const jouer = (etat: Etat, ...actions: Action[]) => actions.reduce((e, a) => reduire(e, a, ctx), etat);
-const depart = (id = "tshirt", plus: { perso?: string; idee?: string } = {}) => demarrer(ctx, id, plus);
+const depart = (id = "tshirt", plus: { perso?: string; idee?: string; couleur?: string } = {}) => demarrer(ctx, id, plus);
 const mots = (e: Etat, face: "devant" | "dos" = "devant") => e.dessin.faces[face].flatMap((c) => (c.type === "texte" ? [c.texte] : []));
 const choisi = (e: Etat) => e.dessin.faces[e.face].find((c) => c.id === e.choisi)!;
 
@@ -48,8 +48,50 @@ describe("ouverture", () => {
     expect(mots(depart("casquette", { perso: "Marie-Antoinette de Tana" }))).toEqual(["Marie-Antoinette"]);
     expect(mots(depart("tshirt", { perso: "Hery", idee: "taxi" }))).toEqual(["Direction la plage", "Hery"]);
     expect(depart("tshirt", { idee: "toString" }).dessin.faces.devant).toEqual([]);
-    // Une idée à photo d'exemple n'est jamais posée : le prénom reste.
-    expect(mots(depart("tshirt", { perso: "Hery", idee: "photo" }))).toEqual(["Hery"]);
+  });
+
+  it("une idée à photo d'exemple n'est jamais posée : l'onglet Photo s'ouvre, avec le prénom", () => {
+    const e = depart("tshirt", { perso: "Hery", idee: "photo" });
+    expect(mots(e)).toEqual(["Hery"]);
+    expect(e.onglet).toBe("photo");
+    expect(depart("tshirt", { idee: "photo" })).toMatchObject({ onglet: "photo", choisi: null });
+    const sansPhoto = { ...ctx, produits: [{ ...tasse, photos: false }] };
+    expect(demarrer(sansPhoto, "tasse", { idee: "photo" }).onglet).toBe("idees");
+  });
+
+  it("prend la couleur du lien, avec ou sans idée, et l'annuler ne la reprend pas", () => {
+    expect(couleurDe(depart("tshirt", { couleur: "lilas" }), ctx)).toBe("lilas");
+    const e = depart("tshirt", { perso: "Hery", idee: "taxi", couleur: "lilas" });
+    expect(couleurDe(e, ctx)).toBe("lilas");
+    expect(e.passe).toEqual([]);
+    // Elle passe avant la couleur pour laquelle l'idée a été pensée, et l'encre se règle sur elle.
+    const orchidee = depart("tshirt", { idee: "orchidee", couleur: "blanc" });
+    expect(couleurDe(orchidee, ctx)).toBe("blanc");
+    expect(orchidee.dessin.faces.devant.at(-1)).toMatchObject({ couleur: "#111111" });
+  });
+
+  it("ignore une couleur inconnue, que le produit ne propose pas, ou épuisée", () => {
+    for (const couleur of ["bordeaux", "fuchsia", "toString", "#ff0000", ""]) expect(depart("tshirt", { couleur }).dessin.couleur, couleur).toBe("");
+    const suivi = { ...ctx, produits: [{ ...tasse, couleurs: ["blanc" as const, "vert" as const], cases: [{ id: "a", label: "", color: "blanc", stock: 2 }, { id: "b", label: "", color: "vert", stock: 0 }] }] };
+    expect(demarrer(suivi, "tasse", { couleur: "vert" }).dessin.couleur).toBe("");
+  });
+
+  it("pose une création dessinée pour l'objet exactement comme sur son image", () => {
+    const sansMesure = { ...ctx, produits: [{ ...casquette, surfaces: [] }] };
+    const place = (e: Etat) => e.dessin.faces.devant.map(({ x, y, taille }) => [x, y, taille]);
+    expect(place(demarrer(sansMesure, "casquette", { perso: "Miora", idee: "royal" }))).toEqual(CREATIONS.royal.calques.map(({ x, y, taille }) => [x, y, taille]));
+    // Une idée pensée pour un autre objet garde ses proportions.
+    expect(place(demarrer(sansMesure, "casquette", { perso: "Miora", idee: "gateau" }))).not.toEqual(CREATIONS.gateau.calques.map(({ x, y, taille }) => [x, y, taille]));
+  });
+
+  it("garde les couleurs d'un dessin montré ainsi en boutique, et ne les signale pas", () => {
+    const coussin = { ...ctx, produits: [produit({ id: "coussin", objet: "coussin", couleurs: ["blanc", "jaune"] })] };
+    const e = demarrer(coussin, "coussin", { idee: "tiako", couleur: "jaune" });
+    expect(e.dessin.faces.devant.map((c) => c.type === "texte" && c.couleur)).toEqual(CREATIONS.tiako.calques.map((c) => c.couleur));
+    expect(soucis(e, coussin, mesurer)).toEqual([]);
+    // Sur un objet que la boutique ne montre pas, le même rose se perd.
+    const sac = { ...ctx, produits: [produit({ id: "sac", objet: "tote", couleurs: ["blanc", "jaune"] })] };
+    expect(demarrer(sac, "sac", { idee: "tiako", couleur: "jaune" }).dessin.faces.devant[0]).toMatchObject({ couleur: "#111111" });
   });
 });
 

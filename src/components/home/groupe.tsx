@@ -37,7 +37,7 @@ export function Groupe({ titre, texte, bouton, href, alts }: { titre: string; te
         <p aria-hidden className="invisible hidden text-[1.1875rem] lg:mb-5 lg:block">
           {texte}
         </p>
-        <a href={href} className={grandBouton()}>
+        <a href={href} {...(href.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })} className={grandBouton()}>
           {bouton}
         </a>
       </div>

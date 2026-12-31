@@ -29,7 +29,7 @@ test("harona : cocher et décocher un objet change ce qu'il contient, le total e
   await expect(shirt).toHaveCount(0);
   const total = hero(page).locator("[aria-live=polite]");
   await expect(total).toHaveText("5 objets avec votre création : 151 000 Ar");
-  await expect(hero(page).getByRole("link", { name: "Commencer par la tasse" })).toHaveAttribute("href", "/fr/products/tasse-en-gres-vato?perso=Miora&idee=photo");
+  await expect(hero(page).getByRole("link", { name: "Commencer par la tasse" })).toHaveAttribute("href", "/fr/products/tasse-en-gres-vato?idee=maki");
 
   await chip(page, "T-shirt").click();
   await expect(chip(page, "T-shirt")).toHaveAttribute("aria-pressed", "true");
@@ -40,11 +40,11 @@ test("harona : cocher et décocher un objet change ce qu'il contient, le total e
   await chip(page, "Tasse").click();
   await expect(hero(page).getByRole("img", { name: "Tasse personnalisée" })).toHaveCount(0);
   await expect(total).toHaveText("5 objets avec votre création : 166 000 Ar");
-  await expect(hero(page).getByRole("link", { name: "Commencer par le T-shirt" })).toHaveAttribute("href", "/fr/products/t-shirt-essentiel-blanc?perso=Miora&idee=dada");
+  await expect(hero(page).getByRole("link", { name: "Commencer par le T-shirt" })).toHaveAttribute("href", "/fr/products/t-shirt-essentiel-blanc?idee=dada");
 
   for (const name of ["T-shirt", "Tote bag", "Casquette", "Coussin"]) await chip(page, name).click();
   await expect(total).toHaveText("1 objet avec votre création : 49 000 Ar");
-  await expect(hero(page).getByRole("link", { name: "Personnaliser la gourde, 49 000 Ar" })).toHaveAttribute("href", "/fr/products/gourde-isotherme-foret?perso=Miora&idee=debout2");
+  await expect(hero(page).getByRole("link", { name: "Personnaliser la gourde, 49 000 Ar" })).toHaveAttribute("href", "/fr/products/gourde-isotherme-foret?idee=debout2&couleur=rose");
 
   // Plus rien : le bouton ne mène nulle part, il ramène aux puces.
   await chip(page, "Gourde").click();
@@ -55,13 +55,25 @@ test("harona : cocher et décocher un objet change ce qu'il contient, le total e
   check();
 });
 
+for (const [width, height] of [[1280, 680], [1440, 860], [1920, 1080]]) {
+  test(`le haut de l'accueil occupe exactement l'écran, ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/fr");
+    await page.evaluate(() => document.fonts.ready);
+    expect(await hero(page).evaluate((el) => Math.round(el.getBoundingClientRect().bottom))).toBe(height);
+    await expect(hero(page).getByRole("link", { name: "Commencer par la tasse" })).toBeInViewport({ ratio: 1 });
+    await expect(chips(page).last()).toBeInViewport({ ratio: 1 });
+  });
+}
+
 test("harona au clavier : chaque puce se coche avec Espace, son focus se voit", async ({ page }) => {
   await page.goto("/fr");
   await tabTo(page, chip(page, "T-shirt"), { step: "puce du T-shirt" });
   await page.keyboard.press("Space");
   await expect(chip(page, "T-shirt")).toHaveAttribute("aria-pressed", "true");
   await expect(hero(page).locator("[aria-live=polite]")).toHaveText("6 objets avec votre création : 181 000 Ar");
-  await tabTo(page, hero(page).getByRole("link", { name: "Commencer par la tasse" }), { step: "bouton du héros" });
+  // Le bouton suit le champ, avant les puces.
+  await tabTo(page, hero(page).getByRole("link", { name: "Commencer par la tasse" }), { back: true, step: "bouton du héros" });
 });
 
 test("le prénom suit jusqu'aux fiches : bouton, techniques et idées qui le portent", async ({ page }) => {
@@ -78,10 +90,10 @@ test("le prénom suit jusqu'aux fiches : bouton, techniques et idées qui le por
   // Une création sans prénom ouvre la fiche avec cette idée, sans prénom.
   await expect(idea("Pour un papa qui assume")).toHaveAttribute("href", "/fr/products/t-shirt-essentiel-blanc?idee=dada");
 
-  // Champ vidé : le harona invite à écrire, les liens n'ont plus de prénom.
+  // Champ vidé : le harona reprend son prénom d'exemple, les liens n'en ont plus.
   await page.getByLabel(FIELD).fill("");
-  await expect(hero(page).getByText("Votre nom", { exact: true })).toBeVisible();
-  await expect(start).toHaveAttribute("href", "/fr/products/tasse-en-gres-vato?idee=photo");
+  await expect(hero(page).getByText("Miora", { exact: true })).toBeVisible();
+  await expect(start).toHaveAttribute("href", "/fr/products/tasse-en-gres-vato?idee=maki");
   await expect(idea("Doux comme un letchi")).toHaveAttribute("href", "/fr/products/body-bebe-soa?idee=letchi");
 
   await page.getByLabel(FIELD).fill("Fara");
@@ -110,8 +122,8 @@ test("techniques au clavier : une seule ouverte à la fois, l'exemple change, la
   for (const [name, key, detail, picture, slug, idee] of [
     ["Vos photos", "Enter", "Découpées en cœur", "Tasse personnalisée", "tasse-en-gres-vato", "photo"],
     ["Des dessins", "Space", "Taxi-be, zébu, maki", "Tote bag personnalisé", "tote-bag-en-coton-lamba", "letchi"],
-    ["Des formes", "Enter", "Cœurs, éclairs", "Coussin personnalisé", "coussin-personnalise-fialana", "tiako"],
-    ["De la broderie", "Space", "À partir de 5 000 Ar.", "Casquette personnalisée", "casquette-en-coton-masoandro", "harona"],
+    ["Des formes", "Enter", "Cœurs, éclairs", "Coussin personnalisé", "coussin-personnalise-fialana", "tiako&couleur=jaune"],
+    ["De la broderie", "Space", "À partir de 5 000 Ar.", "Casquette personnalisée", "casquette-en-coton-masoandro", "harona&couleur=rose"],
     ["Un tressage", "Enter", "Le motif du harona", "Coussin personnalisé", "coussin-personnalise-fialana", "tresse"],
   ]) {
     await page.keyboard.press("Tab");
@@ -126,7 +138,7 @@ test("techniques au clavier : une seule ouverte à la fois, l'exemple change, la
     await expect(panel.locator("p:not([aria-hidden])")).toContainText(detail);
     await expect(panel.locator("p:not([aria-hidden])")).toBeVisible();
     await expect(techniques.getByRole("img")).toHaveAccessibleName(picture);
-    await expect(techniques.getByRole("link", { name: "Ouvrir l'atelier" })).toHaveAttribute("href", `/fr/products/${slug}?perso=Miora&idee=${idee}`);
+    await expect(techniques.getByRole("link", { name: "Ouvrir l'atelier" })).toHaveAttribute("href", `/fr/products/${slug}?idee=${idee}`);
     expect(Math.abs((await height()) - before), `hauteur de la section, « ${name} » ouvert`).toBeLessThanOrEqual(1);
   }
 });
@@ -190,6 +202,31 @@ test("« Partout sur l'île » : les zones actives de la base, leur prix, et pas
   }
 });
 
+test("sans broderie ni tressage en vente, l'accueil et l'aide n'en parlent pas, et montrent des dessins imprimés", async ({ page }) => {
+  const check = watchErrors(page);
+  const [brodes, tresses] = await Promise.all([
+    db.product.findMany({ where: { customEmbroidery: true }, select: { id: true } }),
+    db.product.findMany({ where: { customWeaving: true }, select: { id: true } }),
+  ]);
+  const cles = (lignes: { id: string }[]) => ({ id: { in: lignes.map((l) => l.id) } });
+  try {
+    await db.product.updateMany({ data: { customEmbroidery: false, customWeaving: false } });
+    await page.goto("/fr");
+    await expect(section(page, "techniques").getByRole("button")).toHaveText(["Des mots", "Vos photos", "Des dessins", "Des formes"]);
+    await expect(page.getByRole("link", { name: "Broder un objet" })).toHaveCount(0);
+    await expect(page.getByRole("main")).not.toContainText(/brod[ée]/i);
+    await expect(hero(page).getByRole("img", { name: "Casquette personnalisée" })).toHaveAttribute("src", /casquette-royal-miora-ffc933-imprime/);
+    // 24 000 Ar et 4 000 Ar d'impression : le prix de L'établi, sans broderie.
+    await expect(chip(page, "Casquette")).toHaveText("Casquette, 28 000 Ar");
+    await page.goto("/fr/help");
+    await expect(page.getByRole("main")).not.toContainText(/brod[ée]/i);
+  } finally {
+    await db.product.updateMany({ where: cles(brodes), data: { customEmbroidery: true } });
+    await db.product.updateMany({ where: cles(tresses), data: { customWeaving: true } });
+  }
+  check();
+});
+
 test("cadeaux, broderie, groupe et mercredi mènent où ils le disent", async ({ page }) => {
   const check = watchErrors(page);
   const { contactEmail } = await db.storeSettings.findUniqueOrThrow({ where: { id: 1 }, select: { contactEmail: true } });
@@ -202,7 +239,7 @@ test("cadeaux, broderie, groupe et mercredi mènent où ils le disent", async ({
   await expect(gifts.getByRole("link", { name: "Composer un harona à offrir" })).toHaveAttribute("href", "/fr/gifts");
   await expect(page.getByRole("banner").getByRole("link", { name: "Offrir", exact: true })).toHaveAttribute("href", "/fr/gifts");
 
-  await expect(page.getByRole("link", { name: "Broder un objet" })).toHaveAttribute("href", "/fr/products/casquette-en-coton-masoandro");
+  await expect(page.getByRole("link", { name: "Broder un objet" })).toHaveAttribute("href", "/fr/products/casquette-en-coton-masoandro?idee=ecusson");
   await expect(page.getByRole("link", { name: "Nous écrire pour un groupe" })).toHaveAttribute("href", `mailto:${contactEmail}?subject=Commande%20pour%20un%20groupe`);
   await expect(page.getByRole("link", { name: "Voir toutes les idées" })).toHaveAttribute("href", "/fr/products");
   await page.getByRole("link", { name: "Voir les nouveautés" }).click();

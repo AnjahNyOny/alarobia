@@ -57,11 +57,11 @@ test("offrir : choisir un harona y mène, changer le nom change tous les liens",
   // Nom effacé : le harona invite à écrire, les liens n'ont plus de texte.
   await page.getByLabel("Le nom sur le harona").fill("");
   await expect(atelier(page).getByText("Votre nom", { exact: true })).toBeVisible();
-  await expect(liens.last()).toHaveAttribute("href", "/fr/products/tasse-en-gres-vato");
+  await expect(liens.last()).toHaveAttribute("href", "/fr/products/tasse-en-gres-vato?idee=foot");
 
   await page.getByLabel("Le nom sur le harona").fill("Fara");
   await atelier(page).getByRole("link", { name: "Personnaliser Tasse en grès Vato" }).click();
-  await page.waitForURL("**/fr/products/tasse-en-gres-vato?perso=Fara");
+  await page.waitForURL("**/fr/products/tasse-en-gres-vato?perso=Fara&idee=foot");
   check();
 });
 
@@ -82,7 +82,7 @@ test.describe("sans JavaScript", () => {
     await page.getByRole("link", { name: "Pour Bebe" }).click();
     await page.waitForURL("**/fr/gifts?pour=Bebe#a-son-nom");
     await expect(page.getByLabel("Le nom sur le harona")).toHaveValue("Bebe");
-    await expect(atelier(page).getByRole("link", { name: /^Personnaliser/ }).first()).toHaveAttribute("href", /\?perso=Bebe$/);
+    await expect(atelier(page).getByRole("link", { name: /^Personnaliser/ }).first()).toHaveAttribute("href", /\?perso=Bebe&idee=tresseb$/);
   });
 });
 
@@ -161,7 +161,7 @@ test("mercredi : le choix fait dans le back-office s'affiche en boutique, le fut
     const main = page.getByRole("main");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("La tasse du matin.");
     await expect(main.getByText("15 000 Ar", { exact: true })).toBeVisible();
-    await expect(main.getByRole("link", { name: "Mettre un prénom dessus" })).toHaveAttribute("href", "/fr/products/tasse-en-gres-vato");
+    await expect(main.getByRole("link", { name: "Mettre un prénom dessus" })).toHaveAttribute("href", "/fr/products/tasse-en-gres-vato?perso=Dada&idee=foot");
     await expect(main.getByText(/surprise|Bougie/)).toHaveCount(0);
     // Sans traduction, la phrase reste en français.
     await page.goto("/mg/wednesday");
@@ -206,7 +206,7 @@ test("mercredi : les précédents mènent à leur fiche ; sans choix ou produit 
     await page.goto("/fr/wednesday");
     await expect(titre).toHaveText("Elle tient debout.");
     await expect(avant.getByRole("link")).toHaveText([/Tote bag en coton Lamba$/, /Café en grains des Hautes Terres$/i]);
-    await expect(avant.getByRole("link").first()).toHaveAttribute("href", "/fr/products/tote-bag-en-coton-lamba");
+    await expect(avant.getByRole("link").first()).toHaveAttribute("href", "/fr/products/tote-bag-en-coton-lamba?perso=Soa&idee=letchi");
 
     // Retirés de la vente : ni choix en cours, ni précédent.
     const slugs = ["gourde-isotherme-foret", "tote-bag-en-coton-lamba"];
@@ -216,7 +216,7 @@ test("mercredi : les précédents mènent à leur fiche ; sans choix ou produit 
       await expect(titre).toHaveText("Les nouveautés du marché.");
       await expect(avant.getByRole("link")).toHaveCount(1);
       const { slug } = await db.product.findFirstOrThrow({ where: { status: "ACTIVE", stock: { gt: 0 } }, orderBy: { createdAt: "desc" } });
-      await expect(main.locator(`a[href="/fr/products/${slug}"]`)).toBeVisible();
+      await expect(main.locator(`a[href^="/fr/products/${slug}"]`)).toBeVisible();
       await expect(main.getByRole("link", { name: "Voir toutes les nouveautés" })).toHaveAttribute("href", "/fr/products?sort=newest");
     } finally {
       await db.$executeRaw`UPDATE "Product" SET status = 'ACTIVE' WHERE slug = ANY(${slugs})`;

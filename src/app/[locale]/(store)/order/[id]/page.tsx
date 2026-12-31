@@ -60,7 +60,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <div className="@container mx-auto w-full max-w-[1440px]">
           <div className="grid grid-cols-[minmax(0,1fr)] gap-8.5 px-4 py-11 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-center lg:gap-15 lg:px-10 lg:py-20">
             <Objets order={order} currency={settings.currency} />
-            <Resume order={order} currency={settings.currency} connecte={user !== null} />
+            <Resume order={order} currency={settings.currency} connecte={user !== null} whatsapp={settings.whatsappNumber} />
           </div>
         </div>
       </section>

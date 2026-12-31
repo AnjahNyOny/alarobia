@@ -55,7 +55,7 @@ function CadreCompte({ titre, children }: { titre: string; children: ReactNode }
               <HaronaAuNom
                 coussin={<Creation objet="coussin" creation="tresse" alt="" priority sizes={tailles(208, "29vw")} />}
                 gourde={<Creation objet="gourde" creation="debout" alt="" priority sizes={tailles(83, "12vw")} />}
-                casquette={<Creation objet="casquette" creation="royal" couleur="#FFC933" alt="" priority sizes={tailles(172, "24vw")} />}
+                casquette={<Creation objet="casquette" creation="royal" couleur="#FFC933" imprime alt="" priority sizes={tailles(172, "24vw")} />}
               />
             </div>
             <div className="relative z-9 flex flex-col gap-4.5 rounded-t-[34px] bg-white px-4 pt-7 pb-12 sm:px-6 lg:justify-center lg:gap-6 lg:rounded-t-none lg:rounded-l-[56px] lg:px-[4.45cqw] lg:pt-30 lg:pb-16">

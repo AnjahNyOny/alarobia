@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { lien } from "@/components/account/styles";
+import { WhatsappCommande } from "@/components/suivi/whatsapp-commande";
 import { Link } from "@/i18n/navigation";
 import { addressLines } from "@/lib/address";
 import { momentDe, nomClient } from "@/lib/commande";
@@ -21,8 +22,8 @@ function Bloc({ titre, lignes }: { titre: string; lignes: ReactNode[] }) {
   );
 }
 
-/** À qui, sous quel numéro et pour combien. `connecte` : le visiteur a un compte, donc la liste de ses commandes. */
-export function Resume({ order, currency, connecte }: { order: CommandeVisible; currency: string; connecte: boolean }) {
+/** À qui, sous quel numéro et pour combien. `connecte` : le visiteur a un compte, donc la liste de ses commandes. `whatsapp` : numéro de la boutique, vide s'il n'y en a pas. */
+export function Resume({ order, currency, connecte, whatsapp }: { order: CommandeVisible; currency: string; connecte: boolean; whatsapp: string }) {
   const t = useTranslations("order");
   const locale = useLocale();
   const price = (cents: number) => formatPrice(cents, currency, locale);
@@ -53,6 +54,7 @@ export function Resume({ order, currency, connecte }: { order: CommandeVisible; 
         <Link href="/help#ecrire" className={lien}>
           {t("trouble")}
         </Link>
+        <WhatsappCommande numero={whatsapp} commande={order.number} />
         {connecte && (
           <Link href="/account#commandes" className={lien}>
             {t("back")}

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { attendrePeint, champTexte, onglet } from "./etabli";
+import { attendrePeint, etabli, onglet } from "./etabli";
 import { createDb } from "../src/lib/db";
 import { E2E_DATABASE_URL } from "./database";
 import { expectFocusShown, tabTo, watchErrors } from "./helpers";
@@ -18,22 +18,28 @@ test("vitrine : le prénom écrit suit jusqu'à la fiche, sauf pour une créatio
   const check = watchErrors(page);
   await page.goto("/fr/products");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Qu’est-ce qu’on personnalise ?");
-  await expect(field(page)).toHaveValue("Miora");
+  // Champ vide, « Miora » en exemple sur les objets ; aucun carré gris à la place d'un objet en vente.
+  await expect(field(page)).toHaveValue("");
+  await expect(card(page, "Polo en coton piqué Vohitra").getByRole("img")).toHaveAccessibleName("Polo en coton piqué Vohitra, avec un exemple de création");
   await expect(card(page, "T-shirt Essentiel blanc")).toContainText("30 000 Ar avec votre création");
   await expect(card(page, "Casquette en coton Masoandro")).toContainText("29 000 Ar avec votre création");
 
   await field(page).fill("Tsiky");
   const shirt = card(page, "T-shirt Essentiel blanc").getByRole("link");
-  await expect(shirt).toHaveAttribute("href", "/fr/products/t-shirt-essentiel-blanc?perso=Tsiky");
-  await expect(card(page, "Mug magique Alarobia").getByRole("link")).toHaveAttribute("href", "/fr/products/mug-magique-alarobia");
-  await expect(page.getByRole("link", { name: "Naissance" })).toHaveAttribute("href", "/fr/products/body-bebe-soa?perso=Tsiky");
-  await expect(page.getByRole("link", { name: "Mariage" })).toHaveAttribute("href", "/fr/products/coussin-personnalise-fialana");
+  await expect(shirt).toHaveAttribute("href", "/fr/products/t-shirt-essentiel-blanc?perso=Tsiky&idee=taxi");
+  await expect(card(page, "Mug magique Alarobia").getByRole("link")).toHaveAttribute("href", "/fr/products/mug-magique-alarobia?idee=tiako");
+  await expect(page.getByRole("link", { name: "Naissance" })).toHaveAttribute("href", "/fr/products/body-bebe-soa?perso=Tsiky&idee=letchi");
+  await expect(page.getByRole("link", { name: "Mariage" })).toHaveAttribute("href", "/fr/products/coussin-personnalise-fialana?idee=mariage");
+
+  // La couleur montrée part avec le lien.
+  await expect(card(page, "Casquette en coton Masoandro").getByRole("link")).toHaveAttribute("href", "/fr/products/casquette-en-coton-masoandro?perso=Tsiky&idee=royal&couleur=jaune");
 
   await shirt.click();
-  await page.waitForURL("**/fr/products/t-shirt-essentiel-blanc?perso=Tsiky");
+  await page.waitForURL("**/fr/products/t-shirt-essentiel-blanc?perso=Tsiky&idee=taxi");
   await attendrePeint(page);
   await onglet(page, "Texte");
-  await expect(champTexte(page)).toHaveValue("Tsiky");
+  // La création de la carte, à ce prénom.
+  await expect(etabli(page).getByRole("group", { name: "Ce qu’il y a sur l’objet" }).locator("button[aria-pressed]")).toHaveText(["Taxi-be", "Direction la plage", "Tsiky"]);
   check();
 });
 

@@ -2,34 +2,35 @@ import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getTranslations } from "next-intl/server";
-import { AvecUneTasse } from "@/components/fiche/avec-une-tasse";
+import { AvecUneTasse, TASSE } from "@/components/fiche/avec-une-tasse";
 import { HautPersonnalisable } from "@/components/fiche/haut-personnalisable";
 import { HautSimple } from "@/components/fiche/haut-simple";
 import { Suite } from "@/components/fiche/suite";
 import { WishlistButton } from "@/components/store/wishlist-button";
 import { getUser } from "@/lib/auth";
 import { creationDuPanier } from "@/lib/cart";
-import { cardInclude, ratingOf, visibleProductWhere, wishedIds } from "@/lib/catalog";
+import { cardInclude, etabliInclude, ratingOf, visibleProductWhere, wishedIds } from "@/lib/catalog";
 import { REVENUE_STATUSES } from "@/lib/constants";
+import { isColor } from "@/lib/customization";
 import { db } from "@/lib/db";
 import { produitEtabli } from "@/lib/etabli/produit";
 import { ficheInclude } from "@/lib/fiche";
-import { produitsParObjet } from "@/lib/home";
+import { enVitrine, produitsParObjet } from "@/lib/home";
 import { CATEGORY_FIELDS, localize, PRODUCT_FIELDS } from "@/lib/localize";
 import { catalogPath, jsonLdScript, openGraphBase, pageAlternates, schemaPrice, siteBase } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 
 const getProduct = cache((slug: string) => db.product.findFirst({ where: { AND: [visibleProductWhere(), { slug }] }, include: ficheInclude }));
 
-/** La tasse à personnaliser en vente, s'il y en a une. */
-const tasseEnVente = async () => produitsParObjet(await db.product.findMany({ where: { AND: [visibleProductWhere(), { customTemplate: "mug", stock: { gt: 0 } }] } })).tasse;
+/** La tasse à personnaliser en vente, comme on la montre, s'il y en a une. */
+const tasseEnVente = async () => enVitrine(produitsParObjet(await db.product.findMany({ where: { AND: [visibleProductWhere(), { customTemplate: "mug", stock: { gt: 0 } }] }, include: etabliInclude })), [TASSE])[0];
 
 /** Autres objets de L'établi : une entrée par produit en vente, pour passer de l'un à l'autre sans rien recharger. */
 const objetsPersonnalisables = (locale: string) =>
   db.product
     .findMany({
       where: { AND: [visibleProductWhere(), { customTemplate: { not: "" } }] },
-      include: { translations: true, printAreas: true, variants: { orderBy: { position: "asc" }, select: { id: true, label: true, color: true, stock: true } } },
+      include: { translations: true, ...etabliInclude },
       orderBy: [{ featured: "desc" }, { createdAt: "asc" }, { id: "asc" }],
     })
     .then((lignes) => lignes.flatMap((p) => produitEtabli(localize(p, locale, PRODUCT_FIELDS)) ?? []));
@@ -55,7 +56,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
-export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string; locale: string }>; searchParams: Promise<{ perso?: string | string[]; idee?: string | string[]; creation?: string | string[] }> }) {
+export default async function ProductPage({ params, searchParams }: { params: Promise<{ slug: string; locale: string }>; searchParams: Promise<{ perso?: string | string[]; idee?: string | string[]; couleur?: string | string[]; creation?: string | string[] }> }) {
   const { slug, locale } = await params;
   const raw = await getProduct(slug);
   if (!raw) notFound();
@@ -87,6 +88,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   const average = new Intl.NumberFormat(locale === "en" ? "en-GB" : "fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(rating.average);
   const demande = await searchParams;
   const [perso, idee, creation] = [demande.perso, demande.idee, demande.creation].map((v) => (typeof v === "string" ? v : ""));
+  const couleur = isColor(demande.couleur) ? demande.couleur : "";
   // « Modifier », dans le panier : la création se rouvre dans L'établi.
   const reprise = etabli && creation ? await creationDuPanier(creation, etabli.id) : null;
   const haut = {
@@ -137,7 +139,7 @@ export default async function ProductPage({ params, searchParams }: { params: Pr
   return (
     <>
       {etabli ? (
-        <HautPersonnalisable {...haut} etabli={etabli} produits={objets.some((o) => o.id === etabli.id) ? objets : [etabli, ...objets]} perso={perso} idee={idee} creation={reprise ? creation : ""} reprise={reprise} />
+        <HautPersonnalisable {...haut} etabli={etabli} produits={objets.some((o) => o.id === etabli.id) ? objets : [etabli, ...objets]} perso={perso} idee={idee} couleur={couleur} creation={reprise ? creation : ""} reprise={reprise} />
       ) : (
         <HautSimple {...haut} />
       )}

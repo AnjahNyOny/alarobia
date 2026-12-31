@@ -133,6 +133,46 @@ test("paiement à la livraison éteint : la boutique ne le promet plus", async (
   check();
 });
 
+test("WhatsApp : le lien n'apparaît dans la boutique qu'avec un numéro valable", async ({ page }) => {
+  const check = watchErrors(page);
+  await login(page, ADMIN.email, ADMIN.password);
+  await page.waitForURL("**/admin");
+  await page.goto("/fr/admin/settings");
+  const numero = page.getByLabel("Numéro WhatsApp");
+  const enregistrer = page.getByRole("button", { name: "Enregistrer les réglages" });
+  const lien = page.getByRole("contentinfo").getByRole("link", { name: "WhatsApp" });
+  const avant = await numero.inputValue();
+  try {
+    await numero.fill("12");
+    await enregistrer.click();
+    await expect(page.getByText("Numéro invalide. Exemple : 034 12 345 67.")).toBeVisible();
+    await expect(numero).toBeFocused();
+
+    // Enregistré, le numéro revient sous sa forme nationale.
+    await numero.fill("+261331122233");
+    await enregistrer.click();
+    await expect(page.getByText("Réglages enregistrés.").last()).toBeVisible();
+    await expect(numero).toHaveValue("033 11 222 33");
+    await page.goto("/fr/help");
+    await expect(lien).toHaveAttribute("href", "https://wa.me/261331122233");
+    await expect(page.locator("#ecrire").getByRole("link", { name: "033 11 222 33" })).toHaveAttribute("href", "https://wa.me/261331122233");
+
+    await page.goto("/fr/admin/settings");
+    await numero.fill("");
+    await enregistrer.click();
+    await expect(page.getByText("Réglages enregistrés.").last()).toBeVisible();
+    await page.goto("/fr/help");
+    await expect(lien).toHaveCount(0);
+    await expect(page.locator("#ecrire")).not.toContainText("WhatsApp");
+  } finally {
+    await page.goto("/fr/admin/settings");
+    await numero.fill(avant);
+    await enregistrer.click();
+    await expect(page.getByText("Réglages enregistrés.").last()).toBeVisible();
+  }
+  check();
+});
+
 test("livraison offerte : l'interrupteur coupe le seuil, puis en propose un", async ({ page }) => {
   const check = watchErrors(page);
   await login(page, ADMIN.email, ADMIN.password);

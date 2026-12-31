@@ -167,7 +167,7 @@ async function writeDemoSettings(created) {
     if (areas.length) await db.printArea.createMany({ data: areas.map((a) => ({ productId: p.id, ...a })) });
   }
   const cap = created.find((p) => p.customTemplate === "cap");
-  const cells = [["blanc", 8], ["jaune", 5], ["bleu", 0]].map(([color, stock], position) => ({ label: "", color, stock, position }));
+  const cells = [["blanc", 8], ["jaune", 5], ["rose", 4], ["bleu", 0]].map(([color, stock], position) => ({ label: "", color, stock, position }));
   await db.product.update({ where: { id: cap.id }, data: { stock: cells.reduce((sum, c) => sum + c.stock, 0), variants: { create: cells } } });
 }
 

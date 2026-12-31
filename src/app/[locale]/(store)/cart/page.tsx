@@ -13,7 +13,7 @@ import { PromoForm } from "@/components/store/promo-form";
 import { Link } from "@/i18n/navigation";
 import { getUser } from "@/lib/auth";
 import { getCart } from "@/lib/cart";
-import { visibleProductWhere } from "@/lib/catalog";
+import { etabliInclude, visibleProductWhere } from "@/lib/catalog";
 import { FORMAT_CREATION } from "@/lib/creations/format";
 import { lienFiche } from "@/lib/creations/lien";
 import { PRENOM_DEFAUT } from "@/lib/creations/prenom";
@@ -38,7 +38,7 @@ export default async function CartPage() {
     getLocale(),
     getTranslations("cart"),
     getTranslations("delivery"),
-    db.product.findMany({ where: { AND: [visibleProductWhere(), { customTemplate: { not: "" }, stock: { gt: 0 } }] }, include: { translations: true } }),
+    db.product.findMany({ where: { AND: [visibleProductWhere(), { customTemplate: { not: "" }, stock: { gt: 0 } }] }, include: { translations: true, ...etabliInclude } }),
     db.shippingZone.findMany({ where: { active: true }, select: { priceCents: true } }),
   ]);
   const prix = (cents: number) => formatPrice(cents, settings.currency, locale);
@@ -108,11 +108,11 @@ export default async function CartPage() {
               texte={t(vide ? "startText" : "roomText")}
               objets={objets.map((o) => ({
                 cle: o.objet,
-                href: lienFiche(o.produit.slug, o.produit.customTextMax, mot ?? PRENOM_DEFAUT),
+                href: lienFiche(o.produit.slug, o.produit.customTextMax, mot ?? PRENOM_DEFAUT, o.creation, o.couleur),
                 nom: localize(o.produit, locale, PRODUCT_FIELDS).name,
                 prix: prix(o.prixCents),
                 largeur: o.largeur,
-                image: <Creation objet={o.objet} creation={o.creation} couleur={o.couleur} nom={mot ?? PRENOM_DEFAUT} alt="" sizes={tailles(o.largeur, `${Math.round(o.largeur * 0.8)}px`)} />,
+                image: <Creation objet={o.objet} creation={o.creation} couleur={o.couleur} imprime={o.imprime} nom={mot ?? PRENOM_DEFAUT} alt="" sizes={tailles(o.largeur, `${Math.round(o.largeur * 0.8)}px`)} />,
               }))}
             />
           )

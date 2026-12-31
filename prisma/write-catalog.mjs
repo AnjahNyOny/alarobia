@@ -59,7 +59,7 @@ export function onlyOnline(slug) {
 }
 
 /** Champs d'un produit du catalogue, sans son statut, sa référence ni sa date. */
-function productData(p, categoryId) {
+export function productData(p, categoryId) {
   return {
     name: p.name, tagline: p.tagline, description: p.description, details: p.details, stock: p.stock, featured: p.featured ?? false,
     slug: slugify(p.name),
@@ -75,6 +75,7 @@ function productData(p, categoryId) {
       customSurchargeCents: p.custom.surchargeAr * 100,
       customImageSurchargeCents: (p.custom.imageSurchargeAr ?? 0) * 100,
       customEmbroidery: EMBROIDERED.includes(p.custom.template),
+      customWeaving: p.custom.weaving ?? false,
     }),
     images: { create: p.images.map((n, position) => ({ url: img(n), position })) },
     ...(p.variants?.length && { variants: { create: p.variants.map((v, position) => ({ label: v.label, stock: v.stock, position })) } }),

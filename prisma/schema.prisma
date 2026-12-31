@@ -359,6 +359,8 @@ model StoreSettings {
   orangeMoneyOpen            Boolean @default(true)
   airtelMoneyOpen            Boolean @default(true)
   codOpen                    Boolean @default(true)
+  // WhatsApp de la boutique, montré aux clients (pied de page, aide, commande). Vide : aucun lien.
+  whatsappNumber             String @default("")
   mobileMoneyName            String @default("") // titulaire des comptes, affiché au client pour qu'il vérifie avant d'envoyer
 }
 

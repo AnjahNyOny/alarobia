@@ -1,6 +1,13 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+/* Tailwind lit tout le dépôt : les scripts et la documentation citent des classes que le site n'emploie pas. */
+@source not "../../scripts";
+@source not "../../docs";
+@source not "../../e2e";
+@source not "../../*.md";
+@source not "../../.claude";
+@source not "../../private";
 
 /*
  * Remplaçant d'Archivo pendant son chargement (layout : `fallback`) : Arial ramenée aux proportions d'Archivo.
@@ -310,6 +317,13 @@
  *   (`-mt-16 lg:-mt-21`, voir PageHaut), qui devient transparent et défile avec elle. Sur le bleu et le vert, il passe en blanc.
  * - `data-entete` : la page finit par une section de couleur, le pied noir la touche.
  */
+/* Hauteur du bandeau d'annonce, déduite d'une section qui occupe tout l'écran. */
+body {
+  --bandeau: 0rem;
+}
+body:has(.bandeau) {
+  --bandeau: 2rem;
+}
 body:has([data-entete]:not([data-entete=""])) .entete {
   background-color: transparent;
   position: relative;

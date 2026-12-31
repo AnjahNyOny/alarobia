@@ -20,7 +20,7 @@ import { Avis, AvisAlerte, Bloc, bouton, CASE, Curseur, Dessin, Encres, Forme, l
 import { TITRE } from "./titre";
 import { useEtabli } from "./contexte";
 
-const CHAMP = "block h-13 w-full min-w-0 rounded-full border-2 border-foreground bg-white px-5 text-[1.1875rem] font-semibold placeholder:font-medium placeholder:text-muted-foreground";
+const CHAMP = "block h-12 lg:h-13 w-full min-w-0 rounded-full border-2 border-foreground bg-white px-5 text-[1.1875rem] font-semibold placeholder:font-medium placeholder:text-muted-foreground";
 type CalquePhoto = Extract<CalqueAtelier, { type: "photo" }>;
 
 /** Bouton qui ouvre le choix d'un fichier : celui de l'onglet, et le remède « Choisir une autre photo ». */
@@ -206,7 +206,7 @@ function Univers() {
     agir({ type: "univers", design: cle });
   };
   return (
-    <Bloc titre={t("titre")} className="mt-5.5">
+    <Bloc titre={t("titre")} className="mt-3.5 lg:mt-5.5">
       <ul className="grid grid-flow-row-dense grid-cols-[repeat(auto-fill,minmax(min(6.25rem,30%),1fr))] gap-1.5">
         {visibles.map((cle) => (
           <Fragment key={cle}>
@@ -243,7 +243,7 @@ function Idees() {
     <>
       {produit.texteMax > 0 && (
         <label className="block text-base font-bold">
-          <span className="mb-2 block">{t("idees.pourQui")}</span>
+          <span className="mb-1.5 block lg:mb-2">{t("idees.pourQui")}</span>
           <input
             type="text"
             autoComplete="off"

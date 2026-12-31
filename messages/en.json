@@ -196,13 +196,15 @@
       }
     },
     "et": "and",
+    "phrase": "Mugs, T-shirts and gifts with your name on, made in Antananarivo and delivered across Madagascar.",
+    "repli": "Your name",
     "heros": {
       "champ": "Your first name, or someone else's",
-      "ecrire": "Write here",
-      "repli": "Your name",
+      "ecrire": "Write a name",
       "objets": "Items to put in the harona",
       "total": "{count, plural, =0 {Your harona is empty.} one {# item with your design: {prix}} other {# items with your design: {prix}}}",
-      "choisir": "Choose an item"
+      "choisir": "Choose an item",
+      "unParUn": "You design them one after the other."
     },
     "techniques": {
       "titre": "A name, and all the rest.",
@@ -226,8 +228,10 @@
       "dada": "For a dad who owns it",
       "mariage": "The big day, on the sofa",
       "zebu": "Mora mora, embroidered",
+      "zebuImprime": "Mora mora, no rush",
       "tiako": "For the breakfast table",
       "orchidee": "The orchid, in thread",
+      "orchideeImprime": "The orchid, with your name",
       "joueur": "Your name, four times",
       "papillon": "The comet moth",
       "letchi": "Sweet as a lychee"
@@ -263,7 +267,7 @@
       "s1": "You create",
       "s1text": "On the item, live. You see it as it will be.",
       "s2": "We make it",
-      "made": "In Antananarivo, in 1 day if it is printed, in 2 to 3 days if it is embroidered.",
+      "made": "In Antananarivo, in 1 day if it is printed{autres, select, broderie {, in 2 to 3 days if it is embroidered} tressage {, in 2 days if it is woven} deux {, in 2 days if it is woven, in 2 to 3 days if it is embroidered} other {}}.",
       "s3": "You receive it",
       "s3text": "At home, at work or at the home of the person you are spoiling.",
       "pay": "How do you pay?",
@@ -273,7 +277,7 @@
     },
     "ile": {
       "titre": "All over the island",
-      "fabrication": "First we make it: 1 day for a print, 2 to 3 days for embroidery. Then we deliver:",
+      "fabrication": "First we make it: 1 day for a print{autres, select, broderie {, 2 to 3 days for embroidery} tressage {, 2 days for a weave} deux {, 2 days for a weave, 2 to 3 days for embroidery} other {}}. Then we deliver:",
       "exemple": "A printed T-shirt ordered today arrives by {date} at the latest in {zone}."
     }
   },
@@ -559,6 +563,8 @@
     "discount": "Discount: −{amount}",
     "discountCode": "Discount {code}: −{amount}",
     "trouble": "There is a problem with my order",
+    "whatsapp": "Write on WhatsApp",
+    "whatsappMessage": "Hello, I have a question about my order {number}.",
     "back": "All my orders",
     "find": {
       "title": "Where is your harona?",
@@ -637,7 +643,7 @@
     "title": "Everything you need to know.",
     "lead": "Delivery, payment, how things are made, and what to do if something is wrong.",
     "delivery": "Delivery",
-    "making": "We make it first: 1 day for a print, 2 to 3 days for embroidery. Then we deliver:",
+    "making": "We make it first: 1 day for a print{autres, select, broderie {, 2 to 3 days for embroidery} tressage {, 2 days for a weave} deux {, 2 days for a weave, 2 to 3 days for embroidery} other {}}. Then we deliver:",
     "freeFrom": "Delivery is free on orders from {amount}, whatever the zone.",
     "deliveryNote": "We do not deliver on Sundays. The courier calls before coming: give a number where you can be reached and, if possible, a landmark near your home.",
     "payment": "Payment",
@@ -655,7 +661,7 @@
       },
       "time": {
         "q": "How long does it take to make?",
-        "a": "One day for a printed item, two to three days for an embroidered one, depending on the piece. Delivery comes on top. For a group, we give you the date before you pay."
+        "a": "One day for a printed item{autres, select, broderie {, two to three days for an embroidered one, depending on the piece} tressage {, two days for a woven one} deux {, two days for a woven one, two to three days for an embroidered one, depending on the piece} other {}}. Delivery comes on top. For a group, we give you the date before you pay."
       },
       "mistake": {
         "q": "What if the name is misspelled?",
@@ -698,7 +704,8 @@
       "from": "Your phone number or email",
       "send": "Send",
       "delay": "We reply the same day, except Sundays.",
-      "direct": "Or by email: <adresse>{email}</adresse>"
+      "direct": "Or by email: <adresse>{email}</adresse>",
+      "whatsapp": "Or on WhatsApp: <lien>{number}</lien>"
     },
     "payMobile": "{operators}: you send the amount, we start making."
   },
@@ -710,11 +717,11 @@
     "market": "The market is named after its day",
     "marketText": "In many towns of the island, people go to the Wednesday market with their harona, the woven basket, and come home with what the household needs. It is the same here, except that everything can carry your name, your photo or your drawing.",
     "made": "Made here, one by one",
-    "madeText": "Every personalised item is printed or embroidered in Antananarivo, when you order it. Prices are in ariary, and delivery is given before you pay.",
+    "madeText": "Every personalised item is {autres, select, broderie {printed or embroidered} tressage {printed or woven} deux {printed, woven or embroidered} other {printed}} in Antananarivo, when you order it. Prices are in ariary, and delivery is given before you pay.",
     "pay": "You pay with {operators}, or in cash when the parcel arrives.",
     "payCod": "You pay in cash, when the parcel arrives.",
     "cupAlt": "Mug with the name Hery written upwards",
-    "capAlt": "Yellow cap with a harona and the name Soa",
+    "capAlt": "Pink cap with a harona and the name Soa",
     "yours": "And yours, what will it say?",
     "cta": "Personalise an item",
     "payMobile": "You pay with {operators}."
@@ -722,9 +729,10 @@
   "legal": {
     "title": "Legal notice and terms",
     "s1": "Publisher",
-    "s1text": "{name}. Company name, address, registration number and publication director: to be completed.",
+    "s1text": "{name}. To reach us: {email}.",
+    "s1whatsapp": "WhatsApp: {number}.",
     "s2": "Hosting",
-    "s2text": "Name and address of the host: to be completed.",
+    "s2text": "Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, United States. https://www.netlify.com",
     "s3": "Terms of sale",
     "s3text": "Prices are in ariary, all taxes included, delivery excluded. The sale is concluded when the order is confirmed. A personalised item cannot be returned or exchanged, unless it is faulty. Other items can be returned unused within 30 days of receiving them.",
     "photos": "Your photos and texts",
@@ -931,6 +939,8 @@
       "zone": "Your design goes here",
       "zoneCm": "Your design goes here, on {l} × {h} cm",
       "zoneDos": "Nothing on the back yet",
+      "zoneCourt": "Your design here",
+      "zoneDosCourt": "Empty back",
       "echec": "The preview could not load. Check your connection.",
       "reessayer": "Try again"
     },
@@ -1808,6 +1818,8 @@
       "shopText": "The name, and the address people write to.",
       "storeName": "Name",
       "contactEmail": "Contact email",
+      "whatsapp": "WhatsApp number",
+      "whatsappHint": "Customers write to you on it from the shop. Leave it empty to show nothing.",
       "payTitle": "Getting paid",
       "payText": "Customers send the money to these numbers. A method that is switched off is not offered.",
       "number": "{operator}",
@@ -2467,6 +2479,7 @@
     }
   },
   "boutique": {
+    "apercu": "{nom}, with a sample design",
     "titre": "What shall we personalise?",
     "prenom": "A first name, to see",
     "filtres": "Filter the items",
@@ -2527,6 +2540,8 @@
     "livraison": {
       "titre": "Delivered to them, not to you",
       "texte": "Far away? Order from wherever you are, we deliver to the door of the people you miss, anywhere on the island. The driver calls before coming.",
+      "titreLivreur": "Delivered anywhere on the island",
+      "texteLivreur": "The driver calls before coming. For now, payment is in cash, on delivery: the person who receives the parcel pays.",
       "lien": "See delivery times and prices"
     }
   },

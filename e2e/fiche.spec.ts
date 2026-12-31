@@ -79,7 +79,7 @@ test("article épuisé : ni achat, ni jour de livraison, ni tasse à ajouter", a
 test("la tasse n'est proposée que si une tasse est en vente", async ({ page }) => {
   const check = watchErrors(page);
   await page.goto(CAFE);
-  await expect(tasse(page).getByRole("link", { name: "Personnaliser la tasse" })).toHaveAttribute("href", "/fr/products/tasse-en-gres-vato?perso=Dada");
+  await expect(tasse(page).getByRole("link", { name: "Personnaliser la tasse" })).toHaveAttribute("href", "/fr/products/tasse-en-gres-vato?perso=Dada&idee=debout");
   await expectAccessible(page, "fiche simple");
 
   const mugs = await db.product.findMany({ where: { customTemplate: "mug", status: "ACTIVE" }, select: { id: true } });

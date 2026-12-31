@@ -18,7 +18,7 @@ export const upgradedCustomProducts = {
     lot: 1,
     featured: true,
     images: ["gourde"],
-    custom: { template: "bottle", colors: ["blanc"], textMax: 20, image: true, surchargeAr: 4_000, imageSurchargeAr: 2_000 },
+    custom: { template: "bottle", colors: ["blanc", "rose", "jaune", "lilas", "vanille"], textMax: 20, image: true, surchargeAr: 4_000, imageSurchargeAr: 2_000 },
   },
   "Sac à dos Transit": {
     lot: 2,
@@ -76,7 +76,7 @@ export const newCustomProducts = [
     stock: 110,
     featured: true,
     images: ["totebag"],
-    custom: { template: "totebag", colors: ["blanc"], textMax: 24, image: true, surchargeAr: 4_000, imageSurchargeAr: 2_000 },
+    custom: { template: "totebag", colors: ["blanc", "vert"], textMax: 24, image: true, surchargeAr: 4_000, imageSurchargeAr: 2_000 },
     description: "Un cabas en toile de coton épaisse, pratique pour les courses, les cours ou le bureau. Sa grande face lisse met en valeur un prénom, un logo ou une photo.",
     details: "100 % coton canvas, 280 g/m²\n38 × 42 cm, anses 65 cm\nLavage à 30 °C sur l'envers",
     en: {
@@ -160,7 +160,7 @@ export const newCustomProducts = [
     stock: 90,
     featured: true,
     images: ["cap"],
-    custom: { template: "cap", colors: ["blanc"], textMax: 16, image: true, surchargeAr: 4_000, imageSurchargeAr: 2_000 },
+    custom: { template: "cap", colors: ["blanc", "jaune", "rose"], textMax: 16, image: true, surchargeAr: 4_000, imageSurchargeAr: 2_000 },
     description: "Une casquette classique en coton brossé avec visière courbée et boucle de réglage à l'arrière. Légère et solide pour accompagner toutes les sorties au soleil.",
     details: "100 % coton brossé, 6 panneaux\nTaille unique réglable par boucle métal\nNettoyage doux à la main",
     en: {
@@ -190,7 +190,7 @@ export const newCustomProducts = [
       { label: "40 × 40 cm", stock: 30 },
       { label: "Cœur", stock: 20 },
     ],
-    custom: { template: "cushion", colors: ["blanc"], textMax: 28, image: true, surchargeAr: 4_000, imageSurchargeAr: 2_000 },
+    custom: { template: "cushion", colors: ["blanc", "jaune"], weaving: true, textMax: 28, image: true, surchargeAr: 4_000, imageSurchargeAr: 2_000 },
     description: "Un coussin moelleux livré avec son garnissage et sa housse zippée lavable. Un cadeau apprécié pour les couples, les anniversaires ou la décoration du salon.",
     details: "Housse microfibre douce, fermeture zippée\nGarnissage ouate inclus\nHousse lavable en machine à 30 °C",
     en: {
@@ -294,7 +294,7 @@ export const newCustomProducts = [
       { label: "Tecno Spark", stock: 20 },
       { label: "Infinix Hot", stock: 20 },
     ],
-    custom: { template: "phonecase", colors: ["blanc"], textMax: 20, image: true, surchargeAr: 4_000, imageSurchargeAr: 2_000 },
+    custom: { template: "phonecase", colors: ["blanc", "indigo"], textMax: 20, image: true, surchargeAr: 4_000, imageSurchargeAr: 2_000 },
     description: "Une coque protectrice aux rebords souples et au dos rigide mat prêt à recevoir votre photo, vos initiales ou votre illustration. Disponible pour les téléphones les plus répandus à Madagascar.",
     details: "Contours TPU antichoc, dos rigide imprimable\nDécoupes précises caméra et boutons\nNettoyage au chiffon doux",
     en: {

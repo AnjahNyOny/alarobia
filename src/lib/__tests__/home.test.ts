@@ -1,23 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { prixBroderieCents } from "../creations/broderie";
 import { lienFiche } from "../creations/lien";
-import { CADEAUX, cochesAuDepart, dateSiCommandeAujourdhui, enListe, HEROS, IDEES, largeurIdeeTel, largeurMemeIdee, prixCreation, produitsParObjet, type ProduitPersonnalisable } from "../home";
+import { CADEAUX, cochesAuDepart, dateSiCommandeAujourdhui, enListe, enVitrine, HEROS, IDEES, largeurIdeeTel, largeurMemeIdee, produitsParObjet, techniquesMontrees, type ProduitPersonnalisable } from "../home";
+import { ligneProduit as produit } from "@/test/produit";
 
-const produit = (slug: string, customTemplate: string, plus: Partial<ProduitPersonnalisable> = {}): ProduitPersonnalisable => ({
-  id: slug,
-  slug,
-  name: slug,
-  priceCents: 1_000_000,
-  stock: 5,
-  featured: false,
-  createdAt: new Date("2026-10-01T00:00:00Z"),
-  customTemplate,
-  customColors: "blanc",
-  customTextMax: 20,
-  customImage: true,
-  customSurchargeCents: 300_000,
-  ...plus,
-});
 
 describe("produitsParObjet", () => {
   it("rattache chaque gabarit à son objet et ignore ceux que l'accueil ne montre pas", () => {
@@ -59,21 +44,31 @@ describe("produitsParObjet", () => {
   });
 });
 
-describe("prixCreation", () => {
-  const casquette = produit("casquette", "cap", { priceCents: 2_400_000, customSurchargeCents: 400_000 });
-
-  it("ajoute le supplément d'impression à une création imprimée ou tressée", () => {
-    expect(prixCreation(produit("tasse", "mug", { priceCents: 1_200_000 }), "tasse", "photo")).toBe(1_500_000);
-    expect(prixCreation(produit("coussin", "cushion", { priceCents: 3_200_000, customSurchargeCents: 400_000 }), "coussin", "tresse")).toBe(3_600_000);
+describe("enVitrine", () => {
+  it("montre chaque modèle comme son produit le rend, avec son prix, et retire les autres", () => {
+    const enVente = produitsParObjet([produit("casquette", "cap", { customColors: "blanc,jaune" }), produit("coque", "phonecase")]);
+    const idees = enVitrine(enVente, IDEES);
+    // Le papillon crème ne se lit pas sur une coque blanche : retiré.
+    expect(idees.every((i) => i.objet === "casquette")).toBe(true);
+    expect(enVitrine(enVente, HEROS).map((o) => [o.objet, o.couleur, o.imprime, o.prixCents, o.produit.slug])).toEqual([["casquette", "#FFC933", true, 1_300_000, "casquette"]]);
   });
+});
 
-  it("ajoute la broderie, et non l'impression, à une création brodée", () => {
-    expect(prixCreation(casquette, "casquette", "royal")).toBe(2_900_000);
-    expect(prixCreation(casquette, "casquette", "harona")).toBe(3_000_000);
+describe("techniquesMontrees", () => {
+  const cles = (...produits: ProduitPersonnalisable[]) => techniquesMontrees(produitsParObjet(produits)).map((x) => x.cle);
+  const surface = { printAreas: [{ label: "", widthMm: 110, heightMm: 67 }] };
+  it("ne cite ni broderie ni tressage tant que rien ne se brode ni ne se tresse", () => {
+    const sans = cles(produit("c", "cap"), produit("k", "cushion"), produit("t", "mug"));
+    expect(sans).toContain("photo");
+    expect(sans).not.toContain("brode");
+    expect(sans).not.toContain("tresse");
   });
-
-  it("compte la broderie au prix de base quand elle n'est pas dans la table", () => {
-    expect(prixBroderieCents("gourde", "royal")).toBe(500_000);
+  it("les cite dès qu'elles sont en vente, avec un exemple vraiment brodé", () => {
+    expect(cles(produit("c", "cap", { customEmbroidery: true, ...surface }), produit("k", "cushion", { customWeaving: true }))).toEqual(expect.arrayContaining(["brode", "tresse"]));
+    const tshirt = techniquesMontrees(produitsParObjet([produit("c", "cap"), produit("s", "tshirt", { customEmbroidery: true, ...surface })])).find((x) => x.cle === "brode");
+    expect(tshirt).toMatchObject({ objet: "tshirt", creation: "zebu" });
+    // Broderie cochée, mais surface pas encore mesurée : L'établi ne la propose pas.
+    expect(cles(produit("c", "cap", { customEmbroidery: true }))).not.toContain("brode");
   });
 });
 
@@ -104,6 +99,14 @@ describe("lienFiche", () => {
   it("ouvre sur une idée précise, avec ou sans prénom", () => {
     expect(lienFiche("tshirt", 20, "Miora", "taxi")).toBe("/products/tshirt?perso=Miora&idee=taxi");
     expect(lienFiche("tshirt", 20, " ", "taxi")).toBe("/products/tshirt?idee=taxi");
+  });
+
+  it("dit la couleur montrée, par son nom, et se tait sur une couleur inconnue", () => {
+    expect(lienFiche("casquette", 20, "Miora", "royal", "#FFC933")).toBe("/products/casquette?perso=Miora&idee=royal&couleur=jaune");
+    expect(lienFiche("coque", 20, "", undefined, "#1f2547")).toBe("/products/coque?couleur=indigo");
+    expect(lienFiche("tasse", 20, "", "maki", "#FFFFFF")).toBe("/products/tasse?idee=maki&couleur=blanc");
+    expect(lienFiche("tasse", 20, "", "maki", "#123456")).toBe("/products/tasse?idee=maki");
+    expect(lienFiche("tasse", 20, "", "maki", undefined)).toBe("/products/tasse?idee=maki");
   });
 });
 

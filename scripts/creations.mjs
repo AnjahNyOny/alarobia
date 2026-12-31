@@ -49,14 +49,15 @@ try {
   await page.goto(`http://127.0.0.1:${serveur.address().port}/`);
   const liste = await page.evaluate(async () => {
     const { IMAGES_CREATIONS, imageCreation, dimensionsCreation } = await import("/creations/images");
-    return IMAGES_CREATIONS.map((i) => ({ ...i, fichier: imageCreation(i.objet, i.creation, i.nom, i.couleur).split("/").pop(), ...dimensionsCreation(i.objet) }));
+    return IMAGES_CREATIONS.map((i) => ({ ...i, fichier: imageCreation(i.objet, i.creation, i.nom, i.couleur, i.imprime).split("/").pop(), ...dimensionsCreation(i.objet) }));
   });
 
   await mkdir(SORTIE, { recursive: true });
   let total = 0;
   for (const image of liste.filter((i) => !filtres.length || filtres.some((f) => i.fichier.includes(f)))) {
-    const png = await page.evaluate(async ({ objet, creation, nom, couleur, width }) => {
-      const { peindre, peindreSeule } = await import("/creations/moteur");
+    const png = await page.evaluate(async ({ objet, creation: cle, nom, couleur, imprime, width }) => {
+      const [{ peindre, peindreSeule }, { CREATIONS }] = await Promise.all([import("/creations/moteur"), import("/creations/creations")]);
+      const creation = imprime ? { ...CREATIONS[cle], broderie: false } : cle;
       const canvas = document.createElement("canvas");
       const sortie = { largeur: width };
       await (objet ? peindre(canvas, { objet, creation, nom, couleur }, sortie) : peindreSeule(canvas, { creation, nom }, sortie));

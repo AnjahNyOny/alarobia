@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { normalizePhone } from "@/lib/address";
 import { requireAdmin } from "@/lib/auth";
 import { invalid, type FormState } from "@/lib/form";
 import { checkMerchantNumber, OPERATOR_NAME } from "@/lib/payment";
@@ -14,6 +15,7 @@ function settingsSchema(t: ErrorT) {
   return z.object({
     storeName: z.string().trim().min(1, t("nameRequired")).max(40, t("tooLong", { max: 40 })),
     contactEmail: z.string().trim().toLowerCase().pipe(z.email(t("emailInvalid"))),
+    whatsappNumber: z.string().trim().default(""),
     currency: z.enum(["EUR", "USD", "CHF", "CAD", "MGA"]),
     announcement: z.string().trim().max(120, t("tooLong", { max: 120 })).default(""),
     announcementEn: z.string().trim().max(120, t("tooLong", { max: 120 })).default(""),
@@ -40,6 +42,11 @@ export async function saveSettings(_: FormState, formData: FormData): Promise<Fo
   const data = { ...parsed.data, mvolaOpen: on("mvolaOpen"), orangeMoneyOpen: on("orangeMoneyOpen"), airtelMoneyOpen: on("airtelMoneyOpen"), codOpen: on("codOpen") };
 
   const fieldErrors: Record<string, string> = {};
+  if (data.whatsappNumber) {
+    const whatsapp = normalizePhone(data.whatsappNumber);
+    if (whatsapp) data.whatsappNumber = whatsapp;
+    else fieldErrors.whatsappNumber = t("numberInvalid");
+  }
   for (const [method, field, open] of NUMBER_FIELDS) {
     // Un numéro du mauvais réseau ferait envoyer l'argent du client à quelqu'un d'autre : refusé, même éteint.
     const checked = checkMerchantNumber(method, data[field]);

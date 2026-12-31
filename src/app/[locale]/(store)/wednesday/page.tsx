@@ -2,15 +2,14 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { grandBouton, Section, TITRE } from "@/components/home/section";
 import { NewsletterForm } from "@/components/store/newsletter-form";
-import { EXEMPLES, objetDuProduit } from "@/components/wednesday/exemples";
+import { eventailDe, exempleDe, lienExemple } from "@/components/wednesday/exemples";
 import { GrandObjet } from "@/components/wednesday/objet";
 import { Precedents } from "@/components/wednesday/precedents";
 import { Link } from "@/i18n/navigation";
-import { visibleProductWhere } from "@/lib/catalog";
+import { etabliInclude, visibleProductWhere } from "@/lib/catalog";
 import { customizerOptions } from "@/lib/customization";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
-import { prixCreation } from "@/lib/home";
 import { localize, PRODUCT_FIELDS } from "@/lib/localize";
 import { pageAlternates, siteBase } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
@@ -23,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle"), description: t("metaDescription"), alternates: pageAlternates(siteBase(), locale, "/wednesday") };
 }
 
-const include = { translations: true, images: { orderBy: { position: "asc" }, take: 1 } } as const;
+const include = { translations: true, images: { orderBy: { position: "asc" }, take: 1 }, ...etabliInclude } as const;
 
 /** Une phrase longue, ou un mot qui ne tiendrait pas dans la colonne, s'écrit plus petit. */
 const estLongue = (phrase: string) => phrase.length > 34 || phrase.split(/\s+/).some((mot) => mot.length > 11);
@@ -52,9 +51,9 @@ export default async function WednesdayPage() {
   const titre = enCours ? (phraseDuMercredi(enCours, locale) ?? t("phrase")) : t("nouveautes");
   const longue = estLongue(titre);
 
-  const objet = produit && objetDuProduit(produit);
+  const exemple = produit && exempleDe(produit);
   const creation = produit && customizerOptions(produit);
-  const prixCents = !produit ? 0 : objet ? prixCreation(produit, objet, EXEMPLES[objet].creation) : creation ? produit.priceCents + creation.surchargeCents : produit.priceCents;
+  const prixCents = !produit ? 0 : exemple ? exemple.prixCents : creation ? produit.priceCents + creation.surchargeCents : produit.priceCents;
 
   return (
     <>
@@ -71,7 +70,7 @@ export default async function WednesdayPage() {
             {produit ? (
               <>
                 <div className="lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
-                  <GrandObjet objet={objet} photo={photoDe(produit)} alt={objet ? th(`objets.${objet}.alt`) : nomDe(produit).name} />
+                  <GrandObjet exemple={exemple} gourdes={eventailDe(produit)} photo={photoDe(produit)} alt={exemple ? th(`objets.${exemple.objet}.alt`) : nomDe(produit).name} />
                 </div>
                 <div className="text-lg lg:text-[1.3125rem]">
                   <p className="max-w-115">
@@ -82,7 +81,7 @@ export default async function WednesdayPage() {
                     <b className="block text-[2.5rem] leading-tight font-extrabold tracking-[-0.04em] tabular-nums lg:text-[3.375rem]">{formatPrice(prixCents, currency, locale)}</b>
                     {creation && <span className="block text-[1.0625rem]">{t("avecCreation")}</span>}
                   </p>
-                  <Link href={`/products/${produit.slug}`} className={grandBouton(undefined, "lg:min-w-75")}>
+                  <Link href={lienExemple(produit, exemple)} prefetch={false} className={grandBouton(undefined, "lg:min-w-75")}>
                     {creation && creation.textMax > 0 ? t("prenom") : t("voir")}
                   </Link>
                   {!enCours && (
@@ -104,14 +103,10 @@ export default async function WednesdayPage() {
       {precedents.length > 0 && (
         <Precedents
           titre={t("avant")}
-          precedents={precedents.map(({ id, date, product }) => ({
-            id,
-            jour: jourEtMois(date, locale),
-            nom: nomDe(product).name,
-            slug: product.slug,
-            objet: objetDuProduit(product),
-            photo: photoDe(product),
-          }))}
+          precedents={precedents.map(({ id, date, product }) => {
+            const montre = exempleDe(product);
+            return { id, jour: jourEtMois(date, locale), nom: nomDe(product).name, href: lienExemple(product, montre), exemple: montre, photo: photoDe(product) };
+          })}
         />
       )}
 

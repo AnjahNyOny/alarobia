@@ -1,39 +1,17 @@
-import { prixBroderieCents } from "./creations/broderie";
-import { CREATIONS, type CleCreation, type Creation } from "./creations/creations";
 import type { ColorisHarona } from "./creations/harona";
 import { CREATIONS_SANS_NOM } from "./creations/images";
-import { OBJETS, type CleObjet, type Objet } from "./creations/objets";
-import { customizerOptions } from "./customization";
+import { OBJETS, type CleObjet } from "./creations/objets";
+import { produitEtabli } from "./etabli/produit";
 import { estimateDelivery, type DeliveryDelay } from "./shipping";
+import { montrable, type Modele, type Montre, type ProduitPersonnalisable } from "./vitrine";
 
 /** Ce que l'accueil montre et comment il le relie aux produits réellement en vente. Lu par le serveur seulement. */
 
-export type ProduitPersonnalisable = {
-  id: string;
-  slug: string;
-  name: string;
-  priceCents: number;
-  stock: number;
-  featured: boolean;
-  createdAt: Date;
-  customTemplate: string;
-  customColors: string;
-  customTextMax: number;
-  customImage: boolean;
-  customSurchargeCents: number;
-};
+export type { Modele, ProduitPersonnalisable };
 
-/** Le mug magique a le gabarit de la tasse : c'est la couleur proposée qui les distingue. */
-const estNoir = (p: ProduitPersonnalisable) => {
-  const couleurs = customizerOptions(p)?.colors ?? [];
-  return couleurs.includes("charbon") && !couleurs.includes("blanc");
-};
-export const correspond = (p: ProduitPersonnalisable, cle: CleObjet) => {
-  const objet: Objet = OBJETS[cle];
-  return p.customTemplate === objet.modele && (objet.modele !== "mug" || estNoir(p) === Boolean(objet.noir));
-};
+export const correspond = (p: ProduitPersonnalisable, cle: CleObjet) => produitEtabli(p)?.objet === cle;
 
-const accepteLeBlanc = (p: ProduitPersonnalisable) => customizerOptions(p)?.colors.includes("blanc") ?? false;
+const accepteLeBlanc = (p: ProduitPersonnalisable) => produitEtabli(p)?.couleurs.includes("blanc") ?? false;
 
 /** Le meilleur produit d'abord : blanc comme sur les photos, mis en avant, le moins cher, puis le plus ancien. */
 const parPreference = (a: ProduitPersonnalisable, b: ProduitPersonnalisable) =>
@@ -50,10 +28,13 @@ export function produitsParObjet<P extends ProduitPersonnalisable>(produits: rea
   return Object.fromEntries(cles.flatMap((cle) => tries.filter((p) => correspond(p, cle)).slice(0, 1).map((p) => [cle, p])));
 }
 
-/** Prix d'une création sur une face : l'objet, plus la broderie si elle est brodée, l'impression sinon. */
-export function prixCreation(produit: Pick<ProduitPersonnalisable, "priceCents" | "customSurchargeCents">, objet: CleObjet, creation: CleCreation) {
-  const { broderie }: Creation = CREATIONS[creation];
-  return produit.priceCents + (broderie ? prixBroderieCents(objet, creation) : Math.max(produit.customSurchargeCents, 0));
+/** Des modèles, réduits à ce que les produits en vente permettent de montrer : `montrer` dit quoi, et à quel prix. */
+export function enVitrine<M extends Modele, P extends ProduitPersonnalisable>(enVente: Partial<Record<CleObjet, P>>, modeles: readonly M[], montrer: (produit: P, modele: Modele) => Montre | null = montrable) {
+  return modeles.flatMap((modele): (Omit<M, keyof Modele> & Montre & { produit: P })[] => {
+    const produit = enVente[modele.objet];
+    const montre = produit && montrer(produit, modele);
+    return montre ? [{ ...modele, ...montre, produit }] : [];
+  });
 }
 
 /** Objets déjà dans le harona à l'arrivée : tous sauf le T-shirt, à moins qu'il ne soit seul. */
@@ -76,11 +57,9 @@ const ROSE = "#FFD0E4";
 const VERT = "#0E8F5B";
 const NUIT = "#1F2547";
 
-export type Modele = { objet: CleObjet; creation: CleCreation; couleur?: string };
-
 /** Le harona du héros, dans l'ordre des puces. Place en part de la largeur du harona (dessiné à 640 px), `plan` : ordre d'empilement. */
 export const HEROS = [
-  { objet: "tasse", creation: "photo", x: 216, y: 58, largeur: 190, rotation: -6, plan: 4 },
+  { objet: "tasse", creation: "maki", x: 216, y: 58, largeur: 190, rotation: -6, plan: 4 },
   { objet: "tshirt", creation: "dada", x: 40, y: -292, largeur: 300, rotation: -4, plan: 1 },
   { objet: "tote", creation: "letchi", x: 6, y: -196, largeur: 232, rotation: -10, plan: 2 },
   { objet: "casquette", creation: "royal", couleur: JAUNE, x: 404, y: 46, largeur: 220, rotation: 9, plan: 5 },
@@ -101,7 +80,7 @@ export const TECHNIQUES = [
 /** Les idées ; `x`, `y` et `largeur` : leur place sur ordinateur quand elles y sont toutes (maquette de 1440 px). */
 export const IDEES = [
   { cle: "dada", objet: "tshirt", creation: "dada", x: 40, y: 330, largeur: 360 },
-  { cle: "mariage", objet: "coussin", creation: "mariage", x: 450, y: 300, largeur: 330 },
+  { cle: "mariage", objet: "coussin", creation: "mariage", x: 450, y: 332, largeur: 330 },
   { cle: "zebu", objet: "tshirt", creation: "zebu", x: 850, y: 90, largeur: 330 },
   { cle: "tiako", objet: "tasse", creation: "tiako", x: 1200, y: 250, largeur: 200 },
   { cle: "orchidee", objet: "tote", creation: "orchidee", couleur: VERT, x: 70, y: 800, largeur: 235 },
@@ -115,11 +94,11 @@ export const largeurIdeeTel = ({ largeur }: { largeur: number }) => Math.round(M
 
 /**
  * Largeur à demander sur téléphone pour une image que les idées montrent aussi, plus grande : la même, pour que le
- * navigateur ne télécharge qu'un fichier. `undefined` si aucune idée n'a cette image ; un prénom en fait une autre.
+ * navigateur ne télécharge qu'un fichier. `undefined` si aucune des idées montrées n'a cette image ; un prénom en fait une autre.
  */
-export function largeurMemeIdee({ objet, creation, couleur }: Modele): number | undefined {
+export function largeurMemeIdee({ objet, creation, couleur }: Modele, idees: readonly (Modele & { largeur: number })[] = IDEES): number | undefined {
   if (!CREATIONS_SANS_NOM.includes(creation)) return undefined;
-  const idee = (IDEES as readonly (Modele & { largeur: number })[]).find((i) => i.objet === objet && i.creation === creation && i.couleur === couleur);
+  const idee = idees.find((i) => i.objet === objet && i.creation === creation && i.couleur === couleur);
   return idee && largeurIdeeTel(idee);
 }
 
@@ -165,10 +144,34 @@ export const CADEAUX: readonly Cadeau[] = [
     largeur: 310,
     objets: [
       { objet: "coussin", creation: "tresseb", x: 14, y: -66, rotation: -7, largeur: 170 },
-      { objet: "tasse", creation: "photo", x: 190, y: 0, rotation: 7, largeur: 110 },
+      { objet: "tasse", creation: "maki", x: 190, y: 0, rotation: 7, largeur: 110 },
     ],
   },
 ];
 
-/** Textiles qu'on peut broder ; la casquette d'abord, c'est elle qu'ouvre le bouton. */
-export const A_BRODER = ["casquette", "tshirt", "tote", "coussin", "body"] as const satisfies readonly CleObjet[];
+/** Textiles cités pour la broderie ; la casquette d'abord, c'est elle qu'ouvre le bouton. */
+const A_BRODER = ["casquette", "tshirt", "tote", "coussin", "body"] as const satisfies readonly CleObjet[];
+type EnVente<P> = Partial<Record<CleObjet, P>>;
+
+/** Ceux que la boutique brode vraiment. */
+export const seBrodent = (enVente: EnVente<ProduitPersonnalisable>) => A_BRODER.filter((objet) => enVente[objet] && produitEtabli(enVente[objet])?.techniques.broderie);
+
+/** Autres exemples de broderie, si ce n'est pas la casquette qui se brode. */
+const AUSSI_BRODES: readonly Modele[] = [
+  { objet: "tshirt", creation: "zebu" },
+  { objet: "tote", creation: "orchidee", couleur: VERT },
+];
+
+/**
+ * Les techniques à annoncer, avec leur exemple. La broderie et le tressage seulement s'ils sont en vente sur l'objet
+ * montré ; les autres existent toujours, sans `produit` quand leur objet n'est pas en vente.
+ */
+export function techniquesMontrees<P extends ProduitPersonnalisable>(enVente: EnVente<P>) {
+  return TECHNIQUES.flatMap((x): (Modele & Pick<Montre, "imprime"> & { cle: (typeof TECHNIQUES)[number]["cle"]; produit?: P })[] => {
+    const enPlus = x.cle === "brode" || x.cle === "tresse";
+    if (!enPlus && !enVente[x.objet]) return [x];
+    const exemples: readonly Modele[] = x.cle === "brode" ? [x, ...AUSSI_BRODES] : [x];
+    const montre = enVitrine(enVente, exemples).find((m) => x.cle !== "brode" || !m.imprime);
+    return montre ? [{ ...montre, cle: x.cle }] : [];
+  });
+}

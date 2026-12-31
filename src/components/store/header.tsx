@@ -49,8 +49,8 @@ export function Header({ settings, user, cart, announcement }: ShellData) {
         {t("skip")}
       </a>
       {(announcement || user?.role === "ADMIN") && (
-        <div className="bg-highlight text-highlight-foreground">
-          <div className="container-page flex min-h-8 items-center justify-center gap-4 py-1.5 text-[0.8125rem] font-medium">
+        <div className="bandeau bg-highlight text-highlight-foreground">
+          <div className="container-page flex min-h-8 items-center justify-center gap-4 py-1.5 text-[0.8125rem] font-medium max-sm:px-2 max-sm:text-xs">
             <p className="text-center">{announcement}</p>
             {user?.role === "ADMIN" && (
               <Link href="/admin" className="ml-auto hidden shrink-0 underline underline-offset-4 sm:block">

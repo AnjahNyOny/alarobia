@@ -68,6 +68,18 @@ describe("saveSettings", () => {
     expect(await reglages()).toMatchObject({ codOpen: false, mobileMoneyName: "" });
   });
 
+  it("enregistre le numéro WhatsApp sous sa forme nationale, de n'importe quel réseau, et accepte de le vider", async () => {
+    expect(await save({ whatsappNumber: "+261 33 11 222 33", codOpen: "on" })).toMatchObject({ ok: true });
+    expect((await reglages()).whatsappNumber).toBe("033 11 222 33");
+    expect(await save({ whatsappNumber: "  ", codOpen: "on" })).toMatchObject({ ok: true });
+    expect((await reglages()).whatsappNumber).toBe("");
+  });
+
+  it.each(["12", "+33 6 12 34 56 78", "bonjour"])("refuse le numéro WhatsApp « %s », au champ, et n'écrit rien", async (whatsappNumber) => {
+    expect((await save({ whatsappNumber, codOpen: "on" })).fieldErrors).toEqual({ whatsappNumber: "numberInvalid" });
+    expect(await db.storeSettings.count()).toBe(0);
+  });
+
   it("ne touche pas au seuil de livraison offerte", async () => {
     await db.storeSettings.create({ data: { id: 1, freeShippingThresholdCents: 777_00 } });
     await save({ codOpen: "on" });

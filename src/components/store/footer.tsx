@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { madagascarTime } from "@/lib/shipping";
 import type { ShellData } from "./header";
 import { LanguageSwitcher } from "./language-switcher";
+import { LienWhatsapp } from "./lien-whatsapp";
 import { NewsletterForm } from "./newsletter-form";
 
 const link = "flex min-h-11 w-fit items-center underline-offset-4 hover:underline lg:min-h-10";
@@ -56,6 +57,13 @@ export function Footer({ settings, user }: Pick<ShellData, "settings" | "user">)
             <nav key={col.key} aria-label={col.title}>
               <p className="mb-1.5 text-[1.0625rem] font-bold">{col.title}</p>
               <ul>
+                {col.key === "company" && settings.whatsappNumber && (
+                  <li>
+                    <LienWhatsapp numero={settings.whatsappNumber} className={link}>
+                      WhatsApp
+                    </LienWhatsapp>
+                  </li>
+                )}
                 {col.key === "company" && (
                   <li>
                     <a href={`mailto:${settings.contactEmail}`} className={link}>

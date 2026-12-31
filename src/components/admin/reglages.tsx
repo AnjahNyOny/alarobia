@@ -18,7 +18,7 @@ const DEVISES = ["MGA", "EUR", "USD", "CHF", "CAD"] as const;
 const LANGUES = { fr: "announcement", en: "announcementEn", mg: "announcementMg" } as const;
 type Langue = keyof typeof LANGUES;
 
-export type Reglages = Record<"storeName" | "contactEmail" | "currency" | "mobileMoneyName" | (typeof LANGUES)[Langue] | (typeof OPERATEURS)[number]["numero"], string> &
+export type Reglages = Record<"storeName" | "contactEmail" | "whatsappNumber" | "currency" | "mobileMoneyName" | (typeof LANGUES)[Langue] | (typeof OPERATEURS)[number]["numero"], string> &
   Record<"codOpen" | (typeof OPERATEURS)[number]["ouvert"], boolean>;
 
 /** Une boutique neuve a tout allumé et aucun numéro : un opérateur sans numéro se montre éteint, comme à la commande. */
@@ -48,13 +48,17 @@ export function FormulaireReglages({ reglages }: { reglages: Reglages }) {
   const [vu, setVu] = useState(state);
   const [moyens, setMoyens] = useState(() => comptes(reglages));
   const [titulaire, setTitulaire] = useState(reglages.mobileMoneyName);
+  const [whatsapp, setWhatsapp] = useState(reglages.whatsappNumber);
   const [bandeau, setBandeau] = useState<Record<Langue, string>>({ fr: reglages.announcement, en: reglages.announcementEn, mg: reglages.announcementMg });
   const [langue, setLangue] = useState<Langue>("fr");
 
   // Après un enregistrement, les numéros reviennent sous leur forme nationale : celle que le client verra.
   if (state !== vu) {
     setVu(state);
-    if (state.ok) setMoyens(comptes(reglages));
+    if (state.ok) {
+      setMoyens(comptes(reglages));
+      setWhatsapp(reglages.whatsappNumber);
+    }
   }
   useEffect(() => {
     if (state.ok && state.message) toast.success(state.message);
@@ -82,6 +86,7 @@ export function FormulaireReglages({ reglages }: { reglages: Reglages }) {
           <BigField label={t("storeName")} name="storeName" defaultValue={reglages.storeName} error={e.storeName} maxLength={40} required />
           <BigField label={t("contactEmail")} name="contactEmail" type="email" defaultValue={reglages.contactEmail} error={e.contactEmail} required />
         </div>
+        <BigField label={t("whatsapp")} name="whatsappNumber" type="tel" autoComplete="off" placeholder="034 00 000 00" value={whatsapp} onChange={(ev: { target: { value: string } }) => setWhatsapp(ev.target.value)} error={e.whatsappNumber} hint={t("whatsappHint")} />
       </Partie>
 
       <Partie titre={t("payTitle")} texte={t("payText")}>

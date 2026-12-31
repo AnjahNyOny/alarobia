@@ -113,6 +113,21 @@ const TOUCHES: Record<string, readonly ["x" | "y" | "taille", number]> = { Arrow
 type Geste = { id: number; poignee: "taille" | "rotation" | null; x: number; y: number; de: CalqueAtelier; largeur: number; hauteur: number; cx: number; cy: number; bouge: boolean; nom: string };
 let gestes = 0;
 
+/**
+ * Zone encore vide : son cadre, et l'invite réglée sur la place qu'il laisse. Phrase entière dans un grand cadre, courte
+ * et resserrée dans un petit ou un étroit ; sous 12 px lisibles, le cadre seul (le bouton du bas dit déjà quoi faire).
+ */
+function Invite({ rond, encre, cachee, court, children }: { rond: boolean; encre: string; cachee: boolean; court: string; children: ReactNode }) {
+  return (
+    <div data-invite className="pointer-events-none absolute inset-0 [container-type:size]" style={{ color: encre }} hidden={cachee}>
+      <p className={cn("grid size-full place-items-center border-[2.5px] border-dashed border-current text-center leading-[1.25] font-[650]", rond ? "rounded-[50%] p-[15%]" : "rounded-[min(22px,14cqmin)] p-0.5")}>
+        <span className="hidden max-w-[90%] text-[clamp(0.8125rem,10cqw,1.125rem)] [@container_(min-width:8.25rem)_and_(min-height:7rem)]:block">{children}</span>
+        <span className="hidden text-[clamp(0.75rem,15cqw,0.875rem)] [@container_(min-width:4rem)]:px-[8%] [font-stretch:80%] [@container_(min-width:8.25rem)_and_(min-height:7rem)]:hidden [@container_(min-width:2.75rem)_and_(min-height:5rem)]:block [@container_(min-width:7.5rem)_and_(min-height:2.25rem)]:block">{court}</span>
+      </p>
+    </div>
+  );
+}
+
 /** La scène : l'objet, son dessin, et de quoi le déplacer, l'agrandir et le tourner au doigt, à la souris ou au clavier. */
 export function Scene({ nomDe, children }: { nomDe: (c: CalqueAtelier) => string; children?: ReactNode }) {
   const t = useTranslations("etabli.scene");
@@ -192,9 +207,9 @@ export function Scene({ nomDe, children }: { nomDe: (c: CalqueAtelier) => string
         {(aJour) => (
           <div ref={zone} className="absolute inset-0" onPointerMove={bouger} onPointerUp={lacher} onPointerCancel={lacher}>
             {calques.length === 0 && (
-              <p className={cn("pointer-events-none absolute inset-0 grid place-items-center border-[2.5px] border-dashed border-current text-center text-sm leading-[1.3] font-[650] lg:text-lg", TOUS_OBJETS[produit.objet].rond ? "rounded-[50%] p-[15%]" : "rounded-[22px] p-2 lg:p-4")} style={{ color: encreDuFond(etat, ctx) }} hidden={tressageDe(etat, ctx) !== null}>
+              <Invite rond={"rond" in TOUS_OBJETS[produit.objet]} encre={encreDuFond(etat, ctx)} cachee={tressageDe(etat, ctx) !== null} court={t(face === "dos" ? "zoneDosCourt" : "zoneCourt")}>
                 {face === "dos" ? t("zoneDos") : mesuree ? t("zoneCm", { l: cm(L), h: cm(H) }) : t("zone")}
-              </p>
+              </Invite>
             )}
             {aJour && calques.map((c) => <div key={c.id} data-calque={c.type} className="absolute cursor-move touch-none p-1.5 [box-sizing:content-box]" style={place(c) ?? { display: "none" }} onPointerDown={(e) => saisir(e, c, null)} />)}
             {aJour && editable && choisi && (

@@ -9,10 +9,12 @@ import { CREATIONS, type Calque, type CalqueDessin, type CalqueForme, type Calqu
 import { DESSINS, FORMES, TRESSAGES, type CleDessin, type CleForme, type CleTressage } from "@/lib/creations/dessins";
 import type { CreationClient } from "@/lib/creations/format";
 import type { Face } from "@/lib/creations/faces";
+import { IMAGES_CREATIONS } from "@/lib/creations/images";
 import type { Boite } from "@/lib/creations/moteur";
 import { rapportPhoto, TOUS_OBJETS, type CleToutObjet } from "@/lib/creations/objets";
 import { POLICES } from "@/lib/creations/polices";
 import { CLES_UNIVERS, enCapitales, limiteTexte, UNIVERS, type CleUnivers } from "@/lib/creations/univers";
+import { cleCouleur } from "@/lib/colors";
 import { cleanText, COLORS, contrast, graphemes, isColor, MAX_TEXTS_PER_SIDE, MAX_TOTAL_IMAGES, textLength, type ColorKey } from "@/lib/customization";
 import { chosenVariant, stockOf } from "@/lib/variant-choice";
 import { colorsOf, type VariantOption } from "@/lib/variants";
@@ -286,10 +288,12 @@ const [PLATE, HAUTE] = [0.8, 1.45];
 const tientTelleQuelle = (r: number) => r >= PLATE && r <= HAUTE;
 /** Proportions de la zone où une idée est posée, pour sa vignette. */
 export const rapportIdee = (r: number) => (tientTelleQuelle(r) ? r : rapportPhoto("tshirt"));
+/** La boutique montre-t-elle cette création sur cet objet ? Elle est alors dessinée pour sa zone, et s'y pose comme sur l'image. */
+const dessineePour = (objet: CleToutObjet, cle: CleCreation) => IMAGES_CREATIONS.some((i) => i.objet === objet && i.creation === cle);
 function calquesIdee(p: ProduitEtabli, taille: string, face: Face, cle: CleCreation): readonly Calque[] {
   const { calques }: Creation = CREATIONS[cle];
   const la = zone(p, taille, face);
-  return adapter(calques, { rapport: tientTelleQuelle(la.rapport) ? la.rapport : rapportPhoto("tshirt") }, la);
+  return adapter(calques, { rapport: tientTelleQuelle(la.rapport) ? la.rapport : rapportPhoto(dessineePour(p.objet, cle) ? p.objet : "tshirt") }, la);
 }
 
 /** Création du devant telle qu'elle serait sur un autre produit, pour la peindre. */
@@ -390,22 +394,22 @@ function ajouterAuLarge(e: Etat, ctx: Contexte, calque: Calque & Partial<CalqueA
   return ajouter(e, { ...calque, y, ...(rond && calque.type === "texte" && { largeurMax: Math.floor(corde(y, calque.taille * HAUTEUR_ENCRE)) }) });
 }
 
-function appliquerIdee(e: Etat, ctx: Contexte, cle: CleCreation): Etat {
+/** `couleur` : celle que le lien demande pour l'objet, au lieu de celle pour laquelle l'idée a été pensée. */
+function appliquerIdee(e: Etat, ctx: Contexte, cle: CleCreation, couleur?: ColorKey): Etat {
   const p = produitCourant(e, ctx);
   if (!ideePossible(p, cle)) return e;
   const { broderie, tressage }: Creation = CREATIONS[cle];
   let suite = retenir(e);
-  const voulue = COULEUR_IDEE[cle];
+  const voulue = couleur ?? COULEUR_IDEE[cle];
   const teintee = voulue ? { ...suite, dessin: { ...suite.dessin, couleur: voulue } } : suite;
   if (voulue && couleurDe(teintee, ctx) === voulue) suite = teintee;
   const matiere = matiereDe(suite, ctx);
-  const formes = CREATIONS[cle].calques.some((c) => c.type === "forme" || c.type === "photo");
   const [numerotee, calques] = numeroter(suite, calquesIdee(p, tailleDe(e, ctx), e.face, cle));
   const poses = calques.map((c): CalqueAtelier => {
     if (c.type !== "texte") return c;
     // Lettres pensées pour un objet d'une autre couleur : elles s'y fondraient.
-    const couleur = !formes && seFond(c, matiere) ? encreSur(matiere) : c.couleur;
-    return { ...c, couleur, ...(c.texte.includes("@") && { suit: c.texte, texte: avecPrenom(c.texte, e.dessin.prenom, p, ctx) }) };
+    const encre = !surUnFond(CREATIONS[cle]) && seFond(c, matiere) && !montreeAinsi(suite, ctx, c) ? encreSur(matiere) : c.couleur;
+    return { ...c, couleur: encre, ...(c.texte.includes("@") && { suit: c.texte, texte: avecPrenom(c.texte, e.dessin.prenom, p, ctx) }) };
   });
   const posee = poser(numerotee, poses);
   return {
@@ -415,10 +419,12 @@ function appliquerIdee(e: Etat, ctx: Contexte, cle: CleCreation): Etat {
   };
 }
 
-export function demarrer(ctx: Contexte, produitId: string, { perso = "", idee = "" }: { perso?: string; idee?: string } = {}): Etat {
+/** Ce que l'adresse demande, tel qu'écrit : une valeur inconnue, ou que le produit ne propose pas, est ignorée. */
+export function demarrer(ctx: Contexte, produitId: string, { perso = "", idee = "", couleur = "" }: { perso?: string; idee?: string; couleur?: string } = {}): Etat {
   const p = produitDe(ctx, produitId);
+  const teintee = isColor(couleur) && couleursEnStock(p).includes(couleur) ? couleur : undefined;
   const vide: Etat = {
-    dessin: { produitId: p.id, faces: { devant: [], dos: [] }, couleur: "", brode: false, tressage: null, prenom: couper(cleanText(perso), MAX_PRENOM).trim(), source: null, perdu: null, garde: null, suivant: 1 },
+    dessin: { produitId: p.id, faces: { devant: [], dos: [] }, couleur: teintee ?? "", brode: false, tressage: null, prenom: couper(cleanText(perso), MAX_PRENOM).trim(), source: null, perdu: null, garde: null, suivant: 1 },
     face: "devant",
     choisi: null,
     onglet: ongletsDe(p, ctx.produits.length)[0],
@@ -430,7 +436,9 @@ export function demarrer(ctx: Contexte, produitId: string, { perso = "", idee = 
     geste: "",
   };
   const voulue = estIdee(idee) && ideePossible(p, idee) ? idee : vide.dessin.prenom && ideePossible(p, "nom") ? "nom" : null;
-  return voulue ? { ...appliquerIdee(vide, ctx, voulue), passe: [] } : vide;
+  const pret = voulue ? { ...appliquerIdee(vide, ctx, voulue, teintee), passe: [] } : vide;
+  // La photo d'une idée est un exemple : au client de mettre la sienne.
+  return estIdee(idee) && p.photos && aUnePhoto(CREATIONS[idee]) ? { ...pret, onglet: "photo" } : pret;
 }
 
 export function reduire(e: Etat, a: Action, ctx: Contexte): Etat {
@@ -679,6 +687,21 @@ const matiereDe = (e: Pick<Etat, "dessin">, ctx: Contexte) => matiereEn(produitC
 const encreSur = (matiere: string) => (contrast(NOIR, matiere) > contrast(BLANC, matiere) ? NOIR : BLANC);
 /** Lettres qui se perdent dans la matière : ni leur couleur ni leur contour ne s'en détachent. */
 const seFond = (c: { couleur: string; contour?: string }, matiere: string) => contrast(c.couleur, matiere) < LISIBLE && !(c.contour && contrast(c.contour, matiere) >= LISIBLE);
+const aUnePhoto = (creation: Creation) => creation.calques.some((c) => c.type === "photo");
+/** Une forme ou une photo sous les lettres les détache de l'objet. */
+const surUnFond = (creation: Creation) => aUnePhoto(creation) || creation.calques.some((c) => c.type === "forme");
+/**
+ * Lettres que la boutique montre à même cet objet, dans cette couleur : elles s'y lisent, quoi qu'en dise le contraste, qui
+ * ne compte que la clarté (du rose sur du jaune).
+ */
+const montreeAinsi = (e: Pick<Etat, "dessin">, ctx: Contexte, { couleur, contour }: { couleur: string; contour?: string }) => {
+  const [objet, fond] = [produitCourant(e, ctx).objet, couleurDe(e, ctx)];
+  const encres = (c: { couleur: string; contour?: string }) => `${c.couleur} ${c.contour ?? ""}`.toLowerCase();
+  return IMAGES_CREATIONS.some((i) => {
+    const creation: Creation = CREATIONS[i.creation];
+    return i.objet === objet && cleCouleur(i.couleur ?? BLANC) === fond && !surUnFond(creation) && creation.calques.some((c) => c.type === "texte" && encres(c) === encres({ couleur, contour }));
+  });
+};
 /** Noir ou blanc, le plus lisible sur l'objet : le cadre « Votre dessin se pose ici ». */
 export const encreDuFond = (e: Pick<Etat, "dessin">, ctx: Contexte) => encreSur(matiereDe(e, ctx));
 
@@ -781,7 +804,7 @@ export function alerte(e: Etat, ctx: Contexte, c: CalqueAtelier | null, mesurer:
     return { cle: "surTressage", valeurs: {}, remedes: [{ cle: "cerner", action: { type: "modifier", valeurs: { contour: encreSur(c.couleur), epaisseur: 22 } } }] };
   }
   const matiere = matiereDe(e, ctx);
-  if (!seFond(c, matiere)) return null;
+  if (!seFond(c, matiere) || montreeAinsi(e, ctx, c)) return null;
   const encre = encreSur(matiere);
   return { cle: "illisible", valeurs: {}, remedes: [{ cle: encre === NOIR ? "enNoir" : "enBlanc", action: { type: "modifier", valeurs: { couleur: encre } } }] };
 }

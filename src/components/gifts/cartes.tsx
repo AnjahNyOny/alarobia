@@ -43,6 +43,7 @@ export function cartesCadeaux<C extends Cadeau>(
           objet={o.objet}
           creation={o.creation}
           couleur={o.couleur}
+          imprime={o.imprime}
           nom={c.nom}
           alt=""
           priority={premierVisible && rang === 0}

@@ -12,7 +12,7 @@ import { SortSelect } from "@/components/store/sort-select";
 import { buttonVariants } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { getUser } from "@/lib/auth";
-import { cardInclude, visibleProductWhere, wishedIds } from "@/lib/catalog";
+import { cardInclude, etabliInclude, visibleProductWhere, wishedIds } from "@/lib/catalog";
 import { estVitrine, type ParamsCatalogue as Params } from "@/lib/catalogue";
 import { db } from "@/lib/db";
 import { currencyLabel, parseAmountToCents } from "@/lib/format";
@@ -42,20 +42,21 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 export default async function CataloguePage({ searchParams }: { searchParams: Promise<Params> }) {
   const sp = await searchParams;
   const [settings, user, rawCategories, locale, t] = await Promise.all([getSettings(), getUser(), getCategories(), getLocale(), getTranslations("catalog")]);
-  const categories = rawCategories.map((c) => localize(c, locale, CATEGORY_FIELDS));
+  // Un rayon sans produit en vente n'est proposé nulle part, sauf s'il est celui de l'adresse.
+  const remplis = await db.category.findMany({ where: { products: { some: visibleProductWhere() } }, select: { id: true } });
+  const ouverts = new Set(remplis.map((c) => c.id));
+  const categories = rawCategories.filter((c) => ouverts.has(c.id) || c.slug === sp.category).map((c) => localize(c, locale, CATEGORY_FIELDS));
 
   if (estVitrine(sp)) {
     const visible = visibleProductWhere();
-    const [produits, reste, remplis, wished] = await Promise.all([
-      db.product.findMany({ where: { AND: [visible, { customTemplate: { not: "" } }] }, include: cardInclude }),
+    const [produits, reste, wished] = await Promise.all([
+      db.product.findMany({ where: { AND: [visible, { customTemplate: { not: "" } }] }, include: { ...cardInclude, ...etabliInclude } }),
       db.product.findMany({ where: { AND: [visible, { customTemplate: "", stock: { gt: 0 } }] }, include: cardInclude, orderBy: ORDRE_RESTE, take: RESTE_MAX }),
-      db.category.findMany({ where: { products: { some: visible } }, select: { id: true } }),
       wishedIds(user?.id),
     ]);
     // Rien à personnaliser : la page serait une promesse vide, la liste montre ce qu'il y a (ou dit qu'il n'y a rien).
     if (produits.length > 0) {
-      const ouverts = new Set(remplis.map((c) => c.id));
-      const rayons = categories.filter((c) => ouverts.has(c.id)).map((c) => ({ cle: c.slug, nom: c.name, href: `/products?category=${c.slug}` }));
+      const rayons = categories.map((c) => ({ cle: c.slug, nom: c.name, href: `/products?category=${c.slug}` }));
       return <Vitrine {...{ produits, reste, rayons, wished }} currency={settings.currency} />;
     }
   }

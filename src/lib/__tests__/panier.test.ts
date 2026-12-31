@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { imageFabriquee } from "../creations/images";
 import { PRENOM_DEFAUT } from "../creations/prenom";
+import type { ProduitPersonnalisable } from "../home";
 import { aProposer, motDuPanier, quiRetient, SUGGESTIONS } from "../panier";
+import { ligneProduit } from "@/test/produit";
 
 describe("motDuPanier", () => {
   it("prend le prénom du compte", () => {
@@ -36,10 +38,7 @@ describe("quiRetient", () => {
 });
 
 describe("aProposer", () => {
-  const produit = (customTemplate: string, o: object = {}) => ({
-    id: customTemplate, slug: customTemplate, name: customTemplate, priceCents: 1_000_000, stock: 5, featured: false, createdAt: new Date(0),
-    customTemplate, customColors: "", customTextMax: 20, customImage: true, customSurchargeCents: 200_000, ...o,
-  });
+  const produit = (customTemplate: string, o: Partial<ProduitPersonnalisable> = {}) => ligneProduit(customTemplate, customTemplate, { customSurchargeCents: 200_000, ...o });
   const tous = ["cushion", "totebag", "bottle", "phonecase", "cap", "mug", "tshirt", "babybody"].map((m) => produit(m));
 
   it("propose quatre objets au plus, avec leur prix personnalisé", () => {

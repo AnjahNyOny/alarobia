@@ -20,6 +20,8 @@ export type ObjetHeros = {
   textMax: number;
   /** Création montrée dans le harona. */
   creation: CleCreation;
+  /** Sa couleur, en hexadécimal : L'établi ouvre l'objet dans la même. */
+  couleur?: string;
   prixCents: number;
   /** « Tasse, 15 000 Ar » */
   puce: string;
@@ -32,16 +34,22 @@ export type ObjetHeros = {
   style: CSSProperties;
 };
 
-/** Chute de l'objet dans le harona (et remontée), coupée par prefers-reduced-motion dans globals.css. */
 /**
- * Largeur du panier sur téléphone : toute la place, moins sur un écran court. Le titre et le champ du prénom prennent
- * environ 20,5rem ; le panier et ce qui en dépasse font 1,265 fois sa largeur. `svh` : barres du navigateur déduites.
+ * Le haut de l'accueil occupe tout l'écran, bandeau déduit (`--bandeau`, globals.css) : rien de la section suivante ne
+ * dépasse, et le bouton est toujours visible. `svh` : barres du navigateur déduites.
+ * Sur téléphone, le panier prend la place qui reste entre le titre et le champ : son bas passe derrière le bloc blanc.
+ * Sur ordinateur, il remplit la hauteur, et déborde du cadre de 1440 px quand l'écran est plus large.
  */
-const PANIER = { "--panier": "min(28rem, clamp(15rem, (100svh - 20.5rem) / 1.265, 87.7cqw))" } as CSSProperties;
+const MESURES = {
+  "--heros": "calc(100svh - var(--bandeau))",
+  "--debord": "clamp(0px, (100vw - 1440px) / 3, 10rem)",
+  "--panier-pc": "min(46cqw + var(--debord), max(26rem, (var(--heros) - 6.5rem) / 1.1))",
+} as CSSProperties;
+/** Chute de l'objet dans le harona (et remontée), coupée par prefers-reduced-motion dans globals.css. */
 const TRANSITION = "translate .7s cubic-bezier(.3,1.35,.5,1), opacity .25s, visibility .25s";
 
 /** Le haut de l'accueil : le prénom, les objets à cocher et le harona qui se remplit. */
-export function HaronaARemplir({ titre, objets, depart, currency, tousLesProduits }: { titre: string; objets: ObjetHeros[]; depart: CleObjet[]; currency: string; tousLesProduits: string }) {
+export function HaronaARemplir({ titre, phrase, objets, depart, currency, tousLesProduits }: { titre: string; phrase: string; objets: ObjetHeros[]; depart: CleObjet[]; currency: string; tousLesProduits: string }) {
   const t = useTranslations("home.heros");
   const locale = useLocale();
   const { saisie, nom, ecrire } = usePrenom();
@@ -51,51 +59,78 @@ export function HaronaARemplir({ titre, objets, depart, currency, tousLesProduit
   const dedans = objets.filter((o) => coches.includes(o.cle));
   const total = dedans.reduce((somme, o) => somme + o.prixCents, 0);
   const premier = dedans[0];
-  const bouton = grandBouton(undefined, "w-full lg:min-h-15 lg:text-[1.1875rem]");
+  const bouton = grandBouton(undefined, "w-full lg:w-auto lg:min-h-15 lg:shrink-0 lg:px-7 lg:text-[1.125rem]");
 
   return (
-    <div className="relative lg:min-h-[62.5cqw] lg:px-10 lg:pt-32 lg:pb-10">
-      <h1 className="display relative z-10 px-4 pt-19 text-[clamp(2.75rem,14.1cqw,6rem)] sm:px-6 lg:w-[45cqw] lg:p-0 lg:text-[9.44cqw]">{titre}</h1>
-
-      <div
-        className={cn(
-          "relative mx-auto aspect-[342/312] min-h-0 w-(--panier) max-w-full lg:absolute lg:bottom-[-5.2cqw] lg:left-[51.5cqw] lg:mt-0 lg:aspect-auto lg:w-[44.4cqw] lg:max-w-none",
-          objets.length > 0 ? "mt-[calc(var(--panier)*.35)]" : "mt-8",
-        )}
-        style={PANIER}
-      >
-        <Harona coloris="lilas" mot={nom}>
-          {objets.map((o) => {
-            const dehors = !coches.includes(o.cle);
-            return (
-              <div key={o.cle} className={cn("absolute", dehors && "invisible -translate-y-104 opacity-0")} style={{ ...o.style, transition: TRANSITION }}>
-                {o.image}
-              </div>
-            );
-          })}
-        </Harona>
+    <div className="relative flex min-h-(--heros) flex-col lg:justify-center lg:px-10 lg:pt-24 lg:pb-7" style={MESURES}>
+      <div className="relative z-10 px-4 pt-18 sm:px-6 lg:w-[48cqw] lg:p-0">
+        <h1 className="display text-[clamp(2.5rem,min(13.6cqw,7.6svh),6rem)] lg:text-[min(8.3cqw,14svh)]">{titre}</h1>
+        <p className="mt-2 max-w-[44ch] text-base lg:max-w-[50ch] leading-[1.3] font-medium lg:mt-[clamp(.75rem,2.2svh,1.25rem)] lg:text-[clamp(1.125rem,1.6cqw,1.4375rem)]">{phrase}</p>
       </div>
 
-      <div className="relative z-10 flex flex-col gap-3 bg-white pt-4 pb-4.5 lg:mt-7.5 lg:w-[44cqw] lg:gap-5 lg:bg-transparent lg:p-0">
-        <div className="flex flex-col gap-1.5 px-4 sm:px-6 lg:max-w-[34.8cqw] lg:p-0">
-          <label htmlFor="prenom" className="text-[0.9375rem] font-semibold">
+      <div className="relative min-h-26 flex-1 lg:static lg:min-h-0 lg:flex-none">
+        <div className="absolute inset-y-0 left-1/2 aspect-[1/.75] max-w-[min(88cqw,30rem)] -translate-x-1/2 lg:inset-y-auto lg:right-[calc(3.2cqw-var(--debord))] lg:bottom-[calc(var(--panier-pc)*-.13)] lg:left-auto lg:aspect-auto lg:w-(--panier-pc) lg:max-w-none lg:translate-x-0">
+          <Harona coloris="lilas" mot={nom} className="max-lg:mt-[33%]">
+            <div className="absolute inset-0 translate-y-[1.5%]">
+            {objets.map((o) => {
+              const dehors = !coches.includes(o.cle);
+              return (
+                <div key={o.cle} className={cn("absolute", dehors && "invisible -translate-y-104 opacity-0")} style={{ ...o.style, transition: TRANSITION }}>
+                  {o.image}
+                </div>
+              );
+            })}
+            </div>
+          </Harona>
+        </div>
+      </div>
+
+      <div className="relative z-10 flex flex-col gap-3 bg-white pt-3.5 pb-4 lg:mt-[clamp(1.25rem,3.4svh,2.25rem)] lg:w-[48cqw] lg:gap-4 lg:bg-transparent lg:p-0">
+        <div className="flex flex-col gap-1.5 px-4 sm:px-6 lg:p-0">
+          <label htmlFor="prenom" className="text-[0.9375rem] font-semibold lg:text-base">
             {t("champ")}
           </label>
-          <input
-            id="prenom"
-            type="text"
-            value={saisie}
-            maxLength={PRENOM_MAX}
-            autoComplete="off"
-            enterKeyHint="done"
-            placeholder={t("ecrire")}
-            onChange={(e) => ecrire(e.target.value)}
-            className="h-14.5 w-full rounded-full border-2 border-foreground bg-white px-6 text-xl font-[650] placeholder:text-muted-foreground"
-          />
+          <div className="flex flex-col gap-2.5 lg:flex-row">
+            <input
+              id="prenom"
+              type="text"
+              value={saisie}
+              maxLength={PRENOM_MAX}
+              autoComplete="off"
+              enterKeyHint="done"
+              placeholder={t("ecrire")}
+              onChange={(e) => ecrire(e.target.value)}
+              className="h-13 w-full min-w-0 rounded-full border-2 border-foreground bg-white px-6 text-xl font-[650] placeholder:font-medium placeholder:text-muted-foreground lg:h-15 lg:max-w-[24rem] lg:flex-1"
+            />
+            {objets.length === 0 ? (
+              <Link href="/products" className={bouton}>
+                {tousLesProduits}
+              </Link>
+            ) : premier ? (
+              <LienPrenom slug={premier.slug} textMax={premier.textMax} idee={premier.creation} couleur={premier.couleur} className={bouton}>
+                {dedans.length === 1 ? premier.seul : premier.commencer}
+              </LienPrenom>
+            ) : (
+              // Rien à commander : le bouton ramène aux objets à cocher.
+              <button
+                type="button"
+                onClick={() => puces.current?.querySelector("button")?.focus()}
+                className={cn(bouton, "border-2 border-dashed border-foreground bg-transparent text-foreground hover:bg-foreground/10")}
+              >
+                {t("choisir")}
+              </button>
+            )}
+          </div>
         </div>
 
         {objets.length > 0 && (
           <>
+            <p className="px-4 leading-[1.35] max-lg:[@media(max-height:44rem)]:sr-only sm:px-6 lg:p-0 lg:text-[1.0625rem]">
+              <b aria-live="polite" className="font-[650]">
+                {t("total", { count: dedans.length, prix: formatPrice(total, currency, locale) })}
+              </b>{" "}
+              {dedans.length > 1 && <span className="max-lg:[@media(max-height:44rem)]:hidden">{t("unParUn")}</span>}
+            </p>
             <ul
               ref={puces}
               aria-label={t("objets")}
@@ -112,7 +147,7 @@ export function HaronaARemplir({ titre, objets, depart, currency, tousLesProduit
                       onClick={() => setCoches(coche ? coches.filter((c) => c !== o.cle) : [...coches, o.cle])}
                       className={cn(
                         "flex min-h-11 items-center gap-1.5 rounded-full border-2 border-foreground px-3.5 text-[0.9375rem] font-[650] whitespace-nowrap lg:min-h-11.5 lg:text-base",
-                        coche ? "bg-primary text-primary-foreground" : "hover:bg-foreground/10",
+                        coche ? "bg-lilas" : "hover:bg-foreground/10",
                       )}
                     >
                       <Signe className="size-4" strokeWidth={3} aria-hidden />
@@ -122,32 +157,9 @@ export function HaronaARemplir({ titre, objets, depart, currency, tousLesProduit
                 );
               })}
             </ul>
-            <p aria-live="polite" className="px-4 font-[650] sm:px-6 lg:p-0 lg:text-[1.0625rem]">
-              {t("total", { count: dedans.length, prix: formatPrice(total, currency, locale) })}
-            </p>
           </>
         )}
 
-        <div className="px-4 sm:px-6 lg:max-w-[34.8cqw] lg:p-0">
-          {objets.length === 0 ? (
-            <Link href="/products" className={bouton}>
-              {tousLesProduits}
-            </Link>
-          ) : premier ? (
-            <LienPrenom slug={premier.slug} textMax={premier.textMax} idee={premier.creation} className={bouton}>
-              {dedans.length === 1 ? premier.seul : premier.commencer}
-            </LienPrenom>
-          ) : (
-            // Rien à commander : le bouton ramène aux objets à cocher.
-            <button
-              type="button"
-              onClick={() => puces.current?.querySelector("button")?.focus()}
-              className={cn(bouton, "border-2 border-dashed border-foreground bg-transparent text-foreground hover:bg-foreground/10")}
-            >
-              {t("choisir")}
-            </button>
-          )}
-        </div>
       </div>
     </div>
   );

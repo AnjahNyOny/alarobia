@@ -3,10 +3,10 @@ import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { TEMPLATES } from "@/lib/customization";
-import { afficheUnNom, CREATIONS, type CleCreation } from "../creations";
+import { afficheUnNom, CREATIONS, type CleCreation, type Creation } from "../creations";
 import { DESSINS } from "../dessins";
 import { CREATIONS_SANS_NOM, dimensionsCreation, imageCreation, imageFabriquee, IMAGES_CREATIONS, imagesParNom } from "../images";
-import { objetDuModele, rapportPhoto, TOUS_OBJETS, vueDe, type CleObjet, type CleToutObjet } from "../objets";
+import { objetDuModele, rapportPhoto, TOUS_OBJETS, vueDe, type CleToutObjet } from "../objets";
 import { lienGoogleFonts, POLICES, policesDe } from "../polices";
 import { FORMES } from "../dessins";
 
@@ -123,6 +123,11 @@ describe("imageCreation", () => {
     expect(imageCreation("tshirt", "taxi", "Miora", "#ffffff")).toBe("/creations/tshirt-taxi-miora.webp");
   });
 
+  it("distingue la version imprimée d'un dessin brodé", () => {
+    expect(imageCreation("casquette", "royal", "Miora", "#FFC933", true)).toBe("/creations/casquette-royal-miora-ffc933-imprime.webp");
+    expect(imageCreation("tshirt", "zebu", "", undefined, true)).toBe("/creations/tshirt-zebu-imprime.webp");
+  });
+
   it("ignore le prénom d'une création qui n'en écrit pas", () => {
     expect(imageCreation("tshirt", "dada", "Miora")).toBe("/creations/tshirt-dada.webp");
     expect(imageCreation(null, "ecusson", "Miora")).toBe("/creations/ecusson.webp");
@@ -137,18 +142,26 @@ describe("images fabriquées", () => {
     expect(imageFabriquee("tshirt", "dada", "Voahirana")).toBe("/creations/tshirt-dada.webp");
   });
 
+  it("ne confond pas brodé et imprimé", () => {
+    expect(imageFabriquee("tote", "orchidee", "Neny", "#0E8F5B", true)).toBe("/creations/tote-orchidee-neny-0e8f5b-imprime.webp");
+    expect(imageFabriquee("tote", "orchidee", "Neny", "#0E8F5B")).toBe("/creations/tote-orchidee-neny-0e8f5b.webp");
+    // Déjà imprimée : pas de seconde version.
+    expect(imageFabriquee("tshirt", "taxi", "Miora", undefined, true)).toBeNull();
+    for (const { creation, imprime } of IMAGES_CREATIONS) if (imprime) expect((CREATIONS[creation] as Creation).broderie, creation).toBe(true);
+  });
+
   it("donne les images d'une création par prénom", () => {
     expect(Object.keys(imagesParNom("gourde", "debout2", "#FFD0E4")).sort()).toEqual(["Miora", "Zoky"]);
   });
 
   it("chaque image de la liste a son propre fichier", () => {
-    const noms = IMAGES_CREATIONS.map((i) => imageCreation(i.objet, i.creation, i.nom, i.couleur));
+    const noms = IMAGES_CREATIONS.map((i) => imageCreation(i.objet, i.creation, i.nom, i.couleur, i.imprime));
     expect(new Set(noms).size).toBe(noms.length);
   });
 
-  it.each(IMAGES_CREATIONS.map((i) => [imageCreation(i.objet, i.creation, i.nom, i.couleur), i.objet] as const))(
+  it.each(IMAGES_CREATIONS.map((i) => [imageCreation(i.objet, i.creation, i.nom, i.couleur, i.imprime), i.objet] as const))(
     "%s existe, aux dimensions annoncées (sinon : node scripts/creations.mjs)",
-    (image, objet: CleObjet | null) => {
+    (image, objet) => {
       expect(tailleWebp(path.join(PUBLIC, image))).toEqual(dimensionsCreation(objet));
     },
   );

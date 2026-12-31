@@ -1,10 +1,9 @@
-import type { CleCreation } from "./creations/creations";
-import type { CleObjet } from "./creations/objets";
 import { PRENOM_MAX } from "./creations/prenom";
 import { prenomDe } from "./compte";
 import { plusLong } from "./fabrication";
-import { prixCreation, produitsParObjet, type ProduitPersonnalisable } from "./home";
+import { enVitrine, produitsParObjet, type Modele, type ProduitPersonnalisable } from "./home";
 import type { Days } from "./techniques";
+import { montrableOuAutre } from "./vitrine";
 
 /** Ce que montrent le panier et la commande. Fonctions pures. */
 
@@ -24,21 +23,18 @@ export const SUGGESTIONS = [
   { objet: "tote", creation: "letchi", largeur: 150 },
   { objet: "gourde", creation: "debout2", couleur: "#FFD0E4", largeur: 84 },
   { objet: "casquette", creation: "royal", couleur: "#FFC933", largeur: 220 },
-  { objet: "tasse", creation: "photo", largeur: 180 },
+  { objet: "tasse", creation: "maki", largeur: 180 },
   { objet: "tshirt", creation: "taxi", largeur: 240 },
   { objet: "body", creation: "letchi", largeur: 200 },
   { objet: "coque", creation: "papillon", couleur: "#1F2547", largeur: 120 },
   // Le tressage pèse trois fois plus que les autres images : proposé seulement quand il en manque.
   { objet: "coussin", creation: "tresse", largeur: 220 },
-] as const satisfies readonly { objet: CleObjet; creation: CleCreation; couleur?: string; largeur: number }[];
+] as const satisfies readonly (Modele & { largeur: number })[];
 
 const PROPOSES_MAX = 4;
 
 /** Objets en vente à proposer, sauf ceux dont le gabarit (`customTemplate`) est déjà au panier. */
 export function aProposer<P extends ProduitPersonnalisable>(produits: readonly P[], gabaritsAuPanier: readonly string[]) {
   const enVente = produitsParObjet(produits.filter((p) => !gabaritsAuPanier.includes(p.customTemplate)));
-  return SUGGESTIONS.flatMap((s) => {
-    const produit = enVente[s.objet];
-    return produit ? [{ objet: s.objet, creation: s.creation, couleur: "couleur" in s ? s.couleur : undefined, largeur: s.largeur, produit, prixCents: prixCreation(produit, s.objet, s.creation) }] : [];
-  }).slice(0, PROPOSES_MAX);
+  return enVitrine(enVente, SUGGESTIONS, montrableOuAutre).slice(0, PROPOSES_MAX);
 }

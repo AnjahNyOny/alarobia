@@ -196,13 +196,15 @@
       }
     },
     "et": "et",
+    "phrase": "Tasses, T-shirts et cadeaux à votre nom, faits à Antananarivo et livrés partout à Madagascar.",
+    "repli": "Votre nom",
     "heros": {
       "champ": "Votre prénom, ou celui de quelqu'un",
-      "ecrire": "Écrivez ici",
-      "repli": "Votre nom",
+      "ecrire": "Écrivez un prénom",
       "objets": "Objets à mettre dans le harona",
       "total": "{count, plural, =0 {Votre harona est vide.} one {# objet avec votre création : {prix}} other {# objets avec votre création : {prix}}}",
-      "choisir": "Choisissez un objet"
+      "choisir": "Choisissez un objet",
+      "unParUn": "On les personnalise l'un après l'autre."
     },
     "techniques": {
       "titre": "Un nom, et tout le reste.",
@@ -226,8 +228,10 @@
       "dada": "Pour un papa qui assume",
       "mariage": "Le jour J, sur le canapé",
       "zebu": "Mora mora, brodé",
+      "zebuImprime": "Mora mora, sans se presser",
       "tiako": "À poser au petit-déjeuner",
       "orchidee": "L'orchidée, au fil",
+      "orchideeImprime": "L'orchidée, à votre nom",
       "joueur": "Votre nom, quatre fois",
       "papillon": "Le papillon comète",
       "letchi": "Doux comme un letchi"
@@ -263,7 +267,7 @@
       "s1": "Vous créez",
       "s1text": "Sur l'objet, en direct. Vous le voyez comme il sera.",
       "s2": "On fabrique",
-      "made": "À Antananarivo, en 1 jour si c'est imprimé, en 2 à 3 jours si c'est brodé.",
+      "made": "À Antananarivo, en 1 jour si c'est imprimé{autres, select, broderie {, en 2 à 3 jours si c'est brodé} tressage {, en 2 jours si c'est tressé} deux {, en 2 jours si c'est tressé, en 2 à 3 jours si c'est brodé} other {}}.",
       "s3": "Vous recevez",
       "s3text": "Chez vous, au bureau ou chez celui que vous gâtez.",
       "pay": "Et pour payer ?",
@@ -273,7 +277,7 @@
     },
     "ile": {
       "titre": "Partout sur l’île",
-      "fabrication": "On fabrique d'abord : 1 jour pour une impression, 2 à 3 jours pour une broderie. Puis on livre :",
+      "fabrication": "On fabrique d'abord : 1 jour pour une impression{autres, select, broderie {, 2 à 3 jours pour une broderie} tressage {, 2 jours pour un tressage} deux {, 2 jours pour un tressage, 2 à 3 jours pour une broderie} other {}}. Puis on livre :",
       "exemple": "Un T-shirt imprimé commandé aujourd'hui arrive au plus tard le {date} à {zone}."
     }
   },
@@ -559,6 +563,8 @@
     "discount": "Remise : −{amount}",
     "discountCode": "Remise {code} : −{amount}",
     "trouble": "Il y a un souci avec ma commande",
+    "whatsapp": "Écrire sur WhatsApp",
+    "whatsappMessage": "Bonjour, j'ai une question sur ma commande {number}.",
     "back": "Toutes mes commandes",
     "find": {
       "title": "Où est votre harona ?",
@@ -637,7 +643,7 @@
     "title": "On vous dit tout.",
     "lead": "La livraison, le paiement, la fabrication, et quoi faire si ça ne va pas.",
     "delivery": "Livraison",
-    "making": "On fabrique d'abord : 1 jour pour une impression, 2 à 3 jours pour une broderie. Puis on livre :",
+    "making": "On fabrique d'abord : 1 jour pour une impression{autres, select, broderie {, 2 à 3 jours pour une broderie} tressage {, 2 jours pour un tressage} deux {, 2 jours pour un tressage, 2 à 3 jours pour une broderie} other {}}. Puis on livre :",
     "freeFrom": "La livraison est offerte dès {amount} d'achat, quelle que soit la zone.",
     "deliveryNote": "Nous ne livrons pas le dimanche. Le livreur vous appelle avant de passer : indiquez un numéro où vous êtes joignable et, si possible, un repère près de chez vous.",
     "payment": "Paiement",
@@ -655,7 +661,7 @@
       },
       "time": {
         "q": "Combien de temps pour fabriquer ?",
-        "a": "Un jour pour un objet imprimé, deux à trois jours pour un objet brodé, selon la pièce. La livraison s'ajoute ensuite. Pour un groupe, on vous donne la date avant que vous payiez."
+        "a": "Un jour pour un objet imprimé{autres, select, broderie {, deux à trois jours pour un objet brodé, selon la pièce} tressage {, deux jours pour un objet tressé} deux {, deux jours pour un objet tressé, deux à trois jours pour un objet brodé, selon la pièce} other {}}. La livraison s'ajoute ensuite. Pour un groupe, on vous donne la date avant que vous payiez."
       },
       "mistake": {
         "q": "Et si le prénom est mal écrit ?",
@@ -698,7 +704,8 @@
       "from": "Votre téléphone ou e-mail",
       "send": "Envoyer",
       "delay": "Réponse le jour même, sauf le dimanche.",
-      "direct": "Ou par e-mail : <adresse>{email}</adresse>"
+      "direct": "Ou par e-mail : <adresse>{email}</adresse>",
+      "whatsapp": "Ou sur WhatsApp : <lien>{number}</lien>"
     },
     "payMobile": "{operators} : vous envoyez la somme, on commence à fabriquer."
   },
@@ -710,11 +717,11 @@
     "market": "Le marché porte le nom de son jour",
     "marketText": "Dans bien des villes de l'île, on va au marché du mercredi avec son harona, et on revient avec ce dont la maison a besoin. Ici, c'est pareil, sauf que tout peut porter votre nom, votre photo ou votre dessin.",
     "made": "Fait ici, un par un",
-    "madeText": "Chaque objet personnalisé est imprimé ou brodé à Antananarivo, au moment où vous le commandez. Le prix est en ariary, livraison annoncée avant de payer.",
+    "madeText": "Chaque objet personnalisé est {autres, select, broderie {imprimé ou brodé} tressage {imprimé ou tressé} deux {imprimé, tressé ou brodé} other {imprimé}} à Antananarivo, au moment où vous le commandez. Le prix est en ariary, livraison annoncée avant de payer.",
     "pay": "Vous payez par {operators}, ou en espèces quand le colis arrive.",
     "payCod": "Vous payez en espèces, quand le colis arrive.",
     "cupAlt": "Tasse avec le prénom Hery écrit en hauteur",
-    "capAlt": "Casquette jaune avec un harona et le prénom Soa",
+    "capAlt": "Casquette rose avec un harona et le prénom Soa",
     "yours": "Et le vôtre, il dira quoi ?",
     "cta": "Personnaliser un objet",
     "payMobile": "Vous payez par {operators}."
@@ -722,9 +729,10 @@
   "legal": {
     "title": "Mentions légales et conditions",
     "s1": "Éditeur du site",
-    "s1text": "{name}. Raison sociale, adresse, numéro d'immatriculation et responsable de la publication : à compléter.",
+    "s1text": "{name}. Pour nous joindre : {email}.",
+    "s1whatsapp": "WhatsApp : {number}.",
     "s2": "Hébergement",
-    "s2text": "Nom et adresse de l'hébergeur : à compléter.",
+    "s2text": "Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, États-Unis. https://www.netlify.com",
     "s3": "Conditions de vente",
     "s3text": "Les prix sont en ariary, toutes taxes comprises, hors livraison. La vente est conclue à la confirmation de la commande. Un objet personnalisé n'est ni repris ni échangé, sauf défaut. Les autres se rendent sous 30 jours après réception, non utilisés.",
     "photos": "Vos photos et vos textes",
@@ -931,6 +939,8 @@
       "zone": "Votre dessin se pose ici",
       "zoneCm": "Votre dessin se pose ici, sur {l} × {h} cm",
       "zoneDos": "Rien au dos pour l’instant",
+      "zoneCourt": "Votre dessin ici",
+      "zoneDosCourt": "Dos vide",
       "echec": "L’aperçu n’a pas pu se charger. Vérifiez votre connexion.",
       "reessayer": "Réessayer"
     },
@@ -1808,6 +1818,8 @@
       "shopText": "Le nom et l'adresse où l'on vous écrit.",
       "storeName": "Nom",
       "contactEmail": "E-mail de contact",
+      "whatsapp": "Numéro WhatsApp",
+      "whatsappHint": "Vos clients s'en servent pour vous écrire depuis la boutique. Vide, rien ne s'affiche.",
       "payTitle": "Être payé",
       "payText": "Les clients envoient l'argent à ces numéros. Un moyen éteint n'est pas proposé.",
       "number": "{operator}",
@@ -2467,6 +2479,7 @@
     }
   },
   "boutique": {
+    "apercu": "{nom}, avec un exemple de création",
     "titre": "Qu’est-ce qu’on personnalise ?",
     "prenom": "Un prénom, pour voir",
     "filtres": "Filtrer les objets",
@@ -2527,6 +2540,8 @@
     "livraison": {
       "titre": "Livré chez l’autre, pas chez vous",
       "texte": "Vous êtes loin ? Commandez d’où vous voulez, on livre à la porte de ceux qui vous manquent, partout sur l’île. Le livreur appelle avant de passer.",
+      "titreLivreur": "Livré partout sur l’île",
+      "texteLivreur": "Le livreur appelle avant de passer. Pour l’instant, le paiement se fait à la livraison, en espèces : c’est la personne qui reçoit le colis qui paie.",
       "lien": "Voir les délais et les prix"
     }
   },

@@ -45,6 +45,9 @@ test("seuls les opérateurs dont le numéro est saisi sont annoncés", async ({ 
     await page.goto("/fr/about");
     await expect(page.getByText("Vous payez par MVola ou Airtel Money, ou en espèces quand le colis arrive.")).toBeVisible();
 
+    await page.goto("/fr/gifts");
+    await expect(page.getByText("Vous êtes loin ?")).toBeVisible();
+
     await page.goto("/fr/products/cafe-en-grains-des-hautes-terres");
     await expect(page.getByText("Paiement par MVola ou Airtel Money, ou à la livraison.")).toBeVisible();
 
@@ -73,6 +76,11 @@ test("sans numéro Mobile Money, seul le paiement à la livraison est annoncé",
     await page.goto("/fr/about");
     await expect(page.getByText("Vous payez en espèces, quand le colis arrive.")).toBeVisible();
     await expect(page.getByRole("main")).not.toContainText(operators);
+
+    // Offrir : payer de loin n'est promis qu'avec un Mobile Money ouvert.
+    await page.goto("/fr/gifts");
+    await expect(page.getByText("c’est la personne qui reçoit le colis qui paie")).toBeVisible();
+    await expect(page.getByRole("main")).not.toContainText("Vous êtes loin ?");
 
     await page.goto("/fr/products/cafe-en-grains-des-hautes-terres");
     await expect(page.getByText("Paiement à la livraison.", { exact: true })).toBeVisible();
@@ -175,7 +183,7 @@ test("un catalogue sans article en ligne le dit, sans lien vers lui-même", asyn
     await main.getByLabel("Votre prénom, ou celui de quelqu'un").fill("Tsiky");
     await expect(main.getByText("Tsiky", { exact: true })).toBeVisible();
     await expect(main.getByRole("link", { name: "Voir tous les produits" })).toHaveAttribute("href", "/fr/products");
-    await expect(main.getByRole("heading", { level: 2 })).toHaveText(["Du fil, pas de l’encre.", "Mercredi, jour de marché.", "En trois gestes", "Partout sur l’île"]);
+    await expect(main.getByRole("heading", { level: 2 })).toHaveText(["Mercredi, jour de marché.", "En trois gestes", "Partout sur l’île"]);
     await expect(main.locator('a[href*="/products/"]')).toHaveCount(0);
     await expect(main.getByRole("button")).toHaveCount(0);
     await expect(main.getByText(/Un T-shirt imprimé commandé aujourd'hui/)).toHaveCount(0);

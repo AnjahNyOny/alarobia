@@ -7,6 +7,7 @@ import { LienPrenom } from "@/components/home/lien-prenom";
 import { RangeeHaronas, type HaronaCadeau } from "@/components/home/offrir";
 import { TITRE } from "@/components/home/section";
 import { buttonVariants } from "@/components/ui/button";
+import type { CleCreation } from "@/lib/creations/creations";
 import { PRENOM_MAX } from "@/lib/creations/prenom";
 import { cn } from "@/lib/utils";
 
@@ -18,7 +19,7 @@ export type HaronaAComposer = {
   /** Somme des objets, déjà écrite. */
   total: string;
   /** `image` et `vignette` suivent le nom écrit. */
-  objets: { cle: string; produit: string; prix: string; slug: string; textMax: number; image: ReactNode; vignette: ReactNode; style: CSSProperties }[];
+  objets: { cle: string; produit: string; prix: string; slug: string; textMax: number; creation: CleCreation; couleur?: string; image: ReactNode; vignette: ReactNode; style: CSSProperties }[];
 };
 
 type Textes = { rangee: string; titre: string; champ: string; ecrire: string; objets: string; personnaliser: string; total: string; conseil: string };
@@ -107,7 +108,7 @@ export function Choix({ cartes, haronas, depart, mot, textes }: { cartes: Harona
                         <b className="block font-bold">{o.produit}</b>
                         {o.prix}
                       </p>
-                      <LienPrenom slug={o.slug} textMax={o.textMax} className={buttonVariants({ size: "md", className: "h-11 text-base font-[650]" })}>
+                      <LienPrenom slug={o.slug} textMax={o.textMax} idee={o.creation} couleur={o.couleur} className={buttonVariants({ size: "md", className: "h-11 text-base font-[650]" })}>
                         {textes.personnaliser} <span className="sr-only">{o.produit}</span>
                       </LienPrenom>
                     </div>

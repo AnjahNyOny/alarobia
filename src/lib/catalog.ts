@@ -21,6 +21,12 @@ export const cardInclude = {
   translations: true,
 } satisfies Prisma.ProductInclude;
 
+/** Ce qu'il faut lire en plus d'un produit pour savoir comment il se personnalise (`produitEtabli`, `montrable`). */
+export const etabliInclude = {
+  variants: { orderBy: { position: "asc" }, select: { id: true, label: true, color: true, stock: true } },
+  printAreas: true,
+} satisfies Prisma.ProductInclude;
+
 export type CardProduct = Prisma.ProductGetPayload<{ include: typeof cardInclude }>;
 
 export function ratingOf(reviews: { rating: number }[]) {

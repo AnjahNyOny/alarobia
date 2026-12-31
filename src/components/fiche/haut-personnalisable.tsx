@@ -17,9 +17,10 @@ type Props = {
   etabli: ProduitEtabli;
   /** Tous les objets personnalisables en vente, celui-ci compris. */
   produits: ProduitEtabli[];
-  /** Prénom et idée reçus dans l'adresse. */
+  /** Prénom, idée et couleur de l'objet reçus dans l'adresse. */
   perso: string;
   idee: string;
+  couleur: string;
   /** Personnalisation du panier à rouvrir, et son contenu si elle y est toujours. */
   creation: string;
   reprise: Reprise | null;
@@ -30,7 +31,7 @@ type Props = {
 };
 
 /** Haut de la fiche d'un produit personnalisable : L'établi, puis la description et la date dans la bande jaune. */
-export function HautPersonnalisable({ product, category, etabli, produits, perso, idee, creation, reprise, settings, zones, note, favori }: Props) {
+export function HautPersonnalisable({ product, category, etabli, produits, perso, idee, couleur, creation, reprise, settings, zones, note, favori }: Props) {
   const t = useTranslations("product");
   const details = product.details.split("\n").filter(Boolean);
   const rating = ratingOf(product.reviews);
@@ -41,6 +42,7 @@ export function HautPersonnalisable({ product, category, etabli, produits, perso
       produits={produits}
       perso={perso}
       idee={idee}
+      couleur={couleur}
       creation={creation}
       reprise={reprise}
       currency={settings.currency}

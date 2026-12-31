@@ -9,7 +9,7 @@ import { Choix } from "@/components/gifts/choix";
 import { grandBouton, Section, tailles, TITRE } from "@/components/home/section";
 import { PageHaut } from "@/components/store/page-haut";
 import { Link } from "@/i18n/navigation";
-import { visibleProductWhere } from "@/lib/catalog";
+import { etabliInclude, visibleProductWhere } from "@/lib/catalog";
 import { hauteurPour } from "@/lib/creations/objets";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
@@ -37,7 +37,7 @@ export default async function GiftsPage({ searchParams }: { searchParams: Promis
     getLocale(),
     getTranslations("gifts"),
     getTranslations("home"),
-    db.product.findMany({ where: { AND: [visibleProductWhere(), { customTemplate: { not: "" }, stock: { gt: 0 } }] }, include: { translations: true } }),
+    db.product.findMany({ where: { AND: [visibleProductWhere(), { customTemplate: { not: "" }, stock: { gt: 0 } }] }, include: { translations: true, ...etabliInclude } }),
   ]);
   const { currency } = settings;
   // La commande ne propose l'option cadeau qu'avec un Mobile Money ouvert : sans lui, rien à annoncer.
@@ -60,7 +60,7 @@ export default async function GiftsPage({ searchParams }: { searchParams: Promis
       </PageHaut>
 
       {cadeaux.length > 0 && (
-        <PrenomProvider repli={th("heros.repli")} defaut={cadeaux[depart].nom}>
+        <PrenomProvider repli={th("repli")} defaut={cadeaux[depart].nom}>
           <Choix
             depart={depart}
             mot={cadeauPossible ? { titre: t("mot.titre"), texte: t("mot.texte") } : null}
@@ -71,13 +71,15 @@ export default async function GiftsPage({ searchParams }: { searchParams: Promis
               objets: c.objets.map((o) => {
                 const [ordinateur, telephone] = HARONA.map((l) => Math.round((o.largeur * l) / c.largeur));
                 const vignette = Math.round(Math.min(VIGNETTE, (VIGNETTE * VIGNETTE) / hauteurPour(o.objet, VIGNETTE)));
-                const modele = { objet: o.objet, creation: o.creation, couleur: o.couleur };
+                const modele = { objet: o.objet, creation: o.creation, couleur: o.couleur, imprime: o.imprime };
                 return {
                   cle: o.objet,
                   produit: localize(o.produit, locale, PRODUCT_FIELDS).name,
                   prix: prix(o.prixCents),
                   slug: o.produit.slug,
                   textMax: o.produit.customTextMax,
+                  creation: o.creation,
+                  couleur: o.couleur,
                   style: place(o, c.largeur),
                   // Images muettes : la liste nomme chaque produit.
                   image: <Creation {...modele} alt="" sizes={tailles(ordinateur, `${telephone}px`)} />,
@@ -105,10 +107,11 @@ export default async function GiftsPage({ searchParams }: { searchParams: Promis
 
       <Section fond="bg-white" aria-labelledby="livre-titre" className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-2 lg:gap-15">
         <h2 id="livre-titre" className={cn(TITRE, "text-[clamp(2.25rem,12.3cqw,5rem)] lg:text-[5.56cqw]")}>
-          {t("livraison.titre")}
+          {t(cadeauPossible ? "livraison.titre" : "livraison.titreLivreur")}
         </h2>
         <div className="max-w-130 text-[1.1875rem] lg:pt-2">
-          <p>{t("livraison.texte")}</p>
+          {/* Commander de loin demande de payer de loin : sans Mobile Money, c'est la personne livrée qui paie. */}
+          <p>{t(cadeauPossible ? "livraison.texte" : "livraison.texteLivreur")}</p>
           <Link href="/help#livraison" className="mt-4 inline-flex min-h-11 items-center font-[650] underline underline-offset-4">
             {t("livraison.lien")}
           </Link>

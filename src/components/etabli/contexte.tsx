@@ -73,7 +73,7 @@ type Props = {
   /** Produit de la page. */
   produitId: string;
   /** Ce que l'adresse demande ; `creation` : personnalisation du panier à rouvrir. */
-  depart: { perso: string; idee: string; creation: string };
+  depart: { perso: string; idee: string; couleur: string; creation: string };
   /** Son contenu ; null si elle n'est plus dans le panier. */
   reprise: Reprise | null;
   currency: string;

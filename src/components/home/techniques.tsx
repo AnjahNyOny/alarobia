@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import { LienPrenom } from "./lien-prenom";
 import { grandBouton, TITRE } from "./section";
 
-export type Technique = { cle: string; titre: string; detail: string; image: ReactNode; /** Fiche de l'objet montré, s'il est en vente. */ fiche: { slug: string; textMax: number; idee: CleCreation } | null };
+export type Technique = { cle: string; titre: string; detail: string; image: ReactNode; /** Fiche de l'objet montré, s'il est en vente. */ fiche: { slug: string; textMax: number; idee: CleCreation; couleur?: string } | null };
 
 /** Les façons de personnaliser : une seule ouverte à la fois, avec son exemple. */
 export function Techniques({ titre, bouton, techniques }: { titre: string; bouton: string; techniques: Technique[] }) {

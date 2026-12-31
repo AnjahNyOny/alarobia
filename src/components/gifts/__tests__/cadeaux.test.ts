@@ -1,11 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { produitsParObjet, type ProduitPersonnalisable } from "@/lib/home";
+import { produitsParObjet } from "@/lib/home";
+import { ligneProduit } from "@/test/produit";
 import { cadeauxEnVente } from "../cadeaux";
 
-const produit = (slug: string, customTemplate: string, priceCents: number): ProduitPersonnalisable => ({
-  id: slug, slug, name: slug, priceCents, stock: 5, featured: false, createdAt: new Date("2026-10-01T00:00:00Z"),
-  customTemplate, customColors: "blanc", customTextMax: 20, customImage: true, customSurchargeCents: 300_000,
-});
+const produit = (slug: string, customTemplate: string, priceCents: number) => ligneProduit(slug, customTemplate, { priceCents });
 
 describe("cadeauxEnVente", () => {
   it("ne garde que les objets en vente, additionne leurs prix et masque un harona vide", () => {
@@ -16,6 +14,10 @@ describe("cadeauxEnVente", () => {
       ["Dada", ["tasse"], 1_500_000],
       ["Bebe", ["coussin", "tasse"], 5_000_000],
     ]);
+  });
+  it("montre un coussin qui ne se tresse pas avec un dessin imprimé", () => {
+    const [neny] = cadeauxEnVente(produitsParObjet([produit("coussin", "cushion", 3_200_000)]));
+    expect(neny.objets[0]).toMatchObject({ objet: "coussin", creation: "tiako", couleur: undefined });
   });
   it("est vide quand rien n'est en vente", () => {
     expect(cadeauxEnVente({})).toEqual([]);

@@ -80,12 +80,15 @@ test("accueil à 320 px : puces, idées et cadeaux se parcourent au doigt, le to
 
 // Hauteurs réellement visibles, barres du navigateur déduites : iPhone de 390 px, Android courant.
 for (const [width, height] of [[390, 664], [360, 640]]) {
-  test(`accueil à ${width} × ${height} : le champ du prénom et l'objet qui l'affiche se voient sans défiler`, async ({ page }) => {
+  test(`accueil à ${width} × ${height} : le champ du prénom et le bouton se voient sans défiler, la section suivante non`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     for (const [locale, field] of [["fr", "Votre prénom, ou celui de quelqu'un"], ["mg", "Ny anaranao, na ny an'olon-kafa"]]) {
       await page.goto(`/${locale}`);
       await page.evaluate(() => document.fonts.ready);
       await expect(page.getByLabel(field), `champ, ${locale}`).toBeInViewport({ ratio: 1 });
+      const heros = page.locator('section[data-entete="orange"]');
+      await expect(heros.locator('a[href*="/products/"]'), `bouton, ${locale}`).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('section[aria-labelledby="techniques-titre"]'), `section suivante, ${locale}`).not.toBeInViewport();
     }
   });
 }

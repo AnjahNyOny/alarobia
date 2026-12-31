@@ -6,6 +6,7 @@ import { grandBouton, tailles } from "@/components/home/section";
 import { HaronaRempli, motDuHarona, objetDuHarona } from "@/components/store/harona-rempli";
 import { commandeOuRefus } from "@/components/suivi/acces";
 import { CartePaiement } from "@/components/suivi/carte-paiement";
+import { WhatsappCommande } from "@/components/suivi/whatsapp-commande";
 import { Link } from "@/i18n/navigation";
 import { redirectTo } from "@/i18n/server";
 import { prenomClient } from "@/lib/commande";
@@ -47,6 +48,11 @@ export default async function ThanksPage({ params }: { params: Promise<{ id: str
               <Link href={`/order/${id}`} className={grandBouton(undefined, "w-full")}>
                 {t("follow")}
               </Link>
+              {settings.whatsappNumber && (
+                <div className="mt-2 -mb-2">
+                  <WhatsappCommande numero={settings.whatsappNumber} commande={order.number} />
+                </div>
+              )}
             </CartePaiement>
           </div>
           <HaronaRempli

@@ -13,12 +13,13 @@ import { EtabliAPart } from "./a-part";
 type Zone = DeliveryDelay & { name: string; nameEn: string; nameMg: string };
 
 /** Le haut de la fiche d'un produit personnalisable : L'établi, le même dessin sur d'autres objets, la description et la date. */
-export async function FicheEtabli({ produit, produits, perso, idee, creation, reprise, currency, aujourdhui, zone, fraisCents, contact, description, children }: {
+export async function FicheEtabli({ produit, produits, perso, idee, couleur, creation, reprise, currency, aujourdhui, zone, fraisCents, contact, description, children }: {
   produit: ProduitEtabli;
   /** Tous les objets personnalisables en vente, celui-ci compris, avec leur nom dans la langue de la page. */
   produits: ProduitEtabli[];
   perso: string;
   idee: string;
+  couleur: string;
   /** Personnalisation du panier à rouvrir, et son contenu si elle y est toujours. */
   creation: string;
   reprise: Reprise | null;
@@ -48,13 +49,10 @@ export async function FicheEtabli({ produit, produits, perso, idee, creation, re
   const titre = cn(TITRE, "mb-4.5 text-[clamp(2.5rem,3.9vw,3.5rem)]");
   return (
     <>
-      <h1 id="etabli-titre" className="sr-only">
-        {produit.nom}
-      </h1>
       <EtabliAPart
         produits={produits}
         produitId={produit.id}
-        depart={{ perso, idee, creation }}
+        depart={{ perso, idee, couleur, creation }}
         reprise={reprise}
         currency={currency}
         livraison={{ aujourdhui: [aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate()], zone: zone && nomZone ? { nom: nomZone, minDays: zone.minDays, maxDays: zone.maxDays } : null }}

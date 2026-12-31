@@ -4,15 +4,17 @@ import type { ReactNode } from "react";
 import { DeuxColonnes } from "@/components/info/deux-colonnes";
 import { FormulaireContact } from "@/components/info/formulaire-contact";
 import { OuvreAncre } from "@/components/info/ouvre-ancre";
+import { LienWhatsapp } from "@/components/store/lien-whatsapp";
 import { PageHaut } from "@/components/store/page-haut";
 import { Zones, zonesAffichees } from "@/components/store/zones";
-import { BRODERIE_DES_CENTS } from "@/lib/creations/broderie";
+import { etabliInclude, visibleProductWhere } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { announcedPayment, openOperators, operatorList } from "@/lib/payment";
 import { CONTACT_MESSAGE_MAX } from "@/lib/schemas";
 import { pageAlternates, siteBase } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
+import { techniquesVendues } from "@/lib/vitrine";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [locale, t] = await Promise.all([getLocale(), getTranslations("help")]);
@@ -40,9 +42,10 @@ function Question({ id, titre, open, children }: { id?: string; titre: string; o
 }
 
 export default async function HelpPage() {
-  const [s, zones, locale, td, t, tp] = await Promise.all([
+  const [s, zones, produits, locale, td, t, tp] = await Promise.all([
     getSettings(),
     db.shippingZone.findMany({ where: { active: true }, orderBy: [{ position: "asc" }, { name: "asc" }] }),
+    db.product.findMany({ where: { AND: [visibleProductWhere(), { customTemplate: { not: "" }, stock: { gt: 0 } }] }, include: etabliInclude }),
     getLocale(),
     getTranslations("delivery"),
     getTranslations("help"),
@@ -50,6 +53,9 @@ export default async function HelpPage() {
   ]);
   const email = s.contactEmail;
   const prix = (cents: number) => formatPrice(cents, s.currency, locale);
+  // « Imprimé ou brodé ? » et les délais d'une broderie : seulement si un produit en vente se brode.
+  const { autres, broderieDes } = techniquesVendues(produits);
+  const questions = QUESTIONS.filter((cle) => cle !== "technique" || broderieDes !== null);
   // Les moyens de paiement réellement ouverts : ce sont ceux que la commande propose.
   const annonce = announcedPayment(s);
   const ecrire = (texte: ReactNode) => (
@@ -71,7 +77,7 @@ export default async function HelpPage() {
       <DeuxColonnes id="livraison" fond="bg-white" titre={t("delivery")}>
         {zones.length > 0 ? (
           <>
-            <p className="mb-2.5 max-w-130 text-[1.0625rem] lg:text-[1.1875rem]">{t("making")}</p>
+            <p className="mb-2.5 max-w-130 text-[1.0625rem] lg:text-[1.1875rem]">{t("making", { autres })}</p>
             <Zones zones={zonesAffichees(zones, { locale, currency: s.currency, td })} />
           </>
         ) : (
@@ -86,9 +92,9 @@ export default async function HelpPage() {
       </DeuxColonnes>
 
       <DeuxColonnes id="questions" fond="bg-white" titre={t("faq")}>
-        {QUESTIONS.map((cle, i) => (
+        {questions.map((cle, i) => (
           <Question key={cle} titre={t(`questions.${cle}.q`)} open={i === 0}>
-            <p className={TEXTE}>{t.rich(`questions.${cle}.a`, { ecrire, price: prix(BRODERIE_DES_CENTS) })}</p>
+            <p className={TEXTE}>{t.rich(`questions.${cle}.a`, { ecrire, autres, price: prix(broderieDes ?? 0) })}</p>
           </Question>
         ))}
         <Question id="retours" titre={t("questions.returns.q")}>
@@ -118,6 +124,18 @@ export default async function HelpPage() {
             ),
           })}
         </p>
+        {s.whatsappNumber && (
+          <p className="text-[1.0625rem] break-words">
+            {t.rich("contact.whatsapp", {
+              number: s.whatsappNumber,
+              lien: (texte) => (
+                <LienWhatsapp numero={s.whatsappNumber} className="inline-flex min-h-11 items-center font-semibold whitespace-nowrap underline underline-offset-4">
+                  {texte}
+                </LienWhatsapp>
+              ),
+            })}
+          </p>
+        )}
       </DeuxColonnes>
     </>
   );

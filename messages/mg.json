@@ -196,13 +196,15 @@
       }
     },
     "et": "sy",
+    "phrase": "Kaopy, T-shirt ary fanomezana misy ny anaranao, vita eto Antananarivo ary aterina manerana an'i Madagasikara.",
+    "repli": "Ny anaranao",
     "heros": {
       "champ": "Ny anaranao, na ny an'olon-kafa",
-      "ecrire": "Soraty eto",
-      "repli": "Ny anaranao",
+      "ecrire": "Soraty ny anarana",
       "objets": "Entana hatao anaty harona",
       "total": "{count, plural, =0 {Foana ny haronanao.} other {Entana # misy ny sarinao: {prix}}}",
-      "choisir": "Misafidiana entana"
+      "choisir": "Misafidiana entana",
+      "unParUn": "Amboarina tsirairay izy ireo."
     },
     "techniques": {
       "titre": "Anarana, sy ny ambiny rehetra.",
@@ -226,8 +228,10 @@
       "dada": "Ho an'ny dada mahafinaritra",
       "mariage": "Ny andro lehibe, eo amin'ny seza",
       "zebu": "Mora mora, peta-kofehy",
+      "zebuImprime": "Mora mora, tsy maika",
       "tiako": "Ho an'ny sakafo maraina",
       "orchidee": "Ny orkide, amin'ny kofehy",
+      "orchideeImprime": "Ny orkide, miaraka amin'ny anaranao",
       "joueur": "Ny anaranao, in-efatra",
       "papillon": "Ny lolobe misy rambo",
       "letchi": "Mamy toy ny letisy"
@@ -263,7 +267,7 @@
       "s1": "Mamorona ianao",
       "s1text": "Eo amin'ny entana avy hatrany. Hitanao izay ho endriny.",
       "s2": "Manamboatra izahay",
-      "made": "Eto Antananarivo, 1 andro raha pirinty, 2 ka hatramin'ny 3 andro raha peta-kofehy.",
+      "made": "Eto Antananarivo, 1 andro raha pirinty{autres, select, broderie {, 2 ka hatramin'ny 3 andro raha peta-kofehy} tressage {, 2 andro raha rarina} deux {, 2 andro raha rarina, 2 ka hatramin'ny 3 andro raha peta-kofehy} other {}}.",
       "s3": "Mandray ianao",
       "s3text": "Any an-tranonao, any am-piasana na any amin'ilay homenao.",
       "pay": "Ahoana ny fandoavana?",
@@ -273,7 +277,7 @@
     },
     "ile": {
       "titre": "Manerana ny nosy",
-      "fabrication": "Amboarina aloha: 1 andro ny pirinty, 2 ka hatramin'ny 3 andro ny peta-kofehy. Avy eo aterina:",
+      "fabrication": "Amboarina aloha: 1 andro ny pirinty{autres, select, broderie {, 2 ka hatramin'ny 3 andro ny peta-kofehy} tressage {, 2 andro ny rary} deux {, 2 andro ny rary, 2 ka hatramin'ny 3 andro ny peta-kofehy} other {}}. Avy eo aterina:",
       "exemple": "Raha manafatra T-shirt vita pirinty anio ianao dia tonga farafahatarany {date} any {zone}."
     }
   },
@@ -559,6 +563,8 @@
     "discount": "Fihenam-bidy: −{amount}",
     "discountCode": "Fihenam-bidy {code}: −{amount}",
     "trouble": "Misy olana ny komandiko",
+    "whatsapp": "Hanoratra amin'ny WhatsApp",
+    "whatsappMessage": "Miarahaba, manana fanontaniana momba ny komandy {number} aho.",
     "back": "Ny komandiko rehetra",
     "find": {
       "title": "Aiza ny haronao ?",
@@ -637,7 +643,7 @@
     "title": "Lazainay aminao daholo.",
     "lead": "Ny fanaterana, ny fandoavam-bola, ny fanamboarana, ary izay atao raha misy tsy mety.",
     "delivery": "Fanaterana",
-    "making": "Amboarina aloha: 1 andro ny pirinty, 2 ka hatramin'ny 3 andro ny peta-kofehy. Avy eo aterina:",
+    "making": "Amboarina aloha: 1 andro ny pirinty{autres, select, broderie {, 2 ka hatramin'ny 3 andro ny peta-kofehy} tressage {, 2 andro ny rary} deux {, 2 andro ny rary, 2 ka hatramin'ny 3 andro ny peta-kofehy} other {}}. Avy eo aterina:",
     "freeFrom": "Maimaim-poana ny fanaterana raha mividy {amount} na mihoatra, na aiza na aiza faritra.",
     "deliveryNote": "Tsy manatitra izahay ny alahady. Miantso anao ny mpanatitra alohan'ny hahatongavany: omeo laharana azo antsoina ary, raha azo atao, famantarana akaikin'ny tranonao.",
     "payment": "Fandoavam-bola",
@@ -655,7 +661,7 @@
       },
       "time": {
         "q": "Maharitra hafiriana ny fanamboarana?",
-        "a": "Iray andro ny entana vita pirinty, roa ka hatramin'ny telo andro ny vita peta-kofehy, arakaraka ny entana. Manampy izany ny fotoana fanaterana. Raha vondrona dia lazainay aminao ny daty alohan'ny handoavanao vola."
+        "a": "Iray andro ny entana vita pirinty{autres, select, broderie {, roa ka hatramin'ny telo andro ny vita peta-kofehy, arakaraka ny entana} tressage {, roa andro ny vita rary} deux {, roa andro ny vita rary, roa ka hatramin'ny telo andro ny vita peta-kofehy, arakaraka ny entana} other {}}. Manampy izany ny fotoana fanaterana. Raha vondrona dia lazainay aminao ny daty alohan'ny handoavanao vola."
       },
       "mistake": {
         "q": "Ahoana raha diso soratra ny anarana?",
@@ -698,7 +704,8 @@
       "from": "Ny findainao na ny mailakao",
       "send": "Alefaso",
       "delay": "Mamaly amin'io andro io ihany izahay, afa-tsy ny alahady.",
-      "direct": "Na amin'ny mailaka: <adresse>{email}</adresse>"
+      "direct": "Na amin'ny mailaka: <adresse>{email}</adresse>",
+      "whatsapp": "Na amin'ny WhatsApp: <lien>{number}</lien>"
     },
     "payMobile": "{operators}: alefanao ny vola, dia manomboka manamboatra izahay."
   },
@@ -710,11 +717,11 @@
     "market": "Mitondra ny anaran'ny androny ny tsena",
     "marketText": "Any amin'ny tanàna maro eto amin'ny nosy dia mitondra harona ny olona mankany amin'ny tsenan'ny alarobia, ary mody mitondra izay ilain'ny tokantrano. Toy izany koa eto, saingy azo asiana ny anaranao, ny sarinao na ny kisarinao ny entana rehetra.",
     "made": "Vita eto, tsirairay",
-    "madeText": "Atao pirinty na peta-kofehy eto Antananarivo ny entana manokana tsirairay, rehefa manao komandy ianao. Amin'ny ariary ny vidiny, ary lazaina alohan'ny handoavana vola ny fanaterana.",
+    "madeText": "Atao {autres, select, broderie {pirinty na peta-kofehy} tressage {pirinty na rary} deux {pirinty, rary na peta-kofehy} other {pirinty}} eto Antananarivo ny entana manokana tsirairay, rehefa manao komandy ianao. Amin'ny ariary ny vidiny, ary lazaina alohan'ny handoavana vola ny fanaterana.",
     "pay": "Mandoa amin'ny {operators} ianao, na vola eny an-tanana rehefa tonga ny entana.",
     "payCod": "Mandoa vola eny an-tanana ianao, rehefa tonga ny entana.",
     "cupAlt": "Kaopy misy ny anarana Hery misoratra mitsangana",
-    "capAlt": "Satroka mavo misy harona sy ny anarana Soa",
+    "capAlt": "Satroka mavokely misy harona sy ny anarana Soa",
     "yours": "Ary ny anao, inona no ho soratra eo?",
     "cta": "Hanamboatra entana manokana",
     "payMobile": "Mandoa amin'ny {operators} ianao."
@@ -722,9 +729,10 @@
   "legal": {
     "title": "Fepetra ara-dalàna sy fivarotana",
     "s1": "Tompon'ny tranonkala",
-    "s1text": "{name}. Anaran'ny orinasa, adiresy, laharana fisoratana anarana ary tompon'andraikitry ny famoahana: hofenoina.",
+    "s1text": "{name}. Raha hifandray aminay: {email}.",
+    "s1whatsapp": "WhatsApp: {number}.",
     "s2": "Fampiantranoana",
-    "s2text": "Anarana sy adiresin'ny mpampiantrano: hofenoina.",
+    "s2text": "Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, Etazonia. https://www.netlify.com",
     "s3": "Fepetry ny fivarotana",
     "s3text": "Amin'ny ariary ny vidiny, tafiditra ao ny hetra rehetra, tsy tafiditra ny fanaterana. Vita ny varotra rehefa voamarina ny komandy. Tsy azo averina na takalozina ny entana natao manokana, raha tsy misy kilema. Azo averina ao anatin'ny 30 andro aorian'ny nandraisana azy ny entana hafa, raha mbola tsy nampiasaina.",
     "photos": "Ny sarinao sy ny soratrao",
@@ -929,8 +937,10 @@
       "vue": "{nom}, {face, select, dos {ny ivoho} other {ny anoloana}}, araka izay ho endriny",
       "cadre": "{nom}: zana-tsipìka hamindrana azy, plus sy moins hanovana ny habeny",
       "zone": "Eto no hapetraka ny sarinao",
-      "zoneCm": "Eto no hapetraka ny sarinao, {l} × {h} sm",
+      "zoneCm": "Eto no hapetraka ny sarinao, {l} × {h} sm",
       "zoneDos": "Mbola tsy misy ao ivoho",
+      "zoneCourt": "Eto ny sarinao",
+      "zoneDosCourt": "Foana ny ivoho",
       "echec": "Tsy tafiditra ny topi-maso. Hamarino ny fifandraisanao.",
       "reessayer": "Andramo indray"
     },
@@ -1253,7 +1263,7 @@
       "chezVous": "Any aminao ny {jour}",
       "fait": "{technique, select, broderie {Peta-kofehy} tressage {Rarìna} other {Atonta}} ao anatin’ny {jours}, dia tonga manodidina ny {date} any {zone}, {prix} ny fandefasana.",
       "faitOffert": "{technique, select, broderie {Peta-kofehy} tressage {Rarìna} other {Atonta}} ao anatin’ny {jours}, dia tonga manodidina ny {date} any {zone}, maimaim-poana ny fandefasana.",
-      "autre": "{technique, select, broderie {Raha peta-kofehy} tressage {Raha rarìna} other {Raha atonta}}, {jours} ny fanamboarana, ka manodidina ny {date}.",
+      "autre": "{technique, select, broderie {Raha peta-kofehy} tressage {Raha rarina} other {Raha atonta}}, {jours} ny fanamboarana, ka manodidina ny {date}.",
       "jours": "{max} andro",
       "joursEntre": "{min} ka hatramin’ny {max} andro",
       "refait": "Raha diso ny anarana noho ny fahadisoanay, dia haverinay amboarina.",
@@ -1808,6 +1818,8 @@
       "shopText": "Ny anarana sy ny adiresy anoratana aminao.",
       "storeName": "Anarana",
       "contactEmail": "Mailaka fifandraisana",
+      "whatsapp": "Laharana WhatsApp",
+      "whatsappHint": "Eo no anoratan'ny mpanjifa aminao avy ao amin'ny fivarotana. Raha foana dia tsy misy miseho.",
       "payTitle": "Ny fandraisam-bola",
       "payText": "Ireo laharana ireo no andefasan'ny mpanjifa ny vola. Tsy atolotra ny fomba efa vonoina.",
       "number": "{operator}",
@@ -2311,7 +2323,7 @@
         "tout": "Rehetra",
         "impression": "Hatonta",
         "broderie": "Hasiana peta-kofehy",
-        "tressage": "Horarìna",
+        "tressage": "Horarina",
         "termines": "Vita"
       },
       "videFiltre": "Tsy misy zavatra eto.",
@@ -2467,6 +2479,7 @@
     }
   },
   "boutique": {
+    "apercu": "{nom}, misy ohatra sary",
     "titre": "Inona no hamboarina?",
     "prenom": "Anarana iray, hijerena azy",
     "filtres": "Sivano ny entana",
@@ -2527,6 +2540,8 @@
     "livraison": {
       "titre": "Aterina any aminy, fa tsy aty aminao",
       "texte": "Lavitra ve ianao? Manafatra avy any amin'ny misy anao, dia aterinay eo am-baravaran'ireo malalanao, manerana ny nosy. Miantso ny mpanatitra alohan'ny handalovany.",
+      "titreLivreur": "Aterina manerana ny nosy",
+      "texteLivreur": "Miantso ny mpanatitra alohan'ny handalovany. Amin'izao fotoana izao, rehefa tonga ny entana vao aloa ny vola, eny an-tanana: izay mandray ny entana no mandoa.",
       "lien": "Hijery ny fe-potoana sy ny saran'ny fanaterana"
     }
   },

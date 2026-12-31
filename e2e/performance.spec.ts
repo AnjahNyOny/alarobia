@@ -33,12 +33,15 @@ import { CART_ADD_TIMEOUT } from "./helpers";
  * catalogue de 500 à 528 ko (502), surtout pour les exemples redessinés le 26/12 ; JavaScript de la fiche personnalisable
  * de 292 à 313 ko (298) pour les designs « univers », dont le total baisse (473 ko au lieu de 479 : leurs vignettes sont
  * des images, les écritures des autres idées ne se chargent qu'en défilant).
+ *
+ * Catalogue relevé de 528 à 556 ko le même jour, 3 % au-dessus de la mesure (539) : chaque objet montre une création au
+ * lieu d'une petite photo sur fond gris.
  */
 const KO = 1024;
 const BUDGETS: { name: string; path: string; cart?: boolean; total: number; js: number; polices?: number }[] = [
   { name: "accueil", path: "/fr", total: 494 * KO, js: 238 * KO },
   { name: "accueil en malgache", path: "/mg", total: 494 * KO, js: 238 * KO },
-  { name: "catalogue", path: "/fr/products", total: 528 * KO, js: 235 * KO },
+  { name: "catalogue", path: "/fr/products", total: 556 * KO, js: 235 * KO },
   { name: "catalogue, liste", path: "/fr/products?sort=newest", total: 528 * KO, js: 235 * KO },
   { name: "fiche produit", path: "/fr/products/casque-studio-one", total: 416 * KO, js: 238 * KO },
   { name: "fiche personnalisable", path: "/fr/products/tasse-en-gres-vato", total: 559 * KO, js: 313 * KO, polices: 160 * KO },

@@ -52,3 +52,9 @@ Couleurs de base : lilas `#B9A8F6`, jaune `#FFC933`, noir `#111111`, blanc. Poli
 - Budgets de poids du panier (438 ko) et de la commande (374 ko).
 - Supplément de 2 000 Ar pour une photo et impression sur tissu foncé : supposés dans les maquettes.
 - Idées de l'inspection, jamais présentées au propriétaire : un ou deux objets d'abord sur l'accueil du téléphone ; inscription au mercredi par téléphone ; quatre onglets dans L'établi sur téléphone ; prix sur le bouton « Brodé » ; « À faire maintenant » en tête de l'administration ; « Enregistrer » fixe sur téléphone ; liste des commandes plus serrée.
+
+## 30/12/2026 : après la critique des pages
+
+- **Couleurs montrées** : le propriétaire peut les fournir, la boutique les propose donc vraiment.
+- **Premier écran** : il occupe tout l'écran, rien de la section suivante ne dépasse.
+- **Ordre des corrections** validé : promesse tenue, premier écran, catalogue, L'établi sur téléphone, rassurer.

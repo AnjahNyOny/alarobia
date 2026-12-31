@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LegalPage() {
   const [s, t] = await Promise.all([getSettings(), getTranslations("legal")]);
   const sections = [
-    [t("s1"), t("s1text", { name: s.storeName })],
+    [t("s1"), [t("s1text", { name: s.storeName, email: s.contactEmail }), s.whatsappNumber && t("s1whatsapp", { number: s.whatsappNumber })].filter(Boolean).join(" ")],
     [t("s2"), t("s2text")],
     [t("s3"), t("s3text")],
     [t("photos"), t("photosText")],

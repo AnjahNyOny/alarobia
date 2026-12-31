@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { CleCreation } from "@/lib/creations/creations";
-import type { CleObjet } from "@/lib/creations/objets";
+import type { CleToutObjet } from "@/lib/creations/objets";
 import { cn } from "@/lib/utils";
 import { usePrenom } from "./prenom";
 
@@ -13,9 +13,10 @@ const PAUSE_MS = 150;
 const MARGE = "300px";
 
 type Props = {
-  objet: CleObjet;
+  objet: CleToutObjet;
   creation: CleCreation;
   couleur?: string;
+  imprime?: boolean;
   nom?: string;
   alt: string;
   sizes: string;
@@ -32,7 +33,7 @@ type Props = {
  * Création qui suit le prénom : image fabriquée si elle existe, sinon canevas peint par le moteur. L'un des deux
  * reste toujours visible ; on n'échange qu'une fois le nouveau prêt. En cas d'échec réseau, rien ne change à l'écran.
  */
-export function CreationVivante({ objet, creation, couleur, nom: fixe, alt, sizes, priority, className, taille, images, depart }: Props) {
+export function CreationVivante({ objet, creation, couleur, imprime, nom: fixe, alt, sizes, priority, className, taille, images, depart }: Props) {
   const { nom: duVisiteur } = usePrenom();
   const nom = fixe ?? duVisiteur;
   const cadre = useRef<HTMLSpanElement>(null);
@@ -65,10 +66,10 @@ export function CreationVivante({ objet, creation, couleur, nom: fixe, alt, size
     const minuterie = setTimeout(
       async () => {
         try {
-          const { peindre } = await import("@/lib/creations/moteur");
+          const [{ peindre }, { CREATIONS }] = await Promise.all([import("@/lib/creations/moteur"), import("@/lib/creations/creations")]);
           if (annule) return;
           const sortie = { largeur: cadre.current?.clientWidth || taille.width / 2, densite: Math.min(2, window.devicePixelRatio || 1) };
-          const pose = await peindre(toile, { objet, creation, nom, couleur }, sortie);
+          const pose = await peindre(toile, { objet, creation: imprime ? { ...CREATIONS[creation], broderie: false } : creation, nom, couleur }, sortie);
           // Même si le prénom a changé entre-temps : c'est bien celui-ci que porte le canevas.
           if (pose) setPeint(nom);
         } catch {
@@ -82,7 +83,7 @@ export function CreationVivante({ objet, creation, couleur, nom: fixe, alt, size
       annule = true;
       clearTimeout(minuterie);
     };
-  }, [voulue, proche, peint, nom, nomAuDepart, objet, creation, couleur, taille.width]);
+  }, [voulue, proche, peint, nom, nomAuDepart, objet, creation, couleur, imprime, taille.width]);
 
   const source = voulue ?? chargee;
   return (

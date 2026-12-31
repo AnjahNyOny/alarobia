@@ -13,8 +13,9 @@ import { Link } from "@/i18n/navigation";
 import type { CardProduct } from "@/lib/catalog";
 import { COLONNE, GROUPES, OCCASIONS, rangerVitrine, type CarteVitrine } from "@/lib/catalogue";
 import { afficheUnNom, CREATIONS, type CleCreation } from "@/lib/creations/creations";
+import { PRENOM_DEFAUT } from "@/lib/creations/prenom";
 import { formatPrice } from "@/lib/format";
-import { produitsParObjet } from "@/lib/home";
+import { enVitrine, produitsParObjet, type ProduitPersonnalisable } from "@/lib/home";
 import { localize, PRODUCT_FIELDS } from "@/lib/localize";
 import { cn } from "@/lib/utils";
 import { ChampPrenom } from "./champ-prenom";
@@ -39,22 +40,19 @@ function taillesCarte(largeur: number, total: number) {
   return total < 3 ? `(min-width: 1024px) ${Math.round(part * 440)}px, ${telephone}` : tailles(total === 3 ? part * 440 : largeur, telephone);
 }
 
-type Props = { produits: CardProduct[]; reste: CardProduct[]; rayons: Rayon[]; currency: string; wished: Set<string> };
+type ProduitVitrine = CardProduct & ProduitPersonnalisable;
+type Props = { produits: ProduitVitrine[]; reste: CardProduct[]; rayons: Rayon[]; currency: string; wished: Set<string> };
 
 /** /products sans recherche ni filtre : ce qu'on personnalise, des occasions, puis le reste du marché. */
 export async function Vitrine({ produits, reste, rayons, currency, wished }: Props) {
   const [locale, t, tc, th, tCarte] = await Promise.all([getLocale(), getTranslations("boutique"), getTranslations("catalog"), getTranslations("home"), getTranslations("card")]);
   const cartes = rangerVitrine(produits);
   const groupes = GROUPES.filter((g) => cartes.some((c) => c.groupe === g));
-  const enVente = produitsParObjet(produits);
-  const occasions = OCCASIONS.flatMap((o) => {
-    const produit = enVente[o.objet];
-    return produit ? [{ ...o, produit }] : [];
-  });
+  const occasions = enVitrine(produitsParObjet(produits), OCCASIONS);
   // Une création sans prénom ouvre la fiche sans texte.
   const textMax = (produit: CardProduct, creation?: CleCreation) => (creation && !afficheUnNom(CREATIONS[creation]) ? 0 : produit.customTextMax);
 
-  const carte = ({ produit, modele, prixCents, epuise }: CarteVitrine<CardProduct>, i: number) => {
+  const carte = ({ produit, modele, prixCents, epuise }: CarteVitrine<ProduitVitrine>, i: number) => {
     const { name, images } = localize(produit, locale, PRODUCT_FIELDS);
     const largeur = modele?.largeur ?? LARGEUR_PHOTO;
     const sizes = taillesCarte(largeur, cartes.length);
@@ -73,7 +71,7 @@ export async function Vitrine({ produits, reste, rayons, currency, wished }: Pro
             style={{ "--tel": `${(Math.min(1, part * PART_TELEPHONE) * 100).toFixed(1)}%`, "--pc": `${(part * 100).toFixed(1)}%` } as CSSProperties}
           >
             {modele ? (
-              <Creation objet={modele.objet} creation={modele.creation} couleur={modele.couleur} alt={th(`objets.${modele.objet}.alt`)} sizes={sizes} priority={i < 4} />
+              <Creation objet={modele.objet} creation={modele.creation} couleur={modele.couleur} imprime={modele.imprime} alt={t("apercu", { nom: name })} sizes={sizes} priority={i < 4} />
             ) : (
               <div className="relative aspect-square overflow-hidden rounded-[30px] bg-[#f0efea]">
                 {images[0] && <Image src={images[0].url} alt="" fill sizes={sizes} preload={i < 4} className={cn("object-cover", epuise && "opacity-55")} />}
@@ -90,6 +88,8 @@ export async function Vitrine({ produits, reste, rayons, currency, wished }: Pro
             <LienPrenom
               slug={produit.slug}
               textMax={textMax(produit, modele?.creation)}
+              idee={modele?.creation}
+              couleur={modele?.couleur}
               className="underline-offset-4 outline-none after:absolute after:inset-x-0 after:top-0 after:bottom-6 after:rounded-2xl hover:underline focus-visible:shadow-none focus-visible:after:outline-3 focus-visible:after:outline-ring lg:after:bottom-12"
             >
               {name}
@@ -105,7 +105,7 @@ export async function Vitrine({ produits, reste, rayons, currency, wished }: Pro
   };
 
   return (
-    <PrenomProvider repli={th("heros.repli")}>
+    <PrenomProvider repli={PRENOM_DEFAUT} defaut="">
       <PageHaut fond="lilas" titre={t("titre")} taille="lg:text-[7.5cqw]">
         <ChampPrenom label={t("prenom")} placeholder={th("heros.ecrire")} />
       </PageHaut>
@@ -131,13 +131,15 @@ export async function Vitrine({ produits, reste, rayons, currency, wished }: Pro
                   <LienPrenom
                     slug={o.produit.slug}
                     textMax={textMax(o.produit, o.creation)}
+                    idee={o.creation}
+                    couleur={o.couleur}
                     className="group flex h-95 flex-col items-center justify-between px-5 pt-6.5 pb-10 focus-visible:shadow-none focus-visible:outline-current focus-visible:-outline-offset-8 lg:h-130 lg:pt-8.5"
                   >
                     <span className="@container w-full text-center">
                       <span className="display text-[min(2.5rem,17cqi)] underline-offset-8 group-hover:underline lg:text-[min(3.125rem,17cqi)]">{t(`occasion.${o.cle}`)}</span>
                     </span>
                     <span className="block w-full max-w-50 lg:max-w-67.5">
-                      <Creation objet={o.objet} creation={o.creation} alt={th(`objets.${o.objet}.alt`)} sizes="(min-width: 1240px) 270px, (min-width: 1024px) 220px, 200px" />
+                      <Creation objet={o.objet} creation={o.creation} couleur={o.couleur} imprime={o.imprime} alt={th(`objets.${o.objet}.alt`)} sizes="(min-width: 1240px) 270px, (min-width: 1024px) 220px, 200px" />
                     </span>
                   </LienPrenom>
                 </li>

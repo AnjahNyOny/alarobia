@@ -4,11 +4,15 @@ import { Creation } from "@/components/creations/creation";
 import { Harona, HaronaFormes } from "@/components/creations/harona";
 import { grandBouton, Section, tailles } from "@/components/home/section";
 import { Link } from "@/i18n/navigation";
+import { etabliInclude, visibleProductWhere } from "@/lib/catalog";
+import { db } from "@/lib/db";
 import { weekdayName } from "@/lib/format";
+import { enVitrine, produitsParObjet, type Modele } from "@/lib/home";
 import { announcedPayment, openOperators, operatorList } from "@/lib/payment";
 import { pageAlternates, siteBase } from "@/lib/seo";
 import { getSettings } from "@/lib/settings";
 import { cn } from "@/lib/utils";
+import { techniquesVendues } from "@/lib/vitrine";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [locale, t] = await Promise.all([getLocale(), getTranslations("about")]);
@@ -21,8 +25,20 @@ const WEEK = Array.from({ length: 7 }, (_, i) => new Date(2026, 10, 16 + i));
 const TITRE = "display text-[clamp(2.5rem,11.8cqw,4.75rem)] break-words lg:text-[5.55cqw]";
 const DEUX = "grid grid-cols-[minmax(0,1fr)] items-center gap-8.5 py-12 lg:grid-cols-2 lg:gap-20";
 
+/** La casquette de « Fait ici, un par un ». */
+const CASQUETTE: Modele = { objet: "casquette", creation: "harona", couleur: "#FFD0E4" };
+
 export default async function AboutPage() {
-  const [settings, locale, t, tp] = await Promise.all([getSettings(), getLocale(), getTranslations("about"), getTranslations("payment")]);
+  const [settings, produits, locale, t, tp] = await Promise.all([
+    getSettings(),
+    db.product.findMany({ where: { AND: [visibleProductWhere(), { customTemplate: { not: "" }, stock: { gt: 0 } }] }, include: etabliInclude }),
+    getLocale(),
+    getTranslations("about"),
+    getTranslations("payment"),
+  ]);
+  // Brodée seulement si une casquette se brode vraiment, dans cette couleur.
+  const [enVente] = enVitrine(produitsParObjet(produits), [CASQUETTE]);
+  const { autres } = techniquesVendues(produits);
   // Les moyens de paiement réellement ouverts, comme à la commande.
   const annonce = announcedPayment(settings);
   return (
@@ -63,14 +79,14 @@ export default async function AboutPage() {
             <Creation objet="tasse" creation="debout" nom="Hery" alt={t("cupAlt")} sizes={tailles(300, "46vw")} />
           </div>
           <div className="w-[38cqw] max-w-65 lg:w-[18cqw] lg:max-w-none">
-            <Creation objet="casquette" creation="harona" couleur="#FFD0E4" nom="Soa" alt={t("capAlt")} sizes={tailles(260, "38vw")} />
+            <Creation {...CASQUETTE} imprime={!enVente || enVente.imprime} nom="Soa" alt={t("capAlt")} sizes={tailles(260, "38vw")} />
           </div>
         </div>
         <div>
           <h2 id="fait-titre" className={TITRE}>
             {t("made")}
           </h2>
-          <p className="mt-6 max-w-120 text-lg lg:text-[1.1875rem]">{t("madeText")}</p>
+          <p className="mt-6 max-w-120 text-lg lg:text-[1.1875rem]">{t("madeText", { autres })}</p>
           <p className="mt-3 max-w-120 text-lg lg:text-[1.1875rem]">{annonce === "cod" ? t("payCod") : t(annonce === "both" ? "pay" : "payMobile", { operators: tp("operators", operatorList(openOperators(settings))) })}</p>
         </div>
       </Section>

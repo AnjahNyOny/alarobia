@@ -113,7 +113,7 @@ export function Bascule<K extends string>({ nom, choix, valeur, onChange }: { no
   return (
     <div role="group" aria-label={nom} className="inline-flex rounded-full border-2 border-foreground bg-white">
       {choix.map(([cle, mot]) => (
-        <button key={cle} type="button" aria-pressed={valeur === cle} onClick={() => onChange(cle)} className="min-h-11 cursor-pointer px-3.5 select-none text-[0.9375rem] font-[650] whitespace-nowrap max-[359px]:px-1.75 max-[359px]:text-[0.8125rem] first:rounded-l-full last:rounded-r-full aria-pressed:bg-foreground aria-pressed:text-white lg:px-4.5 lg:text-base">
+        <button key={cle} type="button" aria-pressed={valeur === cle} onClick={() => onChange(cle)} className="min-h-11 cursor-pointer px-3 select-none text-[0.9375rem] font-[650] whitespace-nowrap max-[419px]:px-2.25 max-[419px]:[font-stretch:88%] max-[374px]:px-1.75 max-[374px]:text-[0.8125rem] first:rounded-l-full last:rounded-r-full aria-pressed:bg-foreground aria-pressed:text-white lg:px-4.5 lg:text-base">
           {mot}
         </button>
       ))}

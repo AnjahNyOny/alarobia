@@ -351,10 +351,11 @@ test.describe("L'établi", () => {
   test("un coussin seulement tressé se commande, au prix d'une impression", async ({ page }) => {
     const check = watchErrors(page);
     const where = { slug: "coussin-personnalise-fialana" };
-    await ouvrirEtabli(page, `/fr/products/${where.slug}`);
-    // Le vendeur n'a pas encore ouvert le tressage : l'onglet n'existe pas.
-    await expect(etabli(page).getByRole("tab", { name: "Tressage" })).toHaveCount(0);
     try {
+      // Tressage fermé par le vendeur : l'onglet n'existe pas.
+      await db.product.update({ where, data: { customWeaving: false } });
+      await ouvrirEtabli(page, `/fr/products/${where.slug}`);
+      await expect(etabli(page).getByRole("tab", { name: "Tressage" })).toHaveCount(0);
       await db.product.update({ where, data: { customWeaving: true } });
       await ouvrirEtabli(page, `/fr/products/${where.slug}`);
       await onglet(page, "Tressage");
@@ -370,7 +371,7 @@ test.describe("L'établi", () => {
       await expect(tiroir.getByText("36 000 Ar", { exact: true }).first()).toBeVisible();
       await expect(tiroir.locator('img[src*="perso-"]')).toHaveCount(1);
     } finally {
-      await db.product.update({ where, data: { customWeaving: false } });
+      await db.product.update({ where, data: { customWeaving: true } });
     }
     check();
   });
@@ -415,13 +416,12 @@ test.describe("L'établi", () => {
     await page.goto("/fr");
     const hero = page.locator('section[data-entete="orange"]');
     // Au repos, la page ne montre qu'une image fabriquée à l'avance.
-    await expect(hero.getByRole("img", { name: "Tasse personnalisée" })).toHaveAttribute("src", /tasse-photo-miora/);
+    await expect(hero.getByRole("img", { name: "Tasse personnalisée" })).toHaveAttribute("src", /tasse-maki-miora/);
     await page.getByLabel("Votre prénom, ou celui de quelqu'un").fill("Tsiky");
     await expect(hero.locator('canvas[aria-label="Tasse personnalisée"]')).toBeVisible({ timeout: 15_000 });
     await page.getByRole("link", { name: "Commencer par la tasse" }).click();
-    await page.waitForURL("**/products/tasse-en-gres-vato?perso=Tsiky&idee=photo");
+    await page.waitForURL("**/products/tasse-en-gres-vato?perso=Tsiky&idee=maki");
     await attendrePeint(page);
-    // L'idée est une photo d'exemple, qui ne se commande pas : le prénom est posé seul.
     await expect(panneau(page).getByLabel("C’est pour qui ?")).toHaveValue("Tsiky");
     await onglet(page, "Texte");
     await expect(champTexte(page)).toHaveValue("Tsiky");

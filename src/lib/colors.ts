@@ -21,3 +21,10 @@ export const COLORS = {
   bordeaux: "#6b1d2a",
   noir: "#1b1b1b",
 } as const;
+
+/** Nom d'une couleur d'objet donnée en hexadécimal ; `undefined` si elle n'en a pas. Le blanc d'une photo non teintée (#ffffff) est « blanc ». */
+export function cleCouleur(hex = ""): keyof typeof COLORS | undefined {
+  const voulue = hex.toLowerCase();
+  if (voulue === "#ffffff") return "blanc";
+  return (Object.keys(COLORS) as (keyof typeof COLORS)[]).find((cle) => COLORS[cle] === voulue);
+}
