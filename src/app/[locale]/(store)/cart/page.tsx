@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { lien } from "@/components/account/styles";
 import { Creation } from "@/components/creations/creation";
-import { HaronaFormes } from "@/components/creations/harona";
+import { HaronaFormes } from "@/components/creations/harona-formes";
 import { tailles } from "@/components/home/section";
 import { Panier } from "@/components/panier/panier";
 import { Suggestions } from "@/components/panier/suggestions";

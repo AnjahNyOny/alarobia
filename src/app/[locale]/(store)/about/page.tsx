@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Creation } from "@/components/creations/creation";
-import { Harona, HaronaFormes } from "@/components/creations/harona";
+import { Harona } from "@/components/creations/harona";
+import { HaronaFormes } from "@/components/creations/harona-formes";
 import { grandBouton, Section, tailles } from "@/components/home/section";
 import { Link } from "@/i18n/navigation";
 import { etabliInclude, visibleProductWhere } from "@/lib/catalog";

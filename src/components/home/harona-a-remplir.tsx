@@ -43,7 +43,7 @@ export type ObjetHeros = {
 const MESURES = {
   "--heros": "calc(100svh - var(--bandeau))",
   "--debord": "clamp(0px, (100vw - 1440px) / 3, 10rem)",
-  "--panier-pc": "min(46cqw + var(--debord), max(26rem, (var(--heros) - 6.5rem) / 1.1))",
+  "--panier-pc": "min(46cqw + var(--debord), max(26rem, (var(--heros) - 4.25rem) / 1.34))",
 } as CSSProperties;
 /** Chute de l'objet dans le harona (et remontée), coupée par prefers-reduced-motion dans globals.css. */
 const TRANSITION = "translate .7s cubic-bezier(.3,1.35,.5,1), opacity .25s, visibility .25s";
@@ -69,7 +69,7 @@ export function HaronaARemplir({ titre, phrase, objets, depart, currency, tousLe
       </div>
 
       <div className="relative min-h-26 flex-1 lg:static lg:min-h-0 lg:flex-none">
-        <div className="absolute inset-y-0 left-1/2 aspect-[1/.75] max-w-[min(88cqw,30rem)] -translate-x-1/2 lg:inset-y-auto lg:right-[calc(3.2cqw-var(--debord))] lg:bottom-[calc(var(--panier-pc)*-.13)] lg:left-auto lg:aspect-auto lg:w-(--panier-pc) lg:max-w-none lg:translate-x-0">
+        <div className="absolute inset-y-0 left-1/2 aspect-[1/.75] max-w-[min(88cqw,30rem)] -translate-x-1/2 lg:inset-y-auto lg:right-[calc(3.2cqw-var(--debord))] lg:bottom-7 lg:left-auto lg:aspect-auto lg:w-(--panier-pc) lg:max-w-none lg:translate-x-0">
           <Harona coloris="lilas" mot={nom} className="max-lg:mt-[33%]">
             <div className="absolute inset-0 translate-y-[1.5%]">
             {objets.map((o) => {
@@ -147,7 +147,7 @@ export function HaronaARemplir({ titre, phrase, objets, depart, currency, tousLe
                       onClick={() => setCoches(coche ? coches.filter((c) => c !== o.cle) : [...coches, o.cle])}
                       className={cn(
                         "flex min-h-11 items-center gap-1.5 rounded-full border-2 border-foreground px-3.5 text-[0.9375rem] font-[650] whitespace-nowrap lg:min-h-11.5 lg:text-base",
-                        coche ? "bg-lilas" : "hover:bg-foreground/10",
+                        coche ? "bg-foreground text-background" : "hover:bg-foreground/10",
                       )}
                     >
                       <Signe className="size-4" strokeWidth={3} aria-hidden />

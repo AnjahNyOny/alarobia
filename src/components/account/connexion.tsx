@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { Creation } from "@/components/creations/creation";
-import { HaronaFormes } from "@/components/creations/harona";
+import { HaronaFormes } from "@/components/creations/harona-formes";
 import { PrenomProvider } from "@/components/creations/prenom";
 import { tailles } from "@/components/home/section";
 import { Link } from "@/i18n/navigation";

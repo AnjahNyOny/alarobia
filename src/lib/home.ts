@@ -59,12 +59,12 @@ const NUIT = "#1F2547";
 
 /** Le harona du héros, dans l'ordre des puces. Place en part de la largeur du harona (dessiné à 640 px), `plan` : ordre d'empilement. */
 export const HEROS = [
-  { objet: "tasse", creation: "maki", x: 216, y: 58, largeur: 190, rotation: -6, plan: 4 },
+  { objet: "tasse", creation: "maki", x: 216, y: 40, largeur: 190, rotation: -6, plan: 4 },
   { objet: "tshirt", creation: "dada", x: 40, y: -292, largeur: 300, rotation: -4, plan: 1 },
-  { objet: "tote", creation: "letchi", x: 6, y: -196, largeur: 232, rotation: -10, plan: 2 },
-  { objet: "casquette", creation: "royal", couleur: JAUNE, x: 404, y: 46, largeur: 220, rotation: 9, plan: 5 },
-  { objet: "coussin", creation: "tiako", x: 376, y: -160, largeur: 262, rotation: 11, plan: 1 },
-  { objet: "gourde", creation: "debout2", couleur: ROSE, x: 272, y: -216, largeur: 98, rotation: 4, plan: 3 },
+  { objet: "tote", creation: "letchi", x: 14, y: -160, largeur: 226, rotation: -10, plan: 2 },
+  { objet: "casquette", creation: "royal", couleur: JAUNE, x: 404, y: 66, largeur: 220, rotation: 9, plan: 5 },
+  { objet: "coussin", creation: "tiako", x: 372, y: -136, largeur: 250, rotation: 11, plan: 1 },
+  { objet: "gourde", creation: "debout2", couleur: ROSE, x: 272, y: -196, largeur: 98, rotation: 4, plan: 3 },
 ] as const satisfies readonly (Modele & { x: number; y: number; largeur: number; rotation: number; plan: number })[];
 export const LARGEUR_HEROS = 640;
 

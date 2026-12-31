@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { markPaid } from "@/actions/admin/orders";
-import { HaronaFormes } from "@/components/creations/harona";
+import { HaronaFormes } from "@/components/creations/harona-formes";
 import { HaronaRempli, motDuHarona, type ObjetDuHarona } from "@/components/store/harona-rempli";
 import { Link } from "@/i18n/navigation";
 import type { ColorisHarona } from "@/lib/creations/harona";

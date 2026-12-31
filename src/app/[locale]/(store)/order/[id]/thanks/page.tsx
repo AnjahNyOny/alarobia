@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import type { CSSProperties } from "react";
-import { HaronaFormes } from "@/components/creations/harona";
+import { HaronaFormes } from "@/components/creations/harona-formes";
 import { grandBouton, tailles } from "@/components/home/section";
 import { HaronaRempli, motDuHarona, objetDuHarona } from "@/components/store/harona-rempli";
 import { commandeOuRefus } from "@/components/suivi/acces";

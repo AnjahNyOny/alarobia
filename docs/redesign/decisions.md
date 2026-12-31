@@ -58,3 +58,4 @@ Couleurs de base : lilas `#B9A8F6`, jaune `#FFC933`, noir `#111111`, blanc. Poli
 - **Couleurs montrées** : le propriétaire peut les fournir, la boutique les propose donc vraiment.
 - **Premier écran** : il occupe tout l'écran, rien de la section suivante ne dépasse.
 - **Ordre des corrections** validé : promesse tenue, premier écran, catalogue, L'établi sur téléphone, rassurer.
+- **Panier et puces** : le propriétaire garde le harona à pointes et demande de le peaufiner ; pas de puces violettes sur le premier écran.

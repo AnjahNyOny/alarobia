@@ -1,5 +1,6 @@
 import { Creation } from "@/components/creations/creation";
-import { Harona, HaronaFormes } from "@/components/creations/harona";
+import { Harona } from "@/components/creations/harona";
+import { HaronaFormes } from "@/components/creations/harona-formes";
 
 const FORMES = "menu-harona";
 

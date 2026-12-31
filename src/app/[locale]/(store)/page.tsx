@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Creation } from "@/components/creations/creation";
-import { HaronaFormes } from "@/components/creations/harona";
+import { HaronaFormes } from "@/components/creations/harona-formes";
 import { PrenomProvider } from "@/components/creations/prenom";
 import { PRENOM_DEFAUT } from "@/lib/creations/prenom";
 import { cadeauxEnVente } from "@/components/gifts/cadeaux";
